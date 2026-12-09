@@ -1,5 +1,5 @@
-<section class="card">
-  <div class="card-head"><h2>Ordinea de zi</h2>{% if poate_edita %}<a class="btn btn-outline btn-sm" href="{% url 'punct_nou' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}Adaugă punct</a>{% endif %}</div>
+{% load i18n %}<section class="card">
+  <div class="card-head"><h2>{% translate "Ordinea de zi" %}</h2>{% if poate_edita %}<a class="btn btn-outline btn-sm" href="{% url 'punct_nou' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}{% translate "Adaugă punct" %}</a>{% endif %}</div>
   <ol class="agenda">
   {% for pt in puncte %}{% if pt.stare == "acceptat" %}
     <li id="punct-{{ pt.pk }}">
@@ -7,46 +7,46 @@
       <div class="body">
         <b>{{ pt.titlu }}</b>
         {% if pt.descriere %}<span class="small muted">{{ pt.descriere|linebreaksbr }}</span>{% endif %}
-        <span class="row-flex caption">{% if pt.tip == "vot" %}<span class="chip info">Supus votului{% if pt.majoritate %} · {{ pt.get_majoritate_display|lower }}{% endif %}</span>{% else %}<span class="chip">Informare, fără vot</span>{% endif %}{% if pt.propus_de %}<span class="muted">propus de {{ pt.propus_de }}</span>{% endif %}</span>
+        <span class="row-flex caption">{% if pt.tip == "vot" %}<span class="chip info">{% translate "Supus votului" %}{% if pt.majoritate %} · {{ pt.get_majoritate_display|lower }}{% endif %}</span>{% else %}<span class="chip">{% translate "Informare, fără vot" %}</span>{% endif %}{% if pt.propus_de %}<span class="muted">{% blocktranslate trimmed with propus_de=pt.propus_de %}propus de {{ propus_de }}{% endblocktranslate %}</span>{% endif %}</span>
         {% include "sedinte/_punct_docs.html" %}
         {% if poate_edita %}
         <div class="row-flex" style="gap:2px;margin-top:2px">
-          <a class="icon-btn" href="{% url 'punct_editeaza' s.pk pt.pk %}">Editează</a>
-          <a class="icon-btn" href="{% url 'document_nou' s.pk %}?punct={{ pt.pk }}">Atașează document</a>
-          <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="sus"><button class="icon-btn" title="Mută mai sus" {% if forloop.first %}disabled{% endif %}>↑</button></form>
-          <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="jos"><button class="icon-btn" title="Mută mai jos">↓</button></form>
-          {% if not pt.documente.all %}<form method="post" action="{% url 'punct_sterge' s.pk pt.pk %}" class="inline" onsubmit="return confirm('Scoți punctul de pe ordinea de zi?')">{% csrf_token %}<button class="icon-btn">Scoate</button></form>{% endif %}
+          <a class="icon-btn" href="{% url 'punct_editeaza' s.pk pt.pk %}">{% translate "Editează" %}</a>
+          <a class="icon-btn" href="{% url 'document_nou' s.pk %}?punct={{ pt.pk }}">{% translate "Atașează document" %}</a>
+          <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="sus"><button class="icon-btn" title="{% translate "Mută mai sus" %}" {% if forloop.first %}disabled{% endif %}>↑</button></form>
+          <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="jos"><button class="icon-btn" title="{% translate "Mută mai jos" %}">↓</button></form>
+          {% if not pt.documente.all %}<form method="post" action="{% url 'punct_sterge' s.pk pt.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Scoți punctul de pe ordinea de zi?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Scoate" %}</button></form>{% endif %}
         </div>
         {% endif %}
       </div>
     </li>
-  {% endif %}{% empty %}<li class="empty">Ordinea de zi e goală.{% if poate_edita %} Adaugă primul punct.{% endif %}</li>{% endfor %}
+  {% endif %}{% empty %}<li class="empty">{% translate "Ordinea de zi e goală." %}{% if poate_edita %} {% translate "Adaugă primul punct." %}{% endif %}</li>{% endfor %}
   </ol>
 </section>
 
 {% with propuse=puncte %}{% for pt in propuse %}{% if pt.stare == "propus" %}
 <section class="card stack" style="gap:8px;border-color:#F3D19C">
-  <p class="eyebrow" style="color:var(--amber-700)">Propunere de la proprietar</p>
+  <p class="eyebrow" style="color:var(--amber-700)">{% translate "Propunere de la proprietar" %}</p>
   <h3 style="margin:0">{{ pt.titlu }}</h3>
   {% if pt.descriere %}<p class="small muted" style="margin:0">{{ pt.descriere|linebreaksbr }}</p>{% endif %}
-  <p class="caption muted" style="margin:0">{{ pt.propus_de }}, {{ pt.propus_la|date:"j M, H:i"|lower }}</p>
+  <p class="caption muted" style="margin:0">{{ pt.propus_de }}, {{ pt.propus_la|date:"j M, H:i"|lower_ro }}</p>
   {% if poate_edita %}
   <div class="row-flex">
-    <form method="post" action="{% url 'punct_decizie' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="decizie" value="accepta"><button class="btn btn-primary btn-sm">Preia pe ordinea de zi</button></form>
-    <form method="post" action="{% url 'punct_decizie' s.pk pt.pk %}" class="row-flex">{% csrf_token %}<input type="hidden" name="decizie" value="respinge"><input name="raspuns" aria-label="Răspuns pentru proprietar" placeholder="Răspuns pentru proprietar (opțional)" style="min-height:36px;padding:0 10px;border:1px solid var(--slate-300);border-radius:8px;font:inherit;font-size:14px"><button class="btn btn-outline btn-sm">Nu o preiau acum</button></form>
+    <form method="post" action="{% url 'punct_decizie' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="decizie" value="accepta"><button class="btn btn-primary btn-sm">{% translate "Preia pe ordinea de zi" %}</button></form>
+    <form method="post" action="{% url 'punct_decizie' s.pk pt.pk %}" class="row-flex">{% csrf_token %}<input type="hidden" name="decizie" value="respinge"><input name="raspuns" aria-label="{% translate "Răspuns pentru proprietar" %}" placeholder="{% translate "Răspuns pentru proprietar (opțional)" %}" style="min-height:36px;padding:0 10px;border:1px solid var(--slate-300);border-radius:8px;font:inherit;font-size:14px"><button class="btn btn-outline btn-sm">{% translate "Nu o preiau acum" %}</button></form>
   </div>
   {% endif %}
 </section>
 {% endif %}{% endfor %}{% endwith %}
 
 <section class="card">
-  <div class="card-head"><h2>Documente pentru toată ședința</h2>{% if poate_edita %}<a class="btn btn-outline btn-sm" href="{% url 'document_nou' s.pk %}">Atașează</a>{% endif %}</div>
+  <div class="card-head"><h2>{% translate "Documente pentru toată ședința" %}</h2>{% if poate_edita %}<a class="btn btn-outline btn-sm" href="{% url 'document_nou' s.pk %}">{% translate "Atașează" %}</a>{% endif %}</div>
   {% if documente_generale %}
   <div class="list">{% for d in documente_generale %}
-    <div class="list-row"><span class="grow"><a href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener"><b class="small">{{ d.titlu }}</b></a><span class="caption muted">{{ d.extensie }} · {{ d.marime|filesizeformat }} · {{ d.incarcat_la|date:"j M Y"|lower }}</span></span>
-    {% if poate_edita and s.stare == "ciorna" %}<form method="post" action="{% url 'document_sterge' s.pk d.pk %}" onsubmit="return confirm('Ștergi documentul?')">{% csrf_token %}<button class="icon-btn">Șterge</button></form>{% endif %}</div>
+    <div class="list-row"><span class="grow"><a href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener"><b class="small">{{ d.titlu }}</b></a><span class="caption muted">{{ d.extensie }} · {{ d.marime|filesizeformat }} · {{ d.incarcat_la|date:"j M Y"|lower_ro }}</span></span>
+    {% if poate_edita and s.stare == "ciorna" %}<form method="post" action="{% url 'document_sterge' s.pk d.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Ștergi documentul?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>{% endif %}</div>
   {% endfor %}</div>
-  {% else %}<p class="small muted" style="margin:0">Niciun document general. Documentele pe puncte apar la fiecare punct.</p>{% endif %}
-  {% if s.descriere %}<hr style="border:0;border-top:1px solid var(--slate-100);margin:16px 0"><p class="small" style="margin:0"><b>Informații pentru proprietari:</b> {{ s.descriere|linebreaksbr }}</p>{% endif %}
-  {% if s.online and s.link_online %}<p class="small muted" style="margin:8px 0 0">Link online: <a href="{{ s.link_online }}" rel="noopener" target="_blank" rel="noopener">{{ s.link_online }}</a></p>{% endif %}
+  {% else %}<p class="small muted" style="margin:0">{% translate "Niciun document general. Documentele pe puncte apar la fiecare punct." %}</p>{% endif %}
+  {% if s.descriere %}<hr style="border:0;border-top:1px solid var(--slate-100);margin:16px 0"><p class="small" style="margin:0">{% blocktranslate trimmed with descriere=s.descriere|linebreaksbr %}<b>Informații pentru proprietari:</b> {{ descriere }}{% endblocktranslate %}</p>{% endif %}
+  {% if s.online and s.link_online %}<p class="small muted" style="margin:8px 0 0">{% translate "Link online:" %} <a href="{{ s.link_online }}" rel="noopener" target="_blank" rel="noopener">{{ s.link_online }}</a></p>{% endif %}
 </section>

@@ -1,8 +1,8 @@
-{% load static %}<!doctype html>
+{% load i18n %}{% load static %}<!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% endblock %}</title><link rel="stylesheet" href="{% static 'core/css/asocio.css' %}">
 <style>@page { size: A4; margin: 16mm; }</style></head>
 <body style="background:var(--bg)">
-<div class="print-bar"><button class="btn btn-primary btn-sm" onclick="window.print()">Tipărește sau salvează ca PDF</button><a class="btn btn-outline btn-sm" href="{% block back %}{% endblock %}">Înapoi</a></div>
+<div class="print-bar"><button class="btn btn-primary btn-sm" onclick="window.print()">{% translate "Tipărește sau salvează ca PDF" %}</button><a class="btn btn-outline btn-sm" href="{% block back %}{% endblock %}">{% translate "Înapoi" %}</a></div>
 <div class="print-page">{% block page %}{% endblock %}</div>
 </body></html>

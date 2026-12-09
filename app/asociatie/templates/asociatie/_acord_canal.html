@@ -1,7 +1,7 @@
-<div class="list-row">
+{% load i18n %}<div class="list-row">
   <span class="grow"><b class="small">{{ eticheta }}</b>
-  {% if acord %}<span class="caption muted">{{ acord.contact }} · {{ acord.get_mod_display }} · {{ acord.acordat_la|date:"j M Y, H:i" }}{% if acord.data_semnarii %} (semnat {{ acord.data_semnarii|date:"j M Y" }}){% endif %} · text v{{ acord.versiune_text }}</span>
-  {% if acord.document %}<a class="caption" href="{% url 'acord_document' acord.pk %}" target="_blank" rel="noopener">Vezi formularul scanat</a>{% endif %}
-  {% else %}<span class="caption muted">Nu primește convocări pe acest canal.</span>{% endif %}</span>
-  {% if acord %}<span class="chip good">Acord dat</span>{% if poate.inregistreaza_acord_hartie %}<form method="post" action="{% url 'acord_retrage_scris' acord.pk %}" onsubmit="return confirm('Înregistrezi o retragere scrisă a acordului pentru {{ eticheta }}?')">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="Proprietarul a cerut în scris retragerea">Retras în scris</button></form>{% endif %}{% else %}<span class="chip">Fără acord</span>{% endif %}
+  {% if acord %}<span class="caption muted">{{ acord.contact }} · {{ acord.get_mod_display }} · {{ acord.acordat_la|date:"j M Y, H:i" }}{% if acord.data_semnarii %} {% blocktranslate trimmed with data_semnarii=acord.data_semnarii|date:"j M Y" %}(semnat {{ data_semnarii }}){% endblocktranslate %}{% endif %} · {% blocktranslate trimmed with versiune_text=acord.versiune_text %}text v{{ versiune_text }}{% endblocktranslate %}</span>
+  {% if acord.document %}<a class="caption" href="{% url 'acord_document' acord.pk %}" target="_blank" rel="noopener">{% translate "Vezi formularul scanat" %}</a>{% endif %}
+  {% else %}<span class="caption muted">{% translate "Nu primește convocări pe acest canal." %}</span>{% endif %}</span>
+  {% if acord %}<span class="chip good">{% translate "Acord dat" %}</span>{% if poate.inregistreaza_acord_hartie %}<form method="post" action="{% url 'acord_retrage_scris' acord.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed with eticheta=eticheta %}Înregistrezi o retragere scrisă a acordului pentru {{ eticheta }}?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate "Proprietarul a cerut în scris retragerea" %}">{% translate "Retras în scris" %}</button></form>{% endif %}{% else %}<span class="chip">{% translate "Fără acord" %}</span>{% endif %}
 </div>

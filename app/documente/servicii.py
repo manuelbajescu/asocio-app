@@ -13,6 +13,8 @@ from sedinte.servicii import _participanti_ag, _participanti_comitet, fara_diacr
 from verificare import servicii as verificare
 
 from .models import Document, Informare, Notificare, Versiune
+from django.utils.translation import gettext as _
+from core import limba
 
 SCOP_CONFIRMARE = "document_confirmare"
 PAUZA_REAMINTIRE = timedelta(hours=12)
@@ -94,28 +96,40 @@ def publica(request, doc: Document, trimite_electronic=True):
 
 
 def _text_email(v: Versiune, inf: Informare, link: str, nume_asoc: str, reamintire: bool) -> str:
+    """The notification email, in the active language (the recipient's, see trimite_notificari)."""
     doc = v.document
     cere = doc.cere_confirmare
-    inceput = ("Îți reamintim de documentul" if reamintire else
-               f"{doc.get_emitent_display().capitalize()} a publicat documentul")
+    date = {"titlu": doc.titlu, "versiune": v.numar, "asociatie": nume_asoc}
+    if reamintire:
+        inceput = _("Îți reamintim de documentul „{titlu}” (versiunea {versiune}) al {asociatie}.").format(**date)
+    else:
+        inceput = _("{emitent} a publicat documentul „{titlu}” (versiunea {versiune}) al {asociatie}.").format(emitent=doc.get_emitent_display().capitalize(), **date)
     return (
-        f"Bună ziua, {inf.persoana.prenume},\n\n"
-        f"{inceput} „{doc.titlu}” (versiunea {v.numar}) al {nume_asoc}.\n"
+        _("Bună ziua, {prenume},").format(prenume=inf.persoana.prenume) + "\n\n"
+        + inceput + "\n"
         + (f"\n{doc.descriere}\n" if doc.descriere else "")
-        + (f"\nCe s-a schimbat: {v.nota}\n" if v.nota and v.numar > 1 else "")
-        + f"\nCitește-l aici:\n{link}\n\n"
-        + ("După ce îl citești, apasă „Am luat la cunoștință”. Pentru siguranță, confirmarea se face cu un cod "
-           "de unică folosință trimis pe telefonul sau e-mailul tău.\n"
-           + (f"Termen: {doc.termen_confirmare:%d.%m.%Y}.\n" if doc.termen_confirmare else "") + "\n" if cere else "")
-        + "Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest canal. "
-          "Îl poți retrage oricând din profilul tău Asocio.\n\n" + SEMNATURA
+        + ("\n" + _("Ce s-a schimbat: {nota}").format(nota=v.nota) + "\n" if v.nota and v.numar > 1 else "")
+        + "\n" + _("Citește-l aici:") + f"\n{link}\n\n"
+        + (_("După ce îl citești, apasă „Am luat la cunoștință”. Pentru siguranță, confirmarea se face cu un cod "
+             "de unică folosință trimis pe telefonul sau e-mailul tău.") + "\n"
+           + (_("Termen: {data}.").format(data=f"{doc.termen_confirmare:%d.%m.%Y}") + "\n"
+              if doc.termen_confirmare else "") + "\n" if cere else "")
+        + _("Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest canal. "
+            "Îl poți retrage oricând din profilul tău Asocio.") + f"\n\n{SEMNATURA}"
     )
 
 
 def _text_sms(v: Versiune, link: str, nume_asoc: str, reamintire: bool) -> str:
-    ce = "Reamintire: document" if reamintire else "Document nou"
-    cere = " si confirma" if v.document.cere_confirmare else ""
-    return fara_diacritice(f"{nume_asoc}: {ce} \"{v.document.titlu}\" (v{v.numar}). Citeste{cere}: {link}")
+    """SMS text without diacritics (GSM 7-bit), in the active language."""
+    date = {"asociatie": nume_asoc, "titlu": v.document.titlu, "versiune": v.numar, "link": link}
+    if v.document.cere_confirmare:
+        model = (_("{asociatie}: Reamintire: document \"{titlu}\" (v{versiune}). Citeste si confirma: {link}")
+                 if reamintire else
+                 _("{asociatie}: Document nou \"{titlu}\" (v{versiune}). Citeste si confirma: {link}"))
+    else:
+        model = (_("{asociatie}: Reamintire: document \"{titlu}\" (v{versiune}). Citeste: {link}")
+                 if reamintire else _("{asociatie}: Document nou \"{titlu}\" (v{versiune}). Citeste: {link}"))
+    return fara_diacritice(model.format(**date))
 
 
 def trimite_notificari(request, v: Versiune, reamintire=False) -> dict:
@@ -147,13 +161,15 @@ def trimite_notificari(request, v: Versiune, reamintire=False) -> dict:
                 continue
             notif, token = Notificare.creeaza(informare=inf, canal=canal, contact=acord.contact, acord=acord, tip=tip)
             link = f"{baza}/d/{token}/"
-            if canal == "email":
-                subiect = ("Reamintire: " if reamintire else "Document nou: ") + v.document.titlu
-                m = trimite("email", acord.contact, _text_email(v, inf, link, nume_asoc, reamintire),
-                            subiect=subiect, scop=scop, persoana=inf.persoana)
-            else:
-                m = trimite("sms", acord.contact, _text_sms(v, link, nume_asoc, reamintire), scop=scop,
-                            persoana=inf.persoana)
+            with limba.pentru_persoana(inf.persoana):
+                if canal == "email":
+                    subiect = (_("Reamintire: {titlu}") if reamintire else _("Document nou: {titlu}")).format(
+                        titlu=v.document.titlu)
+                    m = trimite("email", acord.contact, _text_email(v, inf, link, nume_asoc, reamintire),
+                                subiect=subiect, scop=scop, persoana=inf.persoana)
+                else:
+                    m = trimite("sms", acord.contact, _text_sms(v, link, nume_asoc, reamintire), scop=scop,
+                                persoana=inf.persoana)
             notif.mesaj = m
             notif.save(update_fields=["mesaj"])
             if m.stare == "eroare":

@@ -1,20 +1,20 @@
-{% with c=cvorum %}{% if s.stare == "ciorna" or s.stare == "convocata" %}{% with c=cvorum_rsvp %}
+{% load i18n %}{% with c=cvorum %}{% if s.stare == "ciorna" or s.stare == "convocata" %}{% with c=cvorum_rsvp %}
 <div class="card stack" style="gap:10px">
-  <h2 style="margin:0">Cvorum estimat</h2>
+  <h2 style="margin:0">{% translate "Cvorum estimat" %}</h2>
   {% if c.total %}
-  <p class="v" style="font:800 30px var(--font-heading);margin:0">{{ c.prezenti }}<small class="muted" style="font-size:16px"> din {{ c.necesar }} necesari</small></p>
+  <p class="v" style="font:800 30px var(--font-heading);margin:0">{{ c.prezenti }}<small class="muted" style="font-size:16px"> {% blocktranslate trimmed with necesar=c.necesar %}din {{ necesar }} necesari{% endblocktranslate %}</small></p>
   <div class="meter{% if c.ok_numar %} good{% endif %}"><span style="width:{% widthratio c.prezenti c.total 100 %}%"></span><i class="prag" style="left:50%"></i></div>
-  <p class="small muted" style="margin:0">Din confirmările de participare (fizic, online, prin reprezentant){% if s.este_ag %}: {{ c.prezenti }} din {{ c.total }} apartamente, {{ c.procent_cota }}% din cotele-părți{% endif %}.{% if not c.intrunit %} Lipsesc {{ c.lipsesc }}.{% endif %}</p>
-  {% else %}<p class="small muted" style="margin:0">Se calculează după convocare, din confirmările de participare.</p>{% endif %}
+  <p class="small muted" style="margin:0">{% translate "Din confirmările de participare (fizic, online, prin reprezentant)" %}{% if s.este_ag %}: {% blocktranslate trimmed with prezenti=c.prezenti total=c.total procent_cota=c.procent_cota %}{{ prezenti }} din {{ total }} apartamente, {{ procent_cota }}% din cotele-părți{% endblocktranslate %}{% endif %}.{% if not c.intrunit %} {% blocktranslate trimmed with lipsesc=c.lipsesc %}Lipsesc {{ lipsesc }}.{% endblocktranslate %}{% endif %}</p>
+  {% else %}<p class="small muted" style="margin:0">{% translate "Se calculează după convocare, din confirmările de participare." %}</p>{% endif %}
   <p class="caption muted" style="margin:0">{{ c.descriere_regula }} {{ nota_legala }}</p>
 </div>{% endwith %}
 {% elif s.stare != "anulata" %}
 <div class="card stack" style="gap:10px">
-  <h2 style="margin:0">Cvorum{% if s.stare == "in_desfasurare" %} în timp real{% endif %}</h2>
-  <p style="font:800 30px var(--font-heading);margin:0">{{ c.prezenti }}<small class="muted" style="font-size:16px"> din {{ c.total }} {% if s.este_ag %}apartamente{% else %}membri{% endif %}</small></p>
+  <h2 style="margin:0">{% translate "Cvorum" %}{% if s.stare == "in_desfasurare" %} {% translate "în timp real" %}{% endif %}</h2>
+  <p style="font:800 30px var(--font-heading);margin:0">{{ c.prezenti }}<small class="muted" style="font-size:16px"> {% blocktranslate trimmed with total=c.total %}din {{ total }}{% endblocktranslate %} {% if s.este_ag %}{% translate "apartamente" %}{% else %}{% translate "membri" %}{% endif %}</small></p>
   <div class="meter{% if c.intrunit %} good{% endif %}"><span style="width:{% widthratio c.prezenti c.total 100 %}%"></span><i class="prag" style="left:50%"></i></div>
-  {% if s.este_ag %}<p class="small" style="margin:0">Cote-părți prezente: <b>{{ c.procent_cota }}%</b></p>{% endif %}
-  {% if c.intrunit %}<p class="ok">Pragul configurat este atins.</p>{% else %}<p class="warn-box">Pragul configurat nu e atins{% if c.lipsesc %}: mai trebuie {{ c.lipsesc }}{% endif %}.</p>{% endif %}
+  {% if s.este_ag %}<p class="small" style="margin:0">{% blocktranslate trimmed with procent_cota=c.procent_cota %}Cote-părți prezente: <b>{{ procent_cota }}%</b>{% endblocktranslate %}</p>{% endif %}
+  {% if c.intrunit %}<p class="ok">{% translate "Pragul configurat este atins." %}</p>{% else %}<p class="warn-box">{% translate "Pragul configurat nu e atins" %}{% if c.lipsesc %}{% blocktranslate trimmed with lipsesc=c.lipsesc %}: mai trebuie {{ lipsesc }}{% endblocktranslate %}{% endif %}.</p>{% endif %}
   <p class="caption muted" style="margin:0">{{ c.descriere_regula }} {{ nota_legala }}</p>
 </div>
 {% endif %}{% endwith %}

@@ -1,26 +1,26 @@
-<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-  <div class="card stat"><span class="k">Fizic</span><span class="v">{{ rsvp.fizic|default:0 }}</span></div>
+{% load i18n %}<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+  <div class="card stat"><span class="k">{% translate "Fizic" %}</span><span class="v">{{ rsvp.fizic|default:0 }}</span></div>
   {% if s.online %}<div class="card stat"><span class="k">Online</span><span class="v">{{ rsvp.online|default:0 }}</span></div>{% endif %}
-  {% if s.este_ag %}<div class="card stat"><span class="k">Prin reprezentant</span><span class="v">{{ rsvp.reprezentant|default:0 }}</span></div>{% endif %}
-  <div class="card stat"><span class="k">Nu participă</span><span class="v">{{ rsvp.nu|default:0 }}</span></div>
-  <div class="card stat"><span class="k">Fără răspuns</span><span class="v">{{ fara_raspuns }}</span></div>
+  {% if s.este_ag %}<div class="card stat"><span class="k">{% translate "Prin reprezentant" %}</span><span class="v">{{ rsvp.reprezentant|default:0 }}</span></div>{% endif %}
+  <div class="card stat"><span class="k">{% translate "Nu participă" %}</span><span class="v">{{ rsvp.nu|default:0 }}</span></div>
+  <div class="card stat"><span class="k">{% translate "Fără răspuns" %}</span><span class="v">{{ fara_raspuns }}</span></div>
 </section>
 <section class="card" style="padding:8px 12px">
   <div class="table-wrap">
   <table class="table responsive">
-    <thead><tr><th>Ap.</th><th>Nume</th>{% if s.este_ag %}<th>Cotă</th>{% endif %}<th>Participare</th><th>Convocat pe</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Nume" %}</th>{% if s.este_ag %}<th>{% translate "Cotă" %}</th>{% endif %}<th>{% translate "Participare" %}</th><th>{% translate "Convocat pe" %}</th><th></th></tr></thead>
     <tbody>
     {% for r in randuri %}
       <tr>
-        <td data-label="Apartament" class="nowrap"><b>{% for a in r.aps %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></td>
-        <td data-label="Nume">{{ r.p.persoana }}{% if not r.p.cu_drept_de_vot %} <span class="chip">invitat, fără vot</span>{% endif %}</td>
-        {% if s.este_ag %}<td data-label="Cotă" class="num">{{ r.cota|floatformat:4 }}%</td>{% endif %}
-        <td data-label="Participare">{% if r.p.rsvp == "nu" %}<span class="chip">Nu participă</span>{% elif r.p.rsvp %}<span class="chip good">{{ r.p.get_rsvp_display|cut:"Particip "|cut:"Trimit un "|capfirst }}</span>{% else %}<span class="chip warn">Fără răspuns</span>{% endif %}
-          {% if r.p.reprezentant %}<span class="caption muted" style="display:block">Reprezentant: {{ r.p.reprezentant }}{% if r.p.imputernicire %} · <a href="{% url 'imputernicire' s.pk r.p.pk %}" target="_blank" rel="noopener">împuternicirea</a>{% endif %}</span>{% endif %}</td>
-        <td data-label="Acord" class="caption muted">{% if r.conv.email %}e-mail{% endif %}{% if r.conv.email and r.conv.sms %} · {% endif %}{% if r.conv.sms %}SMS{% endif %}{% if not r.conv %}afiș și tabel{% endif %}</td>
-        <td class="right">{% if poate_conduce and s.activa %}<a class="btn btn-ghost btn-sm" href="{% url 'participant_rsvp' s.pk r.p.pk %}">Înregistrează răspuns</a>{% endif %}</td>
+        <td data-label="{% translate "Apartament" %}" class="nowrap"><b>{% for a in r.aps %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></td>
+        <td data-label="{% translate "Nume" %}">{{ r.p.persoana }}{% if not r.p.cu_drept_de_vot %} <span class="chip">{% translate "invitat, fără vot" %}</span>{% endif %}</td>
+        {% if s.este_ag %}<td data-label="{% translate "Cotă" %}" class="num">{{ r.cota|floatformat:4 }}%</td>{% endif %}
+        <td data-label="{% translate "Participare" %}">{% if r.p.rsvp == "nu" %}<span class="chip">{% translate "Nu participă" %}</span>{% elif r.p.rsvp %}<span class="chip good">{{ r.p.get_rsvp_display|cut:"Particip "|cut:"Trimit un "|capfirst }}</span>{% else %}<span class="chip warn">{% translate "Fără răspuns" %}</span>{% endif %}
+          {% if r.p.reprezentant %}<span class="caption muted" style="display:block">{% blocktranslate trimmed with reprezentant=r.p.reprezentant %}Reprezentant: {{ reprezentant }}{% endblocktranslate %}{% if r.p.imputernicire %} · <a href="{% url 'imputernicire' s.pk r.p.pk %}" target="_blank" rel="noopener">{% translate "împuternicirea" %}</a>{% endif %}</span>{% endif %}</td>
+        <td data-label="{% translate "Acord" %}" class="caption muted">{% if r.conv.email %}{% translate "e-mail" %}{% endif %}{% if r.conv.email and r.conv.sms %} · {% endif %}{% if r.conv.sms %}SMS{% endif %}{% if not r.conv %}{% translate "afiș și tabel" %}{% endif %}</td>
+        <td class="right">{% if poate_conduce and s.activa %}<a class="btn btn-ghost btn-sm" href="{% url 'participant_rsvp' s.pk r.p.pk %}">{% translate "Înregistrează răspuns" %}</a>{% endif %}</td>
       </tr>
-    {% empty %}<tr><td colspan="6" class="empty">Lista se fixează la convocare.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="6" class="empty">{% translate "Lista se fixează la convocare." %}</td></tr>{% endfor %}
     </tbody>
   </table>
   </div>

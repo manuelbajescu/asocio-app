@@ -1,24 +1,24 @@
-<section class="card" style="padding:8px 12px">
-  <div class="card-head" style="padding:12px 8px 0"><h2>{% if s.stare == "in_desfasurare" %}Check-in{% else %}Lista de prezență{% endif %}</h2>
-    <span class="caption muted">{% if s.stare == "in_desfasurare" %}Bifează pe măsură ce sosesc; cvorumul se actualizează imediat.{% else %}Înghețată la încheierea ședinței, {{ s.incheiata_la|date:"j M, H:i"|lower }}.{% endif %}</span></div>
+{% load i18n %}<section class="card" style="padding:8px 12px">
+  <div class="card-head" style="padding:12px 8px 0"><h2>{% if s.stare == "in_desfasurare" %}{% translate "Check-in" %}{% else %}{% translate "Lista de prezență" %}{% endif %}</h2>
+    <span class="caption muted">{% if s.stare == "in_desfasurare" %}{% translate "Bifează pe măsură ce sosesc; cvorumul se actualizează imediat." %}{% else %}{% blocktranslate trimmed with incheiata_la=s.incheiata_la|date:"j M, H:i"|lower_ro %}Înghețată la încheierea ședinței, {{ incheiata_la }}.{% endblocktranslate %}{% endif %}</span></div>
   <div class="table-wrap">
   <table class="table responsive">
-    <thead><tr><th>Ap.</th><th>Nume</th><th>Răspuns anunțat</th><th>Prezență</th></tr></thead>
+    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Nume" %}</th><th>{% translate "Răspuns anunțat" %}</th><th>{% translate "Prezență" %}</th></tr></thead>
     <tbody>
     {% for r in randuri %}
       <tr id="p{{ r.p.pk }}">
-        <td data-label="Apartament" class="nowrap"><b>{% for a in r.aps %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></td>
-        <td data-label="Nume">{{ r.p.persoana }}{% if not r.p.cu_drept_de_vot %} <span class="chip">fără vot</span>{% endif %}{% if r.p.reprezentant %}<span class="caption muted" style="display:block">Reprezentant: {{ r.p.reprezentant }}{% if r.p.imputernicire %} · <a href="{% url 'imputernicire' s.pk r.p.pk %}" target="_blank" rel="noopener">împuternicirea</a>{% else %} · fără împuternicire încărcată{% endif %}</span>{% endif %}</td>
-        <td data-label="Răspuns" class="small muted">{{ r.p.get_rsvp_display|default:"–" }}</td>
-        <td data-label="Prezență">
+        <td data-label="{% translate "Apartament" %}" class="nowrap"><b>{% for a in r.aps %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></td>
+        <td data-label="{% translate "Nume" %}">{{ r.p.persoana }}{% if not r.p.cu_drept_de_vot %} <span class="chip">{% translate "fără vot" %}</span>{% endif %}{% if r.p.reprezentant %}<span class="caption muted" style="display:block">{% blocktranslate trimmed with reprezentant=r.p.reprezentant %}Reprezentant: {{ reprezentant }}{% endblocktranslate %}{% if r.p.imputernicire %} · <a href="{% url 'imputernicire' s.pk r.p.pk %}" target="_blank" rel="noopener">{% translate "împuternicirea" %}</a>{% else %} · {% translate "fără împuternicire încărcată" %}{% endif %}</span>{% endif %}</td>
+        <td data-label="{% translate "Răspuns" %}" class="small muted">{{ r.p.get_rsvp_display|default:"–" }}</td>
+        <td data-label="{% translate "Prezență" %}">
         {% if s.stare == "in_desfasurare" and poate_conduce %}
           <form method="post" action="{% url 'participant_prezenta' s.pk r.p.pk %}" class="prezenta-form">{% csrf_token %}
-            {% if s.fizic %}<button name="prezenta" value="fizic" class="btn btn-outline btn-sm" aria-pressed="{% if r.p.prezenta == 'fizic' %}true{% else %}false{% endif %}">Fizic</button>{% endif %}
+            {% if s.fizic %}<button name="prezenta" value="fizic" class="btn btn-outline btn-sm" aria-pressed="{% if r.p.prezenta == 'fizic' %}true{% else %}false{% endif %}">{% translate "Fizic" %}</button>{% endif %}
             {% if s.online %}<button name="prezenta" value="online" class="btn btn-outline btn-sm" aria-pressed="{% if r.p.prezenta == 'online' %}true{% else %}false{% endif %}">Online</button>{% endif %}
-            {% if s.este_ag %}{% if not r.p.reprezentant %}<input name="reprezentant" aria-label="Numele reprezentantului" placeholder="Nume reprezentant" style="min-height:36px;width:150px;padding:0 8px;border:1px solid var(--slate-300);border-radius:8px;font:inherit;font-size:13px">{% endif %}<button name="prezenta" value="reprezentant" class="btn btn-outline btn-sm" aria-pressed="{% if r.p.prezenta == 'reprezentant' %}true{% else %}false{% endif %}">Prin reprezentant</button>{% endif %}
-            {% if r.p.prezenta %}<button name="prezenta" value="" class="btn btn-ghost btn-sm">Anulează</button>{% endif %}
+            {% if s.este_ag %}{% if not r.p.reprezentant %}<input name="reprezentant" aria-label="{% translate "Numele reprezentantului" %}" placeholder="{% translate "Nume reprezentant" %}" style="min-height:36px;width:150px;padding:0 8px;border:1px solid var(--slate-300);border-radius:8px;font:inherit;font-size:13px">{% endif %}<button name="prezenta" value="reprezentant" class="btn btn-outline btn-sm" aria-pressed="{% if r.p.prezenta == 'reprezentant' %}true{% else %}false{% endif %}">{% translate "Prin reprezentant" %}</button>{% endif %}
+            {% if r.p.prezenta %}<button name="prezenta" value="" class="btn btn-ghost btn-sm">{% translate "Anulează" %}</button>{% endif %}
           </form>
-        {% elif r.p.prezenta %}<span class="chip good">{{ r.p.get_prezenta_display }}</span>{% else %}<span class="chip">Absent</span>{% endif %}
+        {% elif r.p.prezenta %}<span class="chip good">{{ r.p.get_prezenta_display }}</span>{% else %}<span class="chip">{% translate "Absent" %}</span>{% endif %}
         </td>
       </tr>
     {% endfor %}
@@ -28,18 +28,18 @@
 </section>
 {% if poate_conduce %}
 <section class="card">
-  <div class="card-head"><h2>Notițele secretarului, pe puncte</h2><span class="caption muted">Intră în proiectul de proces-verbal</span></div>
+  <div class="card-head"><h2>{% translate "Notițele secretarului, pe puncte" %}</h2><span class="caption muted">{% translate "Intră în proiectul de proces-verbal" %}</span></div>
   <ol class="agenda">
   {% for pt in puncte %}{% if pt.stare == "acceptat" %}
     <li id="punct-{{ pt.pk }}"><span class="nr">{{ forloop.counter }}</span>
       <form method="post" action="{% url 'punct_note' s.pk pt.pk %}" class="body fields">{% csrf_token %}
         <b>{{ pt.titlu }}</b>
-        <textarea name="note" aria-label="Notițele secretarului" rows="3" placeholder="Discuții, propuneri, cum s-a votat…">{{ pt.note_secretar }}</textarea>
-        <button class="btn btn-outline btn-sm" style="align-self:flex-start">Salvează notițele</button>
+        <textarea name="note" aria-label="{% translate "Notițele secretarului" %}" rows="3" placeholder="{% translate "Discuții, propuneri, cum s-a votat…" %}">{{ pt.note_secretar }}</textarea>
+        <button class="btn btn-outline btn-sm" style="align-self:flex-start">{% translate "Salvează notițele" %}</button>
       </form>
     </li>
   {% endif %}{% endfor %}
   </ol>
-  <p class="caption muted" style="margin:0">Votul pe puncte, cu numărare automată pe apartamente și cote-părți, îl deschizi din tabul <a href="?tab=vot">Vot</a>.</p>
+  <p class="caption muted" style="margin:0">{% translate "Votul pe puncte, cu numărare automată pe apartamente și cote-părți, îl deschizi din tabul" %} <a href="?tab=vot">{% translate "Vot" %}</a>.</p>
 </section>
 {% endif %}

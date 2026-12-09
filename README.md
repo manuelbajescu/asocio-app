@@ -6,7 +6,7 @@ Open-source web app for **homeowners' associations** in Romania, focused on gove
 
 The code is public so that anyone (a president, an owner, a lawyer) can check for themselves how votes are counted, how proof of information is kept and how the registers are protected (hash chains, nothing is ever deleted).
 
-The user interface is currently in Romanian; an English interface is planned.
+The user interface is available in **Romanian** (default) and **English**. Each user picks their language in their profile; the association sets the default for new users. Official documents (notices, minutes, registers) are always generated in Romanian.
 
 - Functional specification: [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md)
 - Architecture and configuration: [`ARCHITECTURE.md`](ARCHITECTURE.md)

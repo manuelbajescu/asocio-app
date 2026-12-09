@@ -5,6 +5,7 @@ from asociatie.models import Apartament, Proprietate
 from asociatie.permisiuni import PRESEDINTE, persoana, roluri
 
 from .models import Operatie
+from django.utils.translation import gettext as _
 
 # model_name from `obiect` → (app, model)
 MODELE = {
@@ -25,35 +26,35 @@ def _instantaneu(obj, campuri):
 
 def _verifica_operatie(op, nr_asteptat, anterior, stari, probleme):
     if op.nr != nr_asteptat:
-        probleme.append(f"Operația nr. {nr_asteptat} lipsește din lanț (urmează nr. {op.nr}).")
+        probleme.append(_("Operația nr. {nr} lipsește din lanț (urmează nr. {urmator}).").format(nr=nr_asteptat, urmator=op.nr))
     if op.hash_anterior != anterior:
-        probleme.append(f"Operația nr. {op.nr}: legătura cu operația anterioară e ruptă.")
+        probleme.append(_("Operația nr. {nr}: legătura cu operația anterioară e ruptă.").format(nr=op.nr))
     if op.calculeaza_hash() != op.hash:
-        probleme.append(f"Operația nr. {op.nr}: conținutul a fost modificat după înregistrare.")
+        probleme.append(_("Operația nr. {nr}: conținutul a fost modificat după înregistrare.").format(nr=op.nr))
     stare = stari.setdefault(op.obiect, {})
     if op.tip == Operatie.Tip.INSCRIERE:
         stare.update(op.continut)
     elif op.tip != Operatie.Tip.MENTIUNE:
         for camp, v in op.continut.get("inainte", {}).items():
             if camp in stare and stare[camp] != v:
-                probleme.append(f"Operația nr. {op.nr}: valoarea veche a câmpului „{camp}” nu corespunde.")
+                probleme.append(_("Operația nr. {nr}: valoarea veche a câmpului „{camp}” nu corespunde.").format(nr=op.nr, camp=camp))
         stare.update(op.continut.get("dupa", {}))
 
 
 def _verifica_inscrierea(obiect, stare, probleme):
     from .models import CAMPURI_HOTARARE
-    nume, _, pk = obiect.partition(":")
+    nume, _sep, pk = obiect.partition(":")
     if nume not in MODELE:
         return
     model = apps.get_model(*MODELE[nume])
     obj = model.objects.filter(pk=pk).first()
     if obj is None:
-        probleme.append(f"Înscrierea {obiect} a fost ștearsă.")
+        probleme.append(_("Înscrierea {obiect} a fost ștearsă.").format(obiect=obiect))
         return
     campuri = CAMPURI_HOTARARE if nume == "hotarare" else model.CAMPURI
     for camp, v in _instantaneu(obj, [c for c in campuri if c in stare]).items():
         if stare[camp] != v:
-            probleme.append(f"Înscrierea {obiect}: câmpul „{camp}” a fost modificat fără corectură.")
+            probleme.append(_("Înscrierea {obiect}: câmpul „{camp}” a fost modificat fără corectură.").format(obiect=obiect, camp=camp))
 
 
 def verifica() -> tuple[int, list[str]]:

@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from . import reguli
+from django.utils import translation
+from django.utils.translation import gettext as _, ngettext
 
 OPTIUNI = ("pentru", "impotriva", "abtinere")
 
@@ -23,7 +25,7 @@ def unitati(sedinta):
         for a in p.apartamente.all():
             u = rez.setdefault(a.pk, {"cheie": f"a{a.pk}", "apartament": a, "participanti": [],
                                       "cota": a.cota_parte or Decimal(0), "prezent": False,
-                                      "eticheta": f"Ap. {a.numar}"})
+                                      "eticheta": _("Ap. {numar}").format(numar=a.numar)})
             u["participanti"].append(p)
             u["prezent"] = u["prezent"] or bool(p.prezenta)
     return sorted(rez.values(), key=lambda u: (u["apartament"].numar_sortare, u["apartament"].numar))
@@ -90,7 +92,7 @@ class Rezultat:
 
     @property
     def unitate(self):
-        return "membri" if self.comitet else "apartamente"
+        return _("membri") if self.comitet else _("apartamente")
 
     @property
     def descriere_majoritate(self):
@@ -99,17 +101,25 @@ class Rezultat:
     def bare(self):
         """For display: percentage of votes cast."""
         t = self.exprimate
-        etichete = {"pentru": "Pentru", "impotriva": "Împotrivă", "abtinere": "Abținere"}
+        etichete = {"pentru": _("Pentru"), "impotriva": _("Împotrivă"), "abtinere": _("Abținere")}
         return [{"cheie": k, "eticheta": etichete[k], "n": self.n[k], "cota": self.c[k],
                  "pct": round(100 * self.n[k] / t) if t else 0} for k in OPTIUNI]
 
     @property
     def text(self):
+        """E.g. "12 pentru, 3 împotrivă, 1 abținere, din 20 apartamente prezente", in the active language."""
         n = self.n
-        abt = "abținere" if n["abtinere"] == 1 else "abțineri"
-        txt = f"{n['pentru']} pentru, {n['impotriva']} împotrivă, {n['abtinere']} {abt}, din {self.prezenti} {'membri prezenți' if self.comitet else 'apartamente prezente'}"
+        abt = ngettext("{n} abținere", "{n} abțineri", n["abtinere"]).format(n=n["abtinere"])
+        if self.comitet:
+            model = _("{pentru} pentru, {impotriva} împotrivă, {abtineri}, din {prezenti} membri prezenți")
+        else:
+            model = _("{pentru} pentru, {impotriva} împotrivă, {abtineri}, din {prezenti} apartamente prezente")
+        txt = model.format(pentru=n["pentru"], impotriva=n["impotriva"], abtineri=abt, prezenti=self.prezenti)
         if not self.comitet and self.numarare in ("cota", "ambele"):
-            txt += f"; cote-părți pentru: {str(self.c['pentru'].quantize(Decimal('0.01'))).replace('.', ',')}%"
+            cota = str(self.c["pentru"].quantize(Decimal("0.01")))
+            if translation.get_language() != "en":
+                cota = cota.replace(".", ",")
+            txt += _("; cote-părți pentru: {cota}%").format(cota=cota)
         return txt
 
     # --- freeze ------------------------------------------------------------------

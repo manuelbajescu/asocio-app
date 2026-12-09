@@ -1,48 +1,48 @@
 {% extends "core/base.html" %}
-{% block title %}Dovada · {{ inf.persoana }}{% endblock %}
+{% load i18n %}{% block title %}{% blocktranslate trimmed with persoana=inf.persoana %}Dovada · {{ persoana }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'document' doc.pk %}">← {{ doc.titlu }}</a><h1>Dovada informării</h1>
-<p>{{ inf.persoana }}{% if inf.lista_apartamente %}, ap. {{ inf.lista_apartamente }}{% endif %} · „{{ doc.titlu }}”, versiunea {{ v.numar }}</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'document' doc.pk %}">← {{ doc.titlu }}</a><h1>{% translate "Dovada informării" %}</h1>
+<p>{{ inf.persoana }}{% if inf.lista_apartamente %}{% blocktranslate trimmed with lista_apartamente=inf.lista_apartamente %}, ap. {{ lista_apartamente }}{% endblocktranslate %}{% endif %} · {% blocktranslate trimmed with titlu=doc.titlu numar=v.numar %}„{{ titlu }}”, versiunea {{ numar }}{% endblocktranslate %}</p></div></header>
 <div class="grid-2">
   <section class="card stack" style="gap:12px">
-    <h2 style="margin:0">Confirmarea</h2>
+    <h2 style="margin:0">{% translate "Confirmarea" %}</h2>
     {% if inf.confirmat_la %}
     <div class="proof">
-      <span>Nivel</span><b>{% include "documente/_nivel.html" %}</b>
-      <span>Data și ora</span><b>{{ inf.confirmat_la|date:"d.m.Y, H:i:s" }}</b>
+      <span>{% translate "Nivel" %}</span><b>{% include "documente/_nivel.html" %}</b>
+      <span>{% translate "Data și ora" %}</span><b>{{ inf.confirmat_la|date:"d.m.Y, H:i:s" }}</b>
       {% if vf %}
-      <span>Verificare</span><b>cod pe {{ vf.get_canal_display }}</b>
-      <span>Trimis la</span><b>{{ contact }}</b>
-      <span>Cod cerut la</span><b>{{ vf.creata_la|date:"H:i:s" }}</b>
-      <span>Încercări</span><b>{{ vf.incercari }}</b>
-      <span>De unde</span><b>{% if inf.prin_link %}linkul primit, fără autentificare{% else %}din cont ({{ vf.utilizator|default:"–" }}){% endif %}</b>
-      <span>Adresa IP</span><b>{{ vf.ip|default:"–" }}</b>
+      <span>{% translate "Verificare" %}</span>{% blocktranslate trimmed with canal=vf.get_canal_display %}<b>cod pe {{ canal }}</b>{% endblocktranslate %}
+      <span>{% translate "Trimis la" %}</span><b>{{ contact }}</b>
+      <span>{% translate "Cod cerut la" %}</span><b>{{ vf.creata_la|date:"H:i:s" }}</b>
+      <span>{% translate "Încercări" %}</span><b>{{ vf.incercari }}</b>
+      <span>{% translate "De unde" %}</span><b>{% if inf.prin_link %}{% translate "linkul primit, fără autentificare" %}{% else %}{% blocktranslate trimmed with utilizator=vf.utilizator|default:"–" %}din cont ({{ utilizator }}){% endblocktranslate %}{% endif %}</b>
+      <span>{% translate "Adresa IP" %}</span><b>{{ vf.ip|default:"–" }}</b>
       {% elif inf.mod == "hartie" %}
-      <span>Data semnării</span><b>{{ inf.hartie_data|date:"d.m.Y" }}</b>
-      <span>Consemnat de</span><b>{{ inf.hartie_inregistrata_de|default:"–" }}</b>
+      <span>{% translate "Data semnării" %}</span><b>{{ inf.hartie_data|date:"d.m.Y" }}</b>
+      <span>{% translate "Consemnat de" %}</span><b>{{ inf.hartie_inregistrata_de|default:"–" }}</b>
       {% endif %}
     </div>
-    {% if vf %}<p class="caption muted" style="margin:0;word-break:break-all">Dispozitiv: {{ vf.user_agent|default:"–" }}</p>{% endif %}
-    {% else %}<p class="muted">Nu a confirmat încă.</p>{% endif %}
+    {% if vf %}<p class="caption muted" style="margin:0;word-break:break-all">{% blocktranslate trimmed with user_agent=vf.user_agent|default:"–" %}Dispozitiv: {{ user_agent }}{% endblocktranslate %}</p>{% endif %}
+    {% else %}<p class="muted">{% translate "Nu a confirmat încă." %}</p>{% endif %}
   </section>
   <section class="card stack" style="gap:12px">
-    <h2 style="margin:0">Integritate</h2>
+    <h2 style="margin:0">{% translate "Integritate" %}</h2>
     {% if vf %}
     <div class="proof">
-      <span>Dovada nr. (în lanț)</span><b>{{ vf.nr_lant }}</b>
-      <span>Codul dovezii</span><b>{{ vf.cod_dovada }}</b>
+      <span>{% translate "Dovada nr. (în lanț)" %}</span><b>{{ vf.nr_lant }}</b>
+      <span>{% translate "Codul dovezii" %}</span><b>{{ vf.cod_dovada }}</b>
     </div>
-    <p class="caption muted mono" style="margin:0;word-break:break-all">Amprenta documentului confirmat: {{ vf.hash_continut }}<br>Hash-ul dovezii: {{ vf.hash_dovada }}<br>Hash-ul dovezii anterioare: {{ vf.hash_anterior }}</p>
-    {% if potrivire %}<p class="ok" style="margin:0">Amprenta confirmată e identică cu versiunea {{ v.numar }} a documentului.</p>{% else %}<p class="error" style="margin:0">Amprenta confirmată NU se potrivește cu versiunea documentului.</p>{% endif %}
-    {% if integru %}<p class="ok" style="margin:0">Înregistrarea nu a fost modificată după confirmare (hash-ul se recalculează la fel).</p>{% else %}<p class="error" style="margin:0">Hash-ul nu se mai potrivește: înregistrarea a fost modificată după confirmare.</p>{% endif %}
-    <p class="caption muted" style="margin:0">Fiecare confirmare verificată include hash-ul celei dinainte, ca un lanț: dacă cineva ar modifica o confirmare în baza de date, lanțul se rupe și se vede la verificare.</p>
-    {% else %}<p class="muted small">Se aplică doar confirmărilor din aplicație, verificate cu cod.</p>{% endif %}
+    <p class="caption muted mono" style="margin:0;word-break:break-all">{% blocktranslate trimmed with hash_continut=vf.hash_continut hash_dovada=vf.hash_dovada hash_anterior=vf.hash_anterior %}Amprenta documentului confirmat: {{ hash_continut }}<br>Hash-ul dovezii: {{ hash_dovada }}<br>Hash-ul dovezii anterioare: {{ hash_anterior }}{% endblocktranslate %}</p>
+    {% if potrivire %}<p class="ok" style="margin:0">{% blocktranslate trimmed with numar=v.numar %}Amprenta confirmată e identică cu versiunea {{ numar }} a documentului.{% endblocktranslate %}</p>{% else %}<p class="error" style="margin:0">{% translate "Amprenta confirmată NU se potrivește cu versiunea documentului." %}</p>{% endif %}
+    {% if integru %}<p class="ok" style="margin:0">{% translate "Înregistrarea nu a fost modificată după confirmare (hash-ul se recalculează la fel)." %}</p>{% else %}<p class="error" style="margin:0">{% translate "Hash-ul nu se mai potrivește: înregistrarea a fost modificată după confirmare." %}</p>{% endif %}
+    <p class="caption muted" style="margin:0">{% translate "Fiecare confirmare verificată include hash-ul celei dinainte, ca un lanț: dacă cineva ar modifica o confirmare în baza de date, lanțul se rupe și se vede la verificare." %}</p>
+    {% else %}<p class="muted small">{% translate "Se aplică doar confirmărilor din aplicație, verificate cu cod." %}</p>{% endif %}
   </section>
 </div>
 {% if notificari %}
 <section class="card">
-  <div class="card-head"><h2>Mesaje trimise</h2></div>
-  <div class="list">{% for n in notificari %}<div class="list-row"><span class="grow"><b class="small">{{ n.get_tip_display }} pe {{ n.get_canal_display }}</b><span class="caption muted">trimis {{ n.trimis_la|date:"j M, H:i"|lower }}{% if n.livrat_la %} · livrat {{ n.livrat_la|date:"j M, H:i"|lower }}{% endif %}{% if n.deschis_la %} · deschis {{ n.deschis_la|date:"j M, H:i"|lower }}{% endif %}{% if n.esuata %} · eroare: {{ n.mesaj.eroare }}{% endif %}</span></span></div>{% endfor %}</div>
+  <div class="card-head"><h2>{% translate "Mesaje trimise" %}</h2></div>
+  <div class="list">{% for n in notificari %}<div class="list-row"><span class="grow">{% blocktranslate trimmed with tip=n.get_tip_display canal=n.get_canal_display %}<b class="small">{{ tip }} pe {{ canal }}</b>{% endblocktranslate %}<span class="caption muted">{% blocktranslate trimmed with trimis_la=n.trimis_la|date:"j M, H:i"|lower_ro %}trimis {{ trimis_la }}{% endblocktranslate %}{% if n.livrat_la %} · {% blocktranslate trimmed with livrat_la=n.livrat_la|date:"j M, H:i"|lower_ro %}livrat {{ livrat_la }}{% endblocktranslate %}{% endif %}{% if n.deschis_la %} · {% blocktranslate trimmed with deschis_la=n.deschis_la|date:"j M, H:i"|lower_ro %}deschis {{ deschis_la }}{% endblocktranslate %}{% endif %}{% if n.esuata %} · {% blocktranslate trimmed with eroare=n.mesaj.eroare %}eroare: {{ eroare }}{% endblocktranslate %}{% endif %}</span></span></div>{% endfor %}</div>
 </section>
 {% endif %}
 {% endblock %}

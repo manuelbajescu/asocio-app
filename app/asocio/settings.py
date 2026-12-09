@@ -72,6 +72,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "core.middleware.LimbaUtilizator",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -87,11 +88,13 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.instance",
                 "asociatie.context_processors.asociatie",
             ],
+            "builtins": ["core.templatetags.limba"],
         },
     },
 ]
@@ -120,9 +123,14 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # --- Language and time zone --------------------------------------------------
+# Romanian is the default and the source language of the interface; English comes from locale/en.
+# Logged-in users get the language from their profile (or the association's default, see
+# core.middleware); logged-out visitors get the language cookie, then the browser's language.
 LANGUAGE_CODE = "ro"
-# Romanian only: otherwise LocaleMiddleware would pick the browser language (e.g. weekdays in English).
-LANGUAGES = [("ro", "Română")]
+LANGUAGES = [("ro", "Română"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 TIME_ZONE = "Europe/Bucharest"
 USE_I18N = True
 USE_TZ = True

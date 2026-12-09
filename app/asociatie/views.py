@@ -8,12 +8,13 @@ from django.db import transaction
 from django.db.models import Count, Prefetch, Q, Sum
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.telefon import mascat
+from core import limba
 
 from . import permisiuni, servicii
 from .audit import jurnal
@@ -22,10 +23,11 @@ from .forms import (AcordAplicatieForm, AcordHartieForm, ApartamentForm, Asociat
 from .models import (AcordComunicare, Apartament, Asociatie, CodConfirmare, Eveniment, Mandat, Persoana,
                      Proprietate, Scara)
 from .permisiuni import cere, poate
-from .texte import ACORD_VERSIUNI, VERSIUNE_CURENTA, text_acord
+from .texte import ACORD_VERSIUNI, VERSIUNE_CURENTA, text_acord, traducere_acord
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 
-CANALE = {"email": "E-mail", "sms": "SMS"}
-FRAZA = {"email": "e-mail", "sms": "SMS"}
+CANALE = {"email": gettext_lazy("E-mail"), "sms": "SMS"}
+FRAZA = {"email": gettext_lazy("e-mail"), "sms": "SMS"}
 TPL_FORM = "asociatie/form.html"
 
 
@@ -54,9 +56,9 @@ def asociatie_editeaza(request):
     if request.method == "POST" and form.is_valid():
         form.save()
         jurnal(request, "asociatie", "Datele asociației au fost actualizate")
-        messages.success(request, "Datele asociației au fost salvate.")
+        messages.success(request, _("Datele asociației au fost salvate."))
         return redirect("asociatie")
-    return render(request, TPL_FORM, {"form": form, "titlu": "Datele asociației", "nav": "asociatie",
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Datele asociației"), "nav": "asociatie",
                                                    "inapoi": "asociatie"})
 
 
@@ -115,10 +117,10 @@ def apartament_form(request, pk=None):
     if request.method == "POST" and form.is_valid():
         ap = form.save()
         jurnal(request, "apartament", f"{'Modificat' if pk else 'Adăugat'}: {ap}")
-        messages.success(request, f"{ap} a fost salvat.")
+        messages.success(request, _("{ap} a fost salvat.").format(ap=ap))
         return redirect("apartament", pk=ap.pk)
     return render(request, TPL_FORM, {
-        "form": form, "titlu": f"Editează {ap}" if ap else "Apartament nou", "nav": "apartamente",
+        "form": form, "titlu": _("Editează {apartament}").format(apartament=ap) if ap else _("Apartament nou"), "nav": "apartamente",
         "inapoi": "apartamente"})
 
 
@@ -145,7 +147,7 @@ def proprietar_adauga(request, pk):
         pr.persoana, pr.apartament = p, ap
         pr.save()
         jurnal(request, "proprietate", f"{p.nume_complet} adăugat ca {pr.get_tip_display().lower()} la {ap}", persoana=p)
-        messages.success(request, f"{p.nume_complet} a fost adăugat la {ap}.")
+        messages.success(request, _("{nume_complet} a fost adăugat la {ap}.").format(nume_complet=p.nume_complet, ap=ap))
         return redirect("persoana", pk=p.pk)
     return render(request, "asociatie/proprietar_adauga.html", {
         "ap": ap, "pform": pform, "prform": prform, "existenta": existenta, "nav": "apartamente",
@@ -160,7 +162,7 @@ def proprietate_incheie(request, pk):
     pr.save(update_fields=["data_sfarsit"])
     jurnal(request, "proprietate_incheiata", f"{pr.persoana.nume_complet} nu mai e proprietar la {pr.apartament} "
            f"(din {pr.data_sfarsit:%d.%m.%Y})", persoana=pr.persoana)
-    messages.success(request, f"{pr.persoana.nume_complet} a fost trecut în istoricul apartamentului.")
+    messages.success(request, _("{nume_complet} a fost trecut în istoricul apartamentului.").format(nume_complet=pr.persoana.nume_complet))
     return redirect("apartament", pk=pr.apartament_id)
 
 
@@ -173,8 +175,7 @@ def importa(request):
     if request.method == "POST" and form.is_valid():
         rez, erori = servicii.importa_csv(request, form.cleaned_data["fisier"].read())
         if rez:
-            messages.success(request, f"Import reușit: {rez['apartamente']} apartamente noi, {rez['persoane']} "
-                                      f"persoane noi, {rez['proprietati']} proprietăți noi.")
+            messages.success(request, _("Import reușit: {apartamente} apartamente noi, {persoane} persoane noi, {proprietati} proprietăți noi.").format(apartamente=rez['apartamente'], persoane=rez['persoane'], proprietati=rez['proprietati']))
             return redirect("apartamente")
     return render(request, "asociatie/import.html", {"form": form, "erori": erori, "nav": "apartamente",
                                                      "coloane": servicii.COLOANE_CSV})
@@ -222,12 +223,12 @@ def persoana_editeaza(request, pk):
         p.email, p.telefon = vechi
         p.save()
         servicii.actualizeaza_contact(request, p, email, telefon)
-        messages.success(request, "Datele au fost salvate.")
+        messages.success(request, _("Datele au fost salvate."))
         return redirect("persoana", pk=p.pk)
     return render(request, TPL_FORM, {
-        "form": form, "titlu": f"Editează {p}", "nav": "apartamente",
-        "nota": "Dacă schimbi e-mailul sau telefonul, acordul pe acel canal se retrage automat: noul contact "
-                "trebuie confirmat de proprietar. Contul se va autentifica de acum cu noile date.",
+        "form": form, "titlu": _("Editează {persoana}").format(persoana=p), "nav": "apartamente",
+        "nota": _("Dacă schimbi e-mailul sau telefonul, acordul pe acel canal se retrage automat: noul contact "
+                "trebuie confirmat de proprietar. Contul se va autentifica de acum cu noile date."),
     })
 
 
@@ -237,7 +238,7 @@ def persoana_invita(request, pk):
     p = get_object_or_404(Persoana, pk=pk)
     canal = request.POST.get("canal")
     if not servicii.poate_fi_invitata(p):
-        messages.error(request, "Persoana e deja înrolată sau nu are niciun contact.")
+        messages.error(request, _("Persoana e deja înrolată sau nu are niciun contact."))
         return redirect("persoana", pk=pk)
     try:
         inv, token, m = servicii.invita(request, p, canal)
@@ -245,10 +246,10 @@ def persoana_invita(request, pk):
         messages.error(request, str(exc))
         return redirect("persoana", pk=pk)
     if m.stare == m.Stare.EROARE:
-        messages.error(request, f"Invitația nu a putut fi trimisă: {m.eroare}")
+        messages.error(request, _("Invitația nu a putut fi trimisă: {eroare}").format(eroare=m.eroare))
     else:
-        messages.success(request, f"Invitația a fost trimisă pe {inv.get_canal_display()} către {p.nume_complet}.")
-        _demo_info(request, f"Instanță demo: nu se trimite nimic real. Linkul de înrolare este {inv.link(token)}")
+        messages.success(request, _("Invitația a fost trimisă pe {canal} către {nume_complet}.").format(canal=inv.get_canal_display(), nume_complet=p.nume_complet))
+        _demo_info(request, _("Instanță demo: nu se trimite nimic real. Linkul de înrolare este {link}").format(link=inv.link(token)))
     return redirect("persoana", pk=pk)
 
 
@@ -260,16 +261,16 @@ def _de_invitat(p, toti):
 
 def _mesaje_invitatii(request, trimise, erori, sarite):
     if trimise:
-        messages.success(request, f"Am trimis {trimise} invitați{'e' if trimise == 1 else 'i'} de înrolare.")
-        _demo_info(request, "Instanță demo: invitațiile nu pleacă real. Linkul fiecăruia apare pe pagina persoanei "
-                            "după o retrimitere.")
+        messages.success(request, ngettext("Am trimis {n} invitație de înrolare.", "Am trimis {n} invitații de înrolare.", trimise).format(n=trimise))
+        _demo_info(request, _("Instanță demo: invitațiile nu pleacă real. Linkul fiecăruia apare pe pagina persoanei "
+                              "după o retrimitere."))
     if erori:
-        messages.error(request, f"{erori} invitații nu au putut fi trimise. Vezi pagina fiecărei persoane.")
+        messages.error(request, _("{erori} invitații nu au putut fi trimise. Vezi pagina fiecărei persoane.").format(erori=erori))
     if not trimise and not erori:
-        messages.info(request, "Nu era nimeni de invitat: persoanele alese sunt înrolate, au deja o invitație "
-                               "valabilă sau nu au contact.")
+        messages.info(request, _("Nu era nimeni de invitat: persoanele alese sunt înrolate, au deja o invitație "
+                               "valabilă sau nu au contact."))
     elif sarite:
-        messages.info(request, f"{sarite} persoane au fost sărite (înrolate, invitate deja sau fără contact).")
+        messages.info(request, _("{sarite} persoane au fost sărite (înrolate, invitate deja sau fără contact).").format(sarite=sarite))
 
 
 @cere("trimite_invitatii")
@@ -327,7 +328,7 @@ def acord_hartie(request, pk):
     if request.method == "POST" and form.is_valid():
         servicii.acorda(request, p, form.cleaned_data["canal"], AcordComunicare.Mod.HARTIE,
                         document=form.cleaned_data["document"], data_semnarii=form.cleaned_data["data_semnarii"])
-        messages.success(request, "Acordul pe hârtie a fost înregistrat.")
+        messages.success(request, _("Acordul pe hârtie a fost înregistrat."))
         return redirect("persoana", pk=pk)
     return render(request, "asociatie/acord_hartie.html", {
         "p": p, "form": form, "nav": "apartamente",
@@ -339,7 +340,7 @@ def acord_hartie(request, pk):
 def acord_retrage_scris(request, pk):
     acord = get_object_or_404(AcordComunicare, pk=pk, retras_la__isnull=True)
     servicii.retrage(request, acord, "Retras printr-o cerere scrisă, înregistrată de președinte.")
-    messages.success(request, f"Acordul pentru {acord.get_canal_display()} a fost retras.")
+    messages.success(request, _("Acordul pentru {canal} a fost retras.").format(canal=acord.get_canal_display()))
     return redirect("persoana", pk=acord.persoana_id)
 
 
@@ -362,7 +363,9 @@ def acord_document(request, pk):
 @require_GET
 def acord_text(request):
     a = Asociatie.curenta()
-    versiuni = [{"v": v, "data": d["data"], "text": text_acord(a.denumire, "email", "[adresa ta de e-mail]", v)}
+    cod = translation.get_language()
+    versiuni = [{"v": v, "data": d["data"], "text": text_acord(a.denumire, "email", "[adresa ta de e-mail]", v),
+                 "traducere": traducere_acord(a.denumire, "email", "[your email address]", cod, v)}
                 for v, d in sorted(ACORD_VERSIUNI.items(), reverse=True)]
     return render(request, "asociatie/acord_text.html", {"versiuni": versiuni, "nav": "profil"})
 
@@ -379,9 +382,9 @@ def roluri(request):
             with transaction.atomic():
                 p = form.persoana_aleasa()
                 servicii.adauga_mandat(request, p, d["rol"], d["data_inceput"], d["hotarare"])
-            messages.success(request, f"Mandatul a fost adăugat pentru {p}.")
+            messages.success(request, _("Mandatul a fost adăugat pentru {p}.").format(p=p))
             if not p.utilizator_id and (p.email or p.telefon):
-                messages.info(request, f"{p} nu are încă cont. Îi poți trimite invitația din pagina lui.")
+                messages.info(request, _("{p} nu are încă cont. Îi poți trimite invitația din pagina lui.").format(p=p))
             return redirect("roluri")
     active = Mandat.objects.filter(Mandat.Q_ACTIV).select_related("persoana")
     proprietari = set(Persoana.proprietari_actuali().values_list("pk", flat=True))
@@ -398,11 +401,11 @@ def roluri(request):
 def mandat_incheie(request, pk):
     m = get_object_or_404(Mandat, pk=pk, data_sfarsit__isnull=True)
     if m.rol == Mandat.Rol.PRESEDINTE and m.persoana.utilizator_id == request.user.id:
-        messages.error(request, "Nu-ți poți încheia propriul mandat de președinte. Adaugă întâi noul președinte: "
-                                "mandatul tău se încheie automat.")
+        messages.error(request, _("Nu-ți poți încheia propriul mandat de președinte. Adaugă întâi noul președinte: "
+                                "mandatul tău se încheie automat."))
         return redirect("roluri")
     servicii.incheie_mandat(request, m)
-    messages.success(request, f"Mandatul lui {m.persoana} s-a încheiat.")
+    messages.success(request, _("Mandatul lui {persoana} s-a încheiat.").format(persoana=m.persoana))
     return redirect("roluri")
 
 
@@ -443,7 +446,28 @@ def profil(request):
         ctx["canale"] = _canale_profil(p)
         ctx.update(proprietati=p.proprietati_active(), mandate=p.mandate_active(), istoric=p.acorduri.all(),
                    fara_acord=not any(c["acord"] for c in ctx["canale"]))
+    ctx.update(limbi=settings.LANGUAGES, limba_aleasa=request.user.limba,
+               limba_asociatiei=dict(settings.LANGUAGES).get(limba.implicita()))
     return render(request, "asociatie/profil.html", ctx)
+
+
+@login_required
+@require_POST
+def profil_limba(request):
+    """The user's interface language (empty: the association's default). Emails and SMS follow it too."""
+    cod = request.POST.get("limba", "")
+    if cod and not limba.valida(cod):
+        return redirect("profil")
+    request.user.limba = cod
+    request.user.save(update_fields=["limba"])
+    activ = limba.a_utilizatorului(request.user)
+    translation.activate(activ)
+    messages.success(request, _("Limba a fost schimbată."))
+    response = redirect("profil")
+    response.set_cookie(settings.LANGUAGE_COOKIE_NAME, activ, max_age=settings.LANGUAGE_COOKIE_AGE,
+                        samesite=settings.LANGUAGE_COOKIE_SAMESITE, secure=settings.SESSION_COOKIE_SECURE,
+                        httponly=True)
+    return response
 
 
 @login_required
@@ -453,14 +477,15 @@ def profil_acord(request, canal):
     p = _persoana_mea(request)
     contact = servicii.contact_pe_canal(p, canal)
     if not contact:
-        ce = "o adresă de e-mail" if canal == "email" else "un număr de telefon"
-        messages.error(request, f"Nu ai {ce} în evidența asociației. Cere președintelui să o adauge.")
+        messages.error(request, _("Nu ai o adresă de e-mail în evidența asociației. Cere președintelui să o adauge.")
+                       if canal == "email" else
+                       _("Nu ai un număr de telefon în evidența asociației. Cere președintelui să îl adauge."))
         return redirect("profil")
     form = AcordAplicatieForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         obj, cod, m = servicii.trimite_cod(p, canal)
         if m.stare == m.Stare.EROARE:
-            messages.error(request, "Codul nu a putut fi trimis. Încearcă din nou peste câteva minute.")
+            messages.error(request, _("Codul nu a putut fi trimis. Încearcă din nou peste câteva minute."))
             return redirect("profil")
         request.session["cod_acord"] = obj.pk
         if settings.ASOCIO_DEMO:
@@ -469,23 +494,25 @@ def profil_acord(request, canal):
     return render(request, "asociatie/profil_acord.html", {
         "canal": canal, "eticheta": FRAZA[canal], "contact": contact, "form": form,
         "nav": "profil",
-        "text": text_acord(Asociatie.curenta().denumire, canal, contact), "versiune": VERSIUNE_CURENTA})
+        "text": text_acord(Asociatie.curenta().denumire, canal, contact), "versiune": VERSIUNE_CURENTA,
+        "traducere": traducere_acord(Asociatie.curenta().denumire, canal, contact, translation.get_language())})
 
 
 def _confirma_cod(request, p, canal, obj, form):
     """Return a redirect if the consent flow ended (successfully or not), otherwise None (the form has the error)."""
     if not obj.verifica(form.cleaned_data["cod"]):
         ramase = CodConfirmare.INCERCARI_MAXIME - obj.incercari
-        urmare = f" Mai ai {ramase} încercări." if ramase > 0 else " Ai epuizat încercările; cere un cod nou."
-        form.add_error("cod", "Codul nu e corect." + urmare)
+        urmare = (ngettext("Mai ai {n} încercare.", "Mai ai {n} încercări.", ramase).format(n=ramase)
+                  if ramase > 0 else _("Ai epuizat încercările; cere un cod nou."))
+        form.add_error("cod", _("Codul nu e corect.") + " " + urmare)
         return None
     if obj.contact != servicii.contact_pe_canal(p, canal):
-        messages.error(request, "Contactul s-a schimbat între timp. Reia confirmarea.")
+        messages.error(request, _("Contactul s-a schimbat între timp. Reia confirmarea."))
         return redirect("profil")
     servicii.acorda(request, p, canal, AcordComunicare.Mod.APLICATIE, contact=obj.contact)
     request.session.pop("cod_acord", None)
     request.session.pop("cod_demo", None)
-    messages.success(request, f"Gata. De acum primești convocările și hotărârile și pe {FRAZA[canal]}.")
+    messages.success(request, _("Gata. De acum primești convocările și hotărârile și pe {canal}.").format(canal=FRAZA[canal]))
     return redirect("profil")
 
 
@@ -494,7 +521,7 @@ def profil_acord_confirma(request, canal):
     p = _persoana_mea(request)
     obj = CodConfirmare.objects.filter(pk=request.session.get("cod_acord"), persoana=p, canal=canal).first()
     if obj is None or not obj.valid:
-        messages.error(request, "Codul a expirat sau a fost folosit. Cere unul nou.")
+        messages.error(request, _("Codul a expirat sau a fost folosit. Cere unul nou."))
         return redirect("profil_acord", canal=canal)
     form = CodForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -514,7 +541,7 @@ def profil_acord_retrage(request, canal):
     acord = p.acord_activ(canal)
     if acord:
         servicii.retrage(request, acord, "Retras de proprietar din aplicație.")
-        messages.success(request, f"Ai retras acordul pentru {CANALE[canal]}. Se aplică de la următoarea comunicare.")
+        messages.success(request, _("Ai retras acordul pentru {CANALE}. Se aplică de la următoarea comunicare.").format(CANALE=CANALE[canal]))
     return redirect("profil")
 
 

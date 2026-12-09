@@ -11,18 +11,20 @@ import logging
 
 from django.conf import settings
 from django.core.mail import EmailMessage
+from django.utils import translation
+from django.utils.translation import gettext as _, gettext_lazy
 
 from .models import Mesaj
 from .sms import fara_diacritice, send_sms
 
 log = logging.getLogger(__name__)
-SEMNATURA = "Asocio · Asociația ta. Vocea fiecăruia."
+SEMNATURA = gettext_lazy("Asocio · Asociația ta. Vocea fiecăruia.")
 
 
 def subiect_jurnal(subiect: str, scop: str) -> str:
     """Subject in the log. One-time codes are not logged: the president can see the log."""
     if scop.startswith("cod_"):
-        return "Cod de confirmare (ascuns)" if subiect else ""
+        return "Cod de confirmare (ascuns)" if subiect else ""  # stored log text, kept in Romanian
     return subiect[:200]
 
 
@@ -57,24 +59,29 @@ def trimite(canal, destinatar, text, subiect="", scop="", persoana=None) -> Mesa
 
 
 def mesaj_invitatie(inv, token) -> dict:
-    """Channel, recipient, text and subject of the enrollment invitation."""
+    """Channel, recipient, text and subject of the enrollment invitation, in the association's default language."""
     from asociatie.models import Asociatie
 
-    nume_asoc = Asociatie.curenta().denumire
+    asoc = Asociatie.curenta()
+    nume_asoc = asoc.denumire
     link = inv.link(token)
-    if inv.canal == inv.Canal.SMS:
-        return {"canal": "sms", "destinatar": inv.telefon,
-                "text": f"{nume_asoc}: activează-ți contul Asocio aici: {link}"}
-    text = (
-        f"Bună ziua{', ' + inv.nume if inv.nume else ''},\n\n"
-        f"Președintele asociației {nume_asoc} te-a adăugat în Asocio"
-        f"{' pentru apartamentul ' + inv.apartament if inv.apartament else ''}.\n\n"
-        f"Ca să-ți activezi contul și să-ți setezi parola, deschide linkul:\n{link}\n\n"
-        f"Linkul e valabil {settings.ENROLLMENT_LINK_DAYS} zile și poate fi folosit o singură dată.\n\n"
-        + SEMNATURA
-    )
-    return {"canal": "email", "destinatar": inv.email, "text": text,
-            "subiect": f"Contul tău Asocio pentru {nume_asoc}"}
+    with translation.override(asoc.limba_implicita or settings.LANGUAGE_CODE):
+        if inv.canal == inv.Canal.SMS:
+            return {"canal": "sms", "destinatar": inv.telefon,
+                    "text": _("{asociatie}: activează-ți contul Asocio aici: {link}").format(asociatie=nume_asoc, link=link)}
+        salut = _("Bună ziua, {nume},").format(nume=inv.nume) if inv.nume else _("Bună ziua,")
+        if inv.apartament:
+            intro = _("Președintele asociației {asociatie} te-a adăugat în Asocio pentru apartamentul {apartament}.").format(asociatie=nume_asoc, apartament=inv.apartament)
+        else:
+            intro = _("Președintele asociației {asociatie} te-a adăugat în Asocio.").format(asociatie=nume_asoc)
+        text = (
+            f"{salut}\n\n{intro}\n\n"
+            + _("Ca să-ți activezi contul și să-ți setezi parola, deschide linkul:") + f"\n{link}\n\n"
+            + _("Linkul e valabil {zile} zile și poate fi folosit o singură dată.").format(zile=settings.ENROLLMENT_LINK_DAYS)
+            + f"\n\n{SEMNATURA}"
+        )
+        return {"canal": "email", "destinatar": inv.email, "text": text,
+                "subiect": _("Contul tău Asocio pentru {asociatie}").format(asociatie=nume_asoc)}
 
 
 def trimite_invitatie(inv, token) -> Mesaj:

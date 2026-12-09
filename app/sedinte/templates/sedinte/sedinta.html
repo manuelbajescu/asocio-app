@@ -1,38 +1,38 @@
 {% extends "core/base.html" %}
-{% block title %}{{ s.get_tip_display }}, {{ s.data_ora|date:"j M Y"|lower }}{% endblock %}
+{% load i18n %}{% block title %}{{ s.get_tip_display }}, {{ s.data_ora|date:"j M Y"|lower_ro }}{% endblock %}
 {% block content %}
-<a class="crumb" href="{% url 'sedinte' %}">← Ședințe</a>
+<a class="crumb" href="{% url 'sedinte' %}">{% translate "← Ședințe" %}</a>
 <header class="page-head" style="margin-top:-12px">
   <div class="stack" style="gap:6px">
     <span class="row-flex"><span class="chip info">{{ s.get_tip_display }}</span>{% include "sedinte/_stare.html" %}</span>
-    <h1 style="margin:0">{{ s.data_ora|date:"l, j F Y, H:i"|lower|capfirst }}</h1>
-    <p>{{ s.locatie|default:"Loc neanunțat" }}{% if s.online %}{% if s.fizic %}, și online{% else %} · online{% endif %}{% endif %}
-      {% if s.convocata_la %} · convocare publicată pe {{ s.convocata_la|date:"j M"|lower }}, cu {{ s.zile_inainte_convocare }} zile înainte{% if termen and s.zile_inainte_convocare < termen %} <span class="chip warn">sub termenul configurat de {{ termen }} zile</span>{% endif %}{% endif %}</p>
+    <h1 style="margin:0">{{ s.data_ora|date:"l, j F Y, H:i"|lower_ro|capfirst }}</h1>
+    <p>{{ s.locatie|default:"Loc neanunțat" }}{% if s.online %}{% if s.fizic %}{% translate ", și online" %}{% else %} · online{% endif %}{% endif %}
+      {% if s.convocata_la %} · {% blocktranslate trimmed with convocata_la=s.convocata_la|date:"j M"|lower_ro zile_inainte_convocare=s.zile_inainte_convocare %}convocare publicată pe {{ convocata_la }}, cu {{ zile_inainte_convocare }} zile înainte{% endblocktranslate %}{% if termen and s.zile_inainte_convocare < termen %} <span class="chip warn">{% blocktranslate trimmed with termen=termen %}sub termenul configurat de {{ termen }} zile{% endblocktranslate %}</span>{% endif %}{% endif %}</p>
   </div>
   <div class="row-flex">
     {% if s.stare == "ciorna" %}
-      {% if poate_edita %}<a class="btn btn-outline" href="{% url 'sedinta_editeaza' s.pk %}">Editează</a>{% endif %}
-      {% if poate_convoca %}<a class="btn btn-primary" href="{% url 'sedinta_convoaca' s.pk %}">{% include "core/_icon.html" with i="trimite" size=18 %}Convoacă</a>{% endif %}
+      {% if poate_edita %}<a class="btn btn-outline" href="{% url 'sedinta_editeaza' s.pk %}">{% translate "Editează" %}</a>{% endif %}
+      {% if poate_convoca %}<a class="btn btn-primary" href="{% url 'sedinta_convoaca' s.pk %}">{% include "core/_icon.html" with i="trimite" size=18 %}{% translate "Convoacă" %}</a>{% endif %}
     {% elif s.stare == "convocata" %}
-      {% if poate_edita %}<a class="btn btn-ghost" href="{% url 'sedinta_editeaza' s.pk %}">Editează</a>{% endif %}
-      {% if poate_convoca %}<form method="post" action="{% url 'sedinta_trimite' s.pk %}" class="inline">{% csrf_token %}<button class="btn btn-outline">Trimite pe e-mail / SMS celor noi</button></form>{% endif %}
-      {% if poate_conduce %}<form method="post" action="{% url 'sedinta_incepe' s.pk %}" class="inline" onsubmit="return confirm('Deschizi check-in-ul? Ședința trece în desfășurare.')">{% csrf_token %}<button class="btn btn-lead">Deschide check-in</button></form>{% endif %}
+      {% if poate_edita %}<a class="btn btn-ghost" href="{% url 'sedinta_editeaza' s.pk %}">{% translate "Editează" %}</a>{% endif %}
+      {% if poate_convoca %}<form method="post" action="{% url 'sedinta_trimite' s.pk %}" class="inline">{% csrf_token %}<button class="btn btn-outline">{% translate "Trimite pe e-mail / SMS celor noi" %}</button></form>{% endif %}
+      {% if poate_conduce %}<form method="post" action="{% url 'sedinta_incepe' s.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Deschizi check-in-ul? Ședința trece în desfășurare.{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-lead">{% translate "Deschide check-in" %}</button></form>{% endif %}
     {% elif s.stare == "in_desfasurare" and poate_conduce %}
-      <form method="post" action="{% url 'sedinta_incheie' s.pk %}" class="inline" onsubmit="return confirm('Închei ședința? Prezența se îngheață și se generează proiectul de proces-verbal.')">{% csrf_token %}<button class="btn btn-lead">Încheie ședința</button></form>
+      <form method="post" action="{% url 'sedinta_incheie' s.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Închei ședința? Prezența se îngheață și se generează proiectul de proces-verbal.{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-lead">{% translate "Încheie ședința" %}</button></form>
     {% endif %}
   </div>
 </header>
-{% if s.stare == "anulata" %}<p class="error">Ședință anulată pe {{ s.anulata_la|date:"j F Y"|lower }}. Motiv: {{ s.motiv_anulare }}</p>{% endif %}
+{% if s.stare == "anulata" %}<p class="error">{% blocktranslate trimmed with anulata_la=s.anulata_la|date:"j F Y"|lower_ro motiv_anulare=s.motiv_anulare %}Ședință anulată pe {{ anulata_la }}. Motiv: {{ motiv_anulare }}{% endblocktranslate %}</p>{% endif %}
 
-<nav class="tabs" aria-label="Secțiuni ședință">
-  <a href="?tab=ordine" {% if tab == "ordine" %}aria-current="page"{% endif %}>Ordinea de zi</a>
+<nav class="tabs" aria-label="{% translate "Secțiuni ședință" %}">
+  <a href="?tab=ordine" {% if tab == "ordine" %}aria-current="page"{% endif %}>{% translate "Ordinea de zi" %}</a>
   {% if s.stare != "ciorna" %}
-  <a href="?tab=convocare" {% if tab == "convocare" %}aria-current="page"{% endif %}>Convocare</a>
-  <a href="?tab=participanti" {% if tab == "participanti" %}aria-current="page"{% endif %}>Participanți<span class="chip">{{ st.total }}</span></a>
-  {% if s.stare != "convocata" and s.stare != "anulata" %}<a href="?tab=prezenta" {% if tab == "prezenta" %}aria-current="page"{% endif %}>Prezență</a>{% endif %}
+  <a href="?tab=convocare" {% if tab == "convocare" %}aria-current="page"{% endif %}>{% translate "Convocare" %}</a>
+  <a href="?tab=participanti" {% if tab == "participanti" %}aria-current="page"{% endif %}>{% translate "Participanți" %}<span class="chip">{{ st.total }}</span></a>
+  {% if s.stare != "convocata" and s.stare != "anulata" %}<a href="?tab=prezenta" {% if tab == "prezenta" %}aria-current="page"{% endif %}>{% translate "Prezență" %}</a>{% endif %}
   {% endif %}
-  {% if s.stare == "in_desfasurare" or s.stare == "incheiata" %}<a href="?tab=vot" {% if tab == "vot" %}aria-current="page"{% endif %}>Vot</a>{% endif %}
-  {% if s.stare == "incheiata" %}<a href="?tab=pv" {% if tab == "pv" %}aria-current="page"{% endif %}>Proces-verbal</a>{% endif %}
+  {% if s.stare == "in_desfasurare" or s.stare == "incheiata" %}<a href="?tab=vot" {% if tab == "vot" %}aria-current="page"{% endif %}>{% translate "Vot" %}</a>{% endif %}
+  {% if s.stare == "incheiata" %}<a href="?tab=pv" {% if tab == "pv" %}aria-current="page"{% endif %}>{% translate "Proces-verbal" %}</a>{% endif %}
 </nav>
 
 <div class="row-flex" style="align-items:flex-start;gap:24px">
@@ -48,40 +48,40 @@
     {% include "sedinte/_cvorum.html" %}
     {% if p_meu %}
     <details class="card"{% if not p_meu.rsvp %} open{% endif %}>
-      <summary style="cursor:pointer;font-weight:700">Participarea ta{% if p_meu.rsvp %}: {{ p_meu.get_rsvp_display|lower }}{% endif %}</summary>
+      <summary style="cursor:pointer;font-weight:700">{% translate "Participarea ta" %}{% if p_meu.rsvp %}: {{ p_meu.get_rsvp_display|lower }}{% endif %}</summary>
       <form method="post" action="{% url 'sedinta_rsvp' s.pk %}" enctype="multipart/form-data" class="stack fields" style="gap:10px;margin-top:12px">{% csrf_token %}
         <div class="choice-list">{% for o in form_meu.rsvp %}<label class="choice">{{ o.tag }} {{ o.choice_label }}</label>{% endfor %}</div>
-        <div id="repr" class="stack" style="gap:4px"><label for="{{ form_meu.reprezentant.id_for_label }}" style="margin:0">Numele reprezentantului</label>{{ form_meu.reprezentant }}<label for="{{ form_meu.imputernicire.id_for_label }}" style="margin:6px 0 0">Împuternicirea semnată</label>{{ form_meu.imputernicire }}</div>
-        <button class="btn btn-outline">Salvează răspunsul</button>
+        <div id="repr" class="stack" style="gap:4px"><label for="{{ form_meu.reprezentant.id_for_label }}" style="margin:0">{% translate "Numele reprezentantului" %}</label>{{ form_meu.reprezentant }}<label for="{{ form_meu.imputernicire.id_for_label }}" style="margin:6px 0 0">{% translate "Împuternicirea semnată" %}</label>{{ form_meu.imputernicire }}</div>
+        <button class="btn btn-outline">{% translate "Salvează răspunsul" %}</button>
       </form>
     </details>
     {% endif %}
     {% if st %}
     <div class="card stack" style="gap:12px">
-      <h2 style="margin:0">Convocare pe canale</h2>
+      <h2 style="margin:0">{% translate "Convocare pe canale" %}</h2>
       <div class="proof">
-        <span>Afiș la avizier</span><span class="small">{% if s.afis_afisat_la %}<span class="chip good">{{ s.afis_afisat_la|date:"j M"|lower }}{% if s.afis_foto %} · cu foto{% endif %}</span>{% else %}<span class="chip warn">neconsemnat</span>{% endif %}</span>
-        <span>Tabel nominal convocator</span><b>{{ st.semnat_tabel }}<small class="muted"> semn.</small></b>
-        <span>E-mail (cu acord)</span><b>{{ st.email.trimise }}</b>
-        <span>SMS (cu acord)</span><b>{{ st.sms.trimise }}</b>
-        <span class="muted">Fără acord: doar afiș și tabel</span><b class="muted">{{ st.doar_afis }}</b>
+        <span>{% translate "Afiș la avizier" %}</span><span class="small">{% if s.afis_afisat_la %}<span class="chip good">{{ s.afis_afisat_la|date:"j M"|lower_ro }}{% if s.afis_foto %} · {% translate "cu foto" %}{% endif %}</span>{% else %}<span class="chip warn">{% translate "neconsemnat" %}</span>{% endif %}</span>
+        <span>{% translate "Tabel nominal convocator" %}</span><b>{{ st.semnat_tabel }}<small class="muted"> {% translate "semn." %}</small></b>
+        <span>{% translate "E-mail (cu acord)" %}</span><b>{{ st.email.trimise }}</b>
+        <span>{% translate "SMS (cu acord)" %}</span><b>{{ st.sms.trimise }}</b>
+        <span class="muted">{% translate "Fără acord: doar afiș și tabel" %}</span><b class="muted">{{ st.doar_afis }}</b>
       </div>
-      {% if st.email.erori or st.sms.erori %}<p class="error">{{ st.email.erori|add:st.sms.erori }} mesaje cu eroare la trimitere.</p>{% endif %}
-      {% if neconvocati %}<p class="warn-box">{{ neconvocati }} proprietari adăugați după convocare nu sunt în tabel. Butonul „Trimite celor noi” îi adaugă.</p>{% endif %}
+      {% if st.email.erori or st.sms.erori %}<p class="error">{% blocktranslate trimmed with erori=st.email.erori|add:st.sms.erori %}{{ erori }} mesaje cu eroare la trimitere.{% endblocktranslate %}</p>{% endif %}
+      {% if neconvocati %}<p class="warn-box">{% blocktranslate trimmed with neconvocati=neconvocati %}{{ neconvocati }} proprietari adăugați după convocare nu sunt în tabel. Butonul „Trimite celor noi” îi adaugă.{% endblocktranslate %}</p>{% endif %}
     </div>
     <div class="card stack" style="gap:12px">
-      <h2 style="margin:0">Dovada informării</h2>
+      <h2 style="margin:0">{% translate "Dovada informării" %}</h2>
       <div class="proof">
-        <span>Convocați</span><b>{{ st.total }}</b>
-        <span>Trimis electronic</span><b>{{ st.electronic }}</b>
-        <span>Deschis (link sau aplicație)</span><b>{{ st.deschise }}</b>
-        <span>„Am luat la cunoștință”</span><b>{{ st.confirmate }}</b>
-        <span>Semnat în tabelul nominal</span><b>{{ st.semnat_tabel }}</b>
+        <span>{% translate "Convocați" %}</span><b>{{ st.total }}</b>
+        <span>{% translate "Trimis electronic" %}</span><b>{{ st.electronic }}</b>
+        <span>{% translate "Deschis (link sau aplicație)" %}</span><b>{{ st.deschise }}</b>
+        <span>{% translate "„Am luat la cunoștință”" %}</span><b>{{ st.confirmate }}</b>
+        <span>{% translate "Semnat în tabelul nominal" %}</span><b>{{ st.semnat_tabel }}</b>
       </div>
-      <p class="caption muted" style="margin:0">„Livrat” vine din rapoartele furnizorilor de e-mail și SMS{% if ASOCIO_DEMO %} (în demo e simulat){% else %}, încă neconectate: deocamdată se consemnează „trimis”{% endif %}.</p>
+      <p class="caption muted" style="margin:0">{% translate "„Livrat” vine din rapoartele furnizorilor de e-mail și SMS" %}{% if ASOCIO_DEMO %} {% translate "(în demo e simulat)" %}{% else %}{% translate ", încă neconectate: deocamdată se consemnează „trimis”" %}{% endif %}.</p>
     </div>
     {% endif %}
-    {% if s.editabila and poate_convoca %}<a class="btn btn-ghost btn-sm" href="{% url 'sedinta_anuleaza' s.pk %}" style="align-self:flex-start">Anulează ședința</a>{% endif %}
+    {% if s.editabila and poate_convoca %}<a class="btn btn-ghost btn-sm" href="{% url 'sedinta_anuleaza' s.pk %}" style="align-self:flex-start">{% translate "Anulează ședința" %}</a>{% endif %}
   </aside>
 </div>
 {% endblock %}

@@ -20,6 +20,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def sha256(data) -> str:
@@ -33,16 +34,16 @@ class Verificare(models.Model):
     INCERCARI_MAXIME = 5
 
     class Canal(models.TextChoices):
-        EMAIL = "email", "E-mail"
-        SMS = "sms", "SMS"
+        EMAIL = "email", gettext_lazy("E-mail")
+        SMS = "sms", gettext_lazy("SMS")
 
     persoana = models.ForeignKey("asociatie.Persoana", on_delete=models.PROTECT, related_name="verificari")
     utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
-                                   related_name="+", help_text="Gol când confirmarea vine din linkul primit, fără cont.")
-    scop = models.CharField(max_length=40, help_text="Ex.: document_confirmare, vot")
-    obiect = models.CharField(max_length=120, help_text="Referința exactă, ex. document:5:v2")
-    descriere = models.CharField(max_length=250, help_text="Ce confirmă persoana, în cuvinte (apare și în mesajul cu cod)")
-    hash_continut = models.CharField("amprenta SHA-256 a conținutului confirmat", max_length=64)
+                                   related_name="+", help_text=gettext_lazy("Gol când confirmarea vine din linkul primit, fără cont."))
+    scop = models.CharField(max_length=40, help_text=gettext_lazy("Ex.: document_confirmare, vot"))
+    obiect = models.CharField(max_length=120, help_text=gettext_lazy("Referința exactă, ex. document:5:v2"))
+    descriere = models.CharField(max_length=250, help_text=gettext_lazy("Ce confirmă persoana, în cuvinte (apare și în mesajul cu cod)"))
+    hash_continut = models.CharField(gettext_lazy("amprenta SHA-256 a conținutului confirmat"), max_length=64)
 
     canal = models.CharField(max_length=10, choices=Canal.choices)
     contact = models.CharField(max_length=254)
@@ -54,7 +55,7 @@ class Verificare(models.Model):
     ip_cerere = models.GenericIPAddressField(null=True, blank=True)
 
     verificata_la = models.DateTimeField(null=True, blank=True)
-    ip = models.GenericIPAddressField("IP la confirmare", null=True, blank=True)
+    ip = models.GenericIPAddressField(gettext_lazy("IP la confirmare"), null=True, blank=True)
     user_agent = models.CharField(max_length=300, blank=True)
     folosita_la = models.DateTimeField(null=True, blank=True)
 
@@ -63,13 +64,13 @@ class Verificare(models.Model):
     hash_dovada = models.CharField(max_length=64, blank=True)
 
     class Meta:
-        verbose_name = "verificare de identitate"
-        verbose_name_plural = "verificări de identitate"
+        verbose_name = gettext_lazy("verificare de identitate")
+        verbose_name_plural = gettext_lazy("verificări de identitate")
         ordering = ["-creata_la"]
         indexes = [models.Index(fields=["persoana", "obiect"])]
 
     def __str__(self):
-        stare = "verificată" if self.verificata_la else "în așteptare"
+        stare = _("verificată") if self.verificata_la else _("în așteptare")
         return f"{self.persoana} · {self.descriere} · {stare}"
 
     @staticmethod

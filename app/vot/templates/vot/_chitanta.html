@@ -1,6 +1,6 @@
-<section class="vot-receipt">
+{% load i18n %}<section class="vot-receipt">
   <span class="ic">{% include "core/_icon.html" with i="bifa" size=26 %}</span>
-  <h2>{% if votul_meu.cale == "aplicatie" %}Vot înregistrat{% else %}Vot consemnat de secretar{% endif %}: {{ votul_meu.get_optiune_display }}</h2>
-  <p>{{ votul_meu.inregistrat_la|date:"j F Y, H:i"|lower }}{% if votul_meu.verificare %}<br>Cod de verificare: <b>{{ votul_meu.verificare.cod_dovada }}</b>{% else %}<br>{{ votul_meu.get_cale_display }}{% endif %}</p>
-  {% if vp.deschis and not motiv %}<a class="btn btn-outline" href="?schimba=1">Schimbă votul</a>{% endif %}
+  <h2>{% if votul_meu.cale == "aplicatie" %}{% translate "Vot înregistrat" %}{% else %}{% translate "Vot consemnat de secretar" %}{% endif %}: {{ votul_meu.get_optiune_display }}</h2>
+  <p>{{ votul_meu.inregistrat_la|date:"j F Y, H:i"|lower_ro }}{% if votul_meu.verificare %}{% blocktranslate trimmed with cod_dovada=votul_meu.verificare.cod_dovada %}<br>Cod de verificare: <b>{{ cod_dovada }}</b>{% endblocktranslate %}{% else %}<br>{{ votul_meu.get_cale_display }}{% endif %}</p>
+  {% if vp.deschis and not motiv %}<a class="btn btn-outline" href="?schimba=1">{% translate "Schimbă votul" %}</a>{% endif %}
 </section>

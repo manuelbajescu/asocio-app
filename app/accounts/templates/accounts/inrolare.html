@@ -1,15 +1,15 @@
 {% extends "core/base.html" %}
-{% block title %}Activează-ți contul{% endblock %}
+{% load i18n %}{% block title %}{% translate "Activează-ți contul" %}{% endblock %}
 {% block content %}
 <div class="card form">
-  <h1>Activează-ți contul</h1>
-  <p class="muted">{{ ASOCIO_NAME }}{% if inv.apartament %} · Apartamentul {{ inv.apartament }}{% endif %}</p>
-  <p>Te vei autentifica cu <strong>{{ inv.email|default:inv.telefon }}</strong>. Alege o parolă de cel puțin 10 caractere.</p>
+  <h1>{% translate "Activează-ți contul" %}</h1>
+  <p class="muted">{{ ASOCIO_NAME }}{% if inv.apartament %} · {% blocktranslate trimmed with apartament=inv.apartament %}Apartamentul {{ apartament }}{% endblocktranslate %}{% endif %}</p>
+  <p>{% blocktranslate trimmed with email=inv.email|default:inv.telefon %}Te vei autentifica cu <strong>{{ email }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
   {{ form.non_field_errors }}
   <form method="post">{% csrf_token %}
-    <label for="id_parola1">Parola nouă</label>{{ form.parola1 }}{{ form.parola1.errors }}
-    <label for="id_parola2">Confirmă parola</label>{{ form.parola2 }}{{ form.parola2.errors }}
-    <button class="btn btn-primary">Activează contul</button>
+    <label for="id_parola1">{% translate "Parola nouă" %}</label>{{ form.parola1 }}{{ form.parola1.errors }}
+    <label for="id_parola2">{% translate "Confirmă parola" %}</label>{{ form.parola2 }}{{ form.parola2.errors }}
+    <button class="btn btn-primary">{% translate "Activează contul" %}</button>
   </form>
 </div>
 {% endblock %}

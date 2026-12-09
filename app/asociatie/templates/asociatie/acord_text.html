@@ -1,10 +1,13 @@
 {% extends "core/base.html" %}
-{% block title %}Textul acordului{% endblock %}
+{% load i18n %}{% block title %}{% translate "Textul acordului" %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="javascript:history.back()">← Înapoi</a><h1>Textul acordului pentru comunicare electronică</h1>
-<p>Un text publicat nu se modifică; o schimbare înseamnă o versiune nouă. Fiecare acord păstrează textul exact din momentul în care a fost dat.</p></div></header>
+<header class="page-head"><div><a class="crumb" href="javascript:history.back()">{% translate "← Înapoi" %}</a><h1>{% translate "Textul acordului pentru comunicare electronică" %}</h1>
+<p>{% translate "Un text publicat nu se modifică; o schimbare înseamnă o versiune nouă. Fiecare acord păstrează textul exact din momentul în care a fost dat." %}</p></div></header>
 {% for v in versiuni %}
-<section class="card"><div class="card-head"><h2>Versiunea {{ v.v }}</h2><span class="chip {% if forloop.first %}good{% endif %}">{% if forloop.first %}în vigoare din {% else %}din {% endif %}{{ v.data|date:"j F Y"|lower }}</span></div>
-<div class="legal-text" style="max-height:none">{{ v.text }}</div></section>
+<section class="card"><div class="card-head"><h2>{% blocktranslate trimmed with v=v.v %}Versiunea {{ v }}{% endblocktranslate %}</h2><span class="chip {% if forloop.first %}good{% endif %}">{% if forloop.first %}{% blocktranslate trimmed with data=v.data|date:"j F Y"|lower_ro %}în vigoare din {{ data }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with data=v.data|date:"j F Y"|lower_ro %}din {{ data }}{% endblocktranslate %}{% endif %}</span></div>
+<div class="legal-text" lang="ro" style="max-height:none">{{ v.text }}</div>
+{% if v.traducere %}<details class="traducere" style="margin-top:12px" open><summary class="small" style="font-weight:600;cursor:pointer">{% translate "Traducere în engleză, doar pentru informare" %}</summary>
+  <p class="caption muted" style="margin:6px 0">{% translate "Acordul pe care îl dai și care se păstrează este textul în limba română de mai sus." %}</p>
+  <div class="legal-text" lang="en" style="max-height:none">{{ v.traducere }}</div></details>{% endif %}</section>
 {% endfor %}
 {% endblock %}

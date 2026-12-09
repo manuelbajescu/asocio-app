@@ -21,22 +21,23 @@ from django.utils import timezone
 from asociatie.models import Apartament
 from sedinte.models import Participant, PunctOrdineZi
 from verificare.models import sha256
+from django.utils.translation import gettext_lazy
 
 
 class VotPunct(models.Model):
     class Stare(models.TextChoices):
-        DESCHIS = "deschis", "Vot deschis"
-        INCHIS = "inchis", "Vot închis"
+        DESCHIS = "deschis", gettext_lazy("Vot deschis")
+        INCHIS = "inchis", gettext_lazy("Vot închis")
 
     class Numarare(models.TextChoices):
-        NUMAR = "numar", "după numărul de apartamente (proprietari)"
-        COTA = "cota", "după cotele-părți indivize"
-        AMBELE = "ambele", "după apartamente și după cotele-părți"
-        MEMBRI = "membri", "după membrii comitetului"
+        NUMAR = "numar", gettext_lazy("după numărul de apartamente (proprietari)")
+        COTA = "cota", gettext_lazy("după cotele-părți indivize")
+        AMBELE = "ambele", gettext_lazy("după apartamente și după cotele-părți")
+        MEMBRI = "membri", gettext_lazy("după membrii comitetului")
 
     punct = models.OneToOneField(PunctOrdineZi, on_delete=models.PROTECT, related_name="vot")
     stare = models.CharField(max_length=10, choices=Stare.choices, default=Stare.DESCHIS)
-    majoritate = models.CharField(max_length=15, blank=True, help_text="Copiată de la punct la deschidere.")
+    majoritate = models.CharField(max_length=15, blank=True, help_text=gettext_lazy("Copiată de la punct la deschidere."))
     numarare = models.CharField(max_length=10, choices=Numarare.choices)
     deschis_la = models.DateTimeField(default=timezone.now)
     deschis_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
@@ -44,13 +45,13 @@ class VotPunct(models.Model):
     inchis_la = models.DateTimeField(null=True, blank=True)
     inchis_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="+")
-    rezultat = models.JSONField("rezultatul înghețat la închidere", default=dict, blank=True)
+    rezultat = models.JSONField(gettext_lazy("rezultatul înghețat la închidere"), default=dict, blank=True)
     adoptat = models.BooleanField(null=True)
-    amprenta = models.CharField("amprenta SHA-256 a voturilor la închidere", max_length=64, blank=True)
+    amprenta = models.CharField(gettext_lazy("amprenta SHA-256 a voturilor la închidere"), max_length=64, blank=True)
 
     class Meta:
-        verbose_name = "vot pe punct"
-        verbose_name_plural = "voturi pe puncte"
+        verbose_name = gettext_lazy("vot pe punct")
+        verbose_name_plural = gettext_lazy("voturi pe puncte")
 
     def __str__(self):
         return f"Vot · {self.punct}"
@@ -73,23 +74,23 @@ class VotPunct(models.Model):
 
 class Vot(models.Model):
     class Optiune(models.TextChoices):
-        PENTRU = "pentru", "Pentru"
-        IMPOTRIVA = "impotriva", "Împotrivă"
-        ABTINERE = "abtinere", "Abținere"
+        PENTRU = "pentru", gettext_lazy("Pentru")
+        IMPOTRIVA = "impotriva", gettext_lazy("Împotrivă")
+        ABTINERE = "abtinere", gettext_lazy("Abținere")
 
     class Cale(models.TextChoices):
-        APLICATIE = "aplicatie", "Din aplicație, verificat cu cod"
-        SALA = "sala", "În sală, consemnat de secretar"
-        REPREZENTANT = "reprezentant", "Prin reprezentant, consemnat de secretar"
+        APLICATIE = "aplicatie", gettext_lazy("Din aplicație, verificat cu cod")
+        SALA = "sala", gettext_lazy("În sală, consemnat de secretar")
+        REPREZENTANT = "reprezentant", gettext_lazy("Prin reprezentant, consemnat de secretar")
 
     vot_punct = models.ForeignKey(VotPunct, on_delete=models.PROTECT, related_name="voturi")
     participant = models.ForeignKey(Participant, on_delete=models.PROTECT, related_name="voturi")
     apartament = models.ForeignKey(Apartament, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
-                                   help_text="Gol la ședința comitetului (votează membrul).")
+                                   help_text=gettext_lazy("Gol la ședința comitetului (votează membrul)."))
     cota = models.DecimalField(max_digits=7, decimal_places=4, default=Decimal(0))
     optiune = models.CharField(max_length=10, choices=Optiune.choices)
     cale = models.CharField(max_length=15, choices=Cale.choices)
-    prezenta = models.CharField("prezența votantului în momentul votului", max_length=15, blank=True)
+    prezenta = models.CharField(gettext_lazy("prezența votantului în momentul votului"), max_length=15, blank=True)
     verificare = models.ForeignKey("verificare.Verificare", null=True, blank=True, on_delete=models.PROTECT,
                                    related_name="voturi")
     hash_continut = models.CharField(max_length=64, blank=True)
@@ -100,8 +101,8 @@ class Vot(models.Model):
     inlocuit_de = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
-        verbose_name = "vot"
-        verbose_name_plural = "voturi"
+        verbose_name = gettext_lazy("vot")
+        verbose_name_plural = gettext_lazy("voturi")
         ordering = ["vot_punct", "pk"]
         constraints = [
             models.UniqueConstraint(fields=["vot_punct", "apartament"], name="un_vot_valabil_pe_apartament",

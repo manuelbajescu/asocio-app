@@ -15,6 +15,7 @@ from django.db import models
 from django.utils import timezone
 
 from asociatie.models import Apartament, Persoana
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def _hash(token: str) -> str:
@@ -23,32 +24,32 @@ def _hash(token: str) -> str:
 
 class Sedinta(models.Model):
     class Tip(models.TextChoices):
-        AG_ORDINARA = "ag_ordinara", "Adunare generală ordinară"
-        AG_EXTRAORDINARA = "ag_extraordinara", "Adunare generală extraordinară"
-        COMITET = "comitet", "Ședința comitetului executiv"
+        AG_ORDINARA = "ag_ordinara", gettext_lazy("Adunare generală ordinară")
+        AG_EXTRAORDINARA = "ag_extraordinara", gettext_lazy("Adunare generală extraordinară")
+        COMITET = "comitet", gettext_lazy("Ședința comitetului executiv")
 
     class Stare(models.TextChoices):
-        CIORNA = "ciorna", "Ciornă"
-        CONVOCATA = "convocata", "Convocată"
-        IN_DESFASURARE = "in_desfasurare", "În desfășurare"
-        INCHEIATA = "incheiata", "Încheiată"
-        ANULATA = "anulata", "Anulată"
+        CIORNA = "ciorna", gettext_lazy("Ciornă")
+        CONVOCATA = "convocata", gettext_lazy("Convocată")
+        IN_DESFASURARE = "in_desfasurare", gettext_lazy("În desfășurare")
+        INCHEIATA = "incheiata", gettext_lazy("Încheiată")
+        ANULATA = "anulata", gettext_lazy("Anulată")
 
     class RegulaCvorum(models.TextChoices):
-        NUMAR = "numar", "După numărul de apartamente (proprietari)"
-        COTA = "cota", "După cotele-părți indivize"
-        AMBELE = "ambele", "După număr și după cote-părți"
+        NUMAR = "numar", gettext_lazy("După numărul de apartamente (proprietari)")
+        COTA = "cota", gettext_lazy("După cotele-părți indivize")
+        AMBELE = "ambele", gettext_lazy("După număr și după cote-părți")
 
-    tip = models.CharField("tipul ședinței", max_length=20, choices=Tip.choices)
-    data_ora = models.DateTimeField("data și ora")
-    locatie = models.CharField("locul ședinței", max_length=200, blank=True,
-                               help_text="Ex.: Sala de la parter, scara A")
-    fizic = models.BooleanField("cu participare fizică", default=True)
-    online = models.BooleanField("cu participare online", default=False)
-    link_online = models.URLField("linkul pentru participarea online", blank=True,
-                                  help_text="Se arată doar celor convocați, în aplicație.")
-    descriere = models.TextField("informații pentru proprietari", blank=True)
-    regula_cvorum = models.CharField("cum se calculează cvorumul", max_length=10, choices=RegulaCvorum.choices,
+    tip = models.CharField(gettext_lazy("tipul ședinței"), max_length=20, choices=Tip.choices)
+    data_ora = models.DateTimeField(gettext_lazy("data și ora"))
+    locatie = models.CharField(gettext_lazy("locul ședinței"), max_length=200, blank=True,
+                               help_text=gettext_lazy("Ex.: Sala de la parter, scara A"))
+    fizic = models.BooleanField(gettext_lazy("cu participare fizică"), default=True)
+    online = models.BooleanField(gettext_lazy("cu participare online"), default=False)
+    link_online = models.URLField(gettext_lazy("linkul pentru participarea online"), blank=True,
+                                  help_text=gettext_lazy("Se arată doar celor convocați, în aplicație."))
+    descriere = models.TextField(gettext_lazy("informații pentru proprietari"), blank=True)
+    regula_cvorum = models.CharField(gettext_lazy("cum se calculează cvorumul"), max_length=10, choices=RegulaCvorum.choices,
                                      default=RegulaCvorum.NUMAR)
     stare = models.CharField(max_length=20, choices=Stare.choices, default=Stare.CIORNA)
 
@@ -64,17 +65,17 @@ class Sedinta(models.Model):
     motiv_anulare = models.CharField(max_length=300, blank=True)
 
     # Legal basis of the notice (spec 6.1): the board notice and the signed notice list.
-    afis_afisat_la = models.DateField("data afișării la avizier", null=True, blank=True)
-    afis_foto = models.FileField("fotografia afișului", upload_to="sedinte/afis/", blank=True)
-    tabel_scan = models.FileField("tabelul nominal convocator semnat (scanat)", upload_to="sedinte/tabel/",
+    afis_afisat_la = models.DateField(gettext_lazy("data afișării la avizier"), null=True, blank=True)
+    afis_foto = models.FileField(gettext_lazy("fotografia afișului"), upload_to="sedinte/afis/", blank=True)
+    tabel_scan = models.FileField(gettext_lazy("tabelul nominal convocator semnat (scanat)"), upload_to="sedinte/tabel/",
                                   blank=True)
     tabel_scan_la = models.DateTimeField(null=True, blank=True)
-    reamintire_la = models.DateTimeField("ultima reamintire trimisă celor care n-au confirmat", null=True,
+    reamintire_la = models.DateTimeField(gettext_lazy("ultima reamintire trimisă celor care n-au confirmat"), null=True,
                                          blank=True)
 
     class Meta:
-        verbose_name = "ședință"
-        verbose_name_plural = "ședințe"
+        verbose_name = gettext_lazy("ședință")
+        verbose_name_plural = gettext_lazy("ședințe")
         ordering = ["-data_ora"]
 
     def __str__(self):
@@ -86,14 +87,14 @@ class Sedinta(models.Model):
 
     @property
     def tip_scurt(self):
-        return {"ag_ordinara": "AG ordinară", "ag_extraordinara": "AG extraordinară",
-                "comitet": "Ședință de comitet"}[self.tip]
+        return {"ag_ordinara": _("AG ordinară"), "ag_extraordinara": _("AG extraordinară"),
+                "comitet": _("Ședință de comitet")}[self.tip]
 
     @property
     def forma(self):
         if self.fizic and self.online:
-            return "fizic și online"
-        return "online" if self.online else "fizic"
+            return _("fizic și online")
+        return _("online") if self.online else _("fizic")
 
     @property
     def editabila(self):
@@ -129,38 +130,38 @@ class Sedinta(models.Model):
 
 class PunctOrdineZi(models.Model):
     class Tip(models.TextChoices):
-        VOT = "vot", "Supus votului"
-        INFORMARE = "informare", "Informare, fără vot"
+        VOT = "vot", gettext_lazy("Supus votului")
+        INFORMARE = "informare", gettext_lazy("Informare, fără vot")
 
     class Majoritate(models.TextChoices):
-        SIMPLA = "simpla", "Majoritate simplă"
-        ABSOLUTA = "absoluta", "Majoritatea tuturor proprietarilor"
-        DOUA_TREIMI = "doua_treimi", "Două treimi"
+        SIMPLA = "simpla", gettext_lazy("Majoritate simplă")
+        ABSOLUTA = "absoluta", gettext_lazy("Majoritatea tuturor proprietarilor")
+        DOUA_TREIMI = "doua_treimi", gettext_lazy("Două treimi")
         NECONFIGURATA = "", "–"
 
     class Stare(models.TextChoices):
-        ACCEPTAT = "acceptat", "Pe ordinea de zi"
-        PROPUS = "propus", "Propus de un proprietar"
-        RESPINS = "respins", "Nepreluat"
+        ACCEPTAT = "acceptat", gettext_lazy("Pe ordinea de zi")
+        PROPUS = "propus", gettext_lazy("Propus de un proprietar")
+        RESPINS = "respins", gettext_lazy("Nepreluat")
 
     sedinta = models.ForeignKey(Sedinta, on_delete=models.CASCADE, related_name="puncte")
     ordine = models.PositiveSmallIntegerField(default=0)
-    titlu = models.CharField("titlu", max_length=200)
-    descriere = models.TextField("descriere", blank=True)
-    tip = models.CharField("tip", max_length=10, choices=Tip.choices, default=Tip.VOT)
+    titlu = models.CharField(gettext_lazy("titlu"), max_length=200)
+    descriere = models.TextField(gettext_lazy("descriere"), blank=True)
+    tip = models.CharField(gettext_lazy("tip"), max_length=10, choices=Tip.choices, default=Tip.VOT)
     majoritate = models.CharField(
-        "majoritatea necesară", max_length=15, choices=Majoritate.choices, default=Majoritate.SIMPLA, blank=True,
-        help_text="Se folosește la vot (modulul de vot). Regula exactă pe categorii de hotărâri e de verificat "
-                  "cu juristul asociației.")
+        gettext_lazy("majoritatea necesară"), max_length=15, choices=Majoritate.choices, default=Majoritate.SIMPLA, blank=True,
+        help_text=gettext_lazy("Se folosește la vot (modulul de vot). Regula exactă pe categorii de hotărâri e de verificat "
+                  "cu juristul asociației."))
     stare = models.CharField(max_length=10, choices=Stare.choices, default=Stare.ACCEPTAT)
     propus_de = models.ForeignKey(Persoana, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     propus_la = models.DateTimeField(null=True, blank=True)
-    raspuns = models.CharField("răspunsul conducerii", max_length=300, blank=True)
-    note_secretar = models.TextField("notițele secretarului", blank=True)
+    raspuns = models.CharField(gettext_lazy("răspunsul conducerii"), max_length=300, blank=True)
+    note_secretar = models.TextField(gettext_lazy("notițele secretarului"), blank=True)
 
     class Meta:
-        verbose_name = "punct pe ordinea de zi"
-        verbose_name_plural = "puncte pe ordinea de zi"
+        verbose_name = gettext_lazy("punct pe ordinea de zi")
+        verbose_name_plural = gettext_lazy("puncte pe ordinea de zi")
         ordering = ["sedinta", "stare", "ordine", "pk"]
 
     def __str__(self):
@@ -174,17 +175,17 @@ def _cale_document(instance, filename):
 class DocumentSedinta(models.Model):
     sedinta = models.ForeignKey(Sedinta, on_delete=models.CASCADE, related_name="documente")
     punct = models.ForeignKey(PunctOrdineZi, null=True, blank=True, on_delete=models.SET_NULL,
-                              related_name="documente", verbose_name="punctul de pe ordinea de zi")
-    titlu = models.CharField("titlu", max_length=200)
-    fisier = models.FileField("fișierul", upload_to=_cale_document)
+                              related_name="documente", verbose_name=gettext_lazy("punctul de pe ordinea de zi"))
+    titlu = models.CharField(gettext_lazy("titlu"), max_length=200)
+    fisier = models.FileField(gettext_lazy("fișierul"), upload_to=_cale_document)
     marime = models.PositiveIntegerField(default=0)
     incarcat_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
     incarcat_la = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        verbose_name = "document al ședinței"
-        verbose_name_plural = "documente ale ședințelor"
+        verbose_name = gettext_lazy("document al ședinței")
+        verbose_name_plural = gettext_lazy("documente ale ședințelor")
         ordering = ["punct__ordine", "titlu"]
 
     def __str__(self):
@@ -202,28 +203,28 @@ class Participant(models.Model):
     """
 
     class Rsvp(models.TextChoices):
-        FIZIC = "fizic", "Particip fizic"
-        ONLINE = "online", "Particip online"
-        REPREZENTANT = "reprezentant", "Trimit un reprezentant"
-        NU = "nu", "Nu particip"
+        FIZIC = "fizic", gettext_lazy("Particip fizic")
+        ONLINE = "online", gettext_lazy("Particip online")
+        REPREZENTANT = "reprezentant", gettext_lazy("Trimit un reprezentant")
+        NU = "nu", gettext_lazy("Nu particip")
 
     class Prezenta(models.TextChoices):
-        FIZIC = "fizic", "Prezent fizic"
-        ONLINE = "online", "Prezent online"
-        REPREZENTANT = "reprezentant", "Prin reprezentant"
+        FIZIC = "fizic", gettext_lazy("Prezent fizic")
+        ONLINE = "online", gettext_lazy("Prezent online")
+        REPREZENTANT = "reprezentant", gettext_lazy("Prin reprezentant")
 
     sedinta = models.ForeignKey(Sedinta, on_delete=models.CASCADE, related_name="participanti")
     persoana = models.ForeignKey(Persoana, on_delete=models.PROTECT, related_name="participari")
     apartamente = models.ManyToManyField(Apartament, blank=True, related_name="+")
-    calitate = models.CharField(max_length=60, blank=True, help_text="Ex.: proprietar, membru în comitet")
+    calitate = models.CharField(max_length=60, blank=True, help_text=gettext_lazy("Ex.: proprietar, membru în comitet"))
     cu_drept_de_vot = models.BooleanField(default=True)
 
-    rsvp = models.CharField("participare", max_length=15, choices=Rsvp.choices, blank=True)
+    rsvp = models.CharField(gettext_lazy("participare"), max_length=15, choices=Rsvp.choices, blank=True)
     rsvp_la = models.DateTimeField(null=True, blank=True)
     rsvp_inregistrat_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                             on_delete=models.SET_NULL, related_name="+")
-    reprezentant = models.CharField("numele reprezentantului", max_length=150, blank=True)
-    imputernicire = models.FileField("împuternicirea (PDF sau fotografie)", upload_to="sedinte/imputerniciri/",
+    reprezentant = models.CharField(gettext_lazy("numele reprezentantului"), max_length=150, blank=True)
+    imputernicire = models.FileField(gettext_lazy("împuternicirea (PDF sau fotografie)"), upload_to="sedinte/imputerniciri/",
                                      blank=True)
 
     prezenta = models.CharField(max_length=15, choices=Prezenta.choices, blank=True)
@@ -231,13 +232,13 @@ class Participant(models.Model):
     prezenta_inregistrata_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                                  on_delete=models.SET_NULL, related_name="+")
 
-    tabel_semnat_la = models.DateTimeField("semnat în tabelul nominal convocator", null=True, blank=True)
-    vazut_la = models.DateTimeField("a deschis convocarea în aplicație", null=True, blank=True)
-    luat_la_cunostinta_la = models.DateTimeField("„Am luat la cunoștință”", null=True, blank=True)
+    tabel_semnat_la = models.DateTimeField(gettext_lazy("semnat în tabelul nominal convocator"), null=True, blank=True)
+    vazut_la = models.DateTimeField(gettext_lazy("a deschis convocarea în aplicație"), null=True, blank=True)
+    luat_la_cunostinta_la = models.DateTimeField(gettext_lazy("„Am luat la cunoștință”"), null=True, blank=True)
 
     class Meta:
-        verbose_name = "participant"
-        verbose_name_plural = "participanți"
+        verbose_name = gettext_lazy("participant")
+        verbose_name_plural = gettext_lazy("participanți")
         ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["sedinta", "persoana"], name="participant_unic")]
 
@@ -263,24 +264,24 @@ class ConvocareElectronica(models.Model):
     """
 
     participant = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="convocari")
-    canal = models.CharField(max_length=10, choices=[("email", "E-mail"), ("sms", "SMS")])
+    canal = models.CharField(max_length=10, choices=[("email", gettext_lazy("E-mail")), ("sms", gettext_lazy("SMS"))])
     contact = models.CharField(max_length=254)
     acord = models.ForeignKey("asociatie.AcordComunicare", null=True, on_delete=models.PROTECT, related_name="+")
     mesaj = models.ForeignKey("accounts.Mesaj", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
-    reamintire = models.BooleanField("reamintire (nu prima convocare)", default=False)
+    reamintire = models.BooleanField(gettext_lazy("reamintire (nu prima convocare)"), default=False)
     trimis_la = models.DateTimeField(default=timezone.now)
     livrat_la = models.DateTimeField(null=True, blank=True)
     deschis_la = models.DateTimeField(null=True, blank=True)
     confirmat_la = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        verbose_name = "convocare electronică"
-        verbose_name_plural = "convocări electronice"
+        verbose_name = gettext_lazy("convocare electronică")
+        verbose_name_plural = gettext_lazy("convocări electronice")
         ordering = ["participant", "canal"]
 
     def __str__(self):
-        return f"{self.get_canal_display()} către {self.contact}"
+        return _("{canal} către {contact}").format(canal=self.get_canal_display(), contact=self.contact)
 
     @classmethod
     def creeaza(cls, **kwargs):
@@ -299,9 +300,9 @@ class ConvocareElectronica(models.Model):
     @property
     def nivel(self):
         if self.esuata:
-            return "eroare", "Eroare la trimitere"
+            return "eroare", _("Eroare la trimitere")
         if self.confirmat_la or self.participant.luat_la_cunostinta_la:
-            return "confirmat", "Luat la cunoștință"
+            return "confirmat", _("Luat la cunoștință")
         if self.deschis_la:
             return "deschis", "Deschis"
         if self.livrat_la:
@@ -314,12 +315,12 @@ class ProcesVerbal(models.Model):
     and enters the single register of minutes (art. 49(5))."""
 
     class Stare(models.TextChoices):
-        CIORNA = "ciorna", "Proiect"
-        PUBLICAT = "publicat", "Publicat"
+        CIORNA = "ciorna", gettext_lazy("Proiect")
+        PUBLICAT = "publicat", gettext_lazy("Publicat")
 
     sedinta = models.OneToOneField(Sedinta, on_delete=models.PROTECT, related_name="proces_verbal")
-    continut = models.TextField("conținutul procesului-verbal")
-    observatii_cenzor = models.TextField("observațiile cenzorului", blank=True)
+    continut = models.TextField(gettext_lazy("conținutul procesului-verbal"))
+    observatii_cenzor = models.TextField(gettext_lazy("observațiile cenzorului"), blank=True)
     stare = models.CharField(max_length=10, choices=Stare.choices, default=Stare.CIORNA)
     redactat_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
@@ -327,11 +328,11 @@ class ProcesVerbal(models.Model):
     publicat_la = models.DateTimeField(null=True, blank=True)
     publicat_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
-    fisier_semnat = models.FileField("procesul-verbal semnat (scanat)", upload_to="sedinte/pv/", blank=True)
+    fisier_semnat = models.FileField(gettext_lazy("procesul-verbal semnat (scanat)"), upload_to="sedinte/pv/", blank=True)
 
     class Meta:
-        verbose_name = "proces-verbal"
-        verbose_name_plural = "procese-verbale"
+        verbose_name = gettext_lazy("proces-verbal")
+        verbose_name_plural = gettext_lazy("procese-verbale")
 
     def __str__(self):
         return f"Proces-verbal · {self.sedinta}"
@@ -345,28 +346,28 @@ class Hotarare(models.Model):
     """A general assembly decision or executive committee decision, recorded in the minutes."""
 
     class Tip(models.TextChoices):
-        HOTARARE_AG = "hotarare_ag", "Hotărâre AG"
-        DECIZIE_COMITET = "decizie_comitet", "Decizie a comitetului"
+        HOTARARE_AG = "hotarare_ag", gettext_lazy("Hotărâre AG")
+        DECIZIE_COMITET = "decizie_comitet", gettext_lazy("Decizie a comitetului")
 
     class Stare(models.TextChoices):
-        IN_VIGOARE = "in_vigoare", "În vigoare"
-        MODIFICATA = "modificata", "Modificată"
-        ABROGATA = "abrogata", "Abrogată"
-        CONTESTATA = "contestata", "Contestată"
+        IN_VIGOARE = "in_vigoare", gettext_lazy("În vigoare")
+        MODIFICATA = "modificata", gettext_lazy("Modificată")
+        ABROGATA = "abrogata", gettext_lazy("Abrogată")
+        CONTESTATA = "contestata", gettext_lazy("Contestată")
 
     proces_verbal = models.ForeignKey(ProcesVerbal, on_delete=models.PROTECT, related_name="hotarari")
     punct = models.ForeignKey(PunctOrdineZi, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
-                              verbose_name="punctul de pe ordinea de zi")
+                              verbose_name=gettext_lazy("punctul de pe ordinea de zi"))
     tip = models.CharField(max_length=20, choices=Tip.choices)
-    numar = models.PositiveIntegerField("număr", null=True, blank=True, help_text="Se atribuie la publicare.")
-    text = models.TextField("textul hotărârii")
-    rezultat_vot = models.CharField("rezultatul votului, cum a fost consemnat", max_length=300, blank=True,
-                                    help_text="Ex.: 31 pentru, 4 împotrivă, 2 abțineri")
+    numar = models.PositiveIntegerField(gettext_lazy("număr"), null=True, blank=True, help_text=gettext_lazy("Se atribuie la publicare."))
+    text = models.TextField(gettext_lazy("textul hotărârii"))
+    rezultat_vot = models.CharField(gettext_lazy("rezultatul votului, cum a fost consemnat"), max_length=300, blank=True,
+                                    help_text=gettext_lazy("Ex.: 31 pentru, 4 împotrivă, 2 abțineri"))
     stare = models.CharField(max_length=15, choices=Stare.choices, default=Stare.IN_VIGOARE)
 
     class Meta:
-        verbose_name = "hotărâre / decizie"
-        verbose_name_plural = "hotărâri și decizii"
+        verbose_name = gettext_lazy("hotărâre / decizie")
+        verbose_name_plural = gettext_lazy("hotărâri și decizii")
         ordering = ["proces_verbal", "pk"]
         constraints = [models.UniqueConstraint(fields=["tip", "numar"], name="numar_unic_pe_tip_hotarare")]
 
@@ -376,5 +377,6 @@ class Hotarare(models.Model):
     @property
     def denumire(self):
         data = timezone.localtime(self.proces_verbal.sedinta.data_ora)
-        baza = "Hotărârea AG" if self.tip == self.Tip.HOTARARE_AG else "Decizia comitetului"
-        return f"{baza} nr. {self.numar or '…'} din {data:%d.%m.%Y}"
+        model = (_("Hotărârea AG nr. {numar} din {data}") if self.tip == self.Tip.HOTARARE_AG else
+                 _("Decizia comitetului nr. {numar} din {data}"))
+        return model.format(numar=self.numar or "…", data=f"{data:%d.%m.%Y}")
