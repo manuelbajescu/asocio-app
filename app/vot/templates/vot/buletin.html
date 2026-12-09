@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% block title %}Vot · {{ pt.titlu }}{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:560px;width:100%;margin:0 auto;gap:18px">
+  <div class="row-flex" style="justify-content:space-between">
+    <a class="crumb" style="margin:0" href="{% url 'sedinta' s.pk %}">← Punctul {{ nr }} din {{ total_puncte }}</a>
+    {% include "vot/_stare.html" %}
+  </div>
+  <header class="stack" style="gap:8px">
+    <h1 style="margin:0;font-size:24px;line-height:1.25">{{ pt.titlu }}</h1>
+    {% if pt.descriere %}<p class="muted" style="margin:0;font-size:15px;line-height:1.55">{{ pt.descriere|linebreaksbr }}</p>{% endif %}
+  </header>
+  {% if documente %}<div class="stack" style="gap:8px">{% for d in documente %}<a class="doc-link" style="padding:12px;font-size:14px;background:#fff;border-radius:12px" href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener">{{ d.titlu }}<small style="margin-left:auto">{{ d.extensie }}</small></a>{% endfor %}</div>{% endif %}
+  <p class="caption muted row-flex" style="gap:16px;margin:0"><span><b style="color:var(--navy-900)">Majoritate:</b> {{ descriere_majoritate|lower }}</span>{% if apartamente %}<span><b style="color:var(--navy-900)">Votezi pentru:</b> ap. {% for a in apartamente %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</p>
+
+  {% if not vp %}
+    <p class="info-box">Votul pe acest punct nu s-a deschis încă. Îl deschide președintele de ședință, în timpul ședinței, după check-in.</p>
+  {% elif rez %}
+    <section class="card stack" style="gap:14px">
+      <h2 style="margin:0">Rezultat final</h2>
+      <p class="small muted" style="margin:0">{{ rez.text }}.</p>
+      {% include "vot/_bare.html" %}
+      {% if vp.adoptat %}<p class="ok">Propunere adoptată (calcul orientativ). Votul e înghețat.</p>{% else %}<p class="warn-box">Propunerea nu a întrunit majoritatea configurată. Votul e înghețat.</p>{% endif %}
+      <p class="caption muted" style="margin:0">Închis pe {{ vp.inchis_la|date:"j F Y, H:i"|lower }}. Rezultatul intră în procesul-verbal al ședinței.</p>
+    </section>
+    {% if votul_meu %}{% include "vot/_chitanta.html" %}{% endif %}
+  {% elif votul_meu and not schimba %}
+    {% include "vot/_chitanta.html" %}
+    <a class="btn btn-lead btn-lg btn-block" href="{% url 'sedinta' s.pk %}">Înapoi la ordinea de zi</a>
+  {% elif motiv %}
+    <p class="warn-box">{{ motiv }}</p>
+  {% elif vpas %}
+    {% if vpas.stare == "cod" %}
+      <section class="card stack" style="gap:12px">
+        <p style="margin:0">Votul ales: <b>{{ optiune_aleasa_text }}</b></p>
+        {% include "verificare/_pas.html" with vp=vpas actiune=request.get_full_path buton="Confirmă votul" stil_buton="btn-primary" %}
+      </section>
+    {% else %}
+      {% include "verificare/_pas.html" with vp=vpas actiune=request.path campuri="vot/_optiuni.html" buton="Trimite votul" stil_buton="btn-primary" nota="Pentru siguranță, parola nu ajunge: confirmi votul cu un cod de unică folosință, trimis acum pe telefonul sau e-mailul tău. Codul e legat de opțiunea aleasă." %}
+    {% endif %}
+    <p class="caption muted" style="margin:0;text-align:center">Poți schimba votul până la închiderea punctului. După închidere, votul se îngheață.{% if votul_meu %} Până confirmi cu noul cod, rămâne valabil votul tău de acum: {{ votul_meu.get_optiune_display }}.{% endif %}</p>
+  {% endif %}
+  {% if conducere %}<a class="btn btn-outline btn-block" href="{% url 'vot_punct' s.pk pt.pk %}">Pagina votului pentru conducere</a>{% endif %}
+</div>
+{% endblock %}

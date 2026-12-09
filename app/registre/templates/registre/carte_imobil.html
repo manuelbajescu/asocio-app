@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Cartea de imobil · ap. {{ ap.numar }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'registre' %}?r=imob">← Registre</a><h1>Cartea de imobil</h1>
+<p>{{ asoc.denumire }} · o pagină pentru fiecare apartament · ținută de președinte (art. 57 lit. i))</p></div>
+<div class="row-flex">
+  <a class="btn btn-outline" href="{% url 'carte_imobil_tipar' %}?ap={{ ap.pk }}">Tipărește pagina</a>
+  {% if e_presedinte %}<a class="btn btn-outline" href="{% url 'carte_imobil_tipar' %}?ap=toate">Toate paginile</a>
+  <a class="btn btn-primary" href="{% url 'inscriere_noua' ap.pk %}">+ Înscrie o persoană</a>{% endif %}
+</div></header>
+
+<p class="warn-box"><b>Confidențial.</b> Date cu caracter personal, prelucrate conform Regulamentului (UE) 2016/679 și Legii nr. 190/2018. Acces doar pentru președinte și pentru proprietarul fiecărui apartament, la pagina lui. Fiecare afișare a paginii și a actelor de identitate se înregistrează în jurnal.</p>
+
+{% if aps|length > 1 %}
+<form method="get" class="filters" aria-label="Alege apartamentul">
+  <label for="ap" class="small"><b>Apartamentul nr.</b></label>
+  <select id="ap" name="ap" onchange="this.form.submit()">{% for a in aps %}<option value="{{ a.pk }}" {% if a.pk == ap.pk %}selected{% endif %}>{{ a.numar }}{% if a.scara %} · Sc. {{ a.scara.denumire }}{% endif %}</option>{% endfor %}</select>
+  <noscript><button class="btn btn-outline btn-sm">Deschide</button></noscript>
+</form>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2 style="letter-spacing:.02em">APARTAMENTUL nr. {{ ap.numar }}{% if ap.scara %} <span class="muted small" style="font-weight:600">· Scara {{ ap.scara.denumire }}</span>{% endif %}</h2>
+    {% if arata %}<a class="btn btn-ghost btn-sm" href="?ap={{ ap.pk }}">Ascunde datele din actul de identitate</a>{% else %}<a class="btn btn-outline btn-sm" href="?ap={{ ap.pk }}&acte=1">Arată datele din actul de identitate</a>{% endif %}
+  </div>
+  <div class="table-wrap"><table class="table responsive carte-imobil">
+    <thead><tr><th scope="col" rowspan="2">Numele de familie și prenumele (cu litere de tipar)</th><th scope="colgroup" colspan="2">Actul de identitate</th><th scope="col" rowspan="2">Data mutării în imobil și felul adresei</th><th scope="col" rowspan="2">Domiciliul persoanei (înscris în actul de identitate)</th><th scope="col" rowspan="2">Data mutării (plecării)</th>{% if e_presedinte %}<th scope="col" rowspan="2"><span class="sr-only">Acțiuni</span></th>{% endif %}</tr>
+      <tr><th scope="col">Seria</th><th scope="col">Numărul</th></tr></thead>
+    <tbody>{% for i in inscrieri %}<tr{% if i.plecat %} class="plecat"{% endif %}>
+      <td data-label="Numele"><b>{{ i.nume_tipar }}</b>{% if i.act_scurt %}<div class="caption muted">{{ i.act_scurt }}</div>{% endif %}{% if i.corectata %} <span class="chip">corectat</span>{% endif %}</td>
+      <td data-label="Seria" class="mono">{% if arata %}{{ i.act_serie }}{% else %}{{ i.masca_serie }}{% endif %}</td>
+      <td data-label="Numărul" class="mono">{% if arata %}{{ i.act_numar }}{% else %}{{ i.masca_numar }}{% endif %}</td>
+      <td data-label="Data mutării">{{ i.data_mutare|date:"d.m.Y" }}<div class="caption muted">{{ i.get_fel_adresa_display }}</div></td>
+      <td data-label="Domiciliul" class="small">{{ i.domiciliu_act }}</td>
+      <td data-label="Plecarea">{% if i.data_plecare %}{{ i.data_plecare|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+      {% if e_presedinte %}<td class="nowrap small">{% if not i.plecat %}<a href="{% url 'inscriere_plecare' i.pk %}">Plecare</a> · {% endif %}<a href="{% url 'inscriere_corecteaza' i.pk %}">Corectează</a></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="7" class="empty">Nicio persoană înscrisă pe pagina acestui apartament.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="caption muted" style="margin-top:12px">Pagina se tipărește în formatul tipizat al cărții de imobil. Persoanele plecate rămân înscrise, cu data plecării. Corecturile păstrează valoarea veche în istoric.</p>
+</section>
+{% endblock %}

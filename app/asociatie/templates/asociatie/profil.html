@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% block title %}Profilul meu{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div style="display:flex;gap:14px;align-items:center">
+    <span class="avatar lg">{{ p.initiale|default:"?" }}</span>
+    <div><h1 style="margin:0">{{ p|default:user }}</h1>
+    <p>{{ rol_principal }}{% for pr in proprietati %} · {% if pr.apartament.scara %}Scara {{ pr.apartament.scara.denumire }} · {% endif %}Ap. {{ pr.apartament.numar }}{% endfor %}</p></div>
+  </div>
+</header>
+{% if request.GET.parola == "ok" %}<p class="ok">Parola a fost schimbată.</p>{% endif %}
+{% if not p %}
+  <p class="warn-box">Contul tău nu e legat de o persoană din evidența asociației. Cere președintelui să te adauge.</p>
+{% else %}
+<section class="grid-2">
+  <div class="stack">
+    <section class="card">
+      <h2>Convocări și hotărâri</h2>
+      <p class="small muted" style="margin:0">Alege pe ce canale primești convocările și hotărârile adunării. Acordul tău scris se păstrează la asociație și îl poți retrage oricând.</p>
+    </section>
+    {% for c in canale %}
+    <section class="card stack" style="gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <span><b>{{ c.eticheta }}</b><br><span class="caption muted">{% if c.contact %}{{ c.afisat }}{% else %}nu e definit{% endif %}</span></span>
+        <span class="chip {% if c.acord %}good{% endif %}">{% if c.acord %}Acord dat{% else %}Fără acord{% endif %}</span>
+      </div>
+      <span class="caption muted">{% if c.acord %}Acord dat {% if c.acord.mod == "hartie" %}pe hârtie{% else %}în aplicație, cu cod de confirmare{% endif %}, pe {{ c.acord.acordat_la|date:"j F Y, H:i"|lower }}.{% elif c.contact %}Nu primești convocări pe acest canal.{% else %}Cere președintelui să adauge {% if c.canal == "email" %}adresa ta de e-mail{% else %}numărul tău de telefon{% endif %}.{% endif %}</span>
+      {% if c.acord %}
+        <form method="post" action="{% url 'profil_acord_retrage' c.canal %}" onsubmit="return confirm('Retragi acordul pentru {{ c.fraza }}?')">{% csrf_token %}<button class="btn btn-danger btn-lg btn-block">Retrage acordul</button></form>
+      {% elif c.contact %}
+        <a class="btn btn-primary btn-lg btn-block" href="{% url 'profil_acord' c.canal %}">Dau acordul scris pentru {{ c.fraza }}</a>
+      {% endif %}
+    </section>
+    {% endfor %}
+    {% if fara_acord %}<p class="warn-box">Fără acord pe niciun canal, ești convocat prin afiș la avizier și tabel nominal convocator, pe care îl semnezi la ușă.</p>{% endif %}
+    <a class="small" href="{% url 'acord_text' %}" style="font-weight:600">Vezi textul acordului (versiunea {{ versiune }})</a>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h2>Datele mele</h2>
+      <dl class="facts">
+        <dt>Nume</dt><dd>{{ p }}</dd>
+        <dt>E-mail</dt><dd>{{ p.email|default:"–" }}</dd>
+        <dt>Telefon</dt><dd>{{ p.telefon|default:"–" }}</dd>
+        {% for pr in proprietati %}<dt>Ap. {{ pr.apartament.numar }}</dt><dd>{{ pr.get_tip_display }}{% if pr.cota_detinere %} ({{ pr.cota_detinere }}){% endif %}{% if pr.apartament.cota_parte %} · cota-parte indiviză {{ pr.apartament.cota_parte|floatformat:4 }}%{% endif %}</dd>{% endfor %}
+        {% for m in mandate %}<dt>Mandat</dt><dd>{{ m.get_rol_display }} din {{ m.data_inceput|date:"j M Y" }}</dd>{% endfor %}
+      </dl>
+      <p class="caption muted" style="margin-top:12px">Datele de contact le actualizează președintele. Un e-mail sau un număr nou trebuie confirmat din nou înainte de a primi convocări pe el.</p>
+    </section>
+    <section class="card">
+      <h2>Securitate</h2>
+      <p class="small muted">Te autentifici cu e-mailul sau cu numărul de telefon și parola ta.</p>
+      <a class="btn btn-outline" href="{% url 'parola' %}">Schimbă parola</a>
+    </section>
+    {% if istoric %}<section class="card"><h2>Istoricul acordurilor mele</h2>
+      <div class="list">{% for a in istoric %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact }}<span class="muted">dat {{ a.acordat_la|date:"j M Y, H:i" }}{% if a.retras_la %} · retras {{ a.retras_la|date:"j M Y, H:i" }}{% endif %}</span></span>{% if a.document %}<a href="{% url 'acord_document' a.pk %}" target="_blank" rel="noopener">formular</a>{% endif %}<span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}activ{% else %}retras{% endif %}</span></div>{% endfor %}</div></section>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

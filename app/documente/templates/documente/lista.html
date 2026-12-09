@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% block title %}Documente{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Documente</h1><p>{% if vede_tot %}Statut, regulamente, hotărâri, contracte și rapoarte, cu dovada că fiecare proprietar a fost informat.{% else %}Documentele asociației. Unde ți se cere, confirmă că le-ai citit.{% endif %}</p></div>
+  {% if poate_publica %}<a class="btn btn-primary" href="{% url 'document_nou_general' %}">{% include "core/_icon.html" with i="plus" size=18 %}Document nou</a>{% endif %}
+</header>
+
+{% if de_confirmat %}
+<section class="card stack" style="gap:4px;border-color:var(--cyan-300)">
+  <div class="card-head"><h2>De confirmat de tine</h2><span class="chip info">{{ de_confirmat|length }}</span></div>
+  {% for r in de_confirmat %}
+  <a class="meeting-row" href="{% url 'document' r.d.pk %}?vezi=cititor">
+    <span class="date-tile" aria-hidden="true">{% include "core/_icon.html" with i="documente" size=22 %}</span>
+    <span class="grow"><h3>{{ r.d.titlu }}</h3><span class="small muted">Versiunea {{ r.v.numar }} · {{ r.d.get_emitent_display }}{% if r.d.termen_confirmare %} · termen {{ r.d.termen_confirmare|date:"j F"|lower }}{% endif %}</span></span>
+    <span class="btn btn-primary btn-sm">Citește și confirmă</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>Publicate</h2></div>
+  {% for r in publicate %}
+  <a class="meeting-row" href="{% url 'document' r.d.pk %}">
+    <span class="date-tile"><b>{{ r.d.publicat_la|date:"j" }}</b><span>{{ r.d.publicat_la|date:"M"|lower }}</span></span>
+    <span class="grow"><h3>{{ r.d.titlu }}</h3>
+      <span class="small muted">{{ r.d.get_categorie_display }} · versiunea {{ r.v.numar }} · {{ r.d.get_emitent_display }}{% if r.d.destinatari == "conducere" %} · doar conducerea{% endif %}</span>
+      {% if r.st and r.d.cere_confirmare %}<span class="meter good" style="height:6px;margin-top:6px;max-width:320px" title="{{ r.st.confirmat_total }} din {{ r.st.total }} au confirmat"><span style="width:{% widthratio r.st.confirmat_total r.st.total 100 %}%"></span></span>{% endif %}
+    </span>
+    {% if r.st and r.d.cere_confirmare %}<span class="small nowrap"><b>{{ r.st.confirmat_total }}</b><span class="muted">/{{ r.st.total }} confirmări</span></span>
+    {% elif r.inf.confirmat_la %}<span class="chip good">Confirmat</span>
+    {% elif r.inf and r.d.cere_confirmare %}<span class="chip warn">De confirmat</span>
+    {% elif not r.d.cere_confirmare %}<span class="chip">Informare</span>{% endif %}
+  </a>
+  {% empty %}<p class="empty">Nu e niciun document publicat încă.{% if poate_publica %} <a href="{% url 'document_nou_general' %}">Adaugă primul document</a>.{% endif %}</p>{% endfor %}
+</section>
+
+{% if ciorne %}
+<section class="card">
+  <div class="card-head"><h2>Ciorne</h2><span class="caption muted">Vizibile doar conducerii</span></div>
+  {% for r in ciorne %}
+  <a class="meeting-row" href="{% url 'document' r.d.pk %}">
+    <span class="date-tile past"><b>{{ r.d.creat_la|date:"j" }}</b><span>{{ r.d.creat_la|date:"M"|lower }}</span></span>
+    <span class="grow"><h3>{{ r.d.titlu }}</h3><span class="small muted">{{ r.d.get_categorie_display }} · creat de {{ r.d.creat_de|default:"–" }}</span></span>
+    <span class="chip">Ciornă</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+{% if retrase %}
+<section class="card">
+  <div class="card-head"><h2>Retrase</h2></div>
+  {% for r in retrase %}
+  <a class="meeting-row" href="{% url 'document' r.d.pk %}">
+    <span class="date-tile past"><b>{{ r.d.retras_la|date:"j" }}</b><span>{{ r.d.retras_la|date:"M y"|lower }}</span></span>
+    <span class="grow"><h3>{{ r.d.titlu }}</h3><span class="small muted">{{ r.d.motiv_retragere }}</span></span>
+    <span class="chip">Retras</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

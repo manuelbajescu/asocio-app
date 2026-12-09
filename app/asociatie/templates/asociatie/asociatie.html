@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% block title %}Asociația{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{{ a.denumire }}</h1><p>{{ a.adresa|default:"Adresa nu e completată" }}{% if a.localitate %}, {{ a.localitate }}{% endif %}</p></div>
+  {% if poate.editeaza_asociatia %}<a class="btn btn-outline" href="{% url 'asociatie_editeaza' %}">Editează datele</a>{% endif %}
+</header>
+<section class="grid">
+  <div class="card stat"><span class="k">Apartamente</span><span class="v">{{ stats.n }}</span></div>
+  <div class="card stat"><span class="k">Scări</span><span class="v">{{ scari|length|default:"–" }}</span></div>
+  <div class="card stat"><span class="k">Suma cotelor-părți</span><span class="v">{{ stats.cote|floatformat:2|default:"–" }}<small>%</small></span></div>
+  <div class="card stat"><span class="k">Suprafață utilă totală</span><span class="v">{{ stats.suprafata|floatformat:0|default:"–" }}<small> m²</small></span></div>
+</section>
+<section class="grid-2">
+  <div class="card">
+    <h2>Date de identificare</h2>
+    <dl class="facts">
+      <dt>Denumire</dt><dd>{{ a.denumire }}</dd>
+      <dt>Cod fiscal</dt><dd>{{ a.cif|default:"–" }}</dd>
+      <dt>Înregistrare</dt><dd>{{ a.nr_inregistrare|default:"–" }}</dd>
+      <dt>Înființată</dt><dd>{{ a.data_infiintare|date:"j F Y"|lower|default:"–" }}</dd>
+      <dt>Adresa imobilului</dt><dd>{{ a.adresa|default:"–" }}</dd>
+      <dt>Localitate</dt><dd>{{ a.localitate|default:"–" }}{% if a.judet %}, {{ a.judet }}{% endif %}</dd>
+      <dt>Contact</dt><dd>{{ a.email|default:"" }}{% if a.email and a.telefon %} · {% endif %}{{ a.telefon|default:"" }}{% if not a.email and not a.telefon %}–{% endif %}</dd>
+    </dl>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Conducerea</h2><a class="small" href="{% url 'roluri' %}">Roluri și mandate</a></div>
+      <div class="list">{% for m in mandate %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{{ m.persoana }}</b><span class="caption muted">{{ m.get_rol_display }}</span></span></div>{% empty %}<p class="muted small">Niciun mandat înregistrat.</p>{% endfor %}</div>
+    </div>
+    {% if scari %}<div class="card"><h2>Scări</h2><div class="row-flex">{% for s in scari %}<span class="chip info">Scara {{ s.denumire }} · {{ s.n }} ap.</span>{% endfor %}</div></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

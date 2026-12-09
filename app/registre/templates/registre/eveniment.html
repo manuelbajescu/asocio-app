@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block title %}Ev. {{ ev.numar }} · {{ ev.titlu }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'registre' %}?r=teh">← Cartea tehnică</a>
+<h1>Ev. {{ ev.numar }} · {{ ev.titlu }}</h1><p>Jurnalul evenimentelor din cartea tehnică a construcției</p></div>
+{% if poate_corecta %}<a class="btn btn-outline" href="{% url 'eveniment_corecteaza' ev.pk %}">Corectează sau actualizează starea</a>{% endif %}</header>
+<div class="form-wide" style="width:100%">
+<section class="card">
+  <dl class="facts">
+    <dt>Data</dt><dd>{{ ev.data|date:"d.m.Y" }}</dd>
+    <dt>Categoria</dt><dd>{{ ev.get_categorie_display }}</dd>
+    <dt>Stare</dt><dd>{% if ev.stare == "deschis" %}<span class="chip warn">Deschis</span>{% elif ev.stare == "rezolvat" %}<span class="chip good">Rezolvat</span>{% else %}<span class="chip info">Înregistrat</span>{% endif %}</dd>
+    {% if ev.apartament %}<dt>Apartamentul</dt><dd>{{ ev.apartament }}</dd>{% endif %}
+    {% if ev.executant %}<dt>Executant</dt><dd>{{ ev.executant }}</dd>{% endif %}
+    {% if ev.autorizatie %}<dt>Autorizație / contract</dt><dd>{{ ev.autorizatie }}</dd>{% endif %}
+    {% if ev.hotarare %}<dt>Hotărâre / decizie</dt><dd>{{ ev.hotarare.denumire }}</dd>{% endif %}
+    {% if ev.descriere %}<dt>Descriere</dt><dd>{{ ev.descriere|linebreaksbr }}</dd>{% endif %}
+    {% if ev.data_rezolvare %}<dt>Rezolvat la</dt><dd>{{ ev.data_rezolvare|date:"d.m.Y" }}</dd>{% endif %}
+    {% if ev.rezolvare %}<dt>Cum s-a rezolvat</dt><dd>{{ ev.rezolvare|linebreaksbr }}</dd>{% endif %}
+    {% if ev.fisier %}<dt>Fișier</dt><dd><a href="{% url 'eveniment_fisier' ev.pk %}" target="_blank" rel="noopener">Deschide</a></dd>{% endif %}
+    <dt>Înscris de</dt><dd>{{ ev.inregistrat_de.get_full_name|default:"—" }}, {{ ev.creat_la|date:"d.m.Y H:i" }}</dd>
+  </dl>
+</section>
+{% with istoric=ev.corecturi %}{% include "registre/_istoric.html" %}{% endwith %}
+</div>
+{% endblock %}

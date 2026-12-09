@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Jurnal de audit{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Jurnal de audit</h1><p>Cine, ce și când. Înregistrările nu se pot modifica sau șterge.</p></div></header>
+<div class="card" style="padding:8px 12px">
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr><th>Când</th><th>Cine</th><th>Ce</th></tr></thead>
+    <tbody>
+    {% for e in evenimente %}
+    <tr><td data-label="Când" class="nowrap">{{ e.cand|date:"d.m.Y H:i" }}</td><td data-label="Cine">{{ e.utilizator|default:"sistem" }}</td><td data-label="Ce">{{ e.descriere }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="empty">Nicio înregistrare încă.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

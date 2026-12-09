@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+{% block title %}Conducere și roluri{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Conducere și roluri</h1>
+<p>Mandatele au dată de început și de sfârșit, ca istoria conducerii să rămână corectă. Președintele și membrii comitetului executiv se aleg dintre proprietari; cenzorul poate fi și o persoană din afara asociației.</p></div></header>
+<section class="grid-2">
+  <div class="card">
+    <h2>Mandate în vigoare</h2>
+    <div class="list">
+    {% for m in active %}
+      <div class="list-row">
+        <span class="avatar">{{ m.persoana.initiale }}</span>
+        <span class="grow">{% if poate.vede_apartamente %}<a href="{% url 'persoana' m.persoana.pk %}"><b>{{ m.persoana }}</b></a>{% else %}<b>{{ m.persoana }}</b>{% endif %}
+          <span class="caption muted">{{ m.get_rol_display }} din {{ m.data_inceput|date:"j F Y"|lower }}{% if m.hotarare %} · {{ m.hotarare }}{% endif %}</span>
+          {% if m.persoana.pk not in proprietari %}{% if m.rol == "cenzor" %}<span class="chip info" style="align-self:flex-start">Din afara asociației</span>{% elif poate.gestioneaza_roluri %}<span class="chip warn" style="align-self:flex-start;white-space:normal">Nu apare ca proprietar: adaugă-l la apartamentul lui</span>{% endif %}{% endif %}</span>
+        {% if poate.gestioneaza_roluri %}<form method="post" action="{% url 'mandat_incheie' m.pk %}" onsubmit="return confirm('Închei azi mandatul lui {{ m.persoana|escapejs }}?')">{% csrf_token %}<button class="btn btn-ghost btn-sm">Încheie</button></form>{% endif %}
+      </div>
+    {% empty %}<p class="muted small">Niciun mandat în vigoare.</p>{% endfor %}
+    </div>
+  </div>
+  {% if form %}
+  <form method="post" class="card fields">{% csrf_token %}
+    <h2>Mandat nou</h2>
+    <p class="caption muted">Un președinte nou încheie automat mandatul celui vechi, la aceeași dată.</p>
+    {% if form.non_field_errors %}<div class="error" style="margin-top:12px">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for f in form.visible_fields %}{% if f.name|slice:":4" != "ext_" %}
+      <label for="{{ f.id_for_label }}">{{ f.label|capfirst }}{% if not f.field.required and f.name != "persoana" %} <span class="muted" style="font-weight:400">(opțional)</span>{% endif %}</label>
+      {{ f }}{% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}{{ f.errors }}
+    {% endif %}{% endfor %}
+    <details style="margin-top:16px" {% if form.ext_prenume.value or form.ext_nume.value %}open{% endif %}>
+      <summary class="small" style="cursor:pointer;font-weight:600;color:var(--cyan-700)">Cenzor din afara asociației (ex. expert contabil)</summary>
+      <p class="caption muted" style="margin:8px 0 0">Lasă „Persoana” goală și completează datele. Va putea primi invitație de înrolare și va avea acces de cenzor, fără drepturi de proprietar.</p>
+      {% for f in form.campuri_extern %}
+        <label for="{{ f.id_for_label }}">{{ f.label|capfirst }}{% if f.name == "ext_email" or f.name == "ext_telefon" %} <span class="muted" style="font-weight:400">(opțional)</span>{% endif %}</label>
+        {{ f }}{{ f.errors }}
+      {% endfor %}
+    </details>
+    <div class="actions"><button class="btn btn-lead">Adaugă mandatul</button></div>
+  </form>
+  {% else %}
+  <div class="card small">
+    <h2>Ce poate face fiecare rol</h2>
+    <dl class="facts">
+      <dt>Președinte</dt><dd>Gestionează proprietarii, rolurile și acordurile pe hârtie; convoacă și conduce adunarea.</dd>
+      <dt>Comitet executiv</dt><dd>Vede evidența și starea acordurilor; pregătește documentele pentru adunare.</dd>
+      <dt>Cenzor</dt><dd>Vede evidența, acordurile și jurnalul de audit, ca să verifice conducerea. Poate fi și din afara asociației.</dd>
+      <dt>Proprietar</dt><dd>Își vede apartamentul și își dă sau retrage acordul pentru comunicare.</dd>
+    </dl>
+  </div>
+  {% endif %}
+</section>
+{% if istoric %}
+<section class="card"><h2>Mandate încheiate</h2>
+  <div class="list">{% for m in istoric %}<div class="list-row small"><span class="grow"><b>{{ m.persoana }}</b><span class="caption muted">{{ m.get_rol_display }} · {{ m.data_inceput|date:"j M Y" }} – {{ m.data_sfarsit|date:"j M Y" }}{% if m.hotarare %} · {{ m.hotarare }}{% endif %}</span></span></div>{% endfor %}</div>
+</section>{% endif %}
+{% endblock %}

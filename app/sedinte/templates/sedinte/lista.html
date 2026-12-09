@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% block title %}Ședințe{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Ședințe</h1><p>Adunări generale și ședințe ale comitetului executiv: convocare, ordine de zi, prezență și proces-verbal.</p></div>
+  {% if poate_crea %}<a class="btn btn-primary" href="{% url 'sedinta_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}Ședință nouă</a>{% endif %}
+</header>
+<section class="card">
+  <div class="card-head"><h2>Urmează</h2></div>
+  {% for s in viitoare %}
+  <a class="meeting-row" href="{% url 'sedinta' s.pk %}">
+    <span class="date-tile"><b>{{ s.data_ora|date:"j" }}</b><span>{{ s.data_ora|date:"M"|lower }}</span></span>
+    <span class="grow"><h3>{{ s.get_tip_display }}</h3>
+      <span class="small muted">{{ s.data_ora|date:"l, j F Y, H:i"|lower|capfirst }} · {{ s.locatie|default:"loc neanunțat" }}{% if s.online %}{% if s.fizic %} și online{% else %} (online){% endif %}{% endif %} · {{ s.n_puncte }} punct{{ s.n_puncte|pluralize:",e" }}</span></span>
+    {% include "sedinte/_stare.html" %}
+  </a>
+  {% empty %}<p class="empty">Nu e nicio ședință programată.{% if poate_crea %} <a href="{% url 'sedinta_noua' %}">Creează una</a>.{% endif %}</p>{% endfor %}
+</section>
+{% if trecute %}
+<section class="card">
+  <div class="card-head"><h2>Istoric</h2>{% if poate.vede_registre %}<a class="small" href="{% url 'registre' %}">Registrul unic de procese-verbale</a>{% endif %}</div>
+  {% for s in trecute %}
+  <a class="meeting-row" href="{% url 'sedinta' s.pk %}">
+    <span class="date-tile past"><b>{{ s.data_ora|date:"j" }}</b><span>{{ s.data_ora|date:"M y"|lower }}</span></span>
+    <span class="grow"><h3>{{ s.get_tip_display }}</h3><span class="small muted">{{ s.data_ora|date:"j F Y, H:i"|lower }} · {{ s.locatie|default:"online" }}</span></span>
+    {% include "sedinte/_stare.html" %}
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

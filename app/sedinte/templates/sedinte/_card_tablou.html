@@ -1,0 +1,18 @@
+<div class="card stack" style="gap:10px">
+  <p class="eyebrow">Următoarea ședință</p>
+  {% if sedinta %}
+  <div class="row-flex" style="flex-wrap:nowrap;gap:14px">
+    <span class="date-tile"><b>{{ sedinta.data_ora|date:"j" }}</b><span>{{ sedinta.data_ora|date:"M"|lower }}</span></span>
+    <span style="min-width:0"><h2 style="margin:0">{{ sedinta.get_tip_display }}</h2><span class="small muted">{{ sedinta.data_ora|date:"l, H:i"|capfirst }} · {{ sedinta.locatie|default:"online" }}{% if sedinta.online and sedinta.fizic %} și online{% endif %}</span></span>
+  </div>
+  {% if participarea_mea %}
+    {% if not participarea_mea.luat_la_cunostinta_la and sedinta.confirmare_deschisa %}<p class="small" style="margin:0">Ai primit convocarea. <a href="{% url 'sedinta_convocare' sedinta.pk %}">Citește-o și confirmă</a> până la începerea ședinței.</p>{% endif %}
+    {% if participarea_mea.rsvp %}<p class="ok" style="margin:0">Răspunsul tău: {{ participarea_mea.get_rsvp_display|lower }}.</p>
+    {% else %}<p class="warn-box" style="margin:0">Nu ai confirmat încă dacă participi.</p>{% endif %}
+  {% elif sedinta.stare == "ciorna" %}<p class="small muted" style="margin:0">Ciornă: adaugă ordinea de zi și documentele, apoi convoac-o.</p>{% endif %}
+  <a class="btn {% if participarea_mea and not participarea_mea.rsvp %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'sedinta' sedinta.pk %}">{% if participarea_mea and not participarea_mea.rsvp %}Confirmă participarea{% else %}Deschide ședința{% endif %}</a>
+  {% else %}
+  <p class="small muted" style="margin:0">Nicio ședință programată.</p>
+  {% if poate.creeaza_sedinta_ag or poate.gestioneaza_sedinta_comitet %}<a class="btn btn-outline" href="{% url 'sedinta_noua' %}">Programează o ședință</a>{% endif %}
+  {% endif %}
+</div>

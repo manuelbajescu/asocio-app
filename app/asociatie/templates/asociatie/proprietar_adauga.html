@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block title %}Adaugă proprietar{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'apartament' ap.pk %}">← {{ ap }}</a><h1>Adaugă proprietar la ap. {{ ap.numar }}</h1>
+<p>Contactul pe care îl treci aici primește invitația de înrolare. Proprietarul își alege apoi singur canalele pentru convocări.</p></div></header>
+<form method="post" class="card form-wide fields">{% csrf_token %}
+  {% if existenta %}
+    <input type="hidden" name="existenta" value="{{ existenta.pk }}">
+    <p class="info-box">Persoană existentă: <b>{{ existenta }}</b> · <a href="{% url 'proprietar_adauga' ap.pk %}">alege altă persoană</a></p>
+  {% else %}
+    {% if persoane %}<details style="margin-bottom:8px"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--cyan-700)">Persoana e deja în evidență (are alt apartament)?</summary>
+      <div class="row-flex" style="margin-top:8px">{% for x in persoane|slice:":200" %}<a class="chip info" href="?existenta={{ x.pk }}">{{ x }}</a>{% endfor %}</div></details>{% endif %}
+    <h2>Persoana</h2>
+    {% include "asociatie/_campuri.html" with form=pform %}
+  {% endif %}
+  <h2 style="margin-top:24px">Proprietatea</h2>
+  {% include "asociatie/_campuri.html" with form=prform %}
+  <div class="actions"><button class="btn btn-primary btn-lg">Adaugă</button></div>
+</form>
+{% endblock %}

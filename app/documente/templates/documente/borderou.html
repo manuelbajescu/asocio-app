@@ -1,0 +1,14 @@
+{% extends "sedinte/_print_base.html" %}
+{% block title %}Borderou · {{ doc.titlu }}{% endblock %}
+{% block back %}{% url 'document' doc.pk %}{% endblock %}
+{% block page %}
+<p style="margin:0"><b>{{ a.denumire }}</b>{% if a.adresa %}, {{ a.adresa }}{% endif %}</p>
+<h1>BORDEROU DE LUARE LA CUNOȘTINȚĂ</h1>
+<p style="text-align:center">„<b>{{ doc.titlu }}</b>”, versiunea {{ v.numar }}, publicat de {{ doc.get_emitent_display }} pe {{ v.publicata_la|date:"d.m.Y" }}<br><small>Amprenta SHA-256 a versiunii: {{ v.amprenta }}</small></p>
+<p style="font-size:13px">Subsemnații declarăm că am primit și am luat la cunoștință documentul de mai sus.{% if doar %} Lista cuprinde doar proprietarii care nu au confirmat încă în aplicație.{% endif %}</p>
+<table>
+  <thead><tr><th style="width:32px">Nr.</th><th style="width:60px">Ap.</th><th>Numele și prenumele</th><th style="width:110px">Data</th><th class="sign">Semnătura</th></tr></thead>
+  <tbody>{% for inf in informari %}<tr><td>{{ forloop.counter }}</td><td>{{ inf.lista_apartamente }}</td><td>{{ inf.persoana.nume|upper }} {{ inf.persoana.prenume }}{% if inf.confirmat_la %}<br><small>{% if inf.mod == "hartie" %}semnat pe hârtie {{ inf.hartie_data|date:"d.m.Y" }}{% else %}confirmat în aplicație {{ inf.confirmat_la|date:"d.m.Y H:i" }}, cod {{ inf.verificare.cod_dovada }}{% endif %}</small>{% endif %}</td><td></td><td class="sign"></td></tr>{% empty %}<tr><td colspan="5">Toți au confirmat.</td></tr>{% endfor %}</tbody>
+</table>
+<p style="margin-top:32px;display:flex;justify-content:space-between"><span>Întocmit la data: {{ azi|date:"d.m.Y" }}</span><span>Președinte, ____________________</span></p>
+{% endblock %}

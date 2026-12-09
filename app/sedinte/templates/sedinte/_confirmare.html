@@ -1,0 +1,17 @@
+{# "I acknowledge" status for participant p. Variables: actiune (POST URL), inapoi (optional). #}
+{% if p and s.stare != "anulata" %}
+<section class="card stack" style="gap:10px{% if s.confirmare_deschisa and not p.luat_la_cunostinta_la %};border-color:var(--cyan-300){% endif %}">
+  {% if p.luat_la_cunostinta_la %}
+    <h2 style="margin:0">Ai luat la cunoștință convocarea</h2>
+    <p class="ok" style="margin:0">Ai confirmat pe {{ p.luat_la_cunostinta_la|date:"j F Y, H:i"|lower }}. Confirmarea rămâne ca dovadă că ai fost informat.</p>
+  {% elif s.confirmare_deschisa %}
+    <h2 style="margin:0">Ai citit convocarea?</h2>
+    <p class="small muted" style="margin:0">Confirmă după ce ai citit-o. Așa conducerea știe că ești informat, chiar dacă nu ajungi la ședință. Poți confirma până la începerea ședinței, {{ s.data_ora|date:"j F"|lower }}, ora {{ s.data_ora|date:"H:i" }}.</p>
+    <form method="post" action="{{ actiune }}">{% csrf_token %}{% if inapoi %}<input type="hidden" name="inapoi" value="{{ inapoi }}">{% endif %}<button class="btn btn-primary btn-block">Am luat la cunoștință</button></form>
+    <p class="caption muted" style="margin:0">Confirmarea nu înseamnă că ești de acord cu ordinea de zi și nici că participi. Dacă nu confirmi, convocarea rămâne valabilă: e afișată la avizier și în tabelul nominal convocator.</p>
+  {% else %}
+    <h2 style="margin:0">Confirmarea s-a închis</h2>
+    <p class="small muted" style="margin:0">„Am luat la cunoștință” se putea apăsa până la începerea ședinței. Nu ai confirmat în aplicație; conducerea vede informarea ta din tabelul nominal convocator.</p>
+  {% endif %}
+</section>
+{% endif %}

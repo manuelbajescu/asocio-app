@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% block title %}Apartamente și proprietari{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Apartamente și proprietari</h1>
+  <p>{{ total.n }} apartamente · {{ nr_persoane }} proprietari · suma cotelor {{ total.cote|floatformat:4|default:"0" }}%{% if total.n and not cote_ok %} <span class="chip warn">nu dă 100%</span>{% endif %}</p></div>
+  {% if poate.gestioneaza_proprietari %}
+  <div class="row-flex">
+    <a class="btn btn-outline" href="{% url 'import' %}">Importă CSV</a>
+    <a class="btn btn-primary" href="{% url 'apartament_nou' %}">{% include "core/_icon.html" with i="plus" size=18 %}Apartament nou</a>
+  </div>{% endif %}
+</header>
+
+<form class="filters" method="get">
+  <label for="f-q" class="sr-only">Caută nume sau nr. ap.</label><input id="f-q" type="search" name="q" value="{{ q }}" placeholder="Caută nume sau nr. ap.">
+  {% if scari %}<label for="f-scara" class="sr-only">Scara</label><select id="f-scara" name="scara"><option value="">Toate scările</option>{% for s in scari %}<option value="{{ s.denumire }}" {% if s.denumire == f_scara %}selected{% endif %}>Scara {{ s.denumire }}</option>{% endfor %}</select>{% endif %}
+  <label for="f-stare" class="sr-only">Starea</label><select id="f-stare" name="stare">
+    <option value="">Toate stările</option>
+    <option value="inrolat" {% if f_stare == "inrolat" %}selected{% endif %}>Înrolați ({{ stari.inrolat|default:0 }})</option>
+    <option value="invitat" {% if f_stare == "invitat" %}selected{% endif %}>Invitați ({{ stari.invitat|default:0 }})</option>
+    <option value="expirata" {% if f_stare == "expirata" %}selected{% endif %}>Invitație expirată ({{ stari.expirata|default:0 }})</option>
+    <option value="neinvitat" {% if f_stare == "neinvitat" %}selected{% endif %}>Neinvitați ({{ stari.neinvitat|default:0 }})</option>
+    <option value="fara_contact" {% if f_stare == "fara_contact" %}selected{% endif %}>Fără contact ({{ stari.fara_contact|default:0 }})</option>
+    <option value="fara_proprietar" {% if f_stare == "fara_proprietar" %}selected{% endif %}>Apartamente fără proprietar</option>
+  </select>
+  <button class="btn btn-outline btn-sm">Filtrează</button>
+  {% if q or f_scara or f_stare %}<a class="small" href="{% url 'apartamente' %}">Șterge filtrele</a>{% endif %}
+</form>
+
+<form method="post" action="{% url 'invitatii_grup' %}" class="stack">{% csrf_token %}
+<input type="hidden" name="inapoi" value="{{ request.get_full_path }}">
+<div class="card" style="padding:8px 12px">
+  {% if randuri %}
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr>{% if poate.trimite_invitatii %}<th style="width:32px"><span class="sr-only"></span></th>{% endif %}<th>Ap.</th><th>Proprietari</th><th class="hide-sm">Cotă</th><th>Cont</th><th>Acord</th></tr></thead>
+    <tbody>
+    {% for r in randuri %}
+    <tr>
+      {% if poate.trimite_invitatii %}<td class="hide-sm">{% for o in r.oameni %}{% if o.stare == "neinvitat" or o.stare == "expirata" %}<div class="who"><input type="checkbox" id="sel-{{ o.p.pk }}" name="persoane" value="{{ o.p.pk }}" class="sel"><label for="sel-{{ o.p.pk }}" class="sr-only">Invită {{ o.p }}</label></div>{% else %}<div class="who">&nbsp;</div>{% endif %}{% endfor %}</td>{% endif %}
+      <td data-label="Apartament"><a href="{% url 'apartament' r.ap.pk %}"><b>{{ r.ap.numar }}</b></a>{% if r.ap.scara %} <span class="caption muted">sc. {{ r.ap.scara.denumire }}</span>{% endif %}{% if r.ap.etaj %}<div class="caption muted">etaj {{ r.ap.etaj }}</div>{% endif %}</td>
+      <td data-label="Proprietari">{% for o in r.oameni %}<div class="who"><a href="{% url 'persoana' o.p.pk %}">{{ o.p }}</a><span class="caption muted">{{ o.pr.get_tip_display }}{% if o.pr.cota_detinere %} {{ o.pr.cota_detinere }}{% endif %}{% if poate.vede_contacte %}{% if o.p.email %} · {{ o.p.email }}{% endif %}{% if o.p.telefon %} · {{ o.p.telefon }}{% endif %}{% endif %}</span></div>{% empty %}<span class="muted small">Niciun proprietar</span>{% if poate.gestioneaza_proprietari %} · <a class="small" href="{% url 'proprietar_adauga' r.ap.pk %}">Adaugă</a>{% endif %}{% endfor %}</td>
+      <td data-label="Cotă-parte" class="num hide-sm">{{ r.ap.cota_parte|floatformat:4|default:"–" }}{% if r.ap.cota_parte %}%{% endif %}</td>
+      <td data-label="Cont">{% for o in r.oameni %}<div class="who"><span class="chip {% if o.stare == 'inrolat' %}good{% elif o.stare == 'invitat' %}info{% elif o.stare == 'neinvitat' %}{% else %}warn{% endif %}">{{ o.stare_eticheta }}</span></div>{% endfor %}</td>
+      <td data-label="Acord">{% for o in r.oameni %}<div class="who"><span class="row-flex" style="gap:4px">{% if o.acord_email %}<span class="chip good">E-mail</span>{% endif %}{% if o.acord_sms %}<span class="chip good">SMS</span>{% endif %}{% if not o.acord_email and not o.acord_sms %}<span class="chip">Fără acord</span>{% endif %}</span></div>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty"><p><b>Niciun apartament{% if q or f_scara or f_stare %} pentru filtrele alese{% endif %}.</b></p>{% if poate.gestioneaza_proprietari and not total.n %}<p class="small">Adaugă apartamentele unul câte unul sau importă-le dintr-un fișier CSV, împreună cu proprietarii.</p><a class="btn btn-primary" href="{% url 'import' %}">Importă din CSV</a>{% endif %}</div>
+  {% endif %}
+</div>
+{% if poate.trimite_invitatii and randuri %}
+<div class="sticky-actions">
+  <span class="hide-sm">Invitațiile de înrolare pleacă pe e-mail sau, dacă lipsește, pe SMS.</span>
+  <span class="row-flex">
+    <button class="btn btn-outline btn-sm hide-sm" name="selectate" value="1">Invită selectații</button>
+    <button class="btn btn-primary btn-sm" name="toti" value="1">Invită toți neînrolații ({{ n_de_invitat }})</button>
+  </span>
+</div>
+{% endif %}
+</form>
+{% endblock %}

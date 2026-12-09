@@ -1,0 +1,96 @@
+# Local testing: proxy + Postgres + two instances (exemplu, demo).
+#   docker compose up --build
+#   http://exemplu.asocio.localhost  ·  http://demo.asocio.localhost
+# One instance = one association: one container, one database, one subdomain.
+
+x-app: &app
+  build: ./app
+  image: asocio-app:local
+  restart: unless-stopped
+  depends_on:
+    db: { condition: service_healthy }
+  networks: [proxy, db]
+  mem_limit: 300m
+
+x-app-env: &app-env
+  ASOCIO_DOMAIN: asocio.localhost
+  SECURE_COOKIES: "0"
+  SMS_PROVIDER: console
+  # Without SMTP_HOST, emails show up in `docker compose logs`.
+  # To test with a real SMTP server, put SMTP_HOST/SMTP_USER/... in a .env file.
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+
+services:
+  proxy:
+    image: traefik:v3.6
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=asocio_proxy
+      - --entrypoints.web.address=:80
+      - --api.dashboard=false
+    ports: ["${HTTP_PORT:-80}:80"]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [proxy]
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: local-postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/local/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+    networks: [db]
+    restart: unless-stopped
+
+  exemplu:
+    <<: *app
+    environment:
+      <<: *app-env
+      ASOCIO_SLUG: exemplu
+      ASOCIO_NAME: Asociația de Proprietari Exemplu
+      ASOCIO_BASE_URL: http://exemplu.asocio.localhost
+      ALLOWED_HOSTS: exemplu.asocio.localhost
+      SECRET_KEY: local-only-exemplu-secret
+      DATABASE_URL: postgres://asocio_exemplu:local-exemplu@db:5432/asocio_exemplu
+    volumes: ["media-exemplu:/data/media"]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.exemplu.rule=Host(`exemplu.asocio.localhost`)
+      - traefik.http.routers.exemplu.entrypoints=web
+      - traefik.http.services.exemplu.loadbalancer.server.port=8000
+
+  demo:
+    <<: *app
+    environment:
+      <<: *app-env
+      ASOCIO_SLUG: demo
+      ASOCIO_NAME: Asociația de Proprietari Demo
+      ASOCIO_DEMO: "1"
+      ASOCIO_BASE_URL: http://demo.asocio.localhost
+      ALLOWED_HOSTS: demo.asocio.localhost
+      SECRET_KEY: local-only-demo-secret
+      DATABASE_URL: postgres://asocio_demo:local-demo@db:5432/asocio_demo
+    volumes: ["media-demo:/data/media"]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.demo.rule=Host(`demo.asocio.localhost`)
+      - traefik.http.routers.demo.entrypoints=web
+      - traefik.http.services.demo.loadbalancer.server.port=8000
+
+networks:
+  proxy: { name: asocio_proxy }
+  db: { name: asocio_db, internal: true }
+
+volumes:
+  pgdata:
+  media-exemplu:
+  media-demo:

@@ -1,0 +1,1 @@
+{% if c %}{% with n=c.nivel %}<span class="chip {% if n.0 == 'confirmat' %}good{% elif n.0 == 'eroare' %}bad{% elif n.0 == 'deschis' or n.0 == 'livrat' %}info{% endif %}" title="{{ c.contact }}">{{ n.1 }}</span>{% endwith %}{% else %}<span class="chip">–</span>{% endif %}

@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+{% block title %}{{ p }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div style="display:flex;gap:14px;align-items:center">
+    <span class="avatar lg">{{ p.initiale }}</span>
+    <div><a class="crumb" href="{% url 'apartamente' %}" style="margin:0">← Apartamente</a><h1 style="margin:0">{{ p }}</h1>
+    <p>{% for pr in proprietati %}{% if not pr.data_sfarsit %}{{ pr.get_tip_display }} · ap. {{ pr.apartament.numar }}{% if pr.apartament.scara %} sc. {{ pr.apartament.scara.denumire }}{% endif %}{% if not forloop.last %}; {% endif %}{% endif %}{% endfor %}{% for m in mandate %}{% if m.activ %} · {{ m.get_rol_display }}{% endif %}{% endfor %}</p></div>
+  </div>
+  {% if poate.gestioneaza_proprietari %}<a class="btn btn-outline" href="{% url 'persoana_editeaza' p.pk %}">Editează datele și contactul</a>{% endif %}
+</header>
+
+<section class="grid-2">
+  <div class="stack">
+    <div class="card">
+      <h2>Contact</h2>
+      <dl class="facts">
+        <dt>E-mail</dt><dd>{% if vede_contacte %}{{ p.email|default:"–" }}{% elif p.email %}definit{% else %}–{% endif %}</dd>
+        <dt>Telefon</dt><dd>{% if vede_contacte %}{{ p.telefon|default:"–" }}{% elif p.telefon %}{{ tel_mascat }}{% else %}–{% endif %}</dd>
+        {% if p.observatii and vede_contacte %}<dt>Observații</dt><dd>{{ p.observatii|linebreaksbr }}</dd>{% endif %}
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Cont Asocio</h2>
+        <span class="chip {% if stare.0 == 'inrolat' %}good{% elif stare.0 == 'invitat' %}info{% elif stare.0 == 'neinvitat' %}{% else %}warn{% endif %}">{{ stare.1 }}</span></div>
+      {% if stare.0 == "inrolat" %}
+        <p class="small muted">Cont activ{% if p.utilizator.last_login %}; ultima autentificare {{ p.utilizator.last_login|date:"j M Y, H:i" }}{% endif %}.</p>
+      {% elif stare.0 == "fara_contact" %}
+        <p class="small muted">Adaugă un e-mail sau un telefon ca să-i poți trimite invitația.</p>
+      {% else %}
+        {% with inv=invitatii.0 %}{% if inv %}<p class="small muted">Ultima invitație: {{ inv.get_canal_display }}, {{ inv.creata_la|date:"j M Y, H:i" }}; {% if inv.este_valida %}valabilă până pe {{ inv.expira_la|date:"j M Y" }}{% else %}expirată{% endif %}.</p>{% endif %}{% endwith %}
+        {% if poate.trimite_invitatii %}
+        <form method="post" action="{% url 'persoana_invita' p.pk %}" class="row-flex">{% csrf_token %}
+          {% if p.email %}<button class="btn btn-primary btn-sm" name="canal" value="email">{% include "core/_icon.html" with i="trimite" size=16 %}{% if stare.0 == "neinvitat" %}Trimite{% else %}Retrimite{% endif %} pe e-mail</button>{% endif %}
+          {% if p.telefon %}<button class="btn btn-outline btn-sm" name="canal" value="sms">{% if stare.0 == "neinvitat" %}Trimite{% else %}Retrimite{% endif %} pe SMS</button>{% endif %}
+        </form>
+        <p class="caption muted" style="margin-top:8px">Linkul e valabil 14 zile și o singură dată. O retrimitere anulează linkul vechi.</p>
+        {% endif %}
+      {% endif %}
+      {% if mesaje %}<details style="margin-top:8px"><summary class="caption" style="cursor:pointer">Mesaje trimise ({{ mesaje|length }})</summary>
+        <div class="list">{% for m in mesaje %}<div class="list-row caption"><span class="muted nowrap">{{ m.creat_la|date:"j M, H:i" }}</span><span class="grow">{{ m.get_canal_display }} către {{ m.destinatar }} · {{ m.eticheta_scop }}{% if m.canal == 'sms' and m.segmente > 1 %} · {{ m.segmente }} segmente{% endif %}</span><span class="chip {% if m.stare == 'eroare' %}bad{% elif m.stare == 'trimis' %}good{% endif %}">{{ m.get_stare_display }}</span></div>{% endfor %}</div></details>{% endif %}
+    </div>
+
+    {% if mandate %}<div class="card"><h2>Mandate</h2><div class="list">{% for m in mandate %}<div class="list-row small"><span class="grow"><b>{{ m.get_rol_display }}</b><span class="caption muted">{{ m.data_inceput|date:"j M Y" }} – {{ m.data_sfarsit|date:"j M Y"|default:"prezent" }}{% if m.hotarare %} · {{ m.hotarare }}{% endif %}</span></span>{% if m.activ %}<span class="chip lead">activ</span>{% endif %}</div>{% endfor %}</div></div>{% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h2>Acord pentru comunicare electronică</h2></div>
+      <div class="list">
+        {% include "asociatie/_acord_canal.html" with eticheta="E-mail" acord=acord_email %}
+        {% include "asociatie/_acord_canal.html" with eticheta="SMS" acord=acord_sms %}
+      </div>
+      {% if poate.inregistreaza_acord_hartie %}<a class="btn btn-outline btn-sm" style="margin-top:8px" href="{% url 'acord_hartie' p.pk %}">Înregistrează un acord semnat pe hârtie</a>{% endif %}
+      {% if istoric_acorduri|length > 0 %}<details style="margin-top:12px"><summary class="caption" style="cursor:pointer">Istoricul acordurilor ({{ istoric_acorduri|length }})</summary>
+      <div class="list">{% for a in istoric_acorduri %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact }} · {{ a.get_mod_display }}<span class="muted">dat {{ a.acordat_la|date:"j M Y, H:i" }}{% if a.retras_la %} · retras {{ a.retras_la|date:"j M Y, H:i" }}: {{ a.motiv_retragere }}{% endif %}</span></span><span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}activ{% else %}retras{% endif %}</span></div>{% endfor %}</div></details>{% endif %}
+    </div>
+
+    <div class="card"><h2>Apartamente</h2>
+      <div class="list">{% for pr in proprietati %}<div class="list-row small"><span class="grow"><a href="{% url 'apartament' pr.apartament.pk %}">{{ pr.apartament }}</a><span class="caption muted">{{ pr.get_tip_display }}{% if pr.cota_detinere %} {{ pr.cota_detinere }}{% endif %} · {{ pr.data_inceput|date:"j M Y" }} – {{ pr.data_sfarsit|date:"j M Y"|default:"prezent" }}</span></span></div>{% empty %}<p class="muted small">Niciun apartament.</p>{% endfor %}</div>
+    </div>
+
+    {% if evenimente %}<div class="card"><h2>Jurnal</h2>
+      <div class="list">{% for e in evenimente %}<div class="list-row caption"><span class="muted nowrap" style="width:84px;flex:none">{{ e.cand|date:"d M, H:i" }}</span><span class="grow">{{ e.descriere }}{% if e.utilizator %} <span class="muted">· {{ e.utilizator }}</span>{% endif %}</span></div>{% endfor %}</div></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

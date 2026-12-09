@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}Convocare · {{ s.get_tip_display }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'sedinta' s.pk %}">← Ședința</a>
+<div class="grid-2">
+  <div class="stack">{% include "sedinte/_convocare_doc.html" %}</div>
+  <div class="stack">
+    {% url 'sedinta_la_cunostinta' s.pk as actiune %}{% include "sedinte/_confirmare.html" with inapoi="convocare" %}
+    {% if p %}
+    <section class="card stack" style="gap:8px">
+      <h2 style="margin:0">Cum ai primit-o</h2>
+      <div class="list">
+        <div class="list-row"><span class="grow small">Afiș la avizier și tabel nominal convocator{% if p.tabel_semnat_la %} · ai semnat pe {{ p.tabel_semnat_la|date:"j M"|lower }}{% endif %}</span></div>
+        {% for c in primite %}<div class="list-row"><span class="grow small">{{ c.get_canal_display }} la {{ c.contact }}, pe {{ c.trimis_la|date:"j M, H:i"|lower }}{% if c.esuata %} · nu a putut fi trimis{% endif %}</span></div>
+        {% empty %}<div class="list-row"><span class="grow small muted">Nu ai acord pentru e-mail sau SMS, așa că nu ți-am trimis-o electronic. Îl poți da din profil.</span></div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    <section class="card stack" style="gap:8px">
+      <a class="btn btn-lead btn-block" href="{% url 'sedinta' s.pk %}">{% if p and s.activa and not p.rsvp %}Spune cum participi{% else %}Pagina ședinței{% endif %}</a>
+      <a class="btn btn-outline btn-block" href="{% url 'sedinta_afis' s.pk %}" target="_blank" rel="noopener">Afișul de la avizier (tipar)</a>
+    </section>
+    {% if email_demo %}
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:700;color:var(--cyan-700)">Demo: e-mailul de convocare</summary>
+      <p class="caption muted">În demo nu se trimit e-mailuri reale. Acesta e textul pe care l-ar primi proprietarul; linkul duce direct la convocare.</p>
+      <pre class="small" style="white-space:pre-wrap;font-family:inherit;margin:0">{{ email_demo }}</pre>
+    </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

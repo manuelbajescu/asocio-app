@@ -1,0 +1,15 @@
+{% extends "sedinte/_print_base.html" %}
+{% block title %}Afiș convocare{% endblock %}
+{% block back %}{% url 'sedinta' s.pk %}?tab=convocare{% endblock %}
+{% block page %}
+<p style="text-align:center;margin:0"><b>{{ a.denumire|upper }}</b><br>{{ a.adresa }}{% if a.localitate %}, {{ a.localitate }}{% endif %}{% if a.cif %} · CIF {{ a.cif }}{% endif %}</p>
+<h1 style="font-size:34px;margin-top:36px">CONVOCARE</h1>
+<p style="font-size:18px;text-align:center">Sunt convocați toți proprietarii la<br><b style="font-size:22px">{{ s.get_tip_display|upper }}</b></p>
+<p style="font-size:20px;text-align:center;border:2px solid #000;padding:14px;margin:24px 40px"><b>{{ data_lunga|capfirst }}</b><br>{{ loc }}</p>
+<h2>Ordinea de zi</h2>
+<ol style="font-size:17px;line-height:1.7">{% for pt in puncte %}<li><b>{{ pt.titlu }}</b>{% if pt.descriere %}<br><span style="font-size:14px">{{ pt.descriere }}</span>{% endif %}</li>{% endfor %}</ol>
+<p style="font-size:15px">Documentele pentru fiecare punct pot fi consultate {% if a.telefon or a.email %}la președintele asociației ({% if a.telefon %}{{ a.telefon }}{% endif %}{% if a.telefon and a.email %}, {% endif %}{% if a.email %}{{ a.email }}{% endif %}) și {% endif %}în aplicația Asocio a asociației.</p>
+<p style="font-size:15px">Proprietarul care nu poate participa poate fi reprezentat de o altă persoană, pe baza unei împuterniciri scrise și semnate.</p>
+{% if s.descriere %}<p style="font-size:15px">{{ s.descriere|linebreaksbr }}</p>{% endif %}
+<p style="margin-top:48px;display:flex;justify-content:space-between"><span>Data afișării: ____________________</span><span>Președinte,<br><br>____________________</span></p>
+{% endblock %}

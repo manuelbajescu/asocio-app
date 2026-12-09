@@ -1,0 +1,31 @@
+{# Code verification step. Variables: vp, actiune (URL), bifa (text), buton (text), stil_buton, campuri (template included in the choice form, e.g. the vote options), nota (text under the button) #}
+{% if vp.stare == "cod" %}
+<form method="post" action="{{ actiune }}" class="stack verificare-pas" style="gap:10px">{% csrf_token %}
+  <input type="hidden" name="pas" value="cod">
+  <p class="small" style="margin:0"><b>Verificăm că ești chiar tu.</b> Ți-am trimis un cod de 6 cifre pe {{ vp.verificare.get_canal_display }}, la <b>{{ vp.contact_afisat }}</b>. E valabil {{ vp.valabil_minute }} minute.</p>
+  {% if vp.cod_demo %}<p class="info-box" style="margin:0">Instanță demo: nu trimitem nimic real. Codul tău este <b>{{ vp.cod_demo }}</b>.</p>{% endif %}
+  {% if vp.eroare %}<p class="error" style="margin:0">{{ vp.eroare }}</p>{% endif %}
+  <label for="id_cod_verificare" class="sr-only">Codul primit</label>
+  <input id="id_cod_verificare" name="cod" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+  <button class="btn btn-lg btn-block {{ stil_buton|default:'btn-primary' }}">{{ buton }}</button>
+</form>
+<form method="post" action="{{ actiune }}" class="row-flex" style="justify-content:center">{% csrf_token %}<input type="hidden" name="pas" value="renunta"><button class="btn btn-ghost btn-sm">Nu a venit codul? Alege alt canal</button></form>
+{% else %}
+<form method="post" action="{{ actiune }}" class="stack verificare-pas" style="gap:12px">{% csrf_token %}
+  <input type="hidden" name="pas" value="trimite">
+  {% if vp.eroare %}<p class="error" style="margin:0">{{ vp.eroare }}</p>{% endif %}
+  {% if campuri %}{% include campuri %}{% endif %}
+  {% if bifa %}<label class="row-flex small" style="font-weight:500;align-items:flex-start;flex-wrap:nowrap;gap:10px;margin:0"><input type="checkbox" name="bifa" value="1" required style="width:22px;height:22px;flex:none;accent-color:var(--green-600, #158A62)"> {{ bifa }}</label>{% endif %}
+  {% if vp.canale %}
+    {% if vp.canale|length > 1 %}
+    <fieldset class="choice-list" style="border:0;padding:0;margin:0"><legend class="caption muted" style="margin-bottom:6px">Unde primești codul de confirmare?</legend>
+      {% for c in vp.canale %}<label class="choice"><input type="radio" name="canal" value="{{ c.canal }}" {% if forloop.first %}checked{% endif %}> {{ c.eticheta }} · {{ c.afisat }}</label>{% endfor %}
+    </fieldset>
+    {% else %}{% with c=vp.canale.0 %}<input type="hidden" name="canal" value="{{ c.canal }}"><p class="caption muted" style="margin:0">Primești un cod de confirmare pe {{ c.eticheta|lower }}, la {{ c.afisat }}.</p>{% endwith %}{% endif %}
+    <button class="btn btn-lg btn-block {{ stil_buton|default:'btn-primary' }}">{{ buton }}</button>
+    <p class="caption muted" style="margin:0">{{ nota|default:"Pentru siguranță, parola nu ajunge: confirmi cu un cod de unică folosință, trimis acum pe telefonul sau e-mailul tău." }}</p>
+  {% else %}
+    <p class="warn-box" style="margin:0">Nu ai niciun telefon sau e-mail în evidența asociației, deci nu putem verifica confirmarea în aplicație. Cere președintelui să-ți adauge contactul sau semnează borderoul pe hârtie.</p>
+  {% endif %}
+</form>
+{% endif %}

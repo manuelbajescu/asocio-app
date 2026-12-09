@@ -1,0 +1,14 @@
+{% extends "sedinte/_print_base.html" %}
+{% block title %}Tabel nominal convocator{% endblock %}
+{% block back %}{% url 'sedinta' s.pk %}?tab=convocare{% endblock %}
+{% block page %}
+<p style="margin:0"><b>{{ a.denumire }}</b>{% if a.adresa %}, {{ a.adresa }}{% endif %}</p>
+<h1>TABEL NOMINAL CONVOCATOR</h1>
+<p style="text-align:center">pentru {{ s.get_tip_display|lower }} din <b>{{ data_lunga }}</b><br>Locul: {{ loc }}</p>
+<p style="font-size:13px">Ordinea de zi: {% for pt in s.puncte_acceptate %}{{ forloop.counter }}. {{ pt.titlu }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+<table>
+  <thead><tr><th style="width:32px">Nr.</th><th style="width:60px">Ap.</th><th>Numele și prenumele</th><th>Data luării la cunoștință</th><th class="sign">Semnătura</th></tr></thead>
+  <tbody>{% for r in randuri %}<tr><td>{{ forloop.counter }}</td><td>{% for x in r.aps %}{{ x.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ r.p.persoana.nume|upper }} {{ r.p.persoana.prenume }}{% if r.p.luat_la_cunostinta_la %}<br><small>confirmat în aplicație {{ r.p.luat_la_cunostinta_la|date:"d.m.Y H:i" }}</small>{% endif %}</td><td></td><td class="sign"></td></tr>{% empty %}<tr><td colspan="5">Lista se fixează la convocare.</td></tr>{% endfor %}</tbody>
+</table>
+<p style="margin-top:32px;display:flex;justify-content:space-between"><span>Întocmit la data: ______________</span><span>Președinte, ____________________</span></p>
+{% endblock %}
