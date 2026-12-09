@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% block header_cta %}{% endblock %}
+{% block content %}
+{% if not user.is_authenticated %}
+<section class="hero card">
+  <p class="eyebrow">Instanța asociației</p>
+  <h1>{{ asociatie.obj.denumire }}</h1>
+  <p class="lead">Ședințe, voturi, documente și registre, într-un singur loc. Fiecare proprietar e informat și își poate spune părerea, chiar dacă nu ajunge la adunare.</p>
+  <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Intră în cont</a>
+  <p class="muted small" style="margin-top:12px">Nu ai cont? Președintele asociației îți trimite un link de înrolare pe e-mail sau SMS.</p>
+  {% if ASOCIO_DEMO %}<p class="info-box" style="margin-top:12px">Demo: intră cu <b>presedinte@demo.asocio.ro</b> (sau comitet@, cenzor@, proprietar@) și parola <b>demo-asocio-2026</b>.</p>{% endif %}
+</section>
+{% else %}
+<header class="page-head">
+  <div><h1>{{ salut }}, {{ user.first_name|default:user }}</h1>
+    <p>{{ asociatie.obj.denumire }}{% if rol_principal %} · {{ rol_principal }}{% endif %}</p></div>
+  {% if poate.gestioneaza_proprietari %}
+  <div class="row-flex">
+    <a class="btn btn-outline" href="{% url 'import' %}">Importă din CSV</a>
+    <a class="btn btn-primary" href="{% url 'apartament_nou' %}">{% include "core/_icon.html" with i="plus" size=18 %}Apartament nou</a>
+  </div>
+  {% endif %}
+</header>
+
+{% if poate.vede_apartamente %}
+<section class="grid">
+  <a class="card stat" href="{% url 'apartamente' %}"><span class="k">Apartamente</span><span class="v">{{ n_ap }}</span><span class="note">{{ n_persoane }} proprietari în evidență</span></a>
+  <a class="card stat" href="{% url 'apartamente' %}?stare=inrolat"><span class="k">Proprietari înrolați</span><span class="v">{{ inrolati }}<small> / {{ n_persoane }}</small></span><span class="meter good" role="img" aria-label="{{ procent_inrolati }}%"><span style="width:{{ procent_inrolati }}%"></span></span><span class="note {% if procent_inrolati >= 50 %}good{% else %}warn{% endif %}">{{ procent_inrolati }}% au cont activ</span></a>
+  <a class="card stat" href="{% url 'acorduri' %}"><span class="k">Acord pentru e-mail</span><span class="v">{{ n_email }}<small> / {{ n_persoane }}</small></span><span class="meter good" role="img" aria-label="{% widthratio n_email n_persoane 100 %}%"><span style="width:{% widthratio n_email n_persoane 100 %}%"></span></span><span class="note">SMS: {{ n_sms }} / {{ n_persoane }}</span></a>
+  <a class="card stat" href="{% url 'acorduri' %}"><span class="k">Fără niciun acord</span><span class="v">{{ fara_acord }}<small> / {{ n_persoane }}</small></span><span class="meter warn" role="img" aria-label="{% widthratio fara_acord n_persoane 100 %}%"><span style="width:{% widthratio fara_acord n_persoane 100 %}%"></span></span><span class="note warn">convocați doar prin afiș și tabel</span></a>
+  {% if mesaje_luna %}<a class="card stat" href="{% url 'mesaje' %}"><span class="k">Mesaje trimise în {{ mesaje_luna.nume }}</span><span class="v">{{ mesaje_luna.email }}<small> e-mail</small> · {{ mesaje_luna.sms }}<small> SMS</small></span><span class="note">{{ mesaje_luna.segmente }} segmente SMS{% if mesaje_luna.erori %} · <span class="warn">{{ mesaje_luna.erori }} eșuate</span>{% endif %}</span></a>{% endif %}
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Necesită atenția ta</h2></div>
+    {% if atentie %}
+    <div class="list">
+      {% for nivel, titlu, detaliu, url, q in atentie %}
+      <div class="list-row"><span class="dot {{ nivel }}"></span><span class="grow"><b class="small">{{ titlu }}</b><span class="caption muted">{{ detaliu }}</span></span><a class="btn btn-outline btn-sm" href="{% url url %}{{ q }}">Vezi</a></div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="ok">Totul e la zi: toți proprietarii au cont și acord de comunicare.</p>{% endif %}
+  </div>
+  <div class="stack">
+    {% if evenimente %}
+    <div class="card">
+      <div class="card-head"><h2>Activitate recentă</h2><a class="small" href="{% url 'jurnal' %}">Tot jurnalul</a></div>
+      <div class="list">
+        {% for e in evenimente %}<div class="list-row small"><span class="muted nowrap" style="width:84px;flex:none">{{ e.cand|date:"d M, H:i" }}</span><span>{{ e.descriere }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% include "sedinte/_card_tablou.html" %}
+  </div>
+</section>
+{% else %}
+{% if sedinta %}{% include "sedinte/_card_tablou.html" %}{% endif %}
+<section class="grid-2">
+  <div class="card stack">
+    <div>
+      <p class="eyebrow">Apartamentul tău</p>
+      {% for pr in proprietati %}<h2 style="margin:0">Ap. {{ pr.apartament.numar }}{% if pr.apartament.scara %} · Scara {{ pr.apartament.scara.denumire }}{% endif %}</h2>
+      <p class="small muted" style="margin:4px 0 0">{{ pr.get_tip_display }}{% if pr.apartament.cota_parte %} · cota-parte indiviză {{ pr.apartament.cota_parte|floatformat:4 }}%{% endif %}</p>
+      {% empty %}<p class="muted">Nu ești înregistrat ca proprietar la niciun apartament.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card stack">
+    <div><p class="eyebrow">Convocări și hotărâri</p>
+    {% if acord_email or acord_sms %}
+      <p class="ok">Le primești pe {% if acord_email %}e-mail{% endif %}{% if acord_email and acord_sms %} și {% endif %}{% if acord_sms %}SMS{% endif %}.</p>
+    {% else %}
+      <p class="warn-box">Nu ți-ai dat acordul pentru comunicare electronică. Vei fi convocat doar prin afiș la avizier și tabel nominal convocator.</p>
+    {% endif %}</div>
+    <a class="btn btn-primary" href="{% url 'profil' %}">Alege canalele</a>
+  </div>
+</section>
+{% endif %}
+<section class="card">
+  <div class="card-head"><h2>Conducerea asociației</h2><a class="small" href="{% url 'roluri' %}">Toate rolurile</a></div>
+  <div class="list">
+    {% for m in conducere %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{{ m.persoana }}</b><span class="caption muted">{{ m.get_rol_display }} din {{ m.data_inceput|date:"j F Y"|lower }}</span></span></div>
+    {% empty %}<p class="muted small">Nu e înregistrat niciun mandat.</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

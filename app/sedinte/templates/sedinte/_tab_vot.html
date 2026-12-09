@@ -1,0 +1,17 @@
+<section class="card">
+  <div class="card-head"><h2>Vot pe puncte</h2><span class="caption muted">{% if s.stare == "in_desfasurare" %}Deschide votul când ajungeți la punct; închide-l după ce au votat toți.{% else %}Voturile s-au închis la încheierea ședinței.{% endif %}</span></div>
+  <ol class="agenda">
+  {% for r in voturi %}
+    <li><span class="nr">{{ r.nr }}</span>
+      <div class="body">
+        <a href="{% url 'vot_punct' s.pk r.pt.pk %}"><b>{{ r.pt.titlu }}</b></a>
+        <span class="row-flex">{% with vp=r.vp %}{% include "vot/_stare.html" %}{% endwith %}<span class="caption muted">{{ r.pt.get_majoritate_display|default:"Majoritate simplă"|lower }}</span></span>
+        {% if r.rez %}<span class="small">{{ r.rez.text }}.</span>{% endif %}
+        {% if r.al_meu %}<span class="caption muted">Votul tău: {{ r.al_meu.get_optiune_display }}</span>{% endif %}
+        <span class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'vot_punct' s.pk r.pt.pk %}">{% if not r.vp and s.stare == "in_desfasurare" and poate_conduce %}Deschide votul{% else %}Pagina votului{% endif %}</a></span>
+      </div>
+    </li>
+  {% empty %}<li class="empty">Niciun punct supus votului pe ordinea de zi.</li>{% endfor %}
+  </ol>
+  <p class="caption muted" style="margin:0">Cei prezenți votează din aplicație, cu cod de unică folosință pe telefon sau e-mail; voturile din sală le consemnează secretarul. Votul în scris al absenților rămâne oprit până la verificarea juridică (L5).</p>
+</section>

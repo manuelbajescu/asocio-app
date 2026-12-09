@@ -1,0 +1,20 @@
+{% extends "registre/_tipar_base.html" %}
+{% block title %}Cartea de imobil{% endblock %}
+{% block orientare %}landscape{% endblock %}
+{% block cls %}lat{% endblock %}
+{% block back %}{{ inapoi }}{% endblock %}
+{% block page %}
+{% for p in pagini %}
+<section class="carte-pagina"{% if not forloop.first %} style="page-break-before:always"{% endif %}>
+<p style="margin:0;font-size:12px">{{ asociatie.denumire }} · {{ asociatie.adresa }}{% if asociatie.localitate %}, {{ asociatie.localitate }}{% endif %}</p>
+{% if forloop.first %}<h1 style="margin:10px 0 6px">CARTEA DE IMOBIL</h1>{% endif %}
+<h2 style="text-align:center;font-size:17px;margin:8px 0 12px">APARTAMENTUL nr. {{ p.ap.numar }}{% if p.ap.scara %} · Scara {{ p.ap.scara.denumire }}{% endif %}</h2>
+<table class="tipizat"><thead>
+<tr><th scope="col" rowspan="2" style="width:22%">Numele de familie și prenumele<br>(cu litere de tipar)</th><th scope="colgroup" colspan="2">Actul de identitate</th><th scope="col" rowspan="2" style="width:16%">Data mutării în imobil și felul adresei (de domiciliu sau de reședință)</th><th scope="col" rowspan="2">Domiciliul persoanei<br>(înscris în actul de identitate)</th><th scope="col" rowspan="2" style="width:11%">Data mutării<br>(plecării)</th></tr>
+<tr><th scope="col" style="width:7%">Seria</th><th scope="col" style="width:10%">Numărul</th></tr></thead>
+<tbody>{% for i in p.inscrieri %}<tr><td>{{ i.nume_tipar }}{% if i.act_scurt %}<br><small>{{ i.act_scurt }}</small>{% endif %}</td><td>{{ i.act_serie }}</td><td>{{ i.act_numar }}</td><td>{{ i.data_mutare|date:"d.m.Y" }}<br>{{ i.get_fel_adresa_display }}</td><td>{{ i.domiciliu_act }}</td><td>{{ i.data_plecare|date:"d.m.Y"|default:"" }}</td></tr>{% endfor %}
+{% for x in "123" %}<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}</tbody></table>
+<p style="font-size:10.5px;margin-top:8px">Date cu caracter personal, prelucrate conform Regulamentului (UE) 2016/679 și Legii nr. 190/2018. Document confidențial; tipărit din Asocio la {{ acum|date:"d.m.Y, H:i" }}.</p>
+</section>
+{% endfor %}
+{% endblock %}

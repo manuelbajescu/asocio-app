@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block title %}Textul acordului{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="javascript:history.back()">← Înapoi</a><h1>Textul acordului pentru comunicare electronică</h1>
+<p>Un text publicat nu se modifică; o schimbare înseamnă o versiune nouă. Fiecare acord păstrează textul exact din momentul în care a fost dat.</p></div></header>
+{% for v in versiuni %}
+<section class="card"><div class="card-head"><h2>Versiunea {{ v.v }}</h2><span class="chip {% if forloop.first %}good{% endif %}">{% if forloop.first %}în vigoare din {% else %}din {% endif %}{{ v.data|date:"j F Y"|lower }}</span></div>
+<div class="legal-text" style="max-height:none">{{ v.text }}</div></section>
+{% endfor %}
+{% endblock %}

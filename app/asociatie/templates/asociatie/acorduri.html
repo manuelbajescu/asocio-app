@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Acorduri de comunicare{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Acorduri de comunicare electronică</h1>
+<p>Convocările și hotărârile pleacă pe e-mail sau SMS doar către cei care și-au dat acordul scris pentru acel canal.</p></div>
+<a class="btn btn-outline" href="{% url 'acord_text' %}">Textul acordului (v{{ versiune }})</a></header>
+<section class="grid">
+  <div class="card stat"><span class="k">Acord pe e-mail</span><span class="v">{{ n_email }}<small> / {{ total }}</small></span><span class="meter good" role="img" aria-label="{% widthratio n_email total 100 %}%"><span style="width:{% widthratio n_email total 100 %}%"></span></span></div>
+  <div class="card stat"><span class="k">Acord pe SMS</span><span class="v">{{ n_sms }}<small> / {{ total }}</small></span><span class="meter good" role="img" aria-label="{% widthratio n_sms total 100 %}%"><span style="width:{% widthratio n_sms total 100 %}%"></span></span></div>
+  <div class="card stat"><span class="k">Fără niciun acord</span><span class="v">{{ n_niciunul }}<small> / {{ total }}</small></span><span class="meter warn" role="img" aria-label="{% widthratio n_niciunul total 100 %}%"><span style="width:{% widthratio n_niciunul total 100 %}%"></span></span><span class="note warn">convocați prin afiș și tabel nominal</span></div>
+</section>
+<div class="card" style="padding:8px 12px">
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr><th>Proprietar</th><th>Ap.</th><th>E-mail</th><th>SMS</th></tr></thead>
+    <tbody>
+    {% for r in randuri %}
+    <tr>
+      <td data-label="Proprietar"><a href="{% url 'persoana' r.p.pk %}">{{ r.p }}</a></td>
+      <td data-label="Apartament">{{ r.aps }}</td>
+      <td data-label="E-mail">{% if r.email %}<span class="chip good">Acord</span> <span class="caption muted">{% if r.email.mod == "hartie" %}hârtie{% else %}aplicație{% endif %}, {{ r.email.acordat_la|date:"j M Y" }}</span>{% else %}<span class="chip">–</span>{% endif %}</td>
+      <td data-label="SMS">{% if r.sms %}<span class="chip good">Acord</span> <span class="caption muted">{% if r.sms.mod == "hartie" %}hârtie{% else %}aplicație{% endif %}, {{ r.sms.acordat_la|date:"j M Y" }}</span>{% else %}<span class="chip">–</span>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="4" class="empty">Niciun proprietar în evidență.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+<p class="caption muted">Fiecare acord păstrează textul exact semnat, data, modul (aplicație cu cod de confirmare sau hârtie scanată) și cine l-a înregistrat. Acordurile nu se șterg: retragerile rămân în istoric.</p>
+{% endblock %}

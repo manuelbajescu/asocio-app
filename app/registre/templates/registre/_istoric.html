@@ -1,0 +1,9 @@
+{% if istoric %}<section class="card" style="margin-top:16px"><h2>Istoricul corecturilor</h2>
+<ul class="list">{% for op in istoric %}<li class="list-row"><span class="dot"></span><div class="grow">
+  <span class="small"><b>{{ op.get_tip_display }}</b> · {{ op.la|date:"d.m.Y H:i" }}{% if op.utilizator %} · {{ op.utilizator.get_full_name|default:op.utilizator.email }}{% endif %}</span>
+  {% if op.motiv %}<span class="caption muted">Motiv: {{ op.motiv }}</span>{% endif %}
+  {% if op.continut.text %}<span class="small">{{ op.continut.text }}</span>{% endif %}
+  {% if op.continut.prin %}<span class="caption muted">Prin: {{ op.continut.prin }}</span>{% endif %}
+  {% for eticheta, vechi, nou in op.schimbari %}<span class="caption">{{ eticheta|capfirst }}: <s class="muted">{{ vechi }}</s> → <b>{{ nou }}</b></span>{% endfor %}
+  <span class="caption muted mono">Operația nr. {{ op.nr }} · {{ op.cod }}</span>
+</div></li>{% endfor %}</ul></section>{% endif %}

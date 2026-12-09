@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% block title %}Vot · {{ pt.titlu }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'sedinta' s.pk %}?tab=vot">← {{ s.tip_scurt }} din {{ s.data_ora|date:"j F"|lower }} · ordinea de zi</a>
+<header class="page-head" style="margin-top:-12px">
+  <div class="stack" style="gap:6px">
+    <span class="row-flex">{% include "vot/_stare.html" %}</span>
+    <h1 style="margin:0">Punctul {{ nr }} · {{ pt.titlu }}</h1>
+    <p>{{ descriere_majoritate }} · se numără {{ numarare_text }}</p>
+  </div>
+  <div class="row-flex">
+    {% if eu_votez and vp.deschis %}<a class="btn btn-outline" href="{% url 'vot_buletin' s.pk pt.pk %}">Votează și tu</a>{% endif %}
+    {% if poate_conduce %}
+      {% if not vp and s.stare == "in_desfasurare" %}
+        <form method="post" action="{% url 'vot_deschide' s.pk pt.pk %}" class="inline">{% csrf_token %}<button class="btn btn-primary">Deschide votul</button></form>
+      {% elif vp.deschis %}
+        <form method="post" action="{% url 'vot_inchide' s.pk pt.pk %}" class="inline" onsubmit="return confirm('Închizi votul? Rezultatul se îngheață și nu se mai poate vota pe acest punct.')">{% csrf_token %}<button class="btn btn-lead">Închide votul</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</header>
+
+{% if not vp %}
+  <section class="card stack" style="gap:8px">
+    <h2 style="margin:0">Votul nu s-a deschis</h2>
+    {% if s.stare == "in_desfasurare" %}
+      <p class="small muted" style="margin:0">Când ajungeți la acest punct, deschide votul. Cei prezenți (în sală sau online) votează din aplicație, cu cod de verificare; voturile exprimate în sală le consemnezi tu, pe apartamente.</p>
+    {% elif s.stare == "incheiata" %}
+      <p class="small muted" style="margin:0">Ședința s-a încheiat fără vot în aplicație pe acest punct. Rezultatul se consemnează manual în procesul-verbal.</p>
+    {% else %}
+      <p class="small muted" style="margin:0">Votul se deschide în timpul ședinței, după ce pornești check-in-ul și cvorumul e calculat.</p>
+    {% endif %}
+  </section>
+{% else %}
+<div class="row-flex" style="align-items:flex-start;gap:24px">
+  <div class="stack" style="flex:3 1 520px;min-width:0">
+    <section class="card stack" style="gap:16px">
+      <div class="card-head" style="margin:0"><h2>{% if vp.inchis %}Rezultat final{% else %}Rezultat parțial{% endif %}</h2><span class="small muted">{{ rez.exprimate }} voturi exprimate din {{ rez.prezenti }} {% if s.este_ag %}apartamente prezente{% else %}membri prezenți{% endif %}{% if rez.nu_au_votat and vp.deschis %} · {{ rez.nu_au_votat }} n-au votat încă{% endif %}</span></div>
+      {% include "vot/_bare.html" with arata_cota=s.este_ag %}
+      {% if s.este_ag %}<p class="caption muted" style="margin:0">Cote-părți prezente: {{ rez.cota_prezenta|floatformat:2 }}% din {{ rez.cota_totala|floatformat:2 }}%. Pentru: {{ rez.c.pentru|floatformat:2 }}%.</p>{% endif %}
+      {% if vp.inchis %}
+        {% if vp.adoptat %}<p class="ok"><b>Propunere adoptată.</b> Votul e înghețat. Închis pe {{ vp.inchis_la|date:"j M Y, H:i"|lower }} · rezultatul intră în procesul-verbal.</p>
+        {% else %}<p class="warn-box"><b>Propunerea nu a întrunit majoritatea configurată.</b> Votul e înghețat. Închis pe {{ vp.inchis_la|date:"j M Y, H:i"|lower }} · rezultatul intră în procesul-verbal.</p>{% endif %}
+        <p class="caption muted" style="margin:0">Amprenta voturilor la închidere (SHA-256): <code>{{ vp.amprenta|slice:":16" }}…</code></p>
+      {% else %}
+        <p class="caption muted" style="margin:0">{% if rez.adoptat %}Cu voturile de acum, propunerea ar trece.{% else %}Cu voturile de acum, propunerea nu trece încă.{% endif %} Baza de calcul: {{ descriere_majoritate|lower }}.</p>
+      {% endif %}
+      <p class="caption muted" style="margin:0">Fiecare vot are o înregistrare în jurnalul de audit: cine, când, pe ce cale. Votul din aplicație e confirmat cu cod de unică folosință. Rezultatele individuale le vede doar conducerea și cenzorul. {{ nota_legala }}</p>
+    </section>
+
+    <section class="card" style="padding:8px 12px">
+      <div class="card-head" style="padding:12px 8px 0"><h2>Voturi pe {% if s.este_ag %}apartamente{% else %}membri{% endif %}</h2>
+        <nav class="filters" aria-label="Filtru">
+          <a class="btn btn-sm {% if not filtru %}btn-lead{% else %}btn-outline{% endif %}" href="?">Toate</a>
+          <a class="btn btn-sm {% if filtru == 'nevotat' %}btn-lead{% else %}btn-outline{% endif %}" href="?f=nevotat">Prezenți fără vot</a>
+          <a class="btn btn-sm {% if filtru == 'votat' %}btn-lead{% else %}btn-outline{% endif %}" href="?f=votat">Au votat</a>
+        </nav></div>
+      {% if vp.deschis and poate_conduce %}<p class="caption muted" style="margin:0 8px 8px">Consemnează votul celor care votează în sală (sau prin reprezentant). Votul dat din aplicație, cu cod, nu îl poți schimba.</p>{% endif %}
+      <div class="table-wrap">
+      <table class="table responsive">
+        <thead><tr><th>{% if s.este_ag %}Ap.{% else %}Membru{% endif %}</th><th>{% if s.este_ag %}Proprietari{% else %}Prezență{% endif %}</th><th>Vot</th><th>Cale</th></tr></thead>
+        <tbody>
+        {% for u in randuri %}
+          <tr id="u-{{ u.cheie }}">
+            <td data-label="{% if s.este_ag %}Apartament{% else %}Membru{% endif %}" class="nowrap"><b>{{ u.eticheta }}</b>{% if s.este_ag %}<span class="caption muted" style="display:block">{{ u.cota|floatformat:2 }}%</span>{% endif %}</td>
+            <td data-label="{% if s.este_ag %}Proprietari{% else %}Prezență{% endif %}">{% if s.este_ag %}{% for p in u.participanti %}<span style="display:block">{{ p.persoana }}{% if p.prezenta %} <span class="chip good">{{ p.get_prezenta_display|lower }}</span>{% endif %}</span>{% endfor %}{% else %}{% if u.prezent %}<span class="chip good">{{ u.participanti.0.get_prezenta_display }}</span>{% else %}<span class="chip">Absent</span>{% endif %}{% endif %}
+              {% if u.reprezentant %}<span class="caption muted" style="display:block">Reprezentant: {{ u.reprezentant }}</span>{% endif %}</td>
+            <td data-label="Vot">
+              {% if vp.deschis and poate_conduce and u.prezent and u.vot.cale != "aplicatie" %}
+                <form method="post" action="{% url 'vot_consemneaza' s.pk pt.pk %}" class="vot-consemnare">{% csrf_token %}<input type="hidden" name="unitate" value="{{ u.cheie }}"><input type="hidden" name="f" value="{{ filtru }}">
+                  <button name="optiune" value="pentru" class="btn btn-outline btn-sm" aria-pressed="{% if u.vot.optiune == 'pentru' %}true{% else %}false{% endif %}">Pentru</button>
+                  <button name="optiune" value="impotriva" class="btn btn-outline btn-sm" aria-pressed="{% if u.vot.optiune == 'impotriva' %}true{% else %}false{% endif %}">Împotrivă</button>
+                  <button name="optiune" value="abtinere" class="btn btn-outline btn-sm" aria-pressed="{% if u.vot.optiune == 'abtinere' %}true{% else %}false{% endif %}">Abținere</button>
+                  {% if u.vot %}<button name="optiune" value="" class="btn btn-ghost btn-sm">Anulează</button>{% endif %}
+                </form>
+              {% elif u.vot %}<span class="chip {% if u.vot.optiune == 'pentru' %}good{% elif u.vot.optiune == 'impotriva' %}bad{% endif %}">{{ u.vot.get_optiune_display }}</span>
+              {% elif u.prezent %}<span class="caption muted">nu a votat</span>
+              {% else %}<span class="chip">Absent</span>{% endif %}
+            </td>
+            <td data-label="Cale" class="small muted">{% if u.vot %}{% if u.vot.cale == "aplicatie" %}Aplicație{% if u.vot.online %}, online{% else %}, în sală{% endif %} · cod {{ u.vot.verificare.cod_dovada }}{% elif u.vot.cale == "reprezentant" %}Prin reprezentant{% else %}În sală{% endif %}<span class="caption" style="display:block">{{ u.vot.inregistrat_la|date:"H:i" }}{% if u.vot.participant.persoana and s.este_ag %} · {{ u.vot.participant.persoana }}{% endif %}</span>{% else %}–{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="empty">Nimic de afișat aici.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack" style="flex:1 1 300px;min-width:0">
+    <section class="card stack" style="gap:12px">
+      <h2 style="margin:0">Pe ce cale s-a votat</h2>
+      <div class="proof">
+        <span>În sală, consemnat</span><b>{{ rez.pe_cale.sala }}</b>
+        <span>Din aplicație, în sală</span><b>{{ rez.pe_cale.aplicatie_sala }}</b>
+        <span>Din aplicație, online</span><b>{{ rez.pe_cale.aplicatie_online }}</b>
+        <span>Prin reprezentant</span><b>{{ rez.pe_cale.reprezentant }}</b>
+      </div>
+      <p class="caption muted" style="margin:0">Votul online și prin reprezentant: forma cerută se verifică cu juristul asociației (L4, L6).</p>
+    </section>
+    {% if s.este_ag %}
+    <section class="card stack vot-disabled" style="gap:10px" aria-disabled="true">
+      <span class="row-flex"><h2 style="margin:0">Votul absenților, în scris</h2><span class="chip warn">În verificare juridică</span></span>
+      <p class="small muted" style="margin:0">{{ nota_absenti }}</p>
+      <button class="btn btn-outline btn-sm" disabled style="align-self:flex-start">Consemnează un vot în scris</button>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Proiect de proces-verbal{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'sedinta' s.pk %}?tab=pv">← Înapoi la ședință</a><h1>Proiect de proces-verbal</h1>
+<p>{{ s.get_tip_display }} · {{ s.data_ora|date:"j F Y"|lower }}</p></div></header>
+<div class="card">
+  <p class="info-box">Textul a fost generat din datele ședinței (convocare, prezență, cvorum, ordine de zi, notițele secretarului). Completează părțile dintre paranteze drepte. Lista de prezență se anexează automat la tipărire.</p>
+  <form method="post" class="fields">{% csrf_token %}
+    {% include "asociatie/_campuri.html" %}
+    <div class="actions">
+      <button class="btn btn-primary btn-lg">Salvează proiectul</button>
+      <button class="btn btn-ghost" name="regenereaza" value="1" onclick="return confirm('Regenerezi textul din datele ședinței? Modificările tale din text se pierd.')">Regenerează din datele ședinței</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if form.non_field_errors %}<div class="error" style="margin-top:12px">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for f in form.visible_fields %}
+  {% if f.widget_type == "checkbox" %}
+  <div class="check">{{ f }} <label for="{{ f.id_for_label }}" style="margin:0;font-weight:500">{{ f.label|capfirst }}</label></div>
+  {% else %}
+  <label for="{{ f.id_for_label }}">{{ f.label|capfirst }}{% if not f.field.required %} <span class="muted" style="font-weight:400">(opțional)</span>{% endif %}</label>
+  {{ f }}
+  {% endif %}
+  {% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}
+  {{ f.errors }}
+{% endfor %}
+{% for f in form.hidden_fields %}{{ f }}{% endfor %}

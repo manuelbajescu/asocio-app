@@ -1,0 +1,104 @@
+import uuid
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.utils import timezone
+
+from .forms import SetareParolaForm
+from .models import Invitatie
+
+
+def inrolare(request, token):
+    inv = Invitatie.gaseste_valida(token)
+    if inv is None:
+        return render(request, "accounts/inrolare_invalida.html", status=410)
+
+    User = get_user_model()
+    form = SetareParolaForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            inv = Invitatie.objects.select_for_update().get(pk=inv.pk)
+            if not inv.este_valida:
+                return render(request, "accounts/inrolare_invalida.html", status=410)
+            if inv.persoana_id:
+                user, eroare = _utilizator_pentru_persoana(User, inv.persoana)
+                if eroare:
+                    form.add_error(None, eroare)
+                    return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
+            else:
+                user = inv.utilizator or _gaseste_sau_creeaza(User, inv)
+            user.set_password(form.cleaned_data["parola1"])
+            user.is_active = True
+            user.save()
+            inv.utilizator = user
+            inv.folosita_la = timezone.now()
+            inv.save(update_fields=["utilizator", "folosita_la"])
+            _leaga_persoana(user, inv, request)
+        login(request, user, backend="accounts.backends.EmailOrPhoneBackend")
+        messages.success(request, "Contul tău e activ. Un ultim pas: alege dacă vrei să primești convocările "
+                                  "și hotărârile pe e-mail sau SMS.")
+        return redirect("profil")
+
+    return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
+
+
+def _gaseste_sau_creeaza(User, inv):
+    if inv.email:
+        user = User.objects.filter(email__iexact=inv.email).first()
+        if user:
+            return user
+    if inv.telefon:
+        user = User.objects.filter(telefon=inv.telefon).first()
+        if user:
+            return user
+    prenume, _, nume = inv.nume.partition(" ")
+    return User(
+        username=uuid.uuid4().hex,
+        email=inv.email or None,
+        telefon=inv.telefon or None,
+        first_name=prenume,
+        last_name=nume,
+        rol=inv.rol,
+    )
+
+
+def _utilizator_pentru_persoana(user_model, p):
+    """Contul unei persoane din evidență. Nu preia niciodată contul altcuiva."""
+    if p.utilizator_id:
+        return p.utilizator, None
+    conflict = None
+    if p.email and user_model.objects.filter(email__iexact=p.email).exists():
+        conflict = "adresa de e-mail"
+    elif p.telefon and user_model.objects.filter(telefon=p.telefon).exists():
+        conflict = "numărul de telefon"
+    if conflict:
+        return None, (f"Există deja un cont cu {conflict} tău. Cere președintelui asociației să verifice "
+                      "datele de contact.")
+    return user_model(
+        username=uuid.uuid4().hex, email=p.email or None, telefon=p.telefon or None,
+        first_name=p.prenume, last_name=p.nume, rol=user_model.Rol.PROPRIETAR,
+    ), None
+
+
+def _leaga_persoana(user, inv, request):
+    """Leagă contul de persoana din evidență și, pentru primul președinte, creează mandatul."""
+    from asociatie import permisiuni
+    from asociatie.audit import jurnal
+    from asociatie.models import Mandat, Persoana
+
+    p = inv.persoana
+    if p is None:
+        p = Persoana.objects.filter(utilizator=user).first()
+        if p is None:
+            p = Persoana.objects.create(prenume=user.first_name, nume=user.last_name, email=user.email or "",
+                                        telefon=user.telefon or "", utilizator=user)
+        if inv.rol == "presedinte" and not Mandat.objects.filter(rol="presedinte", data_sfarsit__isnull=True).exists():
+            Mandat.objects.create(persoana=p, rol="presedinte", hotarare="Înrolat la crearea instanței")
+    if p.utilizator_id != user.pk:
+        p.utilizator = user
+        p.save(update_fields=["utilizator"])
+    permisiuni.sincronizeaza_rol(user)
+    jurnal(request, "inrolare", f"{p.nume_complet} și-a activat contul (invitație pe {inv.get_canal_display()})",
+           persoana=p, utilizator=user)

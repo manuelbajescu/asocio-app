@@ -1,0 +1,137 @@
+{% extends "core/base.html" %}
+{% block title %}Registre{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Registrele asociației</h1>
+<p>Denumirile urmează Legea nr. 196/2018. Numerotare continuă; nimic nu se șterge, o corectură păstrează versiunea veche în istoric.</p></div>
+{% if r == "imob" %}<a class="btn btn-outline" href="{% url 'carte_imobil' %}">Deschide cartea de imobil</a>{% else %}<a class="btn btn-outline" href="{% url 'registru_tipar' r %}">Exportă PDF pentru arhivă</a>{% endif %}
+</header>
+
+<div class="reg-layout">
+  <nav class="reg-list" aria-label="Registre">
+    {% for g in lista %}<a href="?r={{ g.cod }}" {% if g.cod == r %}aria-current="page"{% endif %}>
+      <span class="reg-name"><b class="lung">{{ g.nume }}</b><b class="scurt">{{ g.scurt }}</b><small>{{ g.sub }} · {{ g.temei }}</small></span>
+      <span class="reg-n">{{ g.n }}</span></a>{% endfor %}
+  </nav>
+
+  <section class="card reg-panel">
+    <div class="card-head"><div><h2>{{ reg.0 }}</h2><span class="caption muted">{{ reg.1|capfirst }} · {{ reg.2 }}{% if r == "pv" or r == "hot" %}{% if not complet %} · extras public: adunarea generală{% endif %}{% endif %}</span></div>
+      <div class="row-flex">
+        {% if r == "teh" and poate_inregistra %}<a class="btn btn-primary btn-sm" href="{% url 'eveniment_nou' %}">+ Eveniment</a>{% endif %}
+        {% if r == "cor" and poate_inregistra %}<a class="btn btn-primary btn-sm" href="{% url 'corespondenta_noua' %}">+ Înregistrează</a>{% endif %}
+      </div>
+    </div>
+
+{% if r == "pv" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Nr.</th><th>Data</th><th>Obiect</th><th>Stare</th></tr></thead>
+      <tbody>{% for row in rows %}{% with i=row.i s=row.s %}
+        <tr><td data-label="Nr." class="nowrap"><b>Nr. {{ i.numar }}</b></td><td data-label="Data" class="nowrap">{{ i.data|date:"d.m.Y" }}</td>
+        <td data-label="Obiect">{% if s %}<a href="{% url 'sedinta' s.pk %}">{{ i.obiect }}</a>{% else %}{{ i.obiect }}{% endif %}{% if s.tip == "comitet" %} <span class="chip">comitet</span>{% endif %}
+          <div class="caption muted">{% if row.c %}{{ row.c.prezenti }} din {{ row.c.total }} {% if s.este_ag %}apartamente prezente{% else %}membri prezenți{% endif %}{% endif %}{% for h in row.hotarari %}{% if forloop.first %} · {% endif %}{% if h.tip == "hotarare_ag" %}Hot.{% else %}Dec.{% endif %} {{ h.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if s %} · <a href="{% url 'pv_tipar' s.pk %}">procesul-verbal</a>{% endif %}</div>
+          {% for m in row.mentiuni %}<div class="caption" style="margin-top:4px;color:var(--amber-700)">Mențiune din {{ m.la|date:"d.m.Y" }}: {{ m.continut.text }}</div>{% endfor %}
+          {% if poate_corecta %}<div class="caption" style="margin-top:4px"><a href="{% url 'registru_mentiune' i.pk %}">Adaugă o mențiune de corectură</a></div>{% endif %}</td>
+        <td data-label="Stare">{% if row.mentiuni %}<span class="chip warn">Corectat</span>{% elif i.proces_verbal.fisier_semnat %}<span class="chip good">Semnat</span>{% else %}<span class="chip info">Publicat</span>{% endif %}</td></tr>
+      {% endwith %}{% empty %}<tr><td colspan="4" class="empty">Nicio înregistrare încă. Procesele-verbale publicate apar aici automat.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="caption muted">Procesele-verbale ale cenzorului nu intră în registrul unic.</p>
+
+{% elif r == "hot" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Număr</th><th>Data</th><th>Text</th><th>Stare</th></tr></thead>
+      <tbody>{% for row in rows %}{% with h=row.h %}
+        <tr><td data-label="Număr" class="nowrap"><b>{% if h.tip == "hotarare_ag" %}Hot.{% else %}Dec.{% endif %} {{ h.numar }}/{{ h.proces_verbal.sedinta.data_ora|date:"Y" }}</b></td>
+        <td data-label="Data" class="nowrap">{{ h.proces_verbal.sedinta.data_ora|date:"d.m.Y" }}</td>
+        <td data-label="Text" class="small">{{ h.text|truncatechars:180 }}
+          <div class="caption muted">{% if h.tip == "decizie_comitet" %}Comitetul executiv · {% endif %}PV nr. {{ h.proces_verbal.inregistrare.numar|default:"—" }}{% if h.rezultat_vot %} · {{ h.rezultat_vot }}{% endif %}{% if row.op %} · {{ h.get_stare_display|lower }}{% if row.op.continut.prin %} prin {{ row.op.continut.prin }}{% endif %} ({{ row.op.la|date:"d.m.Y" }}){% endif %}</div>
+          {% if poate_corecta %}<div class="caption" style="margin-top:4px"><a href="{% url 'hotarare_stare' h.pk %}">Schimbă starea</a></div>{% endif %}</td>
+        <td data-label="Stare"><span class="chip {{ row.chip }}">{{ h.get_stare_display }}</span></td></tr>
+      {% endwith %}{% empty %}<tr><td colspan="4" class="empty">Nicio hotărâre încă.</td></tr>{% endfor %}</tbody>
+    </table></div>
+
+{% elif r == "teh" %}
+    <div class="grid-2" style="margin-bottom:8px">
+      <div><h3>Datele clădirii</h3>
+      {% if cladire %}<dl class="facts">
+        {% if cladire.an_constructie %}<dt>Anul construcției</dt><dd>{{ cladire.an_constructie }}</dd>{% endif %}
+        {% if cladire.regim_inaltime %}<dt>Regim de înălțime</dt><dd>{{ cladire.regim_inaltime }}</dd>{% endif %}
+        {% if cladire.structura %}<dt>Structura</dt><dd>{{ cladire.structura }}</dd>{% endif %}
+        {% if cladire.suprafata_construita %}<dt>Suprafața desfășurată</dt><dd>{{ cladire.suprafata_construita }} m²</dd>{% endif %}
+        {% if cladire.autorizatie %}<dt>Autorizația</dt><dd>{{ cladire.autorizatie }}</dd>{% endif %}
+        {% if cladire.data_receptie %}<dt>Recepția</dt><dd>{{ cladire.data_receptie|date:"d.m.Y" }}</dd>{% endif %}
+        {% if cladire.loc_pastrare %}<dt>Unde se păstrează</dt><dd>{{ cladire.loc_pastrare }}</dd>{% endif %}
+      </dl>{% else %}<p class="small muted">Datele clădirii nu sunt completate încă.</p>{% endif %}
+      {% if poate_corecta %}<p class="small" style="margin-top:8px"><a href="{% url 'cladire' %}">{% if cladire %}Actualizează{% else %}Completează{% endif %} datele clădirii</a></p>{% endif %}</div>
+      <div><h3>Conținutul cărții tehnice</h3>
+        <ul class="list">{% for cod, nume, docs in capitole %}<li class="list-row"><div class="grow"><span class="small"><b>{{ nume }}</b></span>
+          {% for d in docs %}<span class="caption">{{ d.titlu }}{% if d.data %} · {{ d.data|date:"d.m.Y" }}{% endif %}{% if d.unde %} · <span class="muted">{{ d.unde }}</span>{% endif %}{% if d.fisier %} · <a href="{% url 'document_tehnic_fisier' d.pk %}" target="_blank" rel="noopener">copie</a>{% endif %}{% if poate_corecta %} · <a href="{% url 'document_tehnic_corecteaza' d.pk %}">corectează</a>{% endif %}</span>{% empty %}<span class="caption muted">Nicio piesă înregistrată.</span>{% endfor %}
+        </div></li>{% endfor %}</ul>
+        {% if poate_corecta %}<p class="small" style="margin-top:8px"><a href="{% url 'document_tehnic_nou' %}">+ Adaugă o piesă în inventar</a></p>{% endif %}
+      </div>
+    </div>
+    <h3 style="margin-top:12px">Jurnalul evenimentelor{% if deschise %} <span class="chip warn">{{ deschise }} deschis{{ deschise|pluralize:",e" }}</span>{% endif %}</h3>
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Nr.</th><th>Data</th><th>Eveniment</th><th>Stare</th></tr></thead>
+      <tbody>{% for e in evenimente %}
+        <tr><td data-label="Nr." class="nowrap"><b>Ev. {{ e.numar }}</b></td><td data-label="Data" class="nowrap">{{ e.data|date:"d.m.Y" }}</td>
+        <td data-label="Eveniment"><a href="{% url 'eveniment' e.pk %}">{{ e.titlu }}</a>
+          <div class="caption muted">{{ e.get_categorie_display }}{% if e.apartament %} · ap. {{ e.apartament.numar }}{% endif %}{% if e.executant %} · {{ e.executant }}{% endif %}{% if e.hotarare %} · {{ e.hotarare.denumire }}{% endif %}{% if e.fisier %} · fișier atașat{% endif %}</div></td>
+        <td data-label="Stare">{% if e.stare == "deschis" %}<span class="chip warn">Deschis</span>{% elif e.stare == "rezolvat" %}<span class="chip good">Rezolvat</span>{% else %}<span class="chip info">Înregistrat</span>{% endif %}{% if e.corectat %} <span class="chip">corectat</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Niciun eveniment încă. Constatările, reparațiile, reviziile și modificările autorizate se înscriu aici.</td></tr>{% endfor %}</tbody>
+    </table></div>
+
+{% elif r == "imob" %}
+    <p class="warn-box"><b>Date confidențiale.</b> Acces doar pentru președinte și pentru proprietarul fiecărui apartament, la pagina lui. Fiecare afișare și fiecare export se înregistrează în jurnal.</p>
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Apartament</th><th>Persoane înscrise</th><th></th></tr></thead>
+      <tbody>{% for a in apartamente %}<tr><td data-label="Apartament"><b>Ap. {{ a.numar }}</b>{% if a.scara %} <span class="muted small">· Sc. {{ a.scara.denumire }}</span>{% endif %}</td>
+        <td data-label="Persoane">{{ a.n_activi }} înscris{{ a.n_activi|pluralize:"ă,e" }}{% if a.n_plecati %}, {{ a.n_plecati }} plecat{{ a.n_plecati|pluralize:"ă,e" }}{% endif %}</td>
+        <td><a href="{% url 'carte_imobil' %}?ap={{ a.pk }}">Deschide pagina</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+
+{% elif r == "prop" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Ap.</th><th>Proprietar</th><th>Cotă-parte</th><th>Perioada</th></tr></thead>
+      <tbody>{% for p in rows %}<tr{% if p.data_sfarsit %} style="opacity:.65"{% endif %}><td data-label="Ap." class="nowrap"><b>Ap. {{ p.apartament.numar }}</b>{% if p.apartament.scara %}<div class="caption muted">Sc. {{ p.apartament.scara.denumire }}{% if p.apartament.etaj %}, et. {{ p.apartament.etaj }}{% endif %}</div>{% endif %}</td>
+        <td data-label="Proprietar">{{ p.persoana.nume_complet }}<div class="caption muted">{{ p.get_tip_display }}{% if p.cota_detinere %} · {{ p.cota_detinere }}{% endif %}{% if p.act_proprietate %} · {{ p.act_proprietate }}{% endif %}</div></td>
+        <td data-label="Cotă-parte" class="num">{% if p.apartament.cota_parte %}{{ p.apartament.cota_parte|floatformat:"-4" }}%{% else %}—{% endif %}</td>
+        <td data-label="Perioada" class="nowrap">{{ p.data_inceput|date:"d.m.Y" }} – {% if p.data_sfarsit %}{{ p.data_sfarsit|date:"d.m.Y" }}{% else %}prezent{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Niciun proprietar introdus.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="caption muted">Evidență internă, generată din <a href="{% url 'apartamente' %}">Apartamente și proprietari</a>. Foștii proprietari rămân în istoric.</p>
+
+{% elif r == "mand" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Rol</th><th>Persoana</th><th>Perioada</th><th>Stare</th></tr></thead>
+      <tbody>{% for m in rows %}<tr><td data-label="Rol">{{ m.get_rol_display }}</td><td data-label="Persoana"><b>{{ m.persoana.nume_complet }}</b>{% if m.hotarare %}<div class="caption muted">{{ m.hotarare }}</div>{% endif %}</td>
+        <td data-label="Perioada" class="nowrap">{{ m.data_inceput|date:"d.m.Y" }} – {% if m.data_sfarsit %}{{ m.data_sfarsit|date:"d.m.Y" }}{% else %}prezent{% endif %}</td>
+        <td data-label="Stare">{% if m.activ %}<span class="chip good">Activ</span>{% else %}<span class="chip">Încheiat</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Niciun mandat înregistrat.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="caption muted">Evidență internă, generată din <a href="{% url 'roluri' %}">Conducere și roluri</a>.</p>
+
+{% elif r == "imp" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Ședința</th><th>Proprietar</th><th>Reprezentant</th><th>Împuternicire</th></tr></thead>
+      <tbody>{% for p in rows %}<tr><td data-label="Ședința"><a href="{% url 'sedinta' p.sedinta.pk %}">{{ p.sedinta.get_tip_display }}</a><div class="caption muted">{{ p.sedinta.data_ora|date:"d.m.Y" }}</div></td>
+        <td data-label="Proprietar">{{ p.persoana.nume_complet }}<div class="caption muted">ap. {{ p.lista_apartamente }}</div></td>
+        <td data-label="Reprezentant">{{ p.reprezentant|default:"—" }}</td>
+        <td data-label="Împuternicire">{% if p.imputernicire %}<span class="chip good">Încărcată</span>{% else %}<span class="chip warn">Lipsește</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Nicio împuternicire încă.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="caption muted">Evidență internă, generată din răspunsurile și prezența la ședințe (art. 49 alin. (3): împuternicire scrisă și semnată).</p>
+
+{% elif r == "cor" %}
+    <div class="table-wrap"><table class="table responsive">
+      <thead><tr><th>Nr.</th><th>Data</th><th>Emitent / destinatar</th><th>Conținut</th></tr></thead>
+      <tbody>{% for c in rows %}<tr><td data-label="Nr." class="nowrap"><b>{{ c.nr_complet }}</b><div class="caption"><span class="chip {% if c.directie == 'intrare' %}info{% endif %}">{{ c.get_directie_display }}</span></div></td>
+        <td data-label="Data" class="nowrap">{{ c.data|date:"d.m.Y" }}</td>
+        <td data-label="Emitent / destinatar">{{ c.corespondent }}</td>
+        <td data-label="Conținut" class="small">{{ c.obiect }}<div class="caption muted">{% if c.raspuns_la %}răspuns la nr. {{ c.raspuns_la.nr_complet }}{% endif %}{% if c.fisier %}{% if c.raspuns_la %} · {% endif %}<a href="{% url 'corespondenta_fisier' c.pk %}" target="_blank" rel="noopener">documentul</a>{% endif %}</div>
+          {% if poate_inregistra %}<div class="caption" style="margin-top:4px">{% if c.directie == "intrare" %}<a href="{% url 'corespondenta_noua' %}?raspuns_la={{ c.pk }}">Înregistrează răspunsul</a> · {% endif %}<a href="{% url 'corespondenta_corecteaza' c.pk %}">Corectează</a></div>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Nimic înregistrat încă.</td></tr>{% endfor %}</tbody>
+    </table></div>
+{% endif %}
+  </section>
+</div>
+{% if ultima %}<p class="caption muted">Toate înscrierile și corecturile formează un lanț de {{ ultima.nr }} operații, fiecare legată criptografic de cea anterioară. Amprenta ultimei operații: <span class="mono">{{ ultima.cod }}</span>.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% if pt.documente.all %}<div class="docs">{% for d in pt.documente.all %}<a class="doc-link" href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener">{% include "core/_icon.html" with i="documente" size=16 %}{{ d.titlu }} <small>{{ d.extensie }}</small></a>{% endfor %}</div>{% endif %}

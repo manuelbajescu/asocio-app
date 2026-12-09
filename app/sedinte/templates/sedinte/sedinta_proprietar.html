@@ -1,0 +1,111 @@
+{% extends "core/base.html" %}
+{% block title %}{{ s.get_tip_display }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'sedinte' %}">← Ședințe</a>
+<header class="stack" style="gap:6px;margin-top:-12px">
+  <span class="row-flex"><span class="chip info">{{ s.get_tip_display }}</span>{% include "sedinte/_stare.html" %}</span>
+  <h1 style="margin:0">{{ s.data_ora|date:"l, j F Y"|lower|capfirst }}, ora {{ s.data_ora|date:"H:i" }}</h1>
+  <p class="muted" style="margin:0">{{ s.locatie|default:"Loc neanunțat" }}{% if s.online %}{% if s.fizic %}, și online{% else %} · online{% endif %}{% endif %}.{% if s.convocata_la %} Convocare publicată pe {{ s.convocata_la|date:"j F"|lower }}.{% endif %}</p>
+</header>
+{% if s.stare == "anulata" %}<p class="error">Ședința a fost anulată. Motiv: {{ s.motiv_anulare }}</p>{% endif %}
+{% if not p and s.activa %}<p class="warn-box">Nu ești în lista celor convocați la această ședință. Dacă ești proprietar, anunță președintele.</p>{% endif %}
+
+{% if vot_deschis and p %}
+<a class="card row-flex" style="border-color:var(--cyan-300);text-decoration:none;color:inherit;gap:12px" href="{% url 'vot_buletin' s.pk vot_deschis.pt.pk %}">
+  {% include "core/_icon.html" with i="voturi" size=28 %}
+  <span class="stack" style="gap:2px;flex:1;min-width:0"><b>Vot deschis: punctul {{ vot_deschis.nr }}, {{ vot_deschis.pt.titlu }}</b><span class="small muted">{% if vot_deschis.al_meu %}Ai votat: {{ vot_deschis.al_meu.get_optiune_display }}. Poți schimba votul până la închidere.{% else %}Votează din aplicație, cu cod de verificare.{% endif %}</span></span>
+  <span class="btn btn-primary btn-sm">{% if vot_deschis.al_meu %}Vezi{% else %}Votează{% endif %}</span>
+</a>
+{% endif %}
+<div class="grid-2">
+  <div class="stack">
+  {% if p and s.stare != "anulata" %}
+    {% with deschisa=s.confirmare_deschisa confirmat=p.luat_la_cunostinta_la %}
+    <section class="card stack" style="gap:10px{% if deschisa and not confirmat %};border-color:var(--cyan-300){% endif %}">
+      <div class="row-flex" style="flex-wrap:nowrap;gap:12px;align-items:flex-start">
+        {% include "core/_icon.html" with i="documente" size=28 %}
+        <span class="stack" style="gap:2px;min-width:0"><h2 style="margin:0">Convocarea</h2>
+          <span class="small muted">{% if s.convocata_la %}Publicată pe {{ s.convocata_la|date:"j F"|lower }}{% endif %}{% for c in primite %}{% if forloop.first %} · ți-am trimis-o pe {% endif %}{{ c.get_canal_display|lower }}{% if not forloop.last %} și {% endif %}{% endfor %}{% if s.afis_afisat_la %} · afișată la avizier{% endif %}.</span></span>
+      </div>
+      {% if confirmat %}<p class="ok" style="margin:0">Ai luat-o la cunoștință pe {{ confirmat|date:"j F, H:i"|lower }}.</p>
+      {% elif deschisa %}<p class="small muted" style="margin:0">Citește ordinea de zi, locul și documentele, apoi confirmă că ai primit-o. Poți confirma până la începerea ședinței, {{ s.data_ora|date:"j F"|lower }}, ora {{ s.data_ora|date:"H:i" }}.</p>
+      {% else %}<p class="small muted" style="margin:0">Confirmarea s-a închis la începerea ședinței.</p>{% endif %}
+      <div class="stack" style="gap:8px">
+        <a class="btn {% if deschisa and not confirmat %}btn-primary{% else %}btn-outline{% endif %} btn-block" href="{% url 'sedinta_convocare' s.pk %}">Citește convocarea</a>
+        {% if deschisa and not confirmat %}<form method="post" action="{% url 'sedinta_la_cunostinta' s.pk %}">{% csrf_token %}<button class="btn btn-outline btn-block">Am luat la cunoștință</button></form>{% endif %}
+      </div>
+    </section>
+    {% endwith %}
+  {% endif %}
+  {% if p and s.activa %}
+    <section class="card stack" style="gap:12px">
+      <h2 style="margin:0">Cum participi?</h2>
+      <form method="post" action="{% url 'sedinta_rsvp' s.pk %}" enctype="multipart/form-data" class="stack fields" style="gap:12px">{% csrf_token %}
+        <div class="choice-list">{% for o in form.rsvp %}<label class="choice">{{ o.tag }} {{ o.choice_label }}</label>{% endfor %}</div>
+        {{ form.rsvp.errors }}
+        <div id="repr" class="stack" style="gap:4px">
+          <label for="id_reprezentant" style="margin:4px 0 0">Numele reprezentantului</label>{{ form.reprezentant }}{{ form.reprezentant.errors }}
+          <label for="id_imputernicire" style="margin:8px 0 0">Împuternicirea semnată (PDF sau poză)</label>{{ form.imputernicire }}{{ form.imputernicire.errors }}
+          {% if p.imputernicire %}<span class="caption muted">Ai încărcat deja o împuternicire: <a href="{% url 'imputernicire' s.pk p.pk %}" target="_blank" rel="noopener">deschide</a>. Poți încărca alta.</span>{% endif %}
+          <span class="caption muted">Împuternicirea e scrisă și semnată de tine. Forma exactă cerută se verifică de juristul asociației.</span>
+        </div>
+        <button class="btn btn-lead btn-block">{% if p.rsvp %}Actualizează răspunsul{% else %}Trimite răspunsul{% endif %}</button>
+        {% if p.rsvp %}<p class="ok" style="margin:0">Răspunsul tău: {{ p.get_rsvp_display|lower }}{% if p.reprezentant %} ({{ p.reprezentant }}){% endif %}, din {{ p.rsvp_la|date:"j M, H:i"|lower }}.</p>{% endif %}
+        {% if p.rsvp == "nu" %}<p class="small muted" style="margin:0">Votul în scris al celor absenți rămâne oprit până la verificarea juridică (Legea 196/2018, art. 50). În ședință votează cei prezenți, în sală sau online.</p>{% endif %}
+      </form>
+    </section>
+    {% if s.online and s.link_online and p.rsvp == "online" %}<section class="card"><h2>Link online</h2><a class="btn btn-primary btn-block" href="{{ s.link_online }}" target="_blank" rel="noopener">Intră în ședința online</a></section>{% endif %}
+  {% endif %}
+  {% if cvorum_rsvp.total and s.activa %}
+    <section class="card stack" style="gap:8px">
+      <p class="eyebrow">Confirmări până acum</p>
+      <p style="font:800 26px var(--font-heading);margin:0">{{ cvorum_rsvp.prezenti }}<small class="muted" style="font-size:15px"> din {{ cvorum_rsvp.total }} {% if s.este_ag %}apartamente{% else %}membri{% endif %}</small></p>
+      <div class="meter{% if cvorum_rsvp.ok_numar %} good{% endif %}"><span style="width:{% widthratio cvorum_rsvp.prezenti cvorum_rsvp.total 100 %}%"></span><i class="prag" style="left:50%"></i></div>
+      <p class="caption muted" style="margin:0">Cvorum orientativ: {{ cvorum_rsvp.descriere_regula|lower }}</p>
+    </section>
+  {% endif %}
+  {% if pv %}
+    <section class="card stack" style="gap:10px">
+      <h2 style="margin:0">Procesul-verbal</h2>
+      <p class="small muted" style="margin:0">Publicat pe {{ pv.publicat_la|date:"j F Y"|lower }} · nr. {{ pv.inregistrare.numar }} în registrul unic de procese-verbale.</p>
+      <div class="list">{% for h in pv.hotarari.all %}<div class="list-row"><span class="grow"><b class="small">{{ h.denumire }}</b><span class="small">{{ h.text }}</span></span></div>{% endfor %}</div>
+      <a class="btn btn-outline" href="{% url 'pv_tipar' s.pk %}" target="_blank" rel="noopener">Citește procesul-verbal</a>
+    </section>
+  {% endif %}
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Ordinea de zi</h2></div>
+      <ol class="agenda">
+      {% for pt in puncte %}
+        <li><span class="nr">{{ forloop.counter }}</span><div class="body"><b>{{ pt.titlu }}</b>
+          {% if pt.descriere %}<span class="small muted">{{ pt.descriere|linebreaksbr }}</span>{% endif %}
+          <span class="caption muted">{% if pt.tip == "vot" %}Supus votului{% if pt.majoritate %} · {{ pt.get_majoritate_display|lower }}{% endif %}{% else %}Informare{% endif %}{% with n=pt.documente.all|length %}{% if n %} · {{ n }} document{{ n|pluralize:",e" }}{% endif %}{% endwith %}</span>
+          {% include "sedinte/_punct_docs.html" %}
+          {% with r=pt.vot_info %}{% if r %}<div class="row-flex" style="margin-top:4px">
+            {% if not r.vp %}<span class="chip">Votul nu s-a deschis</span>
+            {% elif r.vp.deschis %}{% if r.al_meu %}<span class="chip good">Ai votat: {{ r.al_meu.get_optiune_display }}</span><a class="btn btn-outline btn-sm" href="{% url 'vot_buletin' s.pk pt.pk %}">Vezi votul</a>{% else %}<a class="btn btn-primary btn-sm" href="{% url 'vot_buletin' s.pk pt.pk %}">Votează</a>{% endif %}
+            {% else %}<span class="chip {% if r.vp.adoptat %}good{% else %}bad{% endif %}">{% if r.vp.adoptat %}Adoptat{% else %}Neadoptat{% endif %}: {{ r.rez.n.pentru }} pentru, {{ r.rez.n.impotriva }} împotrivă, {{ r.rez.n.abtinere }} abțineri</span><a class="icon-btn" href="{% url 'vot_buletin' s.pk pt.pk %}">Detalii</a>{% endif %}
+          </div>{% endif %}{% endwith %}</div></li>
+      {% empty %}<li class="empty">Ordinea de zi nu e publicată încă.</li>{% endfor %}
+      </ol>
+      {% if documente_generale %}<div class="docs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">{% for d in documente_generale %}<a class="doc-link" href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener">{{ d.titlu }} <small>{{ d.extensie }}</small></a>{% endfor %}</div>{% endif %}
+      {% if s.descriere %}<p class="small" style="margin:12px 0 0">{{ s.descriere|linebreaksbr }}</p>{% endif %}
+    </section>
+    {% for pt in propuneri %}
+      <section class="card stack" style="gap:6px"><p class="eyebrow">Propunerea ta</p><b>{{ pt.titlu }}</b>
+        {% if pt.stare == "propus" %}<span class="chip warn" style="align-self:flex-start">În analiză la conducere</span>{% else %}<span class="chip" style="align-self:flex-start">Nepreluată</span>{% if pt.raspuns %}<span class="small muted">Răspuns: {{ pt.raspuns }}</span>{% endif %}{% endif %}</section>
+    {% endfor %}
+    {% if poate_propune %}
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:700;color:var(--cyan-700)">+ Propune un punct pe ordinea de zi</summary>
+      <form method="post" action="{% url 'sedinta_propune' s.pk %}" class="fields">{% csrf_token %}
+        {% with form=propunere_form %}{% include "asociatie/_campuri.html" %}{% endwith %}
+        <div class="actions"><button class="btn btn-primary">Trimite propunerea</button></div>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

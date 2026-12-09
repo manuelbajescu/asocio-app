@@ -1,0 +1,227 @@
+"""Operațiile modulului, folosite de view-uri, comenzi și resetarea demo."""
+import csv
+import io
+from decimal import Decimal, InvalidOperation
+
+from django.db import transaction
+from django.utils import timezone
+
+from accounts.models import Invitatie
+from accounts.notify import SEMNATURA, trimite, trimite_invitatie
+from accounts.telefon import normalizeaza, valid
+
+from . import permisiuni
+from .audit import jurnal
+from .models import AcordComunicare, Apartament, Asociatie, CodConfirmare, Mandat, Persoana, Proprietate, Scara
+from .texte import VERSIUNE_CURENTA, text_acord
+
+
+# --- Invitații -----------------------------------------------------------------
+
+def poate_fi_invitata(p: Persoana) -> bool:
+    return bool(p.email or p.telefon) and p.stare_inrolare[0] != "inrolat"
+
+
+def invita(request, p: Persoana, canal=None):
+    """Creează o invitație nouă (anulează cele vechi) și o trimite. Întoarce (invitatie, token, mesaj)."""
+    canal = canal or ("email" if p.email else "sms")
+    if canal == "email" and not p.email or canal == "sms" and not p.telefon:
+        raise ValueError("Persoana nu are contact pe acest canal.")
+    p.invitatii.filter(folosita_la__isnull=True, expira_la__gt=timezone.now()).update(expira_la=timezone.now())
+    ap = p.proprietati_active().first()
+    rol = permisiuni.PRESEDINTE if p.mandate_active().filter(rol="presedinte").exists() else permisiuni.PROPRIETAR
+    inv, token = Invitatie.creeaza(
+        persoana=p, nume=p.nume_complet, email=p.email, telefon=p.telefon, canal=canal, rol=rol,
+        apartament=ap.apartament.numar if ap else "",
+        creata_de=request.user if request and request.user.is_authenticated else None,
+    )
+    m = trimite_invitatie(inv, token)
+    jurnal(request, "invitatie", f"Invitație de înrolare trimisă pe {inv.get_canal_display()} către "
+           f"{p.nume_complet} ({m.get_stare_display().lower()})", persoana=p)
+    return inv, token, m
+
+
+# --- Contacte ------------------------------------------------------------------
+
+def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
+    """Schimbă contactul. Acordul pe un canal al cărui contact se schimbă se retrage (6.2 pct. 6)."""
+    vechi = {"email": p.email, "sms": p.telefon}
+    nou = {"email": email.strip().lower(), "sms": normalizeaza(telefon)}
+    p.email, p.telefon = nou["email"], nou["sms"]
+    p.save(update_fields=["email", "telefon"])
+    for canal in ("email", "sms"):
+        if vechi[canal] != nou[canal]:
+            acord = p.acord_activ(canal)
+            if acord:
+                retrage(request, acord, "Contactul s-a schimbat; noul contact trebuie confirmat din nou.")
+            jurnal(request, "contact", f"Contact {canal} schimbat pentru {p.nume_complet}: "
+                   f"„{vechi[canal] or '–'}” → „{nou[canal] or '–'}”", persoana=p)
+    u = p.utilizator
+    if u:
+        u.email, u.telefon = p.email or None, p.telefon or None
+        u.first_name, u.last_name = p.prenume, p.nume
+        u.save(update_fields=["email", "telefon", "first_name", "last_name"])
+
+
+# --- Acorduri ------------------------------------------------------------------
+
+def contact_pe_canal(p: Persoana, canal):
+    return p.email if canal == "email" else p.telefon
+
+
+def trimite_cod(p: Persoana, canal):
+    contact = contact_pe_canal(p, canal)
+    obj, cod = CodConfirmare.genereaza(p, canal, contact)
+    nume = Asociatie.curenta().denumire
+    if canal == "sms":
+        m = trimite("sms", contact, f"Codul tău Asocio pentru acordul de comunicare: {cod}. "
+                    f"Valabil {CodConfirmare.VALABIL_MINUTE} minute.", scop="cod_acord", persoana=p)
+    else:
+        m = trimite("email", contact, (
+            f"Bună ziua, {p.prenume},\n\nCodul pentru confirmarea acordului de comunicare pe e-mail cu "
+            f"{nume} este:\n\n    {cod}\n\nCodul e valabil {CodConfirmare.VALABIL_MINUTE} minute. "
+            f"Dacă nu tu ai cerut codul, ignoră acest mesaj.\n\n{SEMNATURA}"),
+            subiect=f"Codul de confirmare: {cod}", scop="cod_acord", persoana=p)
+    return obj, cod, m
+
+
+def acorda(request, p: Persoana, canal, mod, contact=None, document=None, data_semnarii=None):
+    contact = contact or contact_pe_canal(p, canal)
+    with transaction.atomic():
+        for vechi in p.acorduri.filter(canal=canal, retras_la__isnull=True):
+            retrage(request, vechi, "Înlocuit de un acord nou.")
+        acord = AcordComunicare.objects.create(
+            persoana=p, canal=canal, contact=contact, versiune_text=VERSIUNE_CURENTA,
+            text=text_acord(Asociatie.curenta().denumire, canal, contact), mod=mod,
+            document=document or "", data_semnarii=data_semnarii,
+            inregistrat_de=request.user if request and request.user.is_authenticated else None,
+            ip=None if request is None else _ip(request),
+        )
+    cum = "în aplicație, cu cod de confirmare" if mod == AcordComunicare.Mod.APLICATIE else "pe hârtie (formular scanat)"
+    jurnal(request, "acord_dat", f"{p.nume_complet} a dat acordul pentru {acord.get_canal_display()} "
+           f"({contact}), {cum}, versiunea {VERSIUNE_CURENTA} a textului", persoana=p)
+    return acord
+
+
+def retrage(request, acord: AcordComunicare, motiv="Retras de proprietar."):
+    acord.retras_la = timezone.now()
+    acord.motiv_retragere = motiv[:200]
+    acord.retras_de = request.user if request and request.user.is_authenticated else None
+    acord.save(update_fields=["retras_la", "motiv_retragere", "retras_de"])
+    jurnal(request, "acord_retras", f"Acordul pentru {acord.get_canal_display()} al lui "
+           f"{acord.persoana.nume_complet} a fost retras: {motiv}", persoana=acord.persoana)
+
+
+def _ip(request):
+    from .audit import ip_client
+    return ip_client(request)
+
+
+# --- Mandate -------------------------------------------------------------------
+
+def adauga_mandat(request, p: Persoana, rol, data_inceput, hotarare=""):
+    if rol != Mandat.Rol.CENZOR and not p.proprietati_active().exists():
+        raise ValueError("Președintele și membrii comitetului se aleg dintre proprietari.")
+    if rol == Mandat.Rol.PRESEDINTE:
+        for m in Mandat.objects.filter(rol=rol, data_sfarsit__isnull=True).exclude(persoana=p):
+            incheie_mandat(request, m, data_inceput)
+    m = Mandat.objects.create(persoana=p, rol=rol, data_inceput=data_inceput, hotarare=hotarare)
+    permisiuni.sincronizeaza_rol(p.utilizator)
+    jurnal(request, "mandat", f"{p.nume_complet}: mandat de {m.get_rol_display().lower()} de la "
+           f"{data_inceput:%d.%m.%Y}" + (f" ({hotarare})" if hotarare else ""), persoana=p)
+    return m
+
+
+def incheie_mandat(request, m: Mandat, data=None):
+    m.data_sfarsit = data or timezone.localdate()
+    m.save(update_fields=["data_sfarsit"])
+    permisiuni.sincronizeaza_rol(m.persoana.utilizator)
+    jurnal(request, "mandat_incheiat", f"{m.persoana.nume_complet}: mandatul de {m.get_rol_display().lower()} "
+           f"s-a încheiat la {m.data_sfarsit:%d.%m.%Y}", persoana=m.persoana)
+
+
+# --- Import CSV ----------------------------------------------------------------
+
+COLOANE_CSV = ["scara", "apartament", "etaj", "camere", "suprafata", "cota_parte",
+               "prenume", "nume", "email", "telefon", "calitate"]
+
+
+def _dec(val):
+    val = (val or "").strip().replace("%", "").replace(",", ".")
+    if not val:
+        return None
+    try:
+        return Decimal(val)
+    except InvalidOperation as exc:
+        raise ValueError(f"„{val}” nu e un număr") from exc
+
+
+def _apartament_din_rand(r):
+    if not r.get("apartament"):
+        raise ValueError("lipsește numărul apartamentului")
+    scara = None
+    if r.get("scara"):
+        scara, _ = Scara.objects.get_or_create(denumire=r["scara"], defaults={"ordine": Scara.objects.count() + 1})
+    ap, creat = Apartament.objects.get_or_create(scara=scara, numar=r["apartament"])
+    ap.etaj = r.get("etaj") or ap.etaj
+    if r.get("camere"):
+        ap.nr_camere = int(r["camere"])
+    ap.suprafata_utila = _dec(r.get("suprafata")) or ap.suprafata_utila
+    ap.cota_parte = _dec(r.get("cota_parte")) or ap.cota_parte
+    ap.save()
+    return ap, creat
+
+
+def _persoana_din_rand(r):
+    """Întoarce (persoana, creata). Persoana existentă se recunoaște după e-mail sau telefon."""
+    email = r.get("email", "").lower()
+    tel = normalizeaza(r.get("telefon", ""))
+    if tel and not valid(tel):
+        raise ValueError(f"telefonul „{r['telefon']}” nu e valid")
+    p = Persoana.objects.filter(email__iexact=email).first() if email else None
+    if p is None and tel:
+        p = Persoana.objects.filter(telefon=tel).first()
+    if p is not None:
+        return p, False
+    return Persoana.objects.create(prenume=r.get("prenume", ""), nume=r.get("nume", ""), email=email,
+                                   telefon=tel), True
+
+
+def _importa_rand(r, rez):
+    ap, creat = _apartament_din_rand(r)
+    rez["apartamente"] += int(creat)
+    if not (r.get("nume") or r.get("prenume")):
+        return
+    p, creata = _persoana_din_rand(r)
+    rez["persoane"] += int(creata)
+    tip = "coproprietar" if (r.get("calitate") or "").lower().startswith("co") else "proprietar"
+    _, creat_p = Proprietate.objects.get_or_create(
+        persoana=p, apartament=ap, data_sfarsit=None,
+        defaults={"tip": tip, "contact_principal": not ap.proprietati_active().exists()},
+    )
+    rez["proprietati"] += int(creat_p)
+
+
+def importa_csv(request, continut: bytes):
+    """Importă apartamente și proprietari. Întoarce (rezumat, erori). Nimic nu se salvează dacă există erori."""
+    text = continut.decode("utf-8-sig", errors="replace")
+    delim = ";" if text.count(";") > text.count(",") else ","
+    reader = csv.DictReader(io.StringIO(text), delimiter=delim)
+    if not reader.fieldnames or "apartament" not in [f.strip().lower() for f in reader.fieldnames]:
+        return None, ["Lipsește coloana „apartament”. Folosește modelul de fișier."]
+    erori, rez = [], {"apartamente": 0, "persoane": 0, "proprietati": 0}
+    with transaction.atomic():
+        for i, rand in enumerate(reader, start=2):
+            r = {(k or "").strip().lower(): (v or "").strip() for k, v in rand.items()}
+            if not any(r.values()):
+                continue
+            try:
+                _importa_rand(r, rez)
+            except (ValueError, TypeError) as exc:
+                erori.append(f"Rândul {i}: {exc}")
+        if erori:
+            transaction.set_rollback(True)
+            return None, erori
+    jurnal(request, "import", f"Import CSV: {rez['apartamente']} apartamente noi, {rez['persoane']} persoane noi, "
+           f"{rez['proprietati']} proprietăți noi")
+    return rez, []

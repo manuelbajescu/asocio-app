@@ -1,0 +1,125 @@
+"""Verificarea suplimentară a identității (step-up) pentru acțiunile cu valoare de dovadă.
+
+Autentificarea cu parolă nu ajunge pentru „Am luat la cunoștință” sau pentru vot: în momentul
+acțiunii, aplicația trimite un cod de unică folosință pe telefonul sau e-mailul persoanei din
+evidența asociației. Codul e legat de un obiect anume (ex. versiunea 2 a unui document) și de
+amprenta lui SHA-256; dacă obiectul se schimbă între timp, codul nu mai e valabil.
+
+Fiecare verificare reușită primește un număr în lanț și un hash care include hash-ul verificării
+anterioare (`hash_dovada`). O modificare ulterioară a oricărui rând din baza de date rupe lanțul
+și se vede la `manage.py verifica_dovezi`.
+
+Modulele care folosesc mecanismul (documente, vot) păstrează o legătură către `Verificare`
+și marchează verificarea ca folosită (`foloseste`) în aceeași tranzacție cu acțiunea lor.
+"""
+import hashlib
+import json
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+
+def sha256(data) -> str:
+    if isinstance(data, str):
+        data = data.encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+class Verificare(models.Model):
+    VALABIL_MINUTE = 10
+    INCERCARI_MAXIME = 5
+
+    class Canal(models.TextChoices):
+        EMAIL = "email", "E-mail"
+        SMS = "sms", "SMS"
+
+    persoana = models.ForeignKey("asociatie.Persoana", on_delete=models.PROTECT, related_name="verificari")
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+", help_text="Gol când confirmarea vine din linkul primit, fără cont.")
+    scop = models.CharField(max_length=40, help_text="Ex.: document_confirmare, vot")
+    obiect = models.CharField(max_length=120, help_text="Referința exactă, ex. document:5:v2")
+    descriere = models.CharField(max_length=250, help_text="Ce confirmă persoana, în cuvinte (apare și în mesajul cu cod)")
+    hash_continut = models.CharField("amprenta SHA-256 a conținutului confirmat", max_length=64)
+
+    canal = models.CharField(max_length=10, choices=Canal.choices)
+    contact = models.CharField(max_length=254)
+    mesaj = models.ForeignKey("accounts.Mesaj", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    cod_hash = models.CharField(max_length=64)
+    creata_la = models.DateTimeField(default=timezone.now)
+    expira_la = models.DateTimeField()
+    incercari = models.PositiveSmallIntegerField(default=0)
+    ip_cerere = models.GenericIPAddressField(null=True, blank=True)
+
+    verificata_la = models.DateTimeField(null=True, blank=True)
+    ip = models.GenericIPAddressField("IP la confirmare", null=True, blank=True)
+    user_agent = models.CharField(max_length=300, blank=True)
+    folosita_la = models.DateTimeField(null=True, blank=True)
+
+    nr_lant = models.PositiveIntegerField(null=True, blank=True, unique=True)
+    hash_anterior = models.CharField(max_length=64, blank=True)
+    hash_dovada = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        verbose_name = "verificare de identitate"
+        verbose_name_plural = "verificări de identitate"
+        ordering = ["-creata_la"]
+        indexes = [models.Index(fields=["persoana", "obiect"])]
+
+    def __str__(self):
+        stare = "verificată" if self.verificata_la else "în așteptare"
+        return f"{self.persoana} · {self.descriere} · {stare}"
+
+    @staticmethod
+    def hash_cod(cod: str, sare: str) -> str:
+        return sha256(f"{sare}:{cod}")
+
+    @classmethod
+    def genereaza(cls, **kwargs):
+        cod = f"{secrets.randbelow(10**6):06d}"
+        v = cls(expira_la=timezone.now() + timedelta(minutes=cls.VALABIL_MINUTE), **kwargs)
+        v.cod_hash = "-"
+        v.save()
+        v.cod_hash = cls.hash_cod(cod, f"{v.pk}:{v.persoana_id}:{v.obiect}")
+        v.save(update_fields=["cod_hash"])
+        return v, cod
+
+    @property
+    def in_asteptare(self):
+        return (self.verificata_la is None and self.expira_la > timezone.now()
+                and self.incercari < self.INCERCARI_MAXIME)
+
+    @property
+    def incercari_ramase(self):
+        return max(0, self.INCERCARI_MAXIME - self.incercari)
+
+    def potriveste(self, cod: str) -> bool:
+        asteptat = self.cod_hash
+        return secrets.compare_digest(asteptat, self.hash_cod((cod or "").strip(), f"{self.pk}:{self.persoana_id}:{self.obiect}"))
+
+    def continut_dovada(self) -> dict:
+        """Câmpurile acoperite de hash-ul din lanț (ordinea cheilor e fixă)."""
+        return {
+            "nr": self.nr_lant,
+            "persoana": self.persoana_id,
+            "utilizator": self.utilizator_id,
+            "scop": self.scop,
+            "obiect": self.obiect,
+            "hash_continut": self.hash_continut,
+            "canal": self.canal,
+            "contact": self.contact,
+            "verificata_la": self.verificata_la.isoformat() if self.verificata_la else None,
+            "ip": self.ip,
+            "hash_anterior": self.hash_anterior,
+        }
+
+    def calculeaza_hash_dovada(self) -> str:
+        return sha256(json.dumps(self.continut_dovada(), sort_keys=True, ensure_ascii=False))
+
+    @property
+    def cod_dovada(self):
+        """Prescurtare afișabilă a hash-ului (ex. pe chitanța proprietarului)."""
+        h = self.hash_dovada
+        return f"{h[:4]}-{h[4:8]}-{h[8:12]}".upper() if h else ""

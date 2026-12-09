@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block title %}Acord pentru {{ eticheta }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">← Profil</a><h1>Acord pentru {{ eticheta }}</h1>
+<p>Citește textul. După ce bifezi, îți trimitem un cod pe {{ eticheta }} ca să confirmi că {% if canal == "email" %}adresa e{% else %}numărul e{% endif %} al tău.</p></div></header>
+<form method="post" class="card form-wide fields">{% csrf_token %}
+  <div class="legal-text">{{ text }}</div>
+  <p class="caption muted" style="margin-top:8px">Versiunea {{ versiune }} a textului.</p>
+  {% include "asociatie/_campuri.html" %}
+  <div class="actions"><button class="btn btn-primary btn-lg">Trimite-mi codul</button><a class="btn btn-ghost btn-lg" href="{% url 'profil' %}">Renunț</a></div>
+</form>
+{% endblock %}

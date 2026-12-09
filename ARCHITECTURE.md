@@ -1,0 +1,196 @@
+# Asocio — application architecture
+
+> Functional specification: [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md)
+
+## 1. Overview
+
+- **One association = one instance**: its own container, its own database, its own subdomain (`<slug>.<domain>`).
+- Every instance runs **the same Docker image**; the differences come only from environment variables.
+- Instances sit behind a shared reverse proxy (e.g. **Traefik**, which also handles TLS automatically) and use a shared **PostgreSQL** server, with **a separate database and user for each association**.
+- The instance with slug `demo` (or with `ASOCIO_DEMO=1`) holds fictional showcase data and never sends anything real.
+- Locally, everything runs with `docker compose up`.
+
+```
+                     proxy (Traefik, TLS)
+           ┌──────────────┬───────────────┬──────────────┐
+   demo.<domain>    exemplu.<domain>    …next association
+   asocio-demo      asocio-exemplu      asocio-<slug>
+   (Django)         (Django)            (Django)
+        │               │                    │
+ ┌──────▼───────────────▼────────────────────▼──────┐
+ │ PostgreSQL: asocio_demo │ asocio_exemplu │ …     │  internal network
+ └──────────────────────────────────────────────────┘
+```
+
+Hosting scripts (provisioning, updates, backups) are not part of this repository: the image can run under any orchestration, configured through the variables in section 4.
+
+## 2. Stack and why
+
+| Component | Choice | Why |
+|---|---|---|
+| Language + framework | **Python 3.13 + Django 5.2 LTS** | Secure authentication and passwords, sessions, CSRF, migrations, admin, Romanian localisation out of the box. Security support until April 2028. |
+| UI | Server-rendered pages (Django templates), custom CSS from `design/tokens.json`; **HTMX** later | No SPA and no JavaScript build step. Light pages, fast on old phones. |
+| App server | **gunicorn** (2 processes × 2 threads) + **whitenoise** for static files | Simple, no nginx inside each container. |
+| Database | **PostgreSQL 17**, one shared server, one database per association | Real isolation between associations, per-association backup and restore. |
+| Image | `ghcr.io/manuelbajescu/asocio-app` | Published by the "Docker image" workflow on every push to `main` (`latest`, `sha-<commit>`) and on every `v*` tag. |
+
+**Measured memory:** an idle instance ≈ **100 MB** (recommended limit: 300 MB); Postgres ≈ 50–60 MB; Traefik ≈ 20 MB.
+
+## 3. Tenancy model
+
+| Separate per association | Shared |
+|---|---|
+| The `asocio-<slug>` container | The Docker image |
+| The `asocio_<slug>` database + its Postgres user (no access to other databases) | The Postgres server |
+| `SECRET_KEY`, database password | The proxy and certificates |
+| The uploaded-files volume (`/data/media`) | SMTP and SMS settings |
+| The `<slug>.<domain>` subdomain | |
+
+- A bug or data leak in one instance cannot reach another association's data.
+- An association can be moved to another server, exported or deleted on its own.
+- A user in two associations has two separate accounts.
+
+**Slugs:** lowercase letters, digits and hyphens only, 1–40 characters. `demo` automatically gets demo mode.
+
+## 4. Configuration (environment variables)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SECRET_KEY` | – (required without `DEBUG`) | the instance's Django key |
+| `DATABASE_URL` | local SQLite | e.g. `postgres://asocio_<slug>:<password>@db:5432/asocio_<slug>` |
+| `ASOCIO_SLUG`, `ASOCIO_NAME` | `local` | the instance's identity |
+| `ASOCIO_DOMAIN` | `asocio.ro` | base domain |
+| `ASOCIO_BASE_URL` | `https://<slug>.<domain>` | used in links sent by email/SMS |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | – | comma-separated lists |
+| `ASOCIO_DEMO` | `0` | fictional data, nothing is really sent |
+| `DEBUG`, `SECURE_COOKIES`, `LOG_LEVEL` | `0`, `1` without debug, `INFO` | |
+| `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
+| `ENROLLMENT_LINK_DAYS` | `14` | enrollment link validity |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_SSL` | without `SMTP_HOST`, emails go to the log | |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | `Asocio <noreply@<domain>>` | |
+| `SMS_PROVIDER` and the other `SMS_*` | `console` | see section 8 |
+
+On start, `entrypoint.sh` runs the migrations (skip with `SKIP_MIGRATIONS=1`); the demo instance is repopulated with `python manage.py reset_demo`.
+
+## 5. Repository layout
+
+Domain names in the code are Romanian, mirroring the legal terms of Law 196/2018 (glossary in the [specification](docs/SPECIFICATION.md#14-glossary)).
+
+```
+app/                  the Django app (one image for all instances)
+  asocio/settings.py  every setting comes from environment variables
+  accounts/           users, enrollment links, login by email or phone, sending email/SMS
+  asociatie/          association, staircases, apartments, people, ownerships, mandates, consents, audit log
+  sedinte/            general assembly and committee meetings: agenda, notice, replies, attendance, quorum, minutes
+  registre/           single register of minutes + decisions index, technical book, residents' book, records
+  documente/          versioned documents, publishing, notifications, proof of information, paper sheet
+  verificare/         identity verification with a one-time code for acknowledgements and votes
+  vot/                voting on agenda items: code-verified votes, votes recorded in the room, counting by apartments and shares
+  core/               home page, /healthz, demo reset, styles
+  Dockerfile
+deploy/local/         database init for local docker compose
+docs/SPECIFICATION.md functional specification
+brand/, design/       logo, design tokens
+docker-compose.yml    complete local environment
+```
+
+## 6. Authentication and enrollment
+
+The flow: **the president defines each apartment's contact details, the owner receives an enrollment link and sets a password.**
+
+1. For an apartment, the president enters the name, email and/or phone number (or imports them from CSV).
+2. The app creates an **invitation**: a random 256-bit token; only its SHA-256 hash is stored.
+3. The link `https://<slug>.<domain>/inrolare/<token>/` goes out by email or SMS. It is valid for **14 days** (`ENROLLMENT_LINK_DAYS`) and **once**.
+4. The owner opens the link, sees the association and apartment, and chooses a password (at least 10 characters, checked against common passwords). The account is activated and logged in.
+5. From then on they log in with **email or phone number** + password.
+6. The first president receives the invitation when the instance is created (`python manage.py invita`).
+
+Link with consent to electronic communication (specification, 6.2): opening the link proves the address or number belongs to the owner, but **is not consent** to receive notices on that channel. After enrollment the owner lands on the profile screen, where consent is given separately, per channel.
+
+Next steps: password reset (same link mechanism), login rate limiting, optional SMS one-time code.
+
+### 6.1 "Association and apartments" module (`asociatie` app)
+
+- **Models**: `Asociatie` (a single row), `Scara` (staircase), `Apartament` (number, floor, rooms, area, undivided share in %), `Persoana` (person: name, contacts set by the president, account after enrollment), `Proprietate` (ownership: person ↔ apartment, with a period: sales stay in the history), `Mandat` (president, committee, auditor, with a period and decision), `AcordComunicare` (consent), `CodConfirmare`, `Eveniment` (audit log), plus `accounts.Mesaj` (log of emails and SMS sent).
+- **Roles**: board roles come from active mandates, "owner" from active ownerships. The permission matrix from the specification (4.3) lives in `asociatie/permisiuni.py` (`MATRICE`), a dictionary that can become configurable per association. A new president automatically ends the previous mandate. The president and committee are chosen only from owners; the auditor can come from outside (added straight from the mandate form, with contact details and an enrollment invitation). The committee and auditor see the records without the owners' contact details.
+- **Invitations**: from the person's page (email or SMS) or in bulk ("Invite everyone not enrolled"). Resending cancels the old link. An invitation tied to a person never takes over someone else's account (if the email or phone already belongs to another account, enrollment is refused).
+- **CSV import**: columns `scara;apartament;etaj;camere;suprafata;cota_parte;prenume;nume;email;telefon;calitate`; all or nothing; re-importing does not duplicate.
+- **Consent (specification, 6.2)**: in the app with a 6-digit code sent to that channel (valid 15 minutes, 5 attempts, only the hash stored), or on paper, with the scanned form (PDF/JPG/PNG, max 5 MB) uploaded by the president. The text is versioned (`asociatie/texte.py`); each consent keeps a copy of the exact text. Consents are never deleted, only withdrawn; changing a contact automatically withdraws consent on that channel. Scanned forms are not public: they are served only through the app, with a permission check, and every access is logged.
+- **Demo**: the enrollment link and confirmation code are shown on screen, since nothing is really sent.
+
+### 6.2 Identity verification for acknowledgements and votes (`verificare` app)
+
+For "I acknowledge" and for votes, a password login followed by a click is not enough; the app must check that the person confirming is really that person.
+
+- **How**: at the moment of the action, the person receives a **6-digit code** by SMS or email on the contact in the association's records and enters it on the page. The code is valid for 10 minutes, 5 attempts, at most 6 codes per hour; only the hash is stored. The message says exactly what is being confirmed ("I acknowledge «Condominium regulations», version 2"), so the person cannot be tricked into confirming something else.
+- **Bound to content**: each verification stores the object (`document:5:v2`) and the SHA-256 fingerprint of the content. If the document changes between the request and the confirmation, the code is refused.
+- **Single use**: the module using the verification marks it used in the same transaction as the action (`servicii.foloseste`).
+- **Evidence**: date and time, channel, contact, IP, device (user agent), account (or "from the link received"), content fingerprint. Every successful verification gets a sequence number and a hash that includes the previous one: any later change in the database breaks the chain. Check it with `python manage.py verifica_dovezi`.
+- **Reuse for voting**: `verificare.flux.pas(request, persoana, scop="vot", obiect="vot:<id>", descriere=..., hash_continut=<hash of the chosen option>)` plus the `verificare/_pas.html` template.
+- The security code is not an association communication, so it does not require the consent in specification 6.2; it uses the contacts set by the president and confirmed at enrollment.
+- **Demo**: the code is shown on screen, nothing is really sent.
+- **Later (optional)**: passkeys (fingerprint / Face ID) as a second method, on the same model.
+
+### 6.3 "Documents" module (`documente` app)
+
+- `Document` (category, issuer, for owners or board only, acknowledgement required or not, deadline, link to the meeting / agenda item) → `Versiune` (text and/or PDF/image file, SHA-256 fingerprint) → on publishing, `Informare` rows are fixed (one person × one version) → `Notificare` by email / SMS only with written consent, with a personal link `/d/<token>/`.
+- Proof levels: sent → delivered → opened → acknowledged (code-verified) or signed paper sheet (recorded by the president / committee, with the scan).
+- A published version is never modified; a new version requires a new acknowledgement, and old ones stay in the history.
+- Reminders go only to those who have not acknowledged, at most once every 12 hours per person.
+
+### 6.4 "Registers" module (`registre` app)
+
+- **Registers with a legal basis**: the single register of minutes (general assembly + committee, art. 49(5); without the auditor's minutes), with the index of decisions (status: in force / amended / repealed / challenged, with the act that changed it); the technical book of the building (building data, inventory under chapters A–D, event log with continuous numbering); the residents' book (one page per apartment, the standard format from specification 7.1).
+- **Internal records** (not legal registers): owners and shares (with history), mandates, proxies (from meetings), correspondence (numbered per year: 12/2026).
+- **Nothing is deleted**: every entry, correction, departure, note or status change is an `Operatie` row with the old and new value, the reason, who and when. Operations form a SHA-256 hash chain. `python manage.py verifica_registre` checks the chain and that each entry's current state is exactly what the operations produce (a direct database edit shows up).
+- **Published minutes** are never modified; a mistake is fixed with a **correction note** in the register, which also appears on the printed minutes.
+- **Correction vs. update**: changing an event's status (open → resolved) or attaching a file is an "update"; any other change is a "correction" and requires a reason.
+- **Residents' book**: only the president (all pages, entries, departures, corrections) and the apartment's owner (their page, read only). The committee and auditor have no access. ID series and numbers are masked on screen; every view, ID reveal and export goes into the audit log.
+- **Export**: each register has an A4 print page ("Print or save as PDF") with the chain fingerprint at export time; the residents' book prints on landscape A4 pages, one per apartment.
+- **Rights**: owners see public extracts (general assembly minutes and decisions, technical book, mandates); the board sees everything; the president and committee write entries (technical book log, correspondence); only the president corrects, adds notes and changes decision status.
+
+## 7. Email (SMTP)
+
+Configured with the `SMTP_*` variables and `EMAIL_FROM` / `EMAIL_REPLY_TO`, usually shared by all instances. Port 587 with STARTTLS or 465 with `SMTP_SSL=1`. Without `SMTP_HOST`, emails are only written to the container log (handy locally). For deliverability, the sender domain needs **SPF, DKIM and DMARC**.
+
+## 8. SMS (third-party provider)
+
+The code has a simple interface (`accounts/sms.py`: `send(phone, text) → message_id`); the provider is chosen with `SMS_PROVIDER`, so **switching providers is only a configuration change** (and a container restart):
+
+| `SMS_PROVIDER` | Variables | Notes |
+|---|---|---|
+| `console` | – | writes to the log; default, and always on demo |
+| `bird` | `SMS_API_KEY` (`bk_eu1_…`; the region comes from the key), `SMS_SENDER`, optional `SMS_BIRD_PROFILE` | API v1 `POST https://eu1.platform.bird.com/v1/sms/messages`, `Authorization: Bearer` |
+| `smslink` | `SMS_API_USER` (Connection ID), `SMS_API_KEY` (connection password), `SMS_SENDER_SMSLINK=1` only with an activated sender | HTTP SMS Gateway `https://secure.smslink.ro/sms/gateway/communicate/` |
+
+Every message sent (and any provider error) is kept in `accounts.Mesaj`, visible on the person's page.
+
+**Sent-messages log** (`/mesaje/`, president only): monthly totals for email, SMS and SMS segments, broken down by type (notice, reminder, document notification, invitation, verification codes), monthly history, the message list with filters and CSV export. Every send goes through `accounts.notify.trimite`, which measures the text: SMS go out without diacritics (GSM 7-bit, 160 characters / 153 per segment; with diacritics it would be UCS-2, 70 / 67) and the segment count, the unit providers bill, is stored. Failed messages are listed separately and excluded from totals; simulated ones (demo, `console` provider) are included and flagged. One-time codes never reach the log (the subject is hidden).
+
+Whatever the provider: Romanian operators filter SMS containing links from unregistered senders. Enrollment and notice links contain the instance's domain, so **the sender name and domain must be registered** with the chosen provider before launch.
+
+Variables: `SMS_PROVIDER`, `SMS_SENDER`, `SMS_API_USER`, `SMS_API_KEY`, `SMS_BIRD_PROFILE`, `SMS_SENDER_SMSLINK`. Another provider = a new class in `accounts/sms.py` with the same interface.
+
+## 9. Local testing
+
+```bash
+docker compose up --build
+```
+
+| Address | What |
+|---|---|
+| http://exemplu.asocio.localhost | an empty instance |
+| http://demo.asocio.localhost | the demo instance |
+
+Useful commands:
+```bash
+docker compose exec demo python manage.py reset_demo
+docker compose exec exemplu python manage.py invita --email ana@exemplu.ro --apartament 12
+docker compose logs -f exemplu      # emails and SMS show up here when SMTP / SMS are not configured
+```
+
+`*.localhost` addresses work directly in Chrome, Firefox and Edge. If your browser can't resolve them, add to `/etc/hosts`: `127.0.0.1 exemplu.asocio.localhost demo.asocio.localhost`. If port 80 is taken: `HTTP_PORT=8080 docker compose up`.
+
+Without Docker, just the app: `cd app && pip install -r requirements.txt && DEBUG=1 python manage.py migrate && DEBUG=1 python manage.py runserver`.
+
+Checking the evidence chains: `python manage.py verifica_dovezi` and `python manage.py verifica_registre`.

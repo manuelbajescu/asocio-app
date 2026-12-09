@@ -1,0 +1,59 @@
+{% extends "registre/_tipar_base.html" %}
+{% block title %}{{ reg.0 }}{% endblock %}
+{% block back %}{% url 'registre' %}?r={{ r }}{% endblock %}
+{% block page %}
+<p style="margin:0;font-size:13px">{{ asociatie.denumire }}{% if asociatie.cif %} · CIF {{ asociatie.cif }}{% endif %}<br>{{ asociatie.adresa }}{% if asociatie.localitate %}, {{ asociatie.localitate }}{% endif %}</p>
+<h1>{{ reg.0|upper }}</h1>
+<p style="text-align:center;font-size:13px;margin-top:-10px">{{ reg.1|capfirst }} · {% if reg.2 == "evidență internă" %}evidență internă a asociației{% else %}Legea nr. 196/2018, {{ reg.2 }}{% endif %}{% if not complet and r == "pv" or not complet and r == "hot" %} · extras: adunarea generală{% endif %}</p>
+
+{% if r == "pv" %}
+<table><thead><tr><th>Nr.</th><th>Data</th><th>Obiectul</th><th>Hotărâri / decizii</th><th>Mențiuni</th></tr></thead>
+<tbody>{% for row in rows reversed %}{% with i=row.i %}<tr><td>{{ i.numar }}</td><td>{{ i.data|date:"d.m.Y" }}</td><td>{{ i.obiect }}{% if row.c %}<br><small>{{ row.c.prezenti }} din {{ row.c.total }} prezenți</small>{% endif %}</td>
+<td>{% for h in row.hotarari %}{% if h.tip == "hotarare_ag" %}Hot.{% else %}Dec.{% endif %} {{ h.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
+<td>{% for m in row.mentiuni %}{{ m.la|date:"d.m.Y" }}: {{ m.continut.text }}{% if not forloop.last %}<br>{% endif %}{% empty %}–{% endfor %}</td></tr>{% endwith %}{% endfor %}</tbody></table>
+
+{% elif r == "hot" %}
+<table><thead><tr><th>Număr</th><th>Data</th><th>Textul</th><th>PV nr.</th><th>Stare</th></tr></thead>
+<tbody>{% for row in rows reversed %}{% with h=row.h %}<tr><td>{% if h.tip == "hotarare_ag" %}Hot. AG{% else %}Dec. comitet{% endif %} {{ h.numar }}</td><td>{{ h.proces_verbal.sedinta.data_ora|date:"d.m.Y" }}</td><td>{{ h.text }}{% if h.rezultat_vot %}<br><small>Vot: {{ h.rezultat_vot }}</small>{% endif %}</td><td>{{ h.proces_verbal.inregistrare.numar|default:"–" }}</td><td>{{ h.get_stare_display }}{% if row.op.continut.prin %}<br><small>prin {{ row.op.continut.prin }}</small>{% endif %}</td></tr>{% endwith %}{% endfor %}</tbody></table>
+
+{% elif r == "teh" %}
+<h2 style="font-size:16px">I. Datele clădirii</h2>
+{% if cladire %}<table><tbody>
+<tr><th style="width:40%">Anul construcției</th><td>{{ cladire.an_constructie|default:"–" }}</td></tr>
+<tr><th>Regim de înălțime</th><td>{{ cladire.regim_inaltime|default:"–" }}</td></tr>
+<tr><th>Sistemul structural</th><td>{{ cladire.structura|default:"–" }}</td></tr>
+<tr><th>Suprafața construită desfășurată</th><td>{% if cladire.suprafata_construita %}{{ cladire.suprafata_construita }} m²{% else %}–{% endif %}</td></tr>
+<tr><th>Proiectant</th><td>{{ cladire.proiectant|default:"–" }}</td></tr>
+<tr><th>Constructor</th><td>{{ cladire.constructor|default:"–" }}</td></tr>
+<tr><th>Autorizația de construire</th><td>{{ cladire.autorizatie|default:"–" }}</td></tr>
+<tr><th>Recepția la terminarea lucrărilor</th><td>{{ cladire.data_receptie|date:"d.m.Y"|default:"–" }}</td></tr>
+<tr><th>Unde se păstrează cartea tehnică</th><td>{{ cladire.loc_pastrare|default:"–" }}</td></tr>
+{% if cladire.observatii %}<tr><th>Observații</th><td>{{ cladire.observatii|linebreaksbr }}</td></tr>{% endif %}
+</tbody></table>{% else %}<p>Necompletate.</p>{% endif %}
+<h2 style="font-size:16px;margin-top:20px">II. Inventarul pieselor cărții tehnice</h2>
+<table><thead><tr><th>Capitol</th><th>Documentul</th><th>Data</th><th>Unde se află originalul</th></tr></thead>
+<tbody>{% for cod, nume, docs in capitole %}{% for d in docs %}<tr><td>{{ cod }}</td><td>{{ d.titlu }}</td><td>{{ d.data|date:"d.m.Y"|default:"–" }}</td><td>{{ d.unde|default:"–" }}</td></tr>{% endfor %}{% endfor %}</tbody></table>
+<h2 style="font-size:16px;margin-top:20px">III. Jurnalul evenimentelor</h2>
+<table><thead><tr><th>Nr.</th><th>Data</th><th>Evenimentul</th><th>Executant / act</th><th>Stare</th></tr></thead>
+<tbody>{% for e in evenimente reversed %}<tr><td>{{ e.numar }}</td><td>{{ e.data|date:"d.m.Y" }}</td><td><b>{{ e.titlu }}</b><br><small>{{ e.get_categorie_display }}{% if e.apartament %}, ap. {{ e.apartament.numar }}{% endif %}</small>{% if e.descriere %}<br><small>{{ e.descriere }}</small>{% endif %}</td><td>{{ e.executant }}{% if e.autorizatie %}<br><small>{{ e.autorizatie }}</small>{% endif %}{% if e.hotarare %}<br><small>{{ e.hotarare.denumire }}</small>{% endif %}</td><td>{{ e.get_stare_display }}{% if e.data_rezolvare %}<br><small>{{ e.data_rezolvare|date:"d.m.Y" }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table>
+
+{% elif r == "prop" %}
+<table><thead><tr><th>Ap.</th><th>Scara / etaj</th><th>Proprietar</th><th>Calitate</th><th>Cotă-parte indiviză</th><th>De la</th><th>Până la</th></tr></thead>
+<tbody>{% for p in rows %}<tr><td>{{ p.apartament.numar }}</td><td>{{ p.apartament.scara.denumire|default:"–" }}{% if p.apartament.etaj %} / {{ p.apartament.etaj }}{% endif %}</td><td>{{ p.persoana.nume|upper }} {{ p.persoana.prenume }}</td><td>{{ p.get_tip_display }}{% if p.cota_detinere %} ({{ p.cota_detinere }}){% endif %}</td><td>{% if p.apartament.cota_parte %}{{ p.apartament.cota_parte|floatformat:"-4" }}%{% else %}–{% endif %}</td><td>{{ p.data_inceput|date:"d.m.Y" }}</td><td>{{ p.data_sfarsit|date:"d.m.Y"|default:"–" }}</td></tr>{% endfor %}</tbody></table>
+
+{% elif r == "mand" %}
+<table><thead><tr><th>Rol</th><th>Persoana</th><th>De la</th><th>Până la</th><th>Hotărârea de alegere</th></tr></thead>
+<tbody>{% for m in rows %}<tr><td>{{ m.get_rol_display }}</td><td>{{ m.persoana.nume|upper }} {{ m.persoana.prenume }}</td><td>{{ m.data_inceput|date:"d.m.Y" }}</td><td>{{ m.data_sfarsit|date:"d.m.Y"|default:"în exercițiu" }}</td><td>{{ m.hotarare|default:"–" }}</td></tr>{% endfor %}</tbody></table>
+
+{% elif r == "imp" %}
+<table><thead><tr><th>Ședința</th><th>Data</th><th>Proprietar</th><th>Ap.</th><th>Reprezentant</th><th>Împuternicire</th></tr></thead>
+<tbody>{% for p in rows %}<tr><td>{{ p.sedinta.get_tip_display }}</td><td>{{ p.sedinta.data_ora|date:"d.m.Y" }}</td><td>{{ p.persoana.nume|upper }} {{ p.persoana.prenume }}</td><td>{{ p.lista_apartamente }}</td><td>{{ p.reprezentant|default:"–" }}</td><td>{% if p.imputernicire %}încărcată{% else %}lipsește{% endif %}</td></tr>{% endfor %}</tbody></table>
+
+{% elif r == "cor" %}
+<table><thead><tr><th>Nr.</th><th>Data</th><th>Intrare / ieșire</th><th>Emitent / destinatar</th><th>Conținutul pe scurt</th><th>Răspuns la</th></tr></thead>
+<tbody>{% for c in rows reversed %}<tr><td>{{ c.nr_complet }}</td><td>{{ c.data|date:"d.m.Y" }}</td><td>{{ c.get_directie_display }}</td><td>{{ c.corespondent }}</td><td>{{ c.obiect }}</td><td>{{ c.raspuns_la.nr_complet|default:"–" }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+
+<p style="font-size:11.5px;margin-top:24px;color:#333">Generat din Asocio la {{ acum|date:"d.m.Y, H:i" }}.{% if ultima %} Lanțul registrelor: {{ ultima.nr }} operații, amprenta ultimei operații {{ ultima.cod }}.{% endif %} Înscrierile nu se șterg; corecturile se păstrează cu istoric.</p>
+<div style="display:flex;gap:24px;margin-top:28px;font-size:14px"><p style="flex:1">Întocmit,<br>Președinte<br><br>…………………………</p><p style="flex:1">Verificat,<br>Cenzor<br><br>…………………………</p></div>
+{% endblock %}

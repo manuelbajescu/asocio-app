@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Acord pe hârtie{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'persoana' p.pk %}">← {{ p }}</a><h1>Acord semnat pe hârtie</h1>
+<p>Încarcă formularul semnat de {{ p }}. Se păstrează ca document al asociației.</p></div></header>
+<section class="grid-2">
+<form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}
+  <dl class="facts" style="margin-bottom:8px"><dt>E-mail în evidență</dt><dd>{{ p.email|default:"–" }}</dd><dt>Telefon în evidență</dt><dd>{{ p.telefon|default:"–" }}</dd></dl>
+  {% include "asociatie/_campuri.html" %}
+  <p class="caption muted" style="margin-top:12px">Pentru ambele canale, înregistrează formularul de două ori, câte o dată pentru fiecare canal.</p>
+  <div class="actions"><button class="btn btn-lead btn-lg">Înregistrează acordul</button></div>
+</form>
+<div class="card"><h2>Textul formularului (versiunea {{ versiune }})</h2>
+  <p class="small muted">Tipărește-l, completează canalul și contactul, apoi cere semnătura proprietarului.</p>
+  <div class="legal-text">{{ text }}</div>
+  <p class="small" style="margin-top:12px">Nume și prenume: ……………………………… Ap.: ……<br>Data: ……………… Semnătura: ………………</p>
+</div>
+</section>
+{% endblock %}

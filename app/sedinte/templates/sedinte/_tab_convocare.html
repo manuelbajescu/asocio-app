@@ -1,0 +1,64 @@
+<section class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <div class="card stack" style="gap:10px">
+    <p class="eyebrow">Baza legală · 1</p>
+    <h2 style="margin:0">Afiș la avizier</h2>
+    {% if s.afis_afisat_la %}<p class="ok">Afișat pe {{ s.afis_afisat_la|date:"j F Y"|lower }}{% if s.afis_foto %} · <a href="{% url 'sedinta_afis_foto' s.pk %}" target="_blank" rel="noopener">vezi fotografia</a>{% endif %}.</p>
+    {% else %}<p class="warn-box">Neconsemnat. Tipărește afișul, pune-l la avizier și consemnează data, cu o fotografie.</p>{% endif %}
+    <div class="row-flex">
+      <a class="btn btn-outline btn-sm" href="{% url 'sedinta_afis' s.pk %}" target="_blank" rel="noopener">Tipărește afișul</a>
+      {% if poate_convoca %}<a class="btn btn-primary btn-sm" href="{% url 'sedinta_afis_consemneaza' s.pk %}">{% if s.afis_afisat_la %}Modifică{% else %}Consemnează afișarea{% endif %}</a>{% endif %}
+    </div>
+  </div>
+  <div class="card stack" style="gap:10px">
+    <p class="eyebrow">Baza legală · 2</p>
+    <h2 style="margin:0">Tabel nominal convocator</h2>
+    <p class="small muted" style="margin:0">{{ st.semnat_tabel }} din {{ st.total }} semnături consemnate{% if s.tabel_scan %} · <a href="{% url 'sedinta_tabel_scan' s.pk %}" target="_blank" rel="noopener">tabelul semnat, încărcat {{ s.tabel_scan_la|date:"j M"|lower }}</a>{% endif %}.</p>
+    <div class="row-flex">
+      <a class="btn btn-outline btn-sm" href="{% url 'sedinta_tabel' s.pk %}" target="_blank" rel="noopener">Tipărește tabelul</a>
+    </div>
+    {% if poate_edita %}
+    <form method="post" action="{% url 'sedinta_tabel_scan' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}
+      <input type="file" name="scan" aria-label="Tabelul semnat" accept=".pdf,image/*" required style="font-size:13px;max-width:100%">
+      <button class="btn btn-outline btn-sm">Încarcă tabelul semnat</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+{% if st %}
+<section class="card stack" style="gap:10px">
+  <div class="card-head"><h2>Cine a luat la cunoștință</h2>{% if s.confirmare_deschisa %}<span class="chip info">Deschis până la {{ s.data_ora|date:"j M, H:i"|lower }}</span>{% elif s.stare != "ciorna" %}<span class="chip">Închis la începerea ședinței</span>{% endif %}</div>
+  <p style="margin:0"><b>{{ st.confirmate }}</b> din {{ st.total }} au apăsat „Am luat la cunoștință”{% if st.neconfirmate %}; <b>{{ st.neconfirmate }}</b> încă nu{% endif %}.{% if st.fara_dovada %} Pentru <b>{{ st.fara_dovada }}</b> nu există încă nicio dovadă a informării (nici confirmare, nici semnătură în tabelul nominal).{% endif %}</p>
+  <div class="meter{% if st.confirmate == st.total %} good{% endif %}"><span style="width:{% widthratio st.confirmate st.total 100 %}%"></span></div>
+  <p class="caption muted" style="margin:0">Confirmarea în aplicație e o dovadă în plus, nu o condiție: convocarea e valabilă prin afiș și tabelul nominal convocator. Celor care n-au confirmat le poți retrimite linkul (doar pe canalele cu acord), iar celor fără acord le ceri semnătura pe tabel.</p>
+  <div class="row-flex">
+    <a class="btn btn-sm {% if filtru == 'neconfirmati' %}btn-outline{% else %}btn-ghost{% endif %}" href="?tab=convocare{% if filtru != 'neconfirmati' %}&filtru=neconfirmati{% endif %}">{% if filtru == "neconfirmati" %}Arată pe toți{% else %}Doar cei care n-au confirmat ({{ st.neconfirmate }}){% endif %}</a>
+    {% if poate_convoca and st.neconfirmate and s.confirmare_deschisa %}
+      {% if poate_reaminti %}<form method="post" action="{% url 'sedinta_reaminteste' s.pk %}" class="inline" onsubmit="return confirm('Trimiți reamintirea celor care n-au confirmat, pe e-mail și SMS (doar unde au acord)?')">{% csrf_token %}<button class="btn btn-primary btn-sm">Trimite reamintire celor care n-au confirmat</button></form>
+      {% else %}<span class="caption muted">Reamintire trimisă pe {{ s.reamintire_la|date:"j M, H:i"|lower }}. Următoarea se poate trimite după 20 de ore.</span>{% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card" style="padding:8px 12px">
+  <div class="card-head" style="padding:12px 8px 0"><h2>Pe fiecare proprietar</h2><span class="caption muted">E-mail și SMS doar pe canalele cu acord scris</span></div>
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr><th>Ap.</th><th>{% if s.este_ag %}Proprietar{% else %}Membru{% endif %}</th><th>E-mail</th><th>SMS</th><th>Confirmat</th><th>Tabel nominal</th></tr></thead>
+    <tbody>
+    {% for r in randuri %}
+      <tr id="p{{ r.p.pk }}">
+        <td data-label="Apartament" class="nowrap"><b>{% for a in r.aps %}{{ a.numar }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</b></td>
+        <td data-label="Nume">{{ r.p.persoana }}<span class="caption muted" style="display:block">{{ r.p.calitate }}</span></td>
+        <td data-label="E-mail">{% if r.conv %}{% include "sedinte/_conv_chip.html" with c=r.conv.email %}{% else %}<span class="chip warn">doar afiș și tabel</span>{% endif %}</td>
+        <td data-label="SMS">{% include "sedinte/_conv_chip.html" with c=r.conv.sms %}</td>
+        <td data-label="Luat la cunoștință">{% if r.p.luat_la_cunostinta_la %}<span class="chip good">{{ r.p.luat_la_cunostinta_la|date:"j M, H:i"|lower }}</span>{% else %}<span class="chip">Nu</span>{% endif %}{% if r.reamintit %}<span class="caption muted" style="display:block">reamintit {{ r.reamintit|date:"j M"|lower }}</span>{% endif %}</td>
+        <td data-label="Tabel nominal">{% if poate_edita %}<form method="post" action="{% url 'participant_semnat' s.pk r.p.pk %}">{% csrf_token %}<button class="btn btn-sm {% if r.p.tabel_semnat_la %}btn-outline{% else %}btn-ghost{% endif %}" style="min-height:32px">{% if r.p.tabel_semnat_la %}✓ Semnat{% else %}Marchează semnat{% endif %}</button></form>{% elif r.p.tabel_semnat_la %}<span class="chip good">Semnat</span>{% else %}–{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted">Toți cei convocați au confirmat.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>

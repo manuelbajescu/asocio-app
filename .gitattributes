@@ -1,0 +1,6 @@
+# Shell scripts run in Linux containers: always LF, even on Windows clones.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+*.env.example text eol=lf

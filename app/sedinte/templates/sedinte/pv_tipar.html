@@ -1,0 +1,17 @@
+{% extends "sedinte/_print_base.html" %}
+{% block title %}Proces-verbal{% endblock %}
+{% block back %}{% url 'sedinta' s.pk %}{% if user.is_authenticated %}?tab=pv{% endif %}{% endblock %}
+{% block page %}
+{% if pv.publicat %}<p style="text-align:right;margin:0;font-size:13px">Înregistrat în registrul unic de procese-verbale cu nr. {{ pv.inregistrare.numar }} din {{ pv.inregistrare.data|date:"d.m.Y" }}</p>{% else %}<p style="text-align:center;border:1px dashed #999;padding:6px;font-size:13px">PROIECT · nepublicat</p>{% endif %}
+<div style="white-space:pre-wrap;font-size:14.5px;line-height:1.6">{{ pv.continut }}</div>
+{% if pv.publicat %}{% for m in pv.inregistrare.mentiuni %}<p style="border-left:3px solid #999;padding:4px 10px;font-size:13px;margin-top:14px"><b>Mențiune de corectură din {{ m.la|date:"d.m.Y" }}</b> (registrul unic, nr. {{ pv.inregistrare.numar }}): {{ m.continut.text }}</p>{% endfor %}{% endif %}
+{% if hotarari %}<h2 style="font-size:17px;margin-top:24px">{% if s.este_ag %}Hotărâri adoptate{% else %}Decizii{% endif %}</h2>
+{% for h in hotarari %}<p style="margin:0 0 10px"><b>{{ h.denumire }}</b>{% if h.punct %} (punctul „{{ h.punct.titlu }}”){% endif %}<br>{{ h.text|linebreaksbr }}{% if h.rezultat_vot %}<br><i>Vot consemnat: {{ h.rezultat_vot }}</i>{% endif %}</p>{% endfor %}{% endif %}
+{% if pv.observatii_cenzor %}<h2 style="font-size:17px">Observațiile cenzorului</h2><p>{{ pv.observatii_cenzor|linebreaksbr }}</p>{% endif %}
+{% if prezenti %}
+<h2 style="font-size:17px;margin-top:28px;page-break-before:always">Anexă: lista de prezență</h2>
+<p style="font-size:13px">{{ c.prezenti }} din {{ c.total }} {% if s.este_ag %}apartamente, {{ c.procent_cota }}% din cotele-părți indivize{% else %}membri{% endif %}.</p>
+<table><thead><tr><th>Nr.</th><th>Ap.</th><th>Numele</th><th>Prezență</th><th class="sign">Semnătura</th></tr></thead>
+<tbody>{% for r in prezenti %}<tr><td>{{ forloop.counter }}</td><td>{% for x in r.aps %}{{ x.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ r.p.persoana.nume|upper }} {{ r.p.persoana.prenume }}{% if r.p.reprezentant %}<br><small>prin {{ r.p.reprezentant }}</small>{% endif %}</td><td>{{ r.p.get_prezenta_display }}</td><td class="sign"></td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}

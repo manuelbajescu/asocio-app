@@ -1,0 +1,84 @@
+{% extends "core/base.html" %}
+{% block title %}Mesaje trimise · {{ nume_luna }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Mesaje trimise</h1>
+  <p>Câte e-mailuri și SMS-uri a trimis Asocio în numele asociației, pe luni. SMS-urile se taxează pe segment.</p></div>
+  <nav class="row-flex" aria-label="Luna">
+    <a class="btn btn-outline btn-sm" href="?luna={{ anterioara }}" aria-label="Luna anterioară">‹</a>
+    <b style="min-width:150px;text-align:center;text-transform:capitalize">{{ nume_luna }}</b>
+    {% if urmatoare %}<a class="btn btn-outline btn-sm" href="?luna={{ urmatoare }}" aria-label="Luna următoare">›</a>{% else %}<span class="btn btn-outline btn-sm" aria-disabled="true" style="opacity:.4">›</span>{% endif %}
+  </nav>
+</header>
+
+<section class="grid">
+  <div class="card stat"><span class="k">E-mailuri</span><span class="v num">{{ sumar.email }}</span><span class="note">trimise în {{ nume_luna }}</span></div>
+  <div class="card stat"><span class="k">SMS-uri</span><span class="v num">{{ sumar.sms }}</span><span class="note">trimise în {{ nume_luna }}</span></div>
+  <div class="card stat"><span class="k">Segmente SMS</span><span class="v num">{{ sumar.segmente }}</span><span class="note">unitatea facturată de furnizorul SMS</span></div>
+  <div class="card stat"><span class="k">Eșuate</span><span class="v num">{{ sumar.erori }}</span><span class="note {% if sumar.erori %}warn{% else %}good{% endif %}">{% if sumar.erori %}nu au plecat, nu se numără{% else %}niciun mesaj eșuat{% endif %}</span></div>
+</section>
+{% if sumar.simulate %}<p class="info-box">{{ sumar.simulate }} {{ sumar.simulate|pluralize:"mesaj a fost simulat,mesaje au fost simulate" }}: {% if ASOCIO_DEMO %}instanța demo nu trimite nimic real{% else %}furnizorul de e-mail sau SMS nu e încă configurat{% endif %}. Apar în totaluri ca să vezi cum arată evidența.</p>{% endif %}
+
+<section class="grid-2">
+  <div class="card" style="padding:8px 12px 12px">
+    <div class="card-head" style="padding:8px 4px 0"><h2>Pe tip de mesaj</h2></div>
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Tip</th><th class="right nowrap">E-mail</th><th class="right">SMS</th><th class="right">Segmente</th></tr></thead>
+      <tbody>
+      {% for r in sumar.scopuri %}
+      <tr><td data-label="Tip"><a href="?luna={{ cheie }}&scop={{ r.scop }}#lista">{{ r.eticheta }}</a></td><td data-label="E-mail" class="right num">{{ r.email }}</td><td data-label="SMS" class="right num">{{ r.sms }}</td><td data-label="Segmente" class="right num">{{ r.segmente }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty">Niciun mesaj în {{ nume_luna }}.</td></tr>{% endfor %}
+      {% if sumar.scopuri %}<tr><td data-label="Tip"><b>Total</b></td><td data-label="E-mail" class="right num"><b>{{ sumar.email }}</b></td><td data-label="SMS" class="right num"><b>{{ sumar.sms }}</b></td><td data-label="Segmente" class="right num"><b>{{ sumar.segmente }}</b></td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card" style="padding:8px 12px 12px">
+    <div class="card-head" style="padding:8px 4px 0"><h2>Pe luni</h2></div>
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Luna</th><th class="right nowrap">E-mail</th><th class="right">SMS</th><th class="right">Segmente</th></tr></thead>
+      <tbody>
+      {% for r in istoric %}
+      <tr{% if r.cheie == cheie %} style="background:var(--cyan-50)"{% endif %}><td data-label="Luna" style="text-transform:capitalize"><a href="?luna={{ r.cheie }}">{{ r.nume }}</a></td><td data-label="E-mail" class="right num">{{ r.email }}</td><td data-label="SMS" class="right num">{{ r.sms }}</td><td data-label="Segmente" class="right num">{{ r.segmente }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="card stack" id="lista" style="padding:12px">
+  <div class="card-head" style="padding:4px 4px 0;margin:0"><h2>Toate mesajele din {{ nume_luna }}</h2>
+    <a class="btn btn-outline btn-sm" href="{% url 'mesaje_csv' %}?luna={{ cheie }}{% if filtre.canal %}&canal={{ filtre.canal }}{% endif %}{% if filtre.scop %}&scop={{ filtre.scop }}{% endif %}{% if filtre.stare %}&stare={{ filtre.stare }}{% endif %}">Descarcă CSV</a></div>
+  <form class="filters" method="get" action="#lista">
+    <input type="hidden" name="luna" value="{{ cheie }}">
+    <label for="f-canal" class="sr-only">Canal</label><select id="f-canal" name="canal"><option value="">E-mail și SMS</option><option value="email" {% if filtre.canal == "email" %}selected{% endif %}>Doar e-mail</option><option value="sms" {% if filtre.canal == "sms" %}selected{% endif %}>Doar SMS</option></select>
+    <label for="f-scop" class="sr-only">Tip</label><select id="f-scop" name="scop"><option value="">Toate tipurile</option>{% for s, e in optiuni_scop %}<option value="{{ s }}" {% if s == filtre.scop %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    <label for="f-stare" class="sr-only">Starea</label><select id="f-stare" name="stare"><option value="">Toate stările</option>{% for v, e in stari %}<option value="{{ v }}" {% if v == filtre.stare %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    <button class="btn btn-outline btn-sm">Filtrează</button>
+    {% if filtrat %}<a class="small" href="?luna={{ cheie }}#lista">Șterge filtrele</a>{% endif %}
+  </form>
+  <div class="list">
+    {% for m in pagina %}
+    <div class="list-row" style="flex-wrap:wrap">
+      <span class="muted nowrap caption" style="width:92px;flex:none">{{ m.creat_la|date:"d.m.Y" }}<br>{{ m.creat_la|date:"H:i" }}</span>
+      <span class="grow" style="min-width:200px">
+        <b class="small">{{ m.eticheta_scop }}</b>
+        <span class="caption muted" style="display:block;overflow-wrap:anywhere">{% if m.persoana %}<a href="{% url 'persoana' m.persoana.pk %}">{{ m.persoana }}</a> · {% endif %}{{ m.destinatar }}{% if m.subiect %} · {{ m.subiect|truncatechars:60 }}{% endif %}</span>
+      </span>
+      <span class="chip {% if m.canal == 'sms' %}info{% endif %}">{{ m.get_canal_display }}{% if m.canal == "sms" %} · {{ m.segmente }} segm.{% endif %}</span>
+      <span class="chip {% if m.stare == 'eroare' %}bad{% elif m.stare == 'trimis' %}good{% endif %}" {% if m.eroare %}title="{{ m.eroare }}"{% endif %}>{% if m.stare == "simulat" %}Simulat{% else %}{{ m.get_stare_display }}{% endif %}</span>
+    </div>
+    {% empty %}<p class="empty">Niciun mesaj{% if filtrat %} pentru filtrele alese{% endif %}.</p>{% endfor %}
+  </div>
+  {% if pagina.has_other_pages %}
+  <nav class="row-flex" aria-label="Pagini" style="justify-content:space-between">
+    {% if pagina.has_previous %}<a class="btn btn-outline btn-sm" href="?luna={{ cheie }}&canal={{ filtre.canal }}&scop={{ filtre.scop }}&stare={{ filtre.stare }}&pagina={{ pagina.previous_page_number }}#lista">‹ Mai noi</a>{% else %}<span></span>{% endif %}
+    <span class="small muted">Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} mesaje</span>
+    {% if pagina.has_next %}<a class="btn btn-outline btn-sm" href="?luna={{ cheie }}&canal={{ filtre.canal }}&scop={{ filtre.scop }}&stare={{ filtre.stare }}&pagina={{ pagina.next_page_number }}#lista">Mai vechi ›</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

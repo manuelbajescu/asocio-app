@@ -1,0 +1,8 @@
+<div class="vot-bars">
+{% for b in rez.bare %}
+  <div>
+    <div class="vot-bar-head"><b>{{ b.eticheta }}</b><span>{{ b.n }} · {{ b.pct }}%{% if arata_cota %} · {{ b.cota|floatformat:2 }}% cote{% endif %}</span></div>
+    <div class="meter {% if b.cheie == 'pentru' %}good{% elif b.cheie == 'impotriva' %}bad{% else %}neutral{% endif %}" role="img" aria-label="{{ b.eticheta }}: {{ b.n }} voturi, {{ b.pct }}%"><span style="width:{{ b.pct }}%"></span></div>
+  </div>
+{% endfor %}
+</div>
