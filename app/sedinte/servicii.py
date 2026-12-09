@@ -4,9 +4,12 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 
 from accounts.notify import SEMNATURA, trimite
+from core import limba
 from accounts.sms import fara_diacritice  # noqa: F401 - also used by documente, verificare
 from asociatie.audit import jurnal
 from asociatie.models import Asociatie, Mandat, Persoana, Proprietate
@@ -21,16 +24,19 @@ LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "
 
 
 def data_lunga(dt, cu_ora=True):
-    """"joi, 18 decembrie 2026, ora 19:00", regardless of the active language."""
+    """"joi, 18 decembrie 2026, ora 19:00" in Romanian; "Thursday, 18 December 2026, at 19:00" in English."""
     dt = timezone.localtime(dt)
+    if translation.get_language() == "en":
+        text = date_format(dt, "l, j F Y")
+        return f"{text}, at {dt:%H:%M}" if cu_ora else text
     text = f"{ZILE[dt.weekday()]}, {dt.day} {LUNI[dt.month - 1]} {dt.year}"
     return f"{text}, ora {dt:%H:%M}" if cu_ora else text
 
 
 def loc_si_forma(s: Sedinta) -> str:
-    loc = s.locatie or ("online" if s.online and not s.fizic else "locul va fi anunțat")
+    loc = s.locatie or ("online" if s.online and not s.fizic else _("locul va fi anunțat"))
     if s.fizic and s.online:
-        return f"{loc}, și online"
+        return _("{loc}, și online").format(loc=loc)
     return loc
 
 
@@ -59,6 +65,11 @@ def _participanti_comitet():
 
 def sincronizeaza_participanti(s: Sedinta):
     """Fix the list of people convened. Adds new owners; never removes anyone already convened."""
+    with translation.override(settings.LANGUAGE_CODE):  # "calitate" is printed on the official attendance list
+        return _sincronizeaza_participanti(s)
+
+
+def _sincronizeaza_participanti(s: Sedinta):
     existenti = set(s.participanti.values_list("persoana_id", flat=True))
     lista = _participanti_ag() if s.este_ag else _participanti_comitet()
     noi = 0
@@ -79,16 +90,16 @@ def avertizari_convocare(s: Sedinta, cand=None):
     termen = reguli.TERMEN_CONVOCARE_ZILE.get(s.tip, 0)
     zile = (timezone.localtime(s.data_ora).date() - timezone.localtime(cand).date()).days
     if s.data_ora <= cand:
-        rez.append("Data ședinței e în trecut.")
+        rez.append(_("Data ședinței e în trecut."))
     elif termen and zile < termen:
-        rez.append(f"Ședința e peste {zile} zile, iar termenul configurat pentru convocare e de {termen} zile. "
-                   "Verifică termenul cu juristul asociației înainte de a continua.")
+        rez.append(_("Ședința e peste {zile} zile, iar termenul configurat pentru convocare e de {termen} zile. "
+                     "Verifică termenul cu juristul asociației înainte de a continua.").format(zile=zile, termen=termen))
     if not s.puncte_acceptate().exists():
-        rez.append("Ordinea de zi e goală.")
+        rez.append(_("Ordinea de zi e goală."))
     if s.online and not s.link_online:
-        rez.append("Ședința are participare online, dar linkul nu e completat încă.")
+        rez.append(_("Ședința are participare online, dar linkul nu e completat încă."))
     if s.fizic and not s.locatie:
-        rez.append("Locul ședinței nu e completat.")
+        rez.append(_("Locul ședinței nu e completat."))
     return rez
 
 
@@ -105,32 +116,41 @@ def convoaca(request, s: Sedinta, trimite_electronic=True):
 
 
 def _text_email(s: Sedinta, p: Participant, link: str, nume_asoc: str, reamintire=False) -> str:
-    puncte = "\n".join(f"{i}. {pt.titlu}" for i, pt in enumerate(s.puncte_acceptate(), 1)) or "(urmează)"
+    """The notice email, in the active language (the recipient's, see _trimite_pe_canal)."""
+    puncte = "\n".join(f"{i}. {pt.titlu}" for i, pt in enumerate(s.puncte_acceptate(), 1)) or _("(urmează)")
     forma = ""
     if s.online:
-        forma = "\nPoți participa și online: linkul îl găsești în aplicație, la pagina ședinței.\n"
-    inceput = (f"Îți reamintim că ești convocat(ă) la {s.get_tip_display().lower()} a {nume_asoc}. "
-               "Nu ai confirmat încă în aplicație că ai primit convocarea.\n\n" if reamintire else
-               f"Ești convocat(ă) la {s.get_tip_display().lower()} a {nume_asoc}.\n\n")
+        forma = "\n" + _("Poți participa și online: linkul îl găsești în aplicație, la pagina ședinței.") + "\n"
+    tip = s.get_tip_display().lower()
+    if reamintire:
+        inceput = (_("Îți reamintim că ești convocat(ă) la {tip} a {asociatie}. "
+                     "Nu ai confirmat încă în aplicație că ai primit convocarea.").format(tip=tip, asociatie=nume_asoc))
+    else:
+        inceput = _("Ești convocat(ă) la {tip} a {asociatie}.").format(tip=tip, asociatie=nume_asoc)
+    data = data_lunga(s.data_ora)
     return (
-        f"Bună ziua, {p.persoana.prenume},\n\n"
-        + inceput +
-        f"Data și ora: {data_lunga(s.data_ora)}\n"
-        f"Locul: {loc_si_forma(s)}\n{forma}\n"
-        f"Ordinea de zi:\n{puncte}\n\n"
-        f"Citește convocarea completă (ordinea de zi, documentele, cum participi):\n{link}\n\n"
-        "Pe aceeași pagină apasă „Am luat la cunoștință”, ca să știm că ai primit-o. "
-        f"Confirmarea se poate face până la începerea ședinței ({data_lunga(s.data_ora)}).\n\n"
-        "Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest canal. "
-        "Îl poți retrage oricând din profilul tău Asocio. Convocarea este afișată și la avizierul blocului.\n\n"
-        + SEMNATURA
+        _("Bună ziua, {prenume},").format(prenume=p.persoana.prenume) + "\n\n"
+        + inceput + "\n\n"
+        + _("Data și ora: {data}").format(data=data) + "\n"
+        + _("Locul: {loc}").format(loc=loc_si_forma(s)) + f"\n{forma}\n"
+        + _("Ordinea de zi:") + f"\n{puncte}\n\n"
+        + _("Citește convocarea completă (ordinea de zi, documentele, cum participi):") + f"\n{link}\n\n"
+        + _("Pe aceeași pagină apasă „Am luat la cunoștință”, ca să știm că ai primit-o. "
+            "Confirmarea se poate face până la începerea ședinței ({data}).").format(data=data) + "\n\n"
+        + _("Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest canal. "
+            "Îl poți retrage oricând din profilul tău Asocio. Convocarea este afișată și la avizierul blocului.")
+        + f"\n\n{SEMNATURA}"
     )
 
 
 def _text_sms(s: Sedinta, link: str, nume_asoc: str, reamintire=False) -> str:
+    """SMS text without diacritics (GSM 7-bit), in the active language."""
     dt = timezone.localtime(s.data_ora)
-    text = f"{nume_asoc}: {'reamintire ' if reamintire else ''}convocare {s.tip_scurt}, {dt:%d.%m.%Y} " \
-           f"ora {dt:%H:%M}, {loc_si_forma(s)}. Citeste convocarea si confirma: {link}"
+    model = (_("{asociatie}: reamintire convocare {tip}, {data} ora {ora}, {loc}. Citeste convocarea si confirma: {link}")
+             if reamintire else
+             _("{asociatie}: convocare {tip}, {data} ora {ora}, {loc}. Citeste convocarea si confirma: {link}"))
+    text = model.format(asociatie=nume_asoc, tip=s.tip_scurt, data=f"{dt:%d.%m.%Y}", ora=f"{dt:%H:%M}",
+                        loc=loc_si_forma(s), link=link)
     return fara_diacritice(text)
 
 
@@ -139,14 +159,15 @@ def _trimite_pe_canal(p: Participant, canal, acord, nume_asoc, reamintire=False)
     conv, token = ConvocareElectronica.creeaza(participant=p, canal=canal, contact=acord.contact, acord=acord,
                                                reamintire=reamintire)
     link = f"{settings.ASOCIO_BASE_URL.rstrip('/')}/c/{token}/"
-    if canal == "email":
-        prefix = "Reamintire: convocare" if reamintire else "Convocare"
-        m = trimite("email", acord.contact, _text_email(s, p, link, nume_asoc, reamintire),
-                    subiect=f"{prefix}: {s.get_tip_display()}, {data_lunga(s.data_ora, cu_ora=False)}",
-                    scop="reamintire_convocare" if reamintire else "convocare", persoana=p.persoana)
-    else:
-        m = trimite("sms", acord.contact, _text_sms(s, link, nume_asoc, reamintire),
-                    scop="reamintire_convocare" if reamintire else "convocare", persoana=p.persoana)
+    with limba.pentru_persoana(p.persoana):
+        if canal == "email":
+            model = _("Reamintire: convocare: {tip}, {data}") if reamintire else _("Convocare: {tip}, {data}")
+            m = trimite("email", acord.contact, _text_email(s, p, link, nume_asoc, reamintire),
+                        subiect=model.format(tip=s.get_tip_display(), data=data_lunga(s.data_ora, cu_ora=False)),
+                        scop="reamintire_convocare" if reamintire else "convocare", persoana=p.persoana)
+        else:
+            m = trimite("sms", acord.contact, _text_sms(s, link, nume_asoc, reamintire),
+                        scop="reamintire_convocare" if reamintire else "convocare", persoana=p.persoana)
     conv.mesaj = m
     conv.save(update_fields=["mesaj"])
     return m.stare != "eroare"
@@ -355,6 +376,12 @@ def anuleaza(request, s: Sedinta, motiv):
 # --- Minutes ------------------------------------------------------------------
 
 def genereaza_continut_pv(s: Sedinta) -> str:
+    """Draft minutes text: an official document, always in Romanian."""
+    with translation.override(settings.LANGUAGE_CODE):
+        return _genereaza_continut_pv(s)
+
+
+def _genereaza_continut_pv(s: Sedinta) -> str:
     a = Asociatie.curenta()
     c = cvorum.calculeaza(s)
     st = statistici_convocare(s)
@@ -427,10 +454,11 @@ def publica_pv(request, pv: ProcesVerbal):
         pv.publicat_la = timezone.now()
         pv.publicat_de = request.user
         pv.save()
+        with translation.override(settings.LANGUAGE_CODE):  # register entry: official, in Romanian
+            obiect = (f"Procesul-verbal al ședinței: {s.get_tip_display().lower()} din "
+                      f"{timezone.localtime(s.data_ora):%d.%m.%Y}")
         inr = Inregistrare.adauga(
-            Inregistrare.Registru.PROCESE_VERBALE, proces_verbal=pv, inregistrat_de=request.user,
-            obiect=f"Procesul-verbal al ședinței: {s.get_tip_display().lower()} din "
-                   f"{timezone.localtime(s.data_ora):%d.%m.%Y}",
+            Inregistrare.Registru.PROCESE_VERBALE, proces_verbal=pv, inregistrat_de=request.user, obiect=obiect,
         )
     jurnal(request, "pv_publicat", f"Procesul-verbal al ședinței {s} a fost publicat și înregistrat în "
                                    f"registrul unic de procese-verbale cu nr. {inr.numar}")

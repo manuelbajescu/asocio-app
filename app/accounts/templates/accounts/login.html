@@ -1,17 +1,17 @@
 {% extends "core/base.html" %}
-{% block header_cta %}{% endblock %}
-{% block title %}Autentificare{% endblock %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Autentificare" %}{% endblock %}
 {% block content %}
 <div class="card form">
-  <h1>Autentificare</h1>
+  <h1>{% translate "Autentificare" %}</h1>
   <p class="muted">{{ ASOCIO_NAME }}</p>
-  {% if form.errors %}<p class="error">E-mailul / telefonul sau parola nu sunt corecte.</p>{% endif %}
+  {% if form.errors %}<p class="error">{% translate "E-mailul / telefonul sau parola nu sunt corecte." %}</p>{% endif %}
   <form method="post">{% csrf_token %}
-    <label for="id_username">E-mail sau telefon</label>
+    <label for="id_username">{% translate "E-mail sau telefon" %}</label>
     <input id="id_username" name="username" autocomplete="username" required value="{{ form.username.value|default:'' }}">
-    <label for="id_password">Parola</label>
+    <label for="id_password">{% translate "Parola" %}</label>
     <input id="id_password" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn btn-primary">Intră în cont</button>
+    <button class="btn btn-primary">{% translate "Intră în cont" %}</button>
   </form>
 </div>
 {% endblock %}

@@ -22,6 +22,7 @@ from django.contrib import messages
 
 from . import servicii
 from .models import Verificare
+from django.utils.translation import gettext as _
 
 
 class Pas:
@@ -72,7 +73,7 @@ def pas(request, persoana, *, scop, obiect, descriere, hash_continut, bifa_oblig
             vp.verificare, vp.redirect = None, True
         elif actiune == "trimite":
             if bifa_obligatorie and request.POST.get("bifa") != "1":
-                vp.eroare = "Bifează întâi că ai citit documentul."
+                vp.eroare = _("Bifează întâi că ai citit documentul.")
             else:
                 try:
                     v, cod = servicii.trimite_cod(request, persoana, canal=request.POST.get("canal", ""), scop=scop,
@@ -99,7 +100,7 @@ def pas(request, persoana, *, scop, obiect, descriere, hash_continut, bifa_oblig
                 request.session.pop(cheie + ":demo", None)
                 vp.verificat = True
         elif actiune == "cod":
-            messages.error(request, "Codul a expirat. Cere unul nou.")
+            messages.error(request, _("Codul a expirat. Cere unul nou."))
             vp.redirect = True
     if settings.ASOCIO_DEMO and vp.verificare is not None:
         vp.cod_demo = request.session.get(cheie + ":demo")

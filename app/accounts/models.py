@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy, gettext as _
 
 
 class User(AbstractUser):
@@ -18,14 +19,18 @@ class User(AbstractUser):
     """
 
     class Rol(models.TextChoices):
-        PRESEDINTE = "presedinte", "Președinte"
-        COMITET = "comitet", "Comitet executiv"
-        CENZOR = "cenzor", "Cenzor"
-        PROPRIETAR = "proprietar", "Proprietar"
+        PRESEDINTE = "presedinte", gettext_lazy("Președinte")
+        COMITET = "comitet", gettext_lazy("Comitet executiv")
+        CENZOR = "cenzor", gettext_lazy("Cenzor")
+        PROPRIETAR = "proprietar", gettext_lazy("Proprietar")
 
-    email = models.EmailField("e-mail", unique=True, null=True, blank=True)
-    telefon = models.CharField("telefon", max_length=20, unique=True, null=True, blank=True)
+    email = models.EmailField(gettext_lazy("e-mail"), unique=True, null=True, blank=True)
+    telefon = models.CharField(gettext_lazy("telefon"), max_length=20, unique=True, null=True, blank=True)
     rol = models.CharField(max_length=20, choices=Rol.choices, default=Rol.PROPRIETAR)
+    limba = models.CharField(
+        gettext_lazy("limba interfeței"), max_length=5, blank=True, choices=settings.LANGUAGES,
+        help_text=gettext_lazy("Goală: limba implicită a asociației."),
+    )
 
     def __str__(self):
         return self.get_full_name() or self.email or self.telefon or self.username
@@ -46,8 +51,8 @@ class Invitatie(models.Model):
     """
 
     class Canal(models.TextChoices):
-        EMAIL = "email", "E-mail"
-        SMS = "sms", "SMS"
+        EMAIL = "email", gettext_lazy("E-mail")
+        SMS = "sms", gettext_lazy("SMS")
 
     persoana = models.ForeignKey(
         "asociatie.Persoana", null=True, blank=True, on_delete=models.CASCADE, related_name="invitatii"
@@ -70,8 +75,8 @@ class Invitatie(models.Model):
     )
 
     class Meta:
-        verbose_name = "invitație"
-        verbose_name_plural = "invitații"
+        verbose_name = gettext_lazy("invitație")
+        verbose_name_plural = gettext_lazy("invitații")
 
     def __str__(self):
         return f"Ap. {self.apartament} · {self.email or self.telefon}"
@@ -100,32 +105,32 @@ class Invitatie(models.Model):
 
 # Purpose of each message, for the monthly log (order as in the tables).
 SCOPURI = {
-    "convocare": "Convocare la ședință",
-    "reamintire_convocare": "Reamintire convocare",
-    "document": "Notificare document nou",
-    "reamintire_document": "Reamintire document",
-    "inrolare": "Invitație de activare a contului",
-    "cod_acord": "Cod: acord de comunicare",
-    "cod_vot": "Cod: vot",
-    "cod_document_confirmare": "Cod: confirmare document",
+    "convocare": gettext_lazy("Convocare la ședință"),
+    "reamintire_convocare": gettext_lazy("Reamintire convocare"),
+    "document": gettext_lazy("Notificare document nou"),
+    "reamintire_document": gettext_lazy("Reamintire document"),
+    "inrolare": gettext_lazy("Invitație de activare a contului"),
+    "cod_acord": gettext_lazy("Cod: acord de comunicare"),
+    "cod_vot": gettext_lazy("Cod: vot"),
+    "cod_document_confirmare": gettext_lazy("Cod: confirmare document"),
 }
 
 
 def eticheta_scop(scop: str) -> str:
     if scop in SCOPURI:
-        return SCOPURI[scop]
+        return str(SCOPURI[scop])
     if scop.startswith("cod_"):
-        return "Cod de verificare"
-    return scop.replace("_", " ").capitalize() or "Altele"
+        return _("Cod de verificare")
+    return scop.replace("_", " ").capitalize() or _("Altele")
 
 
 class Mesaj(models.Model):
     """Log of messages sent (email, SMS): the "sent" proof from spec 6.1 and the record for billing."""
 
     class Stare(models.TextChoices):
-        TRIMIS = "trimis", "Trimis"
-        EROARE = "eroare", "Eroare"
-        SIMULAT = "simulat", "Simulat (demo / fără furnizor)"
+        TRIMIS = "trimis", gettext_lazy("Trimis")
+        EROARE = "eroare", gettext_lazy("Eroare")
+        SIMULAT = "simulat", gettext_lazy("Simulat (demo / fără furnizor)")
 
     canal = models.CharField(max_length=10, choices=Invitatie.Canal.choices)
     destinatar = models.CharField(max_length=254)
@@ -137,19 +142,19 @@ class Mesaj(models.Model):
     stare = models.CharField(max_length=10, choices=Stare.choices)
     id_furnizor = models.CharField(max_length=100, blank=True)
     eroare = models.CharField(max_length=300, blank=True)
-    caractere = models.PositiveIntegerField(default=0, help_text="Lungimea textului trimis.")
+    caractere = models.PositiveIntegerField(default=0, help_text=gettext_lazy("Lungimea textului trimis."))
     segmente = models.PositiveSmallIntegerField(
-        default=1, help_text="SMS: segmentele taxate de furnizor (160/153 caractere GSM, 70/67 cu diacritice). "
-                             "E-mail: 1.")
+        default=1, help_text=gettext_lazy("SMS: segmentele taxate de furnizor (160/153 caractere GSM, 70/67 cu diacritice). "
+                             "E-mail: 1."))
     creat_la = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
-        verbose_name = "mesaj trimis"
-        verbose_name_plural = "mesaje trimise"
+        verbose_name = gettext_lazy("mesaj trimis")
+        verbose_name_plural = gettext_lazy("mesaje trimise")
         ordering = ["-creat_la"]
 
     def __str__(self):
-        return f"{self.get_canal_display()} către {self.destinatar} · {self.get_stare_display()}"
+        return _("{canal} către {contact}").format(canal=self.get_canal_display(), contact=self.destinatar) + f" · {self.get_stare_display()}"
 
     @property
     def eticheta_scop(self):

@@ -11,6 +11,7 @@ from verificare.servicii import EroareVerificare
 
 from . import numarare, reguli, servicii
 from .models import Vot, VotPunct
+from django.utils.translation import gettext as _
 
 
 def _punct(request, pk, punct_pk):
@@ -72,8 +73,8 @@ def deschide(request, pk, punct_pk):
         raise PermissionDenied
     try:
         servicii.deschide(request, pt)
-        messages.success(request, "Votul e deschis. Cei prezenți pot vota din aplicație, cu cod; voturile din sală "
-                                  "le consemnezi mai jos.")
+        messages.success(request, _("Votul e deschis. Cei prezenți pot vota din aplicație, cu cod; voturile din sală "
+                                  "le consemnezi mai jos."))
     except servicii.EroareVot as e:
         messages.error(request, str(e))
     return redirect(_url(s, pt))
@@ -86,7 +87,7 @@ def inchide(request, pk, punct_pk):
     if not poate_conduce(request.user, s) or vp is None:
         raise PermissionDenied
     rez = servicii.inchide(request, vp)
-    messages.success(request, f"Votul s-a închis și s-a înghețat: {rez.text}. Rezultatul intră în procesul-verbal.")
+    messages.success(request, _("Votul s-a închis și s-a înghețat: {text}. Rezultatul intră în procesul-verbal.").format(text=rez.text))
     return redirect(_url(s, pt))
 
 
@@ -126,7 +127,7 @@ def buletin(request, pk, punct_pk):
     if vp.inchis:
         ctx["rez"] = numarare.calculeaza(vp)
         if request.method == "POST":
-            messages.error(request, "Votul pe acest punct s-a închis.")
+            messages.error(request, _("Votul pe acest punct s-a închis."))
             return redirect(url)
         return render(request, "vot/buletin.html", ctx)
     ok, motiv = servicii.poate_vota(vp, participant)
@@ -136,7 +137,7 @@ def buletin(request, pk, punct_pk):
     schimba = request.GET.get("schimba") == "1" or pas or in_verificare
     if not ok or (votul_meu and not schimba):
         if request.method == "POST":
-            messages.error(request, motiv or "Nu s-a putut înregistra votul.")
+            messages.error(request, motiv or _("Nu s-a putut înregistra votul."))
             return redirect(url)
         return render(request, "vot/buletin.html", ctx)
 
@@ -144,12 +145,12 @@ def buletin(request, pk, punct_pk):
     if pas == "trimite":
         optiune = request.POST.get("optiune", "")
         if optiune not in Vot.Optiune.values:
-            messages.error(request, "Alege o opțiune: Pentru, Împotrivă sau Abținere.")
+            messages.error(request, _("Alege o opțiune: Pentru, Împotrivă sau Abținere."))
             return redirect(url + "?schimba=1")
         request.session[cheie_opt] = optiune
     optiune = request.session.get(cheie_opt, "")
     if pas == "cod" and not optiune:
-        messages.error(request, "Alegerea ta nu mai e în sesiune. Alege din nou și cere un cod nou.")
+        messages.error(request, _("Alegerea ta nu mai e în sesiune. Alege din nou și cere un cod nou."))
         return redirect(url + "?schimba=1")
     hash_continut = servicii.hash_vot(vp, participant, optiune) if optiune else ""
     vpas = flux.pas(request, participant.persoana, scop="vot", obiect=f"vot:{vp.pk}:{participant.pk}",
@@ -161,7 +162,7 @@ def buletin(request, pk, punct_pk):
         except (servicii.EroareVot, EroareVerificare) as e:
             messages.error(request, str(e))
         else:
-            messages.success(request, "Votul tău e înregistrat și verificat.")
+            messages.success(request, _("Votul tău e înregistrat și verificat."))
         request.session.pop(cheie_opt, None)
         return redirect(url)
     if vpas.redirect:

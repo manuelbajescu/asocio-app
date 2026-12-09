@@ -11,6 +11,9 @@ from verificare.models import sha256
 
 from . import numarare
 from .models import Vot, VotPunct
+from django.conf import settings
+from django.utils import translation
+from django.utils.translation import gettext as _
 
 
 class EroareVot(Exception):
@@ -33,11 +36,11 @@ def _numarare_implicita(s: Sedinta):
 def deschide(request, punct: PunctOrdineZi) -> VotPunct:
     s = punct.sedinta
     if s.stare != Sedinta.Stare.IN_DESFASURARE:
-        raise EroareVot("Votul se deschide doar în timpul ședinței, după check-in.")
+        raise EroareVot(_("Votul se deschide doar în timpul ședinței, după check-in."))
     if punct.tip != PunctOrdineZi.Tip.VOT or punct.stare != PunctOrdineZi.Stare.ACCEPTAT:
-        raise EroareVot("Punctul nu e supus votului.")
+        raise EroareVot(_("Punctul nu e supus votului."))
     if hasattr(punct, "vot"):
-        raise EroareVot("Votul pe acest punct a fost deja deschis.")
+        raise EroareVot(_("Votul pe acest punct a fost deja deschis."))
     vp = VotPunct.objects.create(punct=punct, majoritate=punct.majoritate or "simpla",
                                  numarare=_numarare_implicita(s), deschis_de=request.user)
     jurnal(request, "vot_deschis", f"Vot deschis la punctul {numar_punct(punct)} „{punct.titlu}” ({s})")
@@ -50,7 +53,8 @@ def inchide(request, vp: VotPunct) -> numarare.Rezultat:
         if vp.inchis:
             return numarare.calculeaza(vp)
         rez = numarare.calculeaza(vp)
-        vp.rezultat = rez.to_dict()
+        with translation.override(settings.LANGUAGE_CODE):  # the frozen text goes into the minutes: Romanian
+            vp.rezultat = rez.to_dict()
         vp.adoptat = rez.adoptat
         vp.amprenta = vp.calculeaza_amprenta()
         vp.stare = VotPunct.Stare.INCHIS
@@ -76,7 +80,7 @@ def verifica_amprente():
     for vp in VotPunct.objects.filter(stare=VotPunct.Stare.INCHIS).select_related("punct"):
         n += 1
         if vp.calculeaza_amprenta() != vp.amprenta:
-            probleme.append(f"Votul de la „{vp.punct.titlu}” (nr. {vp.pk}): voturile au fost modificate după închidere.")
+            probleme.append(_("Votul de la „{titlu}” (nr. {nr}): voturile au fost modificate după închidere.").format(titlu=vp.punct.titlu, nr=vp.pk))
     return n, probleme
 
 
@@ -104,19 +108,20 @@ def apartamente_votant(vp: VotPunct, participant: Participant):
 def poate_vota(vp: VotPunct, participant: Participant):
     """(True, "") or (False, the reason for the user)."""
     if participant is None:
-        return False, "Nu ești în lista celor convocați la această ședință."
+        return False, _("Nu ești în lista celor convocați la această ședință.")
     if not participant.cu_drept_de_vot:
-        return False, "Nu ai drept de vot la această ședință."
+        return False, _("Nu ai drept de vot la această ședință.")
     if not vp.deschis:
-        return False, "Votul pe acest punct s-a închis."
+        return False, _("Votul pe acest punct s-a închis.")
     if not participant.prezenta:
-        return False, ("Pentru a vota, trebuie să fii înregistrat prezent la ședință (în sală sau online). "
-                       "Anunță secretarul ședinței.")
+        return False, _("Pentru a vota, trebuie să fii înregistrat prezent la ședință (în sală sau online). "
+                        "Anunță secretarul ședinței.")
     if participant.prezenta == Participant.Prezenta.REPREZENTANT:
-        return False, "Ai trimis un reprezentant: votul lui îl consemnează secretarul ședinței."
+        return False, _("Ai trimis un reprezentant: votul lui îl consemnează secretarul ședinței.")
     for v in alte_voturi_pe_apartamente(vp, participant):
-        return False, (f"Pentru ap. {v.apartament.numar} a votat deja {v.participant.persoana} "
-                       "(coproprietarii au un singur vot pe apartament).")
+        return False, _("Pentru ap. {apartament} a votat deja {persoana} "
+                        "(coproprietarii au un singur vot pe apartament).").format(
+            apartament=v.apartament.numar, persoana=v.participant.persoana)
     return True, ""
 
 
@@ -145,7 +150,8 @@ def hash_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
 def descriere_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
     """Short text for the code message, e.g. "votul Pentru la pct. 2 Reabilitarea acoperișului (ap. 14)"."""
     pt = vp.punct
-    eticheta = Vot.Optiune(optiune).label
+    with translation.override(settings.LANGUAGE_CODE):  # stored in the proof, in Romanian
+        eticheta = str(Vot.Optiune(optiune).label)
     aps = apartamente_votant(vp, participant)
     pentru = f" (ap. {', '.join(a.numar for a in aps)})" if aps else ""
     return f"votul {eticheta} la pct. {numar_punct(pt)} {pt.titlu[:60]}{pentru}"
@@ -154,7 +160,7 @@ def descriere_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
 def voteaza(request, vp: VotPunct, participant: Participant, optiune: str, v_verificare, hash_continut: str):
     """Record the in-app vote, after code verification. Replaces the same person's previous vote."""
     if optiune not in Vot.Optiune.values:
-        raise EroareVot("Alege o opțiune.")
+        raise EroareVot(_("Alege o opțiune."))
     with transaction.atomic():
         vp = VotPunct.objects.select_for_update().get(pk=vp.pk)
         participant = Participant.objects.select_related("persoana").get(pk=participant.pk)
@@ -217,22 +223,22 @@ def consemneaza(request, vp: VotPunct, cheie: str, optiune: str):
     An empty `optiune` clears the record. A vote cast in the app, with a code, can't be overwritten.
     """
     if optiune and optiune not in Vot.Optiune.values:
-        raise EroareVot("Opțiune necunoscută.")
+        raise EroareVot(_("Opțiune necunoscută."))
     with transaction.atomic():
         vp = VotPunct.objects.select_for_update().get(pk=vp.pk)
         if not vp.deschis:
-            raise EroareVot("Votul pe acest punct s-a închis.")
+            raise EroareVot(_("Votul pe acest punct s-a închis."))
         u = next((x for x in numarare.unitati(vp.punct.sedinta) if x["cheie"] == cheie), None)
         if u is None:
-            raise EroareVot("Unitatea de vot nu există.")
+            raise EroareVot(_("Unitatea de vot nu există."))
         if not u["prezent"]:
-            raise EroareVot(f"{u['eticheta']} nu e înregistrat prezent. Bifează întâi prezența.")
+            raise EroareVot(_("{eticheta} nu e înregistrat prezent. Bifează întâi prezența.").format(eticheta=u["eticheta"]))
         a = u["apartament"]
         q = vp.voturi_valabile()
         vechi = q.filter(apartament=a).first() if a else q.filter(participant=u["participanti"][0], apartament=None).first()
         if vechi and vechi.cale == Vot.Cale.APLICATIE:
-            raise EroareVot(f"{u['eticheta']} a votat deja din aplicație, cu cod. Votul acela nu se poate schimba "
-                            "de conducere.")
+            raise EroareVot(_("{unitate} a votat deja din aplicație, cu cod. Votul acela nu se poate schimba "
+                              "de conducere.").format(unitate=u["eticheta"]))
         prezent = next(p for p in u["participanti"] if p.prezenta)
         acum = timezone.now()
         cale = Vot.Cale.REPREZENTANT if prezent.prezenta == Participant.Prezenta.REPREZENTANT else Vot.Cale.SALA

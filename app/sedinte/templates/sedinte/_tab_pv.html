@@ -1,44 +1,44 @@
-{% if not pv %}<section class="card"><p class="muted">Procesul-verbal se generează la încheierea ședinței.</p></section>{% else %}
+{% load i18n %}{% if not pv %}<section class="card"><p class="muted">{% translate "Procesul-verbal se generează la încheierea ședinței." %}</p></section>{% else %}
 <section class="card stack">
-  <div class="card-head" style="margin:0"><h2>Proces-verbal {% if pv.publicat %}<span class="chip lead">Publicat · nr. {{ pv.inregistrare.numar }} în registrul unic</span>{% else %}<span class="chip warn">Proiect</span>{% endif %}</h2>
+  <div class="card-head" style="margin:0"><h2>{% translate "Proces-verbal" %} {% if pv.publicat %}<span class="chip lead">{% blocktranslate trimmed with numar=pv.inregistrare.numar %}Publicat · nr. {{ numar }} în registrul unic{% endblocktranslate %}</span>{% else %}<span class="chip warn">{% translate "Proiect" %}</span>{% endif %}</h2>
     <div class="row-flex">
-      <a class="btn btn-outline btn-sm" href="{% url 'pv_tipar' s.pk %}" target="_blank" rel="noopener">Tipărește / PDF</a>
-      {% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-primary btn-sm" href="{% url 'pv_editeaza' s.pk %}">Editează textul</a>{% endif %}
-      {% if not pv.publicat and poate.observatii_pv %}<a class="btn btn-outline btn-sm" href="{% url 'pv_observatii' s.pk %}">Observațiile cenzorului</a>{% endif %}
+      <a class="btn btn-outline btn-sm" href="{% url 'pv_tipar' s.pk %}" target="_blank" rel="noopener">{% translate "Tipărește / PDF" %}</a>
+      {% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-primary btn-sm" href="{% url 'pv_editeaza' s.pk %}">{% translate "Editează textul" %}</a>{% endif %}
+      {% if not pv.publicat and poate.observatii_pv %}<a class="btn btn-outline btn-sm" href="{% url 'pv_observatii' s.pk %}">{% translate "Observațiile cenzorului" %}</a>{% endif %}
     </div>
   </div>
   <div class="pv-text">{{ pv.continut }}</div>
-  {% if pv.observatii_cenzor %}<div class="info-box"><b>Observațiile cenzorului:</b> {{ pv.observatii_cenzor|linebreaksbr }}</div>{% endif %}
+  {% if pv.observatii_cenzor %}<div class="info-box">{% blocktranslate trimmed with observatii_cenzor=pv.observatii_cenzor|linebreaksbr %}<b>Observațiile cenzorului:</b> {{ observatii_cenzor }}{% endblocktranslate %}</div>{% endif %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% if s.este_ag %}Hotărâri{% else %}Decizii{% endif %}</h2>{% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-outline btn-sm" href="{% url 'hotarare_noua' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}Adaugă</a>{% endif %}</div>
+  <div class="card-head"><h2>{% if s.este_ag %}{% translate "Hotărâri" %}{% else %}{% translate "Decizii" %}{% endif %}</h2>{% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-outline btn-sm" href="{% url 'hotarare_noua' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}{% translate "Adaugă" %}</a>{% endif %}</div>
   <div class="list">
   {% for h in pv.hotarari.all %}
     <div class="list-row"><span class="grow">
       <b class="small">{{ h.denumire }}</b>
       <span class="small">{{ h.text|linebreaksbr }}</span>
-      {% if h.rezultat_vot %}<span class="caption muted">Vot consemnat: {{ h.rezultat_vot }}</span>{% endif %}
+      {% if h.rezultat_vot %}<span class="caption muted">{% blocktranslate trimmed with rezultat_vot=h.rezultat_vot %}Vot consemnat: {{ rezultat_vot }}{% endblocktranslate %}</span>{% endif %}
     </span>
-    {% if not pv.publicat and poate.redacteaza_pv %}<a class="icon-btn" href="{% url 'hotarare_editeaza' s.pk h.pk %}">Editează</a>
-      <form method="post" action="{% url 'hotarare_sterge' s.pk h.pk %}" onsubmit="return confirm('Ștergi din proiect?')">{% csrf_token %}<button class="icon-btn">Șterge</button></form>
+    {% if not pv.publicat and poate.redacteaza_pv %}<a class="icon-btn" href="{% url 'hotarare_editeaza' s.pk h.pk %}">{% translate "Editează" %}</a>
+      <form method="post" action="{% url 'hotarare_sterge' s.pk h.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Ștergi din proiect?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>
     {% else %}<span class="chip">{{ h.get_stare_display }}</span>{% endif %}</div>
-  {% empty %}<p class="small muted">Nicio {% if s.este_ag %}hotărâre{% else %}decizie{% endif %} consemnată.</p>{% endfor %}
+  {% empty %}<p class="small muted">{% translate "Nicio" %} {% if s.este_ag %}{% translate "hotărâre" %}{% else %}{% translate "decizie" %}{% endif %} {% translate "consemnată." %}</p>{% endfor %}
   </div>
 </section>
 <section class="card stack" style="gap:12px">
   {% if pv.publicat %}
-    <p class="ok" style="margin:0">Publicat pe {{ pv.publicat_la|date:"j F Y, H:i"|lower }} de {{ pv.publicat_de }}. Înregistrat în <a href="{% url 'registre' %}">registrul unic de procese-verbale</a> cu nr. {{ pv.inregistrare.numar }}. Textul nu se mai modifică.</p>
+    <p class="ok" style="margin:0">{% blocktranslate trimmed with publicat_la=pv.publicat_la|date:"j F Y, H:i"|lower_ro publicat_de=pv.publicat_de %}Publicat pe {{ publicat_la }} de {{ publicat_de }}. Înregistrat în{% endblocktranslate %} <a href="{% url 'registre' %}">{% translate "registrul unic de procese-verbale" %}</a> {% blocktranslate trimmed with numar=pv.inregistrare.numar %}cu nr. {{ numar }}. Textul nu se mai modifică.{% endblocktranslate %}</p>
   {% elif poate.publica_pv %}
-    <h2 style="margin:0">Publicare</h2>
-    <p class="small muted" style="margin:0">După publicare, procesul-verbal primește număr în registrul unic, hotărârile primesc numere, iar textul nu se mai poate modifica. {% if s.este_ag %}Proprietarii îl văd în aplicație.{% else %}Îl văd membrii conducerii.{% endif %}</p>
+    <h2 style="margin:0">{% translate "Publicare" %}</h2>
+    <p class="small muted" style="margin:0">{% translate "După publicare, procesul-verbal primește număr în registrul unic, hotărârile primesc numere, iar textul nu se mai poate modifica." %} {% if s.este_ag %}{% translate "Proprietarii îl văd în aplicație." %}{% else %}{% translate "Îl văd membrii conducerii." %}{% endif %}</p>
     <form method="post" action="{% url 'pv_publica' s.pk %}" class="stack" style="gap:10px">{% csrf_token %}
-      <label class="row-flex small" style="font-weight:500;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" name="confirm" value="1" required style="width:20px;height:20px;accent-color:var(--cyan-700)"> Am verificat textul și hotărârile cu secretarul ședinței.</label>
-      <button class="btn btn-lead" style="align-self:flex-start">Publică și înregistrează în registru</button>
+      <label class="row-flex small" style="font-weight:500;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" name="confirm" value="1" required style="width:20px;height:20px;accent-color:var(--cyan-700)"> {% translate "Am verificat textul și hotărârile cu secretarul ședinței." %}</label>
+      <button class="btn btn-lead" style="align-self:flex-start">{% translate "Publică și înregistrează în registru" %}</button>
     </form>
-  {% else %}<p class="small muted" style="margin:0">Proiectul îl publică președintele.</p>{% endif %}
+  {% else %}<p class="small muted" style="margin:0">{% translate "Proiectul îl publică președintele." %}</p>{% endif %}
   <div class="row-flex" style="border-top:1px solid var(--slate-100);padding-top:12px">
-    {% if pv.fisier_semnat %}<a class="small" href="{% url 'pv_semnat' s.pk %}" target="_blank" rel="noopener">Exemplarul semnat (scanat)</a>{% endif %}
-    {% if poate.redacteaza_pv %}<form method="post" action="{% url 'pv_semnat' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="fisier" aria-label="Exemplarul semnat" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">{% if pv.fisier_semnat %}Înlocuiește{% else %}Încarcă{% endif %} exemplarul semnat</button></form>{% endif %}
+    {% if pv.fisier_semnat %}<a class="small" href="{% url 'pv_semnat' s.pk %}" target="_blank" rel="noopener">{% translate "Exemplarul semnat (scanat)" %}</a>{% endif %}
+    {% if poate.redacteaza_pv %}<form method="post" action="{% url 'pv_semnat' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="fisier" aria-label="{% translate "Exemplarul semnat" %}" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">{% if pv.fisier_semnat %}{% translate "Înlocuiește" %}{% else %}{% translate "Încarcă" %}{% endif %} {% translate "exemplarul semnat" %}</button></form>{% endif %}
   </div>
 </section>
 {% endif %}

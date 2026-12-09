@@ -1,14 +1,14 @@
 {% extends "core/base.html" %}
-{% block header_cta %}{% endblock %}
-{% block title %}Convocare{% endblock %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Convocare" %}{% endblock %}
 {% block content %}
 <div class="stack" style="max-width:680px;margin:0 auto">
   {% include "sedinte/_convocare_doc.html" with in_cont=False %}
   {% include "sedinte/_confirmare.html" with actiune="" %}
   <section class="card stack" style="gap:10px">
-    <p class="small" style="margin:0">Documentele, confirmarea participării (fizic, online sau prin reprezentant) și propunerile se fac din cont.</p>
-    <a class="btn btn-outline" href="{% url 'login' %}?next={% url 'sedinta_convocare' s.pk %}">Intră în cont</a>
-    <p class="caption muted" style="margin:0">Ai primit acest mesaj pe {{ conv.get_canal_display }} pentru că ți-ai dat acordul scris pentru acest canal. Îl poți retrage din profilul tău.</p>
+    <p class="small" style="margin:0">{% translate "Documentele, confirmarea participării (fizic, online sau prin reprezentant) și propunerile se fac din cont." %}</p>
+    <a class="btn btn-outline" href="{% url 'login' %}?next={% url 'sedinta_convocare' s.pk %}">{% translate "Intră în cont" %}</a>
+    <p class="caption muted" style="margin:0">{% blocktranslate trimmed with canal=conv.get_canal_display %}Ai primit acest mesaj pe {{ canal }} pentru că ți-ai dat acordul scris pentru acest canal. Îl poți retrage din profilul tău.{% endblocktranslate %}</p>
   </section>
 </div>
 {% endblock %}

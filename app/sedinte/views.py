@@ -20,6 +20,8 @@ from . import cvorum, reguli, servicii
 from .forms import (AfisForm, AnulareForm, DocumentForm, HotarareForm, NoteForm, ObservatiiCenzorForm, PropunereForm,
                     PunctForm, PVForm, PVSemnatForm, RsvpForm, SedintaForm, TabelScanForm)
 from .models import ConvocareElectronica, DocumentSedinta, Hotarare, Participant, ProcesVerbal, PunctOrdineZi, Sedinta
+from django.utils.translation import gettext as _
+from core import limba
 
 TPL_FORM = "asociatie/form.html"
 CONDUCERE = {permisiuni.PRESEDINTE, permisiuni.COMITET, permisiuni.CENZOR}
@@ -120,10 +122,10 @@ def noua(request):
         s.creata_de = request.user
         s.save()
         jurnal(request, "sedinta_creata", f"Ședință nouă (ciornă): {s}")
-        messages.success(request, "Ședința a fost creată ca ciornă. Adaugă ordinea de zi și documentele, apoi convoac-o.")
+        messages.success(request, _("Ședința a fost creată ca ciornă. Adaugă ordinea de zi și documentele, apoi convoac-o."))
         return redirect("sedinta", pk=s.pk)
-    return render(request, TPL_FORM, {"form": form, "titlu": "Ședință nouă", "nav": "sedinte",
-                                      "nota": "Ședința rămâne ciornă, vizibilă doar conducerii, până la convocare."})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Ședință nouă"), "nav": "sedinte",
+                                      "nota": _("Ședința rămâne ciornă, vizibilă doar conducerii, până la convocare.")})
 
 
 @require_http_methods(["GET", "POST"])
@@ -136,11 +138,11 @@ def editeaza(request, pk):
         form.save()
         jurnal(request, "sedinta_modificata", f"Modificată: {s}")
         if s.stare == Sedinta.Stare.CONVOCATA:
-            messages.warning(request, "Ședința era deja convocată. Dacă s-au schimbat data, ora sau locul, "
-                                      "refă afișul și anunță proprietarii.")
-        messages.success(request, "Datele ședinței au fost salvate.")
+            messages.warning(request, _("Ședința era deja convocată. Dacă s-au schimbat data, ora sau locul, "
+                                      "refă afișul și anunță proprietarii."))
+        messages.success(request, _("Datele ședinței au fost salvate."))
         return redirect("sedinta", pk=s.pk)
-    return render(request, TPL_FORM, {"form": form, "titlu": "Editează ședința", "nav": "sedinte"})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Editează ședința"), "nav": "sedinte"})
 
 
 # --- Meeting page ------------------------------------------------------------------
@@ -276,12 +278,12 @@ def punct_form(request, pk, punct_pk=None):
             pt.ordine = (s.puncte.aggregate(m=Max("ordine"))["m"] or 0) + 1
         pt.save()
         jurnal(request, "ordine_de_zi", f"{'Modificat' if punct_pk else 'Adăugat'} pe ordinea de zi a ședinței {s}: {pt.titlu}")
-        messages.success(request, "Ordinea de zi a fost actualizată.")
+        messages.success(request, _("Ordinea de zi a fost actualizată."))
         return redirect("sedinta", pk=s.pk)
     nota = None
     if s.stare == Sedinta.Stare.CONVOCATA:
-        nota = "Ședința e deja convocată: o schimbare a ordinii de zi trebuie adusă la cunoștința proprietarilor."
-    return render(request, TPL_FORM, {"form": form, "titlu": "Punct pe ordinea de zi", "nav": "sedinte", "nota": nota})
+        nota = _("Ședința e deja convocată: o schimbare a ordinii de zi trebuie adusă la cunoștința proprietarilor.")
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Punct pe ordinea de zi"), "nav": "sedinte", "nota": nota})
 
 
 @require_POST
@@ -289,7 +291,7 @@ def punct_sterge(request, pk, punct_pk):
     s = _sedinta(request, pk, poate_edita)
     pt = get_object_or_404(PunctOrdineZi, pk=punct_pk, sedinta=s)
     if not s.editabila or pt.documente.exists():
-        messages.error(request, "Punctul are documente atașate sau ședința nu mai poate fi modificată.")
+        messages.error(request, _("Punctul are documente atașate sau ședința nu mai poate fi modificată."))
         return redirect("sedinta", pk=s.pk)
     jurnal(request, "ordine_de_zi", f"Scos de pe ordinea de zi a ședinței {s}: {pt.titlu}")
     pt.delete()
@@ -332,11 +334,11 @@ def punct_decizie(request, pk, punct_pk):
         pt.stare = PunctOrdineZi.Stare.ACCEPTAT
         pt.ordine = (s.puncte_acceptate().aggregate(m=Max("ordine"))["m"] or 0) + 1
         pt.raspuns = "Preluat pe ordinea de zi."
-        messages.success(request, "Propunerea a fost adăugată pe ordinea de zi.")
+        messages.success(request, _("Propunerea a fost adăugată pe ordinea de zi."))
     else:
         pt.stare = PunctOrdineZi.Stare.RESPINS
         pt.raspuns = request.POST.get("raspuns", "").strip()[:300] or "Nepreluat pe ordinea acestei ședințe."
-        messages.info(request, "Propunerea a fost marcată ca nepreluată. Proprietarul vede răspunsul.")
+        messages.info(request, _("Propunerea a fost marcată ca nepreluată. Proprietarul vede răspunsul."))
     pt.save()
     jurnal(request, "propunere", f"Propunerea „{pt.titlu}” ({s}): {pt.get_stare_display().lower()}",
            persoana=pt.propus_de)
@@ -351,7 +353,7 @@ def punct_note(request, pk, punct_pk):
     if form.is_valid() and s.stare in (Sedinta.Stare.IN_DESFASURARE, Sedinta.Stare.INCHEIATA):
         pt.note_secretar = form.cleaned_data["note"]
         pt.save(update_fields=["note_secretar"])
-        messages.success(request, f"Notițele la punctul „{pt.titlu}” au fost salvate.")
+        messages.success(request, _("Notițele la punctul „{titlu}” au fost salvate.").format(titlu=pt.titlu))
     return redirect(f"/sedinte/{s.pk}/?tab=prezenta#punct-{pt.pk}")
 
 
@@ -368,9 +370,9 @@ def propune(request, pk):
             stare=PunctOrdineZi.Stare.PROPUS, propus_de=p.persoana, propus_la=timezone.now(), majoritate="")
         jurnal(request, "propunere", f"{p.persoana.nume_complet} a propus un punct pentru {s}: {pt.titlu}",
                persoana=p.persoana)
-        messages.success(request, "Propunerea ta a fost trimisă conducerii. Vei vedea aici răspunsul.")
+        messages.success(request, _("Propunerea ta a fost trimisă conducerii. Vei vedea aici răspunsul."))
     else:
-        messages.error(request, "Scrie pe scurt ce propui.")
+        messages.error(request, _("Scrie pe scurt ce propui."))
     return redirect("sedinta", pk=s.pk)
 
 
@@ -388,10 +390,10 @@ def document_nou(request, pk):
         d.sedinta, d.incarcat_de, d.marime = s, request.user, form.cleaned_data["fisier"].size
         d.save()
         jurnal(request, "document_sedinta", f"Document atașat la {s}: {d.titlu}")
-        messages.success(request, "Documentul a fost atașat.")
+        messages.success(request, _("Documentul a fost atașat."))
         return redirect("sedinta", pk=s.pk)
-    return render(request, TPL_FORM, {"form": form, "titlu": "Atașează un document", "nav": "sedinte",
-                                      "nota": "Documentele sunt vizibile tuturor celor convocați, după convocare."})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Atașează un document"), "nav": "sedinte",
+                                      "nota": _("Documentele sunt vizibile tuturor celor convocați, după convocare.")})
 
 
 @require_GET
@@ -406,7 +408,7 @@ def document_sterge(request, pk, doc_pk):
     s = _sedinta(request, pk, poate_edita)
     d = get_object_or_404(DocumentSedinta, pk=doc_pk, sedinta=s)
     if s.stare != Sedinta.Stare.CIORNA:
-        messages.error(request, "După convocare, documentele nu se mai șterg (rămân ca dovadă a informării).")
+        messages.error(request, _("După convocare, documentele nu se mai șterg (rămân ca dovadă a informării)."))
         return redirect("sedinta", pk=s.pk)
     jurnal(request, "document_sedinta", f"Document șters de la {s}: {d.titlu}")
     d.fisier.delete(save=False)
@@ -424,11 +426,11 @@ def convoaca(request, pk):
     avertizari = servicii.avertizari_convocare(s)
     if request.method == "POST":
         n, rez = servicii.convoaca(request, s, trimite_electronic=request.POST.get("electronic") == "1")
-        text = f"Ședința a fost convocată. {n} persoane sunt în tabelul nominal convocator."
+        text = _("Ședința a fost convocată. {n} persoane sunt în tabelul nominal convocator.").format(n=n)
         if rez:
-            text += f" Convocări trimise: {rez['email']} pe e-mail, {rez['sms']} pe SMS."
+            text += " " + _("Convocări trimise: {email} pe e-mail, {sms} pe SMS.").format(email=rez["email"], sms=rez["sms"])
             if rez["erori"]:
-                messages.error(request, f"{rez['erori']} mesaje nu au putut fi trimise. Le poți retrimite din tabul Convocare.")
+                messages.error(request, _("{erori} mesaje nu au putut fi trimise. Le poți retrimite din tabul Convocare.").format(erori=rez["erori"]))
         messages.success(request, text)
         return redirect(f"/sedinte/{s.pk}/?tab=convocare")
     previzualizare = servicii._participanti_ag() if s.este_ag else servicii._participanti_comitet()
@@ -450,13 +452,17 @@ def trimite(request, pk):
     noi = servicii.sincronizeaza_participanti(s)
     rez = servicii.trimite_convocari(request, s)
     if rez["email"] or rez["sms"]:
-        messages.success(request, f"Trimise acum: {rez['email']} pe e-mail, {rez['sms']} pe SMS"
-                                  + (f"; {noi} proprietari noi adăugați în tabel" if noi else "") + ".")
+        text = _("Trimise acum: {email} pe e-mail, {sms} pe SMS.").format(email=rez["email"], sms=rez["sms"])
+        if noi:
+            text += " " + _("{n} proprietari noi au fost adăugați în tabel.").format(n=noi)
+        messages.success(request, text)
     else:
-        messages.info(request, "Nu era nimic de trimis: toți cei cu acord au primit deja convocarea."
-                      + (f" {noi} proprietari noi au fost adăugați în tabel." if noi else ""))
+        text = _("Nu era nimic de trimis: toți cei cu acord au primit deja convocarea.")
+        if noi:
+            text += " " + _("{n} proprietari noi au fost adăugați în tabel.").format(n=noi)
+        messages.info(request, text)
     if rez["erori"]:
-        messages.error(request, f"{rez['erori']} mesaje nu au putut fi trimise.")
+        messages.error(request, _("{erori} mesaje nu au putut fi trimise.").format(erori=rez["erori"]))
     return redirect(f"/sedinte/{s.pk}/?tab=convocare")
 
 
@@ -466,6 +472,7 @@ def _afis_vizibil(user, s):
 
 
 @require_GET
+@limba.romana  # official document: always in Romanian
 def afis(request, pk):
     s = _sedinta(request, pk, _afis_vizibil)
     return render(request, "sedinte/afis.html", {"s": s, "a": Asociatie.curenta(), "puncte": s.puncte_acceptate(),
@@ -485,10 +492,10 @@ def afis_inregistreaza(request, pk):
         s.save()
         jurnal(request, "afis", f"Afișul pentru {s} a fost pus la avizier pe {s.afis_afisat_la:%d.%m.%Y}"
                                 + (" (cu fotografie)" if s.afis_foto else ""))
-        messages.success(request, "Afișarea la avizier a fost consemnată.")
+        messages.success(request, _("Afișarea la avizier a fost consemnată."))
         return redirect(f"/sedinte/{s.pk}/?tab=convocare")
-    return render(request, TPL_FORM, {"form": form, "titlu": "Afișul la avizier", "nav": "sedinte",
-                                      "nota": "Tipărește afișul, pune-l la avizier, apoi consemnează aici data și o fotografie."})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Afișul la avizier"), "nav": "sedinte",
+                                      "nota": _("Tipărește afișul, pune-l la avizier, apoi consemnează aici data și o fotografie.")})
 
 
 @require_GET
@@ -498,6 +505,7 @@ def afis_foto(request, pk):
 
 
 @require_GET
+@limba.romana  # official document: always in Romanian
 def tabel(request, pk):
     s = _sedinta(request, pk, poate_edita)
     return render(request, "sedinte/tabel.html", {"s": s, "a": Asociatie.curenta(), "randuri": _randuri_participanti(s),
@@ -516,9 +524,9 @@ def tabel_scan(request, pk):
         s.tabel_scan_la = timezone.now()
         s.save(update_fields=["tabel_scan", "tabel_scan_la"])
         jurnal(request, "tabel_convocator", f"Tabelul nominal convocator semnat pentru {s} a fost încărcat")
-        messages.success(request, "Tabelul semnat a fost încărcat.")
+        messages.success(request, _("Tabelul semnat a fost încărcat."))
     else:
-        messages.error(request, " ".join(form.errors.get("scan", [])) or "Alege un fișier.")
+        messages.error(request, " ".join(form.errors.get("scan", [])) or _("Alege un fișier."))
     return redirect(f"/sedinte/{s.pk}/?tab=convocare")
 
 
@@ -546,10 +554,10 @@ def rsvp(request, pk):
     if form.is_valid():
         d = form.cleaned_data
         servicii.inregistreaza_rsvp(request, p, d["rsvp"], d.get("reprezentant", "").strip(), d.get("imputernicire"))
-        messages.success(request, {"fizic": "Mulțumim! Te așteptăm la ședință.",
-                                   "online": "Mulțumim! Linkul de participare îl găsești pe această pagină.",
-                                   "reprezentant": "Am notat reprezentantul și împuternicirea.",
-                                   "nu": "Am notat că nu participi."}[d["rsvp"]])
+        messages.success(request, {"fizic": _("Mulțumim! Te așteptăm la ședință."),
+                                   "online": _("Mulțumim! Linkul de participare îl găsești pe această pagină."),
+                                   "reprezentant": _("Am notat reprezentantul și împuternicirea."),
+                                   "nu": _("Am notat că nu participi.")}[d["rsvp"]])
         return redirect("sedinta", pk=s.pk)
     return _pagina_proprietar(request, s, form)
 
@@ -565,11 +573,11 @@ def participant_rsvp(request, pk, part_pk):
         d = form.cleaned_data
         servicii.inregistreaza_rsvp(request, p, d["rsvp"], d.get("reprezentant", "").strip(), d.get("imputernicire"),
                                     in_numele=True)
-        messages.success(request, f"Răspunsul lui {p.persoana.nume_complet} a fost înregistrat.")
+        messages.success(request, _("Răspunsul lui {nume_complet} a fost înregistrat.").format(nume_complet=p.persoana.nume_complet))
         return redirect(f"/sedinte/{s.pk}/?tab=participanti")
     return render(request, TPL_FORM, {"form": form, "titlu": f"Participarea: {p.persoana.nume_complet}",
-                                      "nav": "sedinte", "nota": "Folosește formularul când proprietarul îți răspunde "
-                                      "pe hârtie, la telefon sau la ușă. Răspunsul rămâne în jurnal cu numele tău."})
+                                      "nav": "sedinte", "nota": _("Folosește formularul când proprietarul îți răspunde "
+                                      "pe hârtie, la telefon sau la ușă. Răspunsul rămâne în jurnal cu numele tău.")})
 
 
 @require_GET
@@ -591,9 +599,9 @@ def la_cunostinta(request, pk):
     if p is None:
         raise PermissionDenied
     if servicii.ia_la_cunostinta(request, p):
-        messages.success(request, "Mulțumim! Am consemnat că ai luat la cunoștință convocarea.")
+        messages.success(request, _("Mulțumim! Am consemnat că ai luat la cunoștință convocarea."))
     else:
-        messages.error(request, "Confirmarea s-a închis: ședința a început sau nu mai e convocată.")
+        messages.error(request, _("Confirmarea s-a închis: ședința a început sau nu mai e convocată."))
     if request.POST.get("inapoi") == "convocare":
         return redirect("sedinta_convocare", pk=s.pk)
     return redirect("sedinta", pk=s.pk)
@@ -603,16 +611,14 @@ def la_cunostinta(request, pk):
 def reaminteste(request, pk):
     s = _sedinta(request, pk, poate_convoca)
     if not servicii.poate_reaminti(s):
-        messages.error(request, "Reamintirea se poate trimite doar până la începerea ședinței, cel mult o dată pe zi.")
+        messages.error(request, _("Reamintirea se poate trimite doar până la începerea ședinței, cel mult o dată pe zi."))
         return redirect(f"/sedinte/{s.pk}/?tab=convocare")
     rez = servicii.trimite_reamintiri(request, s)
-    messages.success(request, f"Reamintire trimisă către {rez['persoane']} persoane "
-                              f"({rez['email']} pe e-mail, {rez['sms']} pe SMS).")
+    messages.success(request, _("Reamintire trimisă către {persoane} persoane ({email} pe e-mail, {sms} pe SMS).").format(persoane=rez['persoane'], email=rez['email'], sms=rez['sms']))
     if rez["fara_acord"]:
-        messages.info(request, f"{rez['fara_acord']} persoane fără acord pentru e-mail sau SMS n-au confirmat și nici "
-                               "n-au semnat tabelul nominal: pentru ele rămâne semnătura pe tabel, la ușă.")
+        messages.info(request, _("{fara_acord} persoane fără acord pentru e-mail sau SMS n-au confirmat și nici n-au semnat tabelul nominal: pentru ele rămâne semnătura pe tabel, la ușă.").format(fara_acord=rez['fara_acord']))
     if rez["erori"]:
-        messages.error(request, f"{rez['erori']} mesaje nu au putut fi trimise.")
+        messages.error(request, _("{erori} mesaje nu au putut fi trimise.").format(erori=rez['erori']))
     return redirect(f"/sedinte/{s.pk}/?tab=convocare&filtru=neconfirmati")
 
 
@@ -623,14 +629,15 @@ def convocare_token(request, token):
     if conv is None:
         return render(request, "sedinte/convocare_invalida.html", status=404)
     s, p = conv.participant.sedinta, conv.participant
+    limba.pentru_vizitator(request, p.persoana)
     if not conv.deschis_la:
         conv.deschis_la = timezone.now()
         conv.save(update_fields=["deschis_la"])
     if request.method == "POST":
         if servicii.ia_la_cunostinta(request, p, conv):
-            messages.success(request, "Mulțumim! Am consemnat că ai luat la cunoștință convocarea.")
+            messages.success(request, _("Mulțumim! Am consemnat că ai luat la cunoștință convocarea."))
         else:
-            messages.error(request, "Confirmarea s-a închis: ședința a început sau nu mai e convocată.")
+            messages.error(request, _("Confirmarea s-a închis: ședința a început sau nu mai e convocată."))
         return redirect("convocare_token", token=token)
     return render(request, "sedinte/convocare_publica.html", {
         "s": s, "p": p, "conv": conv, "a": Asociatie.curenta(),
@@ -648,7 +655,7 @@ def incepe(request, pk):
     if s.stare != Sedinta.Stare.CONVOCATA:
         raise PermissionDenied
     servicii.incepe(request, s)
-    messages.success(request, "Check-in deschis. Bifează prezența pe măsură ce sosesc proprietarii.")
+    messages.success(request, _("Check-in deschis. Bifează prezența pe măsură ce sosesc proprietarii."))
     return redirect(f"/sedinte/{s.pk}/?tab=prezenta")
 
 
@@ -656,7 +663,7 @@ def incepe(request, pk):
 def prezenta(request, pk, part_pk):
     s = _sedinta(request, pk, poate_conduce)
     if s.stare != Sedinta.Stare.IN_DESFASURARE:
-        messages.error(request, "Prezența se înregistrează doar în timpul ședinței.")
+        messages.error(request, _("Prezența se înregistrează doar în timpul ședinței."))
         return redirect("sedinta", pk=s.pk)
     p = get_object_or_404(Participant, pk=part_pk, sedinta=s)
     valoare = request.POST.get("prezenta", "")
@@ -665,7 +672,7 @@ def prezenta(request, pk, part_pk):
     if valoare == Participant.Prezenta.REPREZENTANT and not p.reprezentant:
         reprezentant = request.POST.get("reprezentant", "").strip()
         if not reprezentant:
-            messages.error(request, "Scrie numele reprezentantului (și cere împuternicirea semnată).")
+            messages.error(request, _("Scrie numele reprezentantului (și cere împuternicirea semnată)."))
             return redirect(f"/sedinte/{s.pk}/?tab=prezenta#p{p.pk}")
         p.reprezentant = reprezentant
         p.save(update_fields=["reprezentant"])
@@ -679,7 +686,7 @@ def incheie(request, pk):
     if s.stare != Sedinta.Stare.IN_DESFASURARE:
         raise PermissionDenied
     servicii.incheie(request, s)
-    messages.success(request, "Ședința s-a încheiat. Proiectul de proces-verbal a fost generat din datele ședinței.")
+    messages.success(request, _("Ședința s-a încheiat. Proiectul de proces-verbal a fost generat din datele ședinței."))
     return redirect(f"/sedinte/{s.pk}/?tab=pv")
 
 
@@ -691,10 +698,10 @@ def anuleaza(request, pk):
     form = AnulareForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         servicii.anuleaza(request, s, form.cleaned_data["motiv"])
-        messages.success(request, "Ședința a fost anulată. Dacă fusese convocată, anunță proprietarii la avizier.")
+        messages.success(request, _("Ședința a fost anulată. Dacă fusese convocată, anunță proprietarii la avizier."))
         return redirect("sedinta", pk=s.pk)
-    return render(request, TPL_FORM, {"form": form, "titlu": "Anulează ședința", "nav": "sedinte",
-                                      "nota": "Ședința rămâne în istoric, marcată ca anulată."})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Anulează ședința"), "nav": "sedinte",
+                                      "nota": _("Ședința rămâne în istoric, marcată ca anulată.")})
 
 
 # --- Minutes ---------------------------------------------------------------
@@ -721,7 +728,7 @@ def pv_editeaza(request, pk):
         pv.redactat_de = request.user
         pv.save()
         jurnal(request, "pv", f"Proiectul de proces-verbal pentru {s} a fost modificat")
-        messages.success(request, "Proiectul de proces-verbal a fost salvat.")
+        messages.success(request, _("Proiectul de proces-verbal a fost salvat."))
         return redirect(f"/sedinte/{s.pk}/?tab=pv")
     return render(request, "sedinte/pv_form.html", {"s": s, "pv": pv, "form": form, "nav": "sedinte"})
 
@@ -735,9 +742,9 @@ def pv_observatii(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         jurnal(request, "pv", f"Cenzorul a adăugat observații la procesul-verbal al ședinței {s}")
-        messages.success(request, "Observațiile au fost salvate.")
+        messages.success(request, _("Observațiile au fost salvate."))
         return redirect(f"/sedinte/{s.pk}/?tab=pv")
-    return render(request, TPL_FORM, {"form": form, "titlu": "Observațiile cenzorului", "nav": "sedinte"})
+    return render(request, TPL_FORM, {"form": form, "titlu": _("Observațiile cenzorului"), "nav": "sedinte"})
 
 
 @require_http_methods(["GET", "POST"])
@@ -754,9 +761,9 @@ def hotarare_form(request, pk, h_pk=None):
         h.save()
         jurnal(request, "pv", f"{'Modificată' if h_pk else 'Adăugată'} în proiectul de PV ({s}): {h.get_tip_display()}")
         return redirect(f"/sedinte/{s.pk}/?tab=pv")
-    titlu = "Hotărâre a adunării generale" if s.este_ag else "Decizie a comitetului"
+    titlu = _("Hotărâre a adunării generale") if s.este_ag else _("Decizie a comitetului")
     return render(request, TPL_FORM, {"form": form, "titlu": titlu, "nav": "sedinte",
-                                      "nota": "Numărul se atribuie automat la publicarea procesului-verbal."})
+                                      "nota": _("Numărul se atribuie automat la publicarea procesului-verbal.")})
 
 
 @require_POST
@@ -774,14 +781,15 @@ def pv_publica(request, pk):
     if pv.publicat or not poate(request.user, "publica_pv"):
         raise PermissionDenied
     if request.POST.get("confirm") != "1":
-        messages.error(request, "Bifează confirmarea înainte de publicare.")
+        messages.error(request, _("Bifează confirmarea înainte de publicare."))
         return redirect(f"/sedinte/{s.pk}/?tab=pv")
     inr = servicii.publica_pv(request, pv)
-    messages.success(request, f"Procesul-verbal a fost publicat și înregistrat în registrul unic cu nr. {inr.numar}.")
+    messages.success(request, _("Procesul-verbal a fost publicat și înregistrat în registrul unic cu nr. {numar}.").format(numar=inr.numar))
     return redirect(f"/sedinte/{s.pk}/?tab=pv")
 
 
 @require_GET
+@limba.romana  # official document: always in Romanian
 def pv_tipar(request, pk):
     s, pv = _pv(request, pk)
     return render(request, "sedinte/pv_tipar.html", {
@@ -803,7 +811,7 @@ def pv_semnat(request, pk):
         pv.fisier_semnat = form.cleaned_data["fisier"]
         pv.save(update_fields=["fisier_semnat"])
         jurnal(request, "pv", f"Procesul-verbal semnat pentru {s} a fost încărcat")
-        messages.success(request, "Exemplarul semnat a fost încărcat.")
+        messages.success(request, _("Exemplarul semnat a fost încărcat."))
     else:
-        messages.error(request, " ".join(form.errors.get("fisier", [])) or "Alege un fișier.")
+        messages.error(request, " ".join(form.errors.get("fisier", [])) or _("Alege un fișier."))
     return redirect(f"/sedinte/{s.pk}/?tab=pv")

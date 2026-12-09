@@ -1,12 +1,15 @@
 {% extends "core/base.html" %}
-{% block title %}Acord pentru {{ eticheta }}{% endblock %}
+{% load i18n %}{% block title %}{% blocktranslate trimmed with eticheta=eticheta %}Acord pentru {{ eticheta }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">← Profil</a><h1>Acord pentru {{ eticheta }}</h1>
-<p>Citește textul. După ce bifezi, îți trimitem un cod pe {{ eticheta }} ca să confirmi că {% if canal == "email" %}adresa e{% else %}numărul e{% endif %} al tău.</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">{% translate "← Profil" %}</a><h1>{% blocktranslate trimmed with eticheta=eticheta %}Acord pentru {{ eticheta }}{% endblocktranslate %}</h1>
+<p>{% if canal == "email" %}{% translate "Citește textul. După ce bifezi, îți trimitem un cod pe e-mail ca să confirmi că adresa e a ta." %}{% else %}{% translate "Citește textul. După ce bifezi, îți trimitem un cod prin SMS ca să confirmi că numărul e al tău." %}{% endif %}</p></div></header>
 <form method="post" class="card form-wide fields">{% csrf_token %}
-  <div class="legal-text">{{ text }}</div>
-  <p class="caption muted" style="margin-top:8px">Versiunea {{ versiune }} a textului.</p>
+  <div class="legal-text" lang="ro">{{ text }}</div>
+  {% if traducere %}<details class="traducere" style="margin-top:12px" open><summary class="small" style="font-weight:600;cursor:pointer">{% translate "Traducere în engleză, doar pentru informare" %}</summary>
+  <p class="caption muted" style="margin:6px 0">{% translate "Acordul pe care îl dai și care se păstrează este textul în limba română de mai sus." %}</p>
+  <div class="legal-text" lang="en" style="max-height:none">{{ traducere }}</div></details>{% endif %}
+  <p class="caption muted" style="margin-top:8px">{% blocktranslate trimmed with versiune=versiune %}Versiunea {{ versiune }} a textului.{% endblocktranslate %}</p>
   {% include "asociatie/_campuri.html" %}
-  <div class="actions"><button class="btn btn-primary btn-lg">Trimite-mi codul</button><a class="btn btn-ghost btn-lg" href="{% url 'profil' %}">Renunț</a></div>
+  <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Trimite-mi codul" %}</button><a class="btn btn-ghost btn-lg" href="{% url 'profil' %}">{% translate "Renunț" %}</a></div>
 </form>
 {% endblock %}

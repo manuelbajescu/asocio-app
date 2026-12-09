@@ -23,25 +23,33 @@ from .forms import (CorespondentaForm, DateCladireForm, DocumentTehnicForm, Even
                     MentiuneForm, PlecareForm, StareHotarareForm)
 from .models import (Corespondenta, DateCladire, DocumentTehnic, EvenimentTehnic, InscriereImobil, Inregistrare,
                      Operatie, ref_hotarare)
+from django.utils.translation import gettext as _, gettext_lazy
+from core import limba
 
 TPL_FORM = "registre/form.html"
 GET_POST = ["GET", "POST"]
 
-INTERNA = "evidență internă"
+INTERNA = gettext_lazy("evidență internă")
 
 # code → (name, subtitle, legal basis / nature, who sees it: "toti" | "conducere" | "imobil")
 REGISTRE = {
-    "pv": ("Registrul unic de procese-verbale", "adunarea generală și comitetul executiv", "art. 49 alin. (5)", "toti"),
-    "hot": ("Hotărâri AG și decizii ale comitetului", "index generat din registrul unic", "art. 49, art. 55", "toti"),
-    "teh": ("Cartea tehnică a construcției", "cu jurnalul evenimentelor", "art. 57 lit. j)", "toti"),
-    "imob": ("Cartea de imobil", "locatarii, o pagină pe apartament", "art. 57 lit. i)", "imobil"),
-    "prop": ("Evidența proprietarilor", "apartamente și cote-părți indivize", INTERNA, "conducere"),
-    "mand": ("Evidența mandatelor", "președinte, comitet, cenzor", INTERNA, "toti"),
-    "imp": ("Evidența împuternicirilor", "reprezentanți la adunări", INTERNA, "conducere"),
-    "cor": ("Evidența corespondenței", "intrări și ieșiri, pe an", INTERNA, "conducere"),
+    "pv": (gettext_lazy("Registrul unic de procese-verbale"), gettext_lazy("adunarea generală și comitetul executiv"),
+           gettext_lazy("art. 49 alin. (5)"), "toti"),
+    "hot": (gettext_lazy("Hotărâri AG și decizii ale comitetului"), gettext_lazy("index generat din registrul unic"),
+            gettext_lazy("art. 49, art. 55"), "toti"),
+    "teh": (gettext_lazy("Cartea tehnică a construcției"), gettext_lazy("cu jurnalul evenimentelor"),
+            gettext_lazy("art. 57 lit. j)"), "toti"),
+    "imob": (gettext_lazy("Cartea de imobil"), gettext_lazy("locatarii, o pagină pe apartament"),
+             gettext_lazy("art. 57 lit. i)"), "imobil"),
+    "prop": (gettext_lazy("Evidența proprietarilor"), gettext_lazy("apartamente și cote-părți indivize"), INTERNA,
+             "conducere"),
+    "mand": (gettext_lazy("Evidența mandatelor"), gettext_lazy("președinte, comitet, cenzor"), INTERNA, "toti"),
+    "imp": (gettext_lazy("Evidența împuternicirilor"), gettext_lazy("reprezentanți la adunări"), INTERNA, "conducere"),
+    "cor": (gettext_lazy("Evidența corespondenței"), gettext_lazy("intrări și ieșiri, pe an"), INTERNA, "conducere"),
 }
-SCURT = {"pv": "Procese-verbale", "hot": "Hotărâri", "teh": "Cartea tehnică", "imob": "Cartea de imobil",
-         "prop": "Proprietari", "mand": "Mandate", "imp": "Împuterniciri", "cor": "Corespondență"}
+SCURT = {"pv": gettext_lazy("Procese-verbale"), "hot": gettext_lazy("Hotărâri"), "teh": gettext_lazy("Cartea tehnică"),
+         "imob": gettext_lazy("Cartea de imobil"), "prop": gettext_lazy("Proprietari"), "mand": gettext_lazy("Mandate"),
+         "imp": gettext_lazy("Împuterniciri"), "cor": gettext_lazy("Corespondență")}
 CHIP_STARE_HOT = {"in_vigoare": "good", "modificata": "warn", "abrogata": "", "contestata": "bad"}
 
 
@@ -199,6 +207,7 @@ def registre(request):
 
 @cere("vede_registre")
 @require_GET
+@limba.romana  # official document: always in Romanian
 def tipar(request, r):
     """Export a register for printing or PDF (from the browser: Print → Save as PDF)."""
     if r == "imob":
@@ -224,12 +233,13 @@ def mentiune(request, pk):
                              utilizator=request.user)
         jurnal(request, "registru_mentiune", f"Mențiune de corectură la nr. {inr.numar} din registrul unic de "
                                              f"procese-verbale")
-        messages.success(request, f"Mențiunea a fost adăugată la nr. {inr.numar}.")
+        messages.success(request, _("Mențiunea a fost adăugată la nr. {numar}.").format(numar=inr.numar))
         return redirect(f"{reverse('registre')}?r=pv")
     return render(request, TPL_FORM, {
-        "titlu": f"Mențiune de corectură · nr. {inr.numar}", "form": form, "inapoi": f"{reverse('registre')}?r=pv",
-        "nota": f"{inr.obiect}. Procesul-verbal publicat rămâne neschimbat; mențiunea se adaugă în registru, cu data "
-                "și numele tău.", "nav": "registre"})
+        "titlu": _("Mențiune de corectură · nr. {numar}").format(numar=inr.numar), "form": form,
+        "inapoi": f"{reverse('registre')}?r=pv",
+        "nota": f"{inr.obiect}. " + _("Procesul-verbal publicat rămâne neschimbat; mențiunea se adaugă în registru, "
+                                      "cu data și numele tău."), "nav": "registre"})
 
 
 @cere("corecteaza_registre")
@@ -248,7 +258,7 @@ def stare_hotarare(request, pk):
                 utilizator=request.user, motiv=d["motiv"])
         jurnal(request, "hotarare_stare", f"{h.denumire}: {h.get_stare_display().lower()}"
                                           + (f" ({d['prin']})" if d["prin"] else ""))
-        messages.success(request, f"{h.denumire} este acum „{h.get_stare_display().lower()}”.")
+        messages.success(request, _("{denumire} este acum „{stare}”.").format(denumire=h.denumire, stare=h.get_stare_display().lower()))
         return redirect(f"{reverse('registre')}?r=hot")
     return render(request, TPL_FORM, {
         "titlu": f"Starea · {h.denumire}", "form": form, "inapoi": f"{reverse('registre')}?r=hot",
@@ -269,9 +279,9 @@ def cladire(request):
         op = obj.corecteaza(valori, "Actualizarea datelor clădirii", request.user, tip=Operatie.Tip.DATE)
         if op:
             jurnal(request, "carte_tehnica", "Datele clădirii din cartea tehnică au fost actualizate")
-            messages.success(request, "Datele clădirii au fost salvate. Valorile vechi rămân în istoric.")
+            messages.success(request, _("Datele clădirii au fost salvate. Valorile vechi rămân în istoric."))
         return redirect(f"{reverse('registre')}?r=teh")
-    return render(request, TPL_FORM, {"titlu": "Cartea tehnică · datele clădirii", "form": form,
+    return render(request, TPL_FORM, {"titlu": _("Cartea tehnică · datele clădirii"), "form": form,
                                       "inapoi": f"{reverse('registre')}?r=teh", "istoric": obj.corecturi(),
                                       "nav": "registre"})
 
@@ -291,12 +301,12 @@ def eveniment_nou(request):
                     "inainte": {"fisier": ""}, "dupa": {"fisier": ev.fisier.name}},
                     utilizator=request.user, motiv="Fișier atașat la înscriere")
         jurnal(request, "carte_tehnica", f"Eveniment nou în cartea tehnică: nr. {ev.numar}, {ev.titlu}")
-        messages.success(request, f"Evenimentul a fost înscris în jurnal cu nr. {ev.numar}.")
+        messages.success(request, _("Evenimentul a fost înscris în jurnal cu nr. {numar}.").format(numar=ev.numar))
         return redirect("eveniment", pk=ev.pk)
-    return render(request, TPL_FORM, {"titlu": "Eveniment nou în cartea tehnică", "form": form,
+    return render(request, TPL_FORM, {"titlu": _("Eveniment nou în cartea tehnică"), "form": form,
                                       "inapoi": f"{reverse('registre')}?r=teh", "nav": "registre",
-                                      "nota": "Numărul se atribuie automat, în continuarea jurnalului. O înscriere "
-                                              "nu se șterge; o greșeală se corectează, cu istoric."})
+                                      "nota": _("Numărul se atribuie automat, în continuarea jurnalului. O înscriere "
+                                                "nu se șterge; o greșeală se corectează, cu istoric.")})
 
 
 @cere("vede_registre")
@@ -317,10 +327,10 @@ def _corectura(request, obj, form_cls, titlu, inapoi, nota=""):
         obj.refresh_from_db()
         op = obj.corecteaza(valori, form.cleaned_data["motiv"], request.user)  # status → update, everything else → correction
         if op is None:
-            messages.info(request, "Nu ai schimbat nimic.")
+            messages.info(request, _("Nu ai schimbat nimic."))
         else:
             jurnal(request, "registru_corectura", f"Corectură în {REGISTRE[obj.COD_REGISTRU][0].lower()}: {obj}")
-            messages.success(request, "Corectura a fost salvată. Valoarea veche rămâne în istoric.")
+            messages.success(request, _("Corectura a fost salvată. Valoarea veche rămâne în istoric."))
         return redirect(inapoi)
     return render(request, TPL_FORM, {"titlu": titlu, "form": form, "inapoi": inapoi, "nota": nota,
                                       "istoric": obj.corecturi(), "nav": "registre"})
@@ -330,8 +340,9 @@ def _corectura(request, obj, form_cls, titlu, inapoi, nota=""):
 @require_http_methods(GET_POST)
 def eveniment_corecteaza(request, pk):
     ev = get_object_or_404(EvenimentTehnic, pk=pk)
-    return _corectura(request, ev, EvenimentForm, f"Corectură · ev. {ev.numar}", reverse("eveniment", args=[ev.pk]),
-                      "Schimbă doar ce e greșit sau ce s-a schimbat (ex. starea, după rezolvare).")
+    return _corectura(request, ev, EvenimentForm, _("Corectură · ev. {numar}").format(numar=ev.numar),
+                      reverse("eveniment", args=[ev.pk]),
+                      _("Schimbă doar ce e greșit sau ce s-a schimbat (ex. starea, după rezolvare)."))
 
 
 @cere("vede_registre")
@@ -351,19 +362,19 @@ def document_tehnic_nou(request):
             doc.save()
             doc.consemneaza_inscrierea(utilizator=request.user)
         jurnal(request, "carte_tehnica", f"Document adăugat în cartea tehnică: {doc.titlu}")
-        messages.success(request, "Documentul a fost adăugat în inventarul cărții tehnice.")
+        messages.success(request, _("Documentul a fost adăugat în inventarul cărții tehnice."))
         return redirect(f"{reverse('registre')}?r=teh")
-    return render(request, TPL_FORM, {"titlu": "Document în cartea tehnică", "form": form,
+    return render(request, TPL_FORM, {"titlu": _("Document în cartea tehnică"), "form": form,
                                       "inapoi": f"{reverse('registre')}?r=teh", "nav": "registre",
-                                      "nota": "Inventarul arată ce piese ale cărții tehnice există și unde se află "
-                                              "originalele. Copia scanată e opțională."})
+                                      "nota": _("Inventarul arată ce piese ale cărții tehnice există și unde se află "
+                                                "originalele. Copia scanată e opțională.")})
 
 
 @cere("corecteaza_registre")
 @require_http_methods(GET_POST)
 def document_tehnic_corecteaza(request, pk):
     doc = get_object_or_404(DocumentTehnic, pk=pk)
-    return _corectura(request, doc, DocumentTehnicForm, f"Corectură · {doc.titlu}", f"{reverse('registre')}?r=teh")
+    return _corectura(request, doc, DocumentTehnicForm, _("Corectură · {titlu}").format(titlu=doc.titlu), f"{reverse('registre')}?r=teh")
 
 
 @cere("vede_registre")
@@ -392,18 +403,18 @@ def corespondenta_noua(request):
                     "inainte": {"fisier": ""}, "dupa": {"fisier": c.fisier.name}},
                     utilizator=request.user, motiv="Fișier atașat la înscriere")
         jurnal(request, "corespondenta", f"Corespondență înregistrată cu nr. {c.nr_complet}: {c.obiect}")
-        messages.success(request, f"Înregistrat cu nr. {c.nr_complet}. Scrie numărul pe document.")
+        messages.success(request, _("Înregistrat cu nr. {nr_complet}. Scrie numărul pe document.").format(nr_complet=c.nr_complet))
         return redirect(f"{reverse('registre')}?r=cor")
-    return render(request, TPL_FORM, {"titlu": "Înregistrează corespondență", "form": form,
+    return render(request, TPL_FORM, {"titlu": _("Înregistrează corespondență"), "form": form,
                                       "inapoi": f"{reverse('registre')}?r=cor", "nav": "registre",
-                                      "nota": "Numărul se atribuie automat, în continuare pe anul curent."})
+                                      "nota": _("Numărul se atribuie automat, în continuare pe anul curent.")})
 
 
 @cere("inregistreaza_registre")
 @require_http_methods(GET_POST)
 def corespondenta_corecteaza(request, pk):
     c = get_object_or_404(Corespondenta, pk=pk)
-    return _corectura(request, c, CorespondentaForm, f"Corectură · nr. {c.nr_complet}", f"{reverse('registre')}?r=cor")
+    return _corectura(request, c, CorespondentaForm, _("Corectură · nr. {numar}").format(numar=c.nr_complet), f"{reverse('registre')}?r=cor")
 
 
 @cere("vede_evidente")
@@ -463,22 +474,22 @@ def inscriere_noua(request, ap_pk):
             i.save()
             i.consemneaza_inscrierea(utilizator=request.user)
         jurnal(request, "carte_imobil_inscriere", f"Cartea de imobil, ap. {ap.numar}: persoană înscrisă")
-        messages.success(request, f"{i.nume_tipar} a fost înscris(ă) pe pagina apartamentului {ap.numar}.")
+        messages.success(request, _("{nume_tipar} a fost înscris(ă) pe pagina apartamentului {numar}.").format(nume_tipar=i.nume_tipar, numar=ap.numar))
         return redirect(f"{reverse('carte_imobil')}?ap={ap.pk}")
     return render(request, TPL_FORM, {
-        "titlu": f"Înscrie o persoană · ap. {ap.numar}", "form": form, "nav": "registre",
+        "titlu": _("Înscrie o persoană · ap. {numar}").format(numar=ap.numar), "form": form, "nav": "registre",
         "inapoi": f"{reverse('carte_imobil')}?ap={ap.pk}",
-        "nota": "Datele se copiază din actul de identitate. Sunt date cu caracter personal: le văd doar președintele "
-                "și proprietarul apartamentului."})
+        "nota": _("Datele se copiază din actul de identitate. Sunt date cu caracter personal: le văd doar "
+                  "președintele și proprietarul apartamentului.")})
 
 
 @cere("gestioneaza_carte_imobil")
 @require_http_methods(GET_POST)
 def inscriere_corecteaza(request, pk):
     i = get_object_or_404(InscriereImobil, pk=pk)
-    return _corectura(request, i, InscriereForm, f"Corectură · {i.nume_tipar}",
+    return _corectura(request, i, InscriereForm, _("Corectură · {nume}").format(nume=i.nume_tipar),
                       f"{reverse('carte_imobil')}?ap={i.apartament_id}",
-                      "Pentru o persoană care se mută, folosește „Înregistrează plecarea”, nu corectura.")
+                      _("Pentru o persoană care se mută, folosește „Înregistrează plecarea”, nu corectura."))
 
 
 @cere("gestioneaza_carte_imobil")
@@ -491,15 +502,16 @@ def inscriere_plecare(request, pk):
         i.corecteaza({"data_plecare": form.cleaned_data["data_plecare"]}, "Mutare (plecare) din imobil",
                      request.user, tip=Operatie.Tip.PLECARE)
         jurnal(request, "carte_imobil_plecare", f"Cartea de imobil, ap. {i.apartament.numar}: plecare înregistrată")
-        messages.success(request, f"Plecarea a fost înregistrată. {i.nume_tipar} rămâne înscris(ă) pe pagină.")
+        messages.success(request, _("Plecarea a fost înregistrată. {nume_tipar} rămâne înscris(ă) pe pagină.").format(nume_tipar=i.nume_tipar))
         return redirect(inapoi)
     return render(request, TPL_FORM, {"titlu": f"Plecare · {i.nume_tipar}", "form": form, "inapoi": inapoi,
                                       "nav": "registre",
-                                      "nota": "Persoana rămâne în cartea de imobil, cu data plecării."})
+                                      "nota": _("Persoana rămâne în cartea de imobil, cu data plecării.")})
 
 
 @cere("vede_registre")
 @require_GET
+@limba.romana  # official document: always in Romanian
 def carte_imobil_tipar(request):
     """The page (or all pages, for the president) in the standard format."""
     cerut = request.GET.get("ap", "")

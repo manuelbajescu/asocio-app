@@ -1,0 +1,12 @@
+{% load i18n %}{# Interface language. The heading is bilingual so it can be found in either language. #}
+<section class="card" id="limba">
+  <h2>{% translate "Limba" %}{% get_current_language as LIMBA %}{% if LIMBA != "en" %} · Language{% else %} · Limba{% endif %}</h2>
+  <p class="small muted">{% translate "Aplicația, e-mailurile și SMS-urile pe care le primești vor fi în limba aleasă. Documentele oficiale (convocarea afișată, procesele-verbale, registrele) rămân în română." %}</p>
+  <form method="post" action="{% url 'profil_limba' %}" class="row-flex" style="gap:8px;align-items:center">{% csrf_token %}
+    <select name="limba" aria-label="{% translate "Limba" %}" style="flex:1;min-width:0">
+      <option value="" {% if not limba_aleasa %}selected{% endif %}>{% blocktranslate trimmed with limba=limba_asociatiei %}Limba asociației ({{ limba }}){% endblocktranslate %}</option>
+      {% for cod, nume in limbi %}<option value="{{ cod }}" lang="{{ cod }}" {% if limba_aleasa == cod %}selected{% endif %}>{{ nume }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline">{% translate "Salvează" %}</button>
+  </form>
+</section>

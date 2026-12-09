@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .forms import SetareParolaForm
 from .models import Invitatie
+from django.utils.translation import gettext as _
 
 
 def inrolare(request, token):
@@ -37,8 +38,8 @@ def inrolare(request, token):
             inv.save(update_fields=["utilizator", "folosita_la"])
             _leaga_persoana(user, inv, request)
         login(request, user, backend="accounts.backends.EmailOrPhoneBackend")
-        messages.success(request, "Contul tău e activ. Un ultim pas: alege dacă vrei să primești convocările "
-                                  "și hotărârile pe e-mail sau SMS.")
+        messages.success(request, _("Contul tău e activ. Un ultim pas: alege dacă vrei să primești convocările "
+                                  "și hotărârile pe e-mail sau SMS."))
         return redirect("profil")
 
     return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
@@ -70,12 +71,13 @@ def _utilizator_pentru_persoana(user_model, p):
         return p.utilizator, None
     conflict = None
     if p.email and user_model.objects.filter(email__iexact=p.email).exists():
-        conflict = "adresa de e-mail"
+        conflict = _("Există deja un cont cu adresa ta de e-mail. Cere președintelui asociației să verifice "
+                     "datele de contact.")
     elif p.telefon and user_model.objects.filter(telefon=p.telefon).exists():
-        conflict = "numărul de telefon"
+        conflict = _("Există deja un cont cu numărul tău de telefon. Cere președintelui asociației să verifice "
+                     "datele de contact.")
     if conflict:
-        return None, (f"Există deja un cont cu {conflict} tău. Cere președintelui asociației să verifice "
-                      "datele de contact.")
+        return None, conflict
     return user_model(
         username=uuid.uuid4().hex, email=p.email or None, telefon=p.telefon or None,
         first_name=p.prenume, last_name=p.nume, rol=user_model.Rol.PROPRIETAR,

@@ -1,14 +1,14 @@
 {% extends "core/base.html" %}
-{% block title %}Versiune nouă · {{ doc.titlu }}{% endblock %}
+{% load i18n %}{% block title %}{% blocktranslate trimmed with titlu=doc.titlu %}Versiune nouă · {{ titlu }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'document' doc.pk %}">← {{ doc.titlu }}</a><h1>Versiune nouă</h1>
-<p>Versiunea publicată acum e a {{ anterior.numar }}-a. Cea nouă se publică imediat și cere o confirmare nouă de la toți; confirmările versiunii {{ anterior.numar }} rămân în istoric.</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'document' doc.pk %}">← {{ doc.titlu }}</a><h1>{% translate "Versiune nouă" %}</h1>
+<p>{% blocktranslate trimmed with numar=anterior.numar %}Versiunea publicată acum e a {{ numar }}-a. Cea nouă se publică imediat și cere o confirmare nouă de la toți; confirmările versiunii {{ numar }} rămân în istoric.{% endblocktranslate %}</p></div></header>
 <div class="card form-wide">
   <form method="post" enctype="multipart/form-data" class="fields">{% csrf_token %}
-    {% if anterior.fisier %}<p class="small" style="margin:0">Fișierul versiunii {{ anterior.numar }}: <a href="{% url 'document_fisier' doc.pk anterior.numar %}" target="_blank" rel="noopener">{{ anterior.nume_fisier|default:"deschide" }}</a>. Dacă nu încarci altul, versiunea nouă are doar textul de mai jos.</p>{% endif %}
+    {% if anterior.fisier %}<p class="small" style="margin:0">{% blocktranslate trimmed with numar=anterior.numar %}Fișierul versiunii {{ numar }}{% endblocktranslate %}: <a href="{% url 'document_fisier' doc.pk anterior.numar %}" target="_blank" rel="noopener">{{ anterior.nume_fisier|default:"deschide" }}</a>{% translate ". Dacă nu încarci altul, versiunea nouă are doar textul de mai jos." %}</p>{% endif %}
     {% with form=cform %}{% include "asociatie/_campuri.html" %}{% endwith %}
-    <div class="check"><input type="checkbox" name="electronic" value="1" id="el" checked> <label for="el" style="margin:0;font-weight:500">Anunță pe e-mail / SMS pe cei cu acord scris{% if ASOCIO_DEMO %} (simulat în demo){% endif %}</label></div>
-    <div class="actions"><button class="btn btn-primary btn-lg">Publică versiunea nouă</button></div>
+    <div class="check"><input type="checkbox" name="electronic" value="1" id="el" checked> <label for="el" style="margin:0;font-weight:500">{% translate "Anunță pe e-mail / SMS pe cei cu acord scris" %}{% if ASOCIO_DEMO %} {% translate "(simulat în demo)" %}{% endif %}</label></div>
+    <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Publică versiunea nouă" %}</button></div>
   </form>
 </div>
 {% endblock %}

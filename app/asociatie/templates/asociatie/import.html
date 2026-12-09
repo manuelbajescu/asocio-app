@@ -1,28 +1,28 @@
 {% extends "core/base.html" %}
-{% block title %}Import CSV{% endblock %}
+{% load i18n %}{% block title %}{% translate "Import CSV" %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'apartamente' %}">← Apartamente</a><h1>Importă apartamente și proprietari</h1>
-<p>Dintr-un fișier CSV (Excel → Salvare ca → CSV UTF-8). Un rând = un proprietar; pentru coproprietari repetă apartamentul.</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'apartamente' %}">{% translate "← Apartamente" %}</a><h1>{% translate "Importă apartamente și proprietari" %}</h1>
+<p>{% translate "Dintr-un fișier CSV (Excel → Salvare ca → CSV UTF-8). Un rând = un proprietar; pentru coproprietari repetă apartamentul." %}</p></div></header>
 <section class="grid-2">
 <form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}
-  {% if erori %}<div class="error"><b>Nu am importat nimic, fișierul are erori:</b><ul style="margin:6px 0 0;padding-left:18px">{% for e in erori|slice:":20" %}<li>{{ e }}</li>{% endfor %}</ul>{% if erori|length > 20 %}… și încă {{ erori|length|add:"-20" }}{% endif %}</div>{% endif %}
+  {% if erori %}<div class="error">{% blocktranslate trimmed %}<b>Nu am importat nimic, fișierul are erori:</b>{% endblocktranslate %}<ul style="margin:6px 0 0;padding-left:18px">{% for e in erori|slice:":20" %}<li>{{ e }}</li>{% endfor %}</ul>{% if erori|length > 20 %}{% blocktranslate trimmed with erori=erori|length|add:"-20" %}… și încă {{ erori }}{% endblocktranslate %}{% endif %}</div>{% endif %}
   {% include "asociatie/_campuri.html" %}
-  <div class="actions"><button class="btn btn-primary btn-lg">Importă</button><a class="btn btn-outline btn-lg" href="{% url 'import_model' %}">Descarcă modelul</a></div>
+  <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Importă" %}</button><a class="btn btn-outline btn-lg" href="{% url 'import_model' %}">{% translate "Descarcă modelul" %}</a></div>
 </form>
 <div class="card small">
-  <h2>Coloanele fișierului</h2>
-  <p class="muted">Prima linie conține numele coloanelor. Doar <b>apartament</b> e obligatorie; separatorul poate fi „;” sau „,”.</p>
+  <h2>{% translate "Coloanele fișierului" %}</h2>
+  <p class="muted">{% blocktranslate trimmed %}Prima linie conține numele coloanelor. Doar <b>apartament</b> e obligatorie; separatorul poate fi „;” sau „,”.{% endblocktranslate %}</p>
   <dl class="facts">
-    <dt>scara</dt><dd>A, B, 1… (gol dacă blocul are o singură scară)</dd>
-    <dt>apartament</dt><dd>numărul apartamentului</dd>
-    <dt>etaj, camere</dt><dd>opționale</dd>
-    <dt>suprafata</dt><dd>suprafața utilă în m², ex. 52,30</dd>
-    <dt>cota_parte</dt><dd>cota-parte indiviză în procente, ex. 1,5625</dd>
-    <dt>prenume, nume</dt><dd>proprietarul</dd>
-    <dt>email, telefon</dt><dd>contactul pentru invitația de înrolare</dd>
-    <dt>calitate</dt><dd>proprietar sau coproprietar</dd>
+    <dt>{% translate "scara" %}</dt><dd>{% translate "A, B, 1… (gol dacă blocul are o singură scară)" %}</dd>
+    <dt>{% translate "apartament" %}</dt><dd>{% translate "numărul apartamentului" %}</dd>
+    <dt>{% translate "etaj, camere" %}</dt><dd>{% translate "opționale" %}</dd>
+    <dt>{% translate "suprafata" %}</dt><dd>{% translate "suprafața utilă în m², ex. 52,30" %}</dd>
+    <dt>{% translate "cota_parte" %}</dt><dd>{% translate "cota-parte indiviză în procente, ex. 1,5625" %}</dd>
+    <dt>{% translate "prenume, nume" %}</dt><dd>{% translate "proprietarul" %}</dd>
+    <dt>{% translate "email, telefon" %}</dt><dd>{% translate "contactul pentru invitația de înrolare" %}</dd>
+    <dt>{% translate "calitate" %}</dt><dd>{% translate "proprietar sau coproprietar" %}</dd>
   </dl>
-  <p class="muted" style="margin-top:12px">Importul se poate repeta: apartamentele și persoanele existente (după e-mail sau telefon) nu se dublează.</p>
+  <p class="muted" style="margin-top:12px">{% translate "Importul se poate repeta: apartamentele și persoanele existente (după e-mail sau telefon) nu se dublează." %}</p>
 </div>
 </section>
 {% endblock %}

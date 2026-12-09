@@ -1,4 +1,4 @@
 {% extends "core/base.html" %}
-{% block header_cta %}{% endblock %}
-{% block title %}Link invalid{% endblock %}
-{% block content %}<section class="card form" style="text-align:center"><h1>Linkul nu e valid</h1><p class="muted">Linkul de convocare nu a fost găsit. Verifică mesajul primit sau intră în cont.</p><a class="btn btn-primary" href="{% url 'login' %}">Intră în cont</a></section>{% endblock %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Link invalid" %}{% endblock %}
+{% block content %}<section class="card form" style="text-align:center"><h1>{% translate "Linkul nu e valid" %}</h1><p class="muted">{% translate "Linkul de convocare nu a fost găsit. Verifică mesajul primit sau intră în cont." %}</p><a class="btn btn-primary" href="{% url 'login' %}">{% translate "Intră în cont" %}</a></section>{% endblock %}

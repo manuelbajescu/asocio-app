@@ -1,9 +1,9 @@
 {% extends "core/base.html" %}
-{% block title %}Link expirat{% endblock %}
+{% load i18n %}{% block title %}{% translate "Link expirat" %}{% endblock %}
 {% block content %}
 <div class="card form">
-  <h1>Linkul nu mai e valabil</h1>
-  <p class="muted">Linkul de înrolare a expirat sau a fost deja folosit. Cere președintelui asociației un link nou.</p>
-  <a class="btn btn-primary" href="{% url 'login' %}">Mergi la autentificare</a>
+  <h1>{% translate "Linkul nu mai e valabil" %}</h1>
+  <p class="muted">{% translate "Linkul de înrolare a expirat sau a fost deja folosit. Cere președintelui asociației un link nou." %}</p>
+  <a class="btn btn-primary" href="{% url 'login' %}">{% translate "Mergi la autentificare" %}</a>
 </div>
 {% endblock %}

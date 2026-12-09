@@ -13,7 +13,9 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.formats import date_format
+from django.utils.translation import gettext
 from django.views.decorators.http import require_GET
 
 from accounts.models import SCOPURI, Mesaj, eticheta_scop
@@ -26,6 +28,8 @@ PLECATE = Q(stare__in=[Mesaj.Stare.TRIMIS, Mesaj.Stare.SIMULAT])
 
 
 def nume_luna(d: date) -> str:
+    if translation.get_language() == "en":
+        return date_format(d, "F Y")
     return f"{LUNI[d.month - 1]} {d.year}"
 
 
@@ -47,7 +51,7 @@ def din_parametru(valoare: str) -> date:
     try:
         return datetime.strptime(valoare, "%Y-%m").date()
     except ValueError as exc:
-        raise Http404("Luna trebuie scrisă ca AAAA-LL.") from exc
+        raise Http404("Month must be written as YYYY-MM.") from exc
 
 
 def mesaje_din_luna(luna: date):
@@ -156,8 +160,9 @@ def mesaje_csv(request):
     r["Content-Disposition"] = f'attachment; filename="asocio-mesaje-{luna:%Y-%m}.csv"'
     r.write("﻿")
     w = csv.writer(r, delimiter=";")
-    w.writerow(["Data", "Canal", "Scop", "Destinatar", "Persoana", "Stare", "Caractere", "Segmente SMS",
-                "ID furnizor", "Eroare"])
+    w.writerow([gettext("Data"), gettext("Canal"), gettext("Scop"), gettext("Destinatar"), gettext("Persoana"),
+                gettext("Stare"), gettext("Caractere"), gettext("Segmente SMS"), gettext("ID furnizor"),
+                gettext("Eroare")])
     for m in qs.iterator():
         w.writerow([timezone.localtime(m.creat_la).strftime("%d.%m.%Y %H:%M"), m.get_canal_display(),
                     m.eticheta_scop, m.destinatar, m.persoana or "", m.get_stare_display(), m.caractere,

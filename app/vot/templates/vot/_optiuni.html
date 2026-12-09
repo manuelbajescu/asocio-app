@@ -1,5 +1,5 @@
-<fieldset class="vot-optiuni">
-  <legend>Votul tău</legend>
+{% load i18n %}<fieldset class="vot-optiuni">
+  <legend>{% translate "Votul tău" %}</legend>
   {% for val, eticheta in optiuni %}
   <label class="vot-opt" style="--o:{% if val == 'pentru' %}var(--green-600){% elif val == 'impotriva' %}var(--red-700){% else %}var(--slate-600){% endif %}"><input type="radio" name="optiune" value="{{ val }}" required {% if val == optiune_aleasa %}checked{% endif %}><span class="o"></span>{{ eticheta }}</label>
   {% endfor %}

@@ -25,12 +25,14 @@ from verificare.servicii import afisare_contact
 from . import servicii
 from .forms import BorderouForm, ContinutForm, DocumentForm, HartieForm, RetrageForm
 from .models import Document, Informare, Notificare, Versiune
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
+from core import limba
 
 FILTRE = [
-    ("toti", "Toți", None),
-    ("nedeschis", "Nedeschis", {"trimis", "livrat", "nenotificat", "eroare"}),
-    ("deschis", "Deschis, fără confirmare", {"deschis"}),
-    ("confirmat", "Confirmat", {"confirmat", "hartie"}),
+    ("toti", gettext_lazy("Toți"), None),
+    ("nedeschis", gettext_lazy("Nedeschis"), {"trimis", "livrat", "nenotificat", "eroare"}),
+    ("deschis", gettext_lazy("Deschis, fără confirmare"), {"deschis"}),
+    ("confirmat", gettext_lazy("Confirmat"), {"confirmat", "hartie"}),
 ]
 
 
@@ -124,11 +126,11 @@ def nou(request):
         servicii.salveaza_versiune(request, doc, text=cform.cleaned_data["text"].strip(),
                                    fisier=cform.cleaned_data.get("fisier"))
         jurnal(request, "document_creat", f"Document nou (ciornă): „{doc.titlu}”")
-        messages.success(request, "Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l.")
+        messages.success(request, _("Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l."))
         return redirect("document", pk=doc.pk)
     return render(request, "documente/form.html", {
-        "form": form, "cform": cform, "titlu": "Document nou", "nav": "documente",
-        "nota": "Documentul rămâne ciornă, vizibil doar conducerii, până îl publici."})
+        "form": form, "cform": cform, "titlu": _("Document nou"), "nav": "documente",
+        "nota": _("Documentul rămâne ciornă, vizibil doar conducerii, până îl publici.")})
 
 
 @login_required
@@ -145,10 +147,10 @@ def editeaza(request, pk):
                                     fisier=cform.cleaned_data.get("fisier"),
                                     sterge_fisier=cform.cleaned_data.get("sterge_fisier"))
         jurnal(request, "document_editat", f"Ciornă modificată: „{doc.titlu}”")
-        messages.success(request, "Modificările au fost salvate.")
+        messages.success(request, _("Modificările au fost salvate."))
         return redirect("document", pk=doc.pk)
     return render(request, "documente/form.html", {
-        "form": form, "cform": cform, "titlu": "Editează ciorna", "nav": "documente", "v": v, "doc": doc})
+        "form": form, "cform": cform, "titlu": _("Editează ciorna"), "nav": "documente", "v": v, "doc": doc})
 
 
 @login_required
@@ -167,12 +169,12 @@ def versiune_noua(request, pk):
             if v.fisier:
                 v.fisier.delete(save=False)
             v.delete()
-            cform.add_error(None, "Conținutul e identic cu versiunea publicată. Schimbă textul sau încarcă alt fișier.")
+            cform.add_error(None, _("Conținutul e identic cu versiunea publicată. Schimbă textul sau încarcă alt fișier."))
         else:
             n, rez = servicii.publica(request, doc, trimite_electronic=request.POST.get("electronic") == "1")
-            messages.success(request, f"Versiunea {v.numar} a fost publicată. Confirmările versiunii anterioare "
-                                      f"rămân în istoric; {n} persoane trebuie să confirme din nou."
-                             + _text_trimitere(rez))
+            messages.success(request, _("Versiunea {numar} a fost publicată. Confirmările versiunii anterioare "
+                                        "rămân în istoric; {n} persoane trebuie să confirme din nou.").format(
+                                 numar=v.numar, n=n) + _text_trimitere(rez))
             return redirect("document", pk=doc.pk)
     return render(request, "documente/versiune_noua.html", {
         "cform": cform, "doc": doc, "anterior": anterior, "nav": "documente"})
@@ -201,22 +203,23 @@ def _pasi(inf, doc):
     if inf is None:
         return []
     notif = sorted(inf.notificari_bune(), key=lambda n: n.trimis_la)
-    canale = " și ".join(sorted({n.get_canal_display().lower() if n.canal == "email" else "SMS" for n in notif}))
+    canale = _(" și ").join(sorted({n.get_canal_display().lower() if n.canal == "email" else "SMS" for n in notif}))
     livrat = next((n.livrat_la for n in notif if n.livrat_la), None)
     deschis = inf.deschis_la or next((n.deschis_la for n in notif if n.deschis_la), None)
     pasi = [
-        {"eticheta": "Trimis", "cand": notif[0].trimis_la if notif else inf.versiune.publicata_la,
-         "detaliu": canale or "în aplicație", "gata": True},
-        {"eticheta": "Livrat", "cand": livrat, "detaliu": "" if livrat else ("raport de livrare în așteptare" if notif else "în aplicație"),
+        {"eticheta": _("Trimis"), "cand": notif[0].trimis_la if notif else inf.versiune.publicata_la,
+         "detaliu": canale or _("în aplicație"), "gata": True},
+        {"eticheta": _("Livrat"), "cand": livrat,
+         "detaliu": "" if livrat else (_("raport de livrare în așteptare") if notif else _("în aplicație")),
          "gata": bool(livrat) or not notif},
-        {"eticheta": "Deschis", "cand": deschis, "detaliu": "" if deschis else "încă nu", "gata": bool(deschis)},
+        {"eticheta": _("Deschis"), "cand": deschis, "detaliu": "" if deschis else _("încă nu"), "gata": bool(deschis)},
     ]
     if doc.cere_confirmare or inf.confirmat_la:
         conf = inf.confirmat_la
-        pasi.append({"eticheta": "Am luat la cunoștință", "cand": conf,
-                     "detaliu": ("pe borderou, pe hârtie" if inf.mod == Informare.Mod.HARTIE else "verificat cu cod")
-                     if conf else "Așteaptă confirmarea ta", "gata": bool(conf), "curent": not conf})
-    pasi.append({"eticheta": "Semnat", "cand": None, "detaliu": "Doar pentru documentele care cer semnătură",
+        pasi.append({"eticheta": _("Am luat la cunoștință"), "cand": conf,
+                     "detaliu": (_("pe borderou, pe hârtie") if inf.mod == Informare.Mod.HARTIE else _("verificat cu cod"))
+                     if conf else _("Așteaptă confirmarea ta"), "gata": bool(conf), "curent": not conf})
+    pasi.append({"eticheta": _("Semnat"), "cand": None, "detaliu": _("Doar pentru documentele care cer semnătură"),
                  "gata": False})
     return pasi
 
@@ -268,7 +271,7 @@ def confirma(request, pk):
     vp = flux.pas(request, inf.persoana, **_args_verificare(v))
     if vp.verificat:
         servicii.confirma(request, inf, vp.verificare)
-        messages.success(request, "Gata. Confirmarea ta e înregistrată în jurnalul asociației.")
+        messages.success(request, _("Gata. Confirmarea ta e înregistrată în jurnalul asociației."))
         return redirect(reverse("document", args=[doc.pk]) + "?vezi=cititor#dovada")
     if vp.redirect:
         return redirect(reverse("document", args=[doc.pk]) + "?vezi=cititor#dovada")
@@ -295,12 +298,15 @@ def _text_trimitere(rez):
         return ""
     parti = []
     if rez["email"]:
-        parti.append(f"{rez['email']} e-mailuri")
+        parti.append(ngettext("{n} e-mail", "{n} e-mailuri", rez["email"]).format(n=rez["email"]))
     if rez["sms"]:
-        parti.append(f"{rez['sms']} SMS-uri")
-    text = (" Trimise: " + " și ".join(parti) + ".") if parti else " Nu s-a trimis nimic electronic."
+        parti.append(ngettext("{n} SMS", "{n} SMS-uri", rez["sms"]).format(n=rez["sms"]))
+    if parti:
+        text = " " + _("Trimise: {lista}.").format(lista=_(" și ").join(parti))
+    else:
+        text = " " + _("Nu s-a trimis nimic electronic.")
     if rez["erori"]:
-        text += f" {rez['erori']} trimiteri au eșuat."
+        text += " " + _("{erori} trimiteri au eșuat.").format(erori=rez["erori"])
     return text
 
 
@@ -315,7 +321,7 @@ def publica(request, pk):
     cu_acord = sum(1 for r in lista_dest if r["persoana"].acorduri.filter(retras_la__isnull=True).exists())
     if request.method == "POST":
         n, rez = servicii.publica(request, doc, trimite_electronic=request.POST.get("electronic") == "1")
-        messages.success(request, f"Documentul a fost publicat pentru {n} persoane." + _text_trimitere(rez))
+        messages.success(request, _("Documentul a fost publicat pentru {n} persoane.").format(n=n) + _text_trimitere(rez))
         return redirect("document", pk=doc.pk)
     return render(request, "documente/publica.html", {
         "doc": doc, "v": v, "nav": "documente", "n": len(lista_dest), "cu_acord": cu_acord})
@@ -327,10 +333,11 @@ def reamintire(request, pk):
     doc = _document(request, pk, lambda u, d: _poate_publica(u) and d.publicat)
     rez = servicii.trimite_notificari(request, doc.versiune_publicata(), reamintire=True)
     if rez["persoane"]:
-        messages.success(request, f"Reamintire trimisă către {rez['persoane']} persoane." + _text_trimitere(rez))
+        messages.success(request, _("Reamintire trimisă către {persoane} persoane.").format(persoane=rez["persoane"])
+                         + _text_trimitere(rez))
     else:
-        messages.info(request, "Nu am avut cui trimite: cei neconfirmați fie nu au acord pentru e-mail / SMS, "
-                               "fie au primit un mesaj în ultimele 12 ore. Pentru ei folosește borderoul pe hârtie.")
+        messages.info(request, _("Nu am avut cui trimite: cei neconfirmați fie nu au acord pentru e-mail / SMS, "
+                               "fie au primit un mesaj în ultimele 12 ore. Pentru ei folosește borderoul pe hârtie."))
     return redirect("document", pk=doc.pk)
 
 
@@ -341,11 +348,11 @@ def retrage(request, pk):
     form = RetrageForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         servicii.retrage(request, doc, form.cleaned_data["motiv"])
-        messages.success(request, "Documentul a fost retras. Rămâne în istoric, cu toate confirmările.")
+        messages.success(request, _("Documentul a fost retras. Rămâne în istoric, cu toate confirmările."))
         return redirect("document", pk=doc.pk)
     return render(request, "asociatie/form.html", {
         "form": form, "titlu": f"Retrage „{doc.titlu}”", "nav": "documente",
-        "nota": "Documentul nu mai apare proprietarilor ca valabil, dar nu se șterge: confirmările rămân ca dovadă."})
+        "nota": _("Documentul nu mai apare proprietarilor ca valabil, dar nu se șterge: confirmările rămân ca dovadă.")})
 
 
 @login_required
@@ -358,7 +365,7 @@ def sterge_ciorna(request, pk):
         v.delete()
     jurnal(request, "document_sters", f"Ciornă ștearsă: „{doc.titlu}”")
     doc.delete()
-    messages.success(request, "Ciorna a fost ștearsă.")
+    messages.success(request, _("Ciorna a fost ștearsă."))
     return redirect("documente")
 
 
@@ -366,6 +373,7 @@ def sterge_ciorna(request, pk):
 
 @login_required
 @require_GET
+@limba.romana  # official document: always in Romanian
 def borderou(request, pk):
     doc = _document(request, pk, lambda u, d: poate(u, "vede_documente_toate") and d.publicat)
     v = doc.versiune_publicata()
@@ -386,12 +394,12 @@ def hartie(request, pk, inf_pk):
     inf = get_object_or_404(Informare, pk=inf_pk, versiune=doc.versiune_publicata())
     if request.POST.get("anuleaza") == "1":
         servicii.confirma_pe_hartie(request, inf, None, anuleaza=True)
-        messages.success(request, f"Am anulat semnătura pe borderou pentru {inf.persoana}.")
+        messages.success(request, _("Am anulat semnătura pe borderou pentru {persoana}.").format(persoana=inf.persoana))
     else:
         form = HartieForm(request.POST)
         data = form.cleaned_data["data"] if form.is_valid() else timezone.localdate()
         servicii.confirma_pe_hartie(request, inf, data)
-        messages.success(request, f"Consemnat: {inf.persoana} a semnat borderoul.")
+        messages.success(request, _("Consemnat: {persoana} a semnat borderoul.").format(persoana=inf.persoana))
     return redirect(reverse("document", args=[doc.pk]) + f"?f={request.POST.get('f', 'toti')}#i{inf.pk}")
 
 
@@ -413,9 +421,9 @@ def borderou_scan(request, pk):
         v.borderou_scan_la = timezone.now()
         v.save(update_fields=["borderou_scan", "borderou_scan_la"])
         jurnal(request, "document_borderou", f"Borderou semnat încărcat: „{doc.titlu}” v{v.numar}")
-        messages.success(request, "Borderoul semnat a fost încărcat.")
+        messages.success(request, _("Borderoul semnat a fost încărcat."))
     else:
-        messages.error(request, " ".join(form.errors.get("scan", ["Fișier invalid."])))
+        messages.error(request, " ".join(form.errors.get("scan", [_("Fișier invalid.")])))
     return redirect("document", pk=doc.pk)
 
 
@@ -462,6 +470,7 @@ def link(request, token):
     if notif is None:
         return render(request, "documente/link_invalid.html", status=404)
     inf = notif.informare
+    limba.pentru_vizitator(request, inf.persoana)
     servicii.marcheaza_deschis(inf, notif)
     ctx = _context_link(request, notif, token)
     if request.method == "POST":
@@ -470,7 +479,7 @@ def link(request, token):
             return redirect("document_link", token=token)
         if vp.verificat:
             servicii.confirma(request, inf, vp.verificare, prin_link=True)
-            messages.success(request, "Mulțumim! Confirmarea ta e înregistrată în jurnalul asociației.")
+            messages.success(request, _("Mulțumim! Confirmarea ta e înregistrată în jurnalul asociației."))
             return redirect(reverse("document_link", args=[token]) + "#dovada")
         if vp.redirect:
             return redirect(reverse("document_link", args=[token]) + "#dovada")

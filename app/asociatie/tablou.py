@@ -1,6 +1,7 @@
 """Dashboard data (the home page after login)."""
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _, ngettext
 
 from . import permisiuni
 from .models import AcordComunicare, Apartament, Eveniment, Mandat, Persoana
@@ -8,8 +9,8 @@ from .models import AcordComunicare, Apartament, Eveniment, Mandat, Persoana
 
 def _ora(h):
     if 5 <= h < 12:
-        return "Bună dimineața"
-    return "Bună ziua" if 5 <= h < 18 else "Bună seara"
+        return _("Bună dimineața")
+    return _("Bună ziua") if 5 <= h < 18 else _("Bună seara")
 
 
 def context_tablou(request):
@@ -53,20 +54,23 @@ def context_tablou(request):
         ctx["mesaje_luna"] = {**sumar_luna(luna), "nume": nume_luna(luna)}
     atentie = []
     if fara_proprietar:
-        atentie.append(("warn", (f"{fara_proprietar} apartamente fără proprietar" if fara_proprietar > 1 else "Un apartament fără proprietar") + " în evidență",
-                        "Adaugă proprietarii sau importă-i dintr-un fișier CSV.", "apartamente", "?stare=fara_proprietar"))
+        atentie.append(("warn", ngettext("Un apartament fără proprietar în evidență",
+                                         "{n} apartamente fără proprietar în evidență", fara_proprietar
+                                         ).format(n=fara_proprietar),
+                        _("Adaugă proprietarii sau importă-i dintr-un fișier CSV."), "apartamente",
+                        "?stare=fara_proprietar"))
     if stari.get("fara_contact"):
-        atentie.append(("warn", f"{stari['fara_contact']} proprietari fără e-mail sau telefon",
-                        "Fără contact nu pot primi invitația de înrolare.", "apartamente", "?stare=fara_contact"))
+        atentie.append(("warn", _("{fara_contact} proprietari fără e-mail sau telefon").format(fara_contact=stari["fara_contact"]),
+                        _("Fără contact nu pot primi invitația de înrolare."), "apartamente", "?stare=fara_contact"))
     if stari.get("neinvitat"):
-        atentie.append(("info", f"{stari['neinvitat']} proprietari încă neinvitați",
-                        "Le poți trimite invitațiile tuturor dintr-un singur clic.", "apartamente", "?stare=neinvitat"))
+        atentie.append(("info", _("{neinvitat} proprietari încă neinvitați").format(neinvitat=stari["neinvitat"]),
+                        _("Le poți trimite invitațiile tuturor dintr-un singur clic."), "apartamente", "?stare=neinvitat"))
     if stari.get("expirata"):
-        atentie.append(("warn", f"{stari['expirata']} invitații expirate",
-                        "Retrimite-le: linkul nou e valabil încă 14 zile.", "apartamente", "?stare=expirata"))
+        atentie.append(("warn", _("{expirata} invitații expirate").format(expirata=stari["expirata"]),
+                        _("Retrimite-le: linkul nou e valabil încă 14 zile."), "apartamente", "?stare=expirata"))
     if ctx["fara_acord"]:
-        atentie.append(("info", f"{ctx['fara_acord']} proprietari fără acord pentru comunicare electronică",
-                        "Ei vor fi convocați doar prin afiș la avizier și tabel nominal convocator.", "acorduri", ""))
+        atentie.append(("info", _("{fara_acord} proprietari fără acord pentru comunicare electronică").format(fara_acord=ctx["fara_acord"]),
+                        _("Ei vor fi convocați doar prin afiș la avizier și tabel nominal convocator."), "acorduri", ""))
     ctx["atentie"] = atentie
     return ctx
 

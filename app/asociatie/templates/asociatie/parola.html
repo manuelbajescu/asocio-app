@@ -1,9 +1,9 @@
 {% extends "core/base.html" %}
-{% block title %}Schimbă parola{% endblock %}
+{% load i18n %}{% block title %}{% translate "Schimbă parola" %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">← Profil</a><h1>Schimbă parola</h1></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">{% translate "← Profil" %}</a><h1>{% translate "Schimbă parola" %}</h1></div></header>
 <form method="post" class="card form fields" style="margin:0">{% csrf_token %}
   {% include "asociatie/_campuri.html" %}
-  <div class="actions"><button class="btn btn-primary btn-lg btn-block">Schimbă parola</button></div>
+  <div class="actions"><button class="btn btn-primary btn-lg btn-block">{% translate "Schimbă parola" %}</button></div>
 </form>
 {% endblock %}

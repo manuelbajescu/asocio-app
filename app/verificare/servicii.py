@@ -16,6 +16,8 @@ from accounts.telefon import mascat
 from asociatie.audit import ip_client, jurnal
 
 from .models import Verificare
+from django.utils.translation import gettext as _, ngettext
+from core import limba
 
 CODURI_PE_ORA = 6
 
@@ -25,7 +27,7 @@ class EroareVerificare(Exception):
 
 
 def masca_email(email: str) -> str:
-    nume, _, domeniu = email.partition("@")
+    nume, _sep, domeniu = email.partition("@")
     return (nume[:2] + "•••@" + domeniu) if domeniu else email
 
 
@@ -42,26 +44,30 @@ def canale(persoana) -> list[dict]:
     rez = []
     if persoana.telefon:
         rez.append({"canal": "sms", "contact": persoana.telefon, "afisat": mascat(persoana.telefon),
-                    "eticheta": "SMS pe telefon"})
+                    "eticheta": _("SMS pe telefon")})
     if persoana.email:
         rez.append({"canal": "email", "contact": persoana.email, "afisat": masca_email(persoana.email),
-                    "eticheta": "E-mail"})
+                    "eticheta": _("E-mail")})
     return rez
 
 
 def _text(canal, cod, descriere, nume_asoc, prenume):
+    """The code message, in the active language. `descriere` is the statement being confirmed, as stored
+    in the proof (in Romanian), so it is quoted as is."""
+    minute = Verificare.VALABIL_MINUTE
     if canal == "sms":
         from sedinte.servicii import fara_diacritice
 
         return fara_diacritice(
-            f"Asocio: codul {cod} confirma: {descriere}. Valabil {Verificare.VALABIL_MINUTE} min. "
-            "Nu il da nimanui, nici presedintelui.")
+            _("Asocio: codul {cod} confirma: {descriere}. Valabil {minute} min. "
+              "Nu il da nimanui, nici presedintelui.").format(cod=cod, descriere=descriere, minute=minute))
     return (
-        f"Bună ziua, {prenume},\n\n"
-        f"Codul tău pentru a confirma în Asocio ({nume_asoc}):\n\n    {descriere}\n\neste:\n\n    {cod}\n\n"
-        f"Codul e valabil {Verificare.VALABIL_MINUTE} minute și se folosește o singură dată. "
-        "Nu-l da nimănui: nici președintele, nici administratorul nu ți-l vor cere.\n"
-        "Dacă nu tu ai cerut codul, ignoră mesajul și anunță conducerea asociației.\n\n" + SEMNATURA
+        _("Bună ziua, {prenume},").format(prenume=prenume) + "\n\n"
+        + _("Codul tău pentru a confirma în Asocio ({asociatie}):").format(asociatie=nume_asoc)
+        + f"\n\n    {descriere}\n\n" + _("este:") + f"\n\n    {cod}\n\n"
+        + _("Codul e valabil {minute} minute și se folosește o singură dată. "
+            "Nu-l da nimănui: nici președintele, nici administratorul nu ți-l vor cere.").format(minute=minute) + "\n"
+        + _("Dacă nu tu ai cerut codul, ignoră mesajul și anunță conducerea asociației.") + f"\n\n{SEMNATURA}"
     )
 
 
@@ -74,11 +80,11 @@ def trimite_cod(request, persoana, *, canal, scop, obiect, descriere, hash_conti
 
     alegeri = {c["canal"]: c["contact"] for c in canale(persoana)}
     if canal not in alegeri:
-        raise EroareVerificare("Nu ai acest canal în evidența asociației.")
+        raise EroareVerificare(_("Nu ai acest canal în evidența asociației."))
     acum = timezone.now()
     recente = Verificare.objects.filter(persoana=persoana, creata_la__gte=acum - timedelta(hours=1)).count()
     if recente >= CODURI_PE_ORA:
-        raise EroareVerificare("Ai cerut prea multe coduri în ultima oră. Încearcă din nou mai târziu.")
+        raise EroareVerificare(_("Ai cerut prea multe coduri în ultima oră. Încearcă din nou mai târziu."))
     Verificare.objects.filter(persoana=persoana, obiect=obiect, verificata_la__isnull=True,
                               expira_la__gt=acum).update(expira_la=acum)
     user = request.user if request.user.is_authenticated else None
@@ -86,14 +92,16 @@ def trimite_cod(request, persoana, *, canal, scop, obiect, descriere, hash_conti
                                   descriere=descriere[:250], hash_continut=hash_continut, canal=canal,
                                   contact=alegeri[canal], ip_cerere=ip_client(request))
     nume_asoc = Asociatie.curenta().denumire
-    m = trimite(canal, alegeri[canal], _text(canal, cod, descriere, nume_asoc, persoana.prenume),
-                subiect=f"Codul tău de confirmare Asocio: {cod}", scop=f"cod_{scop}"[:30], persoana=persoana)
+    with limba.pentru_persoana(persoana):
+        m = trimite(canal, alegeri[canal], _text(canal, cod, descriere, nume_asoc, persoana.prenume),
+                    subiect=_("Codul tău de confirmare Asocio: {cod}").format(cod=cod), scop=f"cod_{scop}"[:30],
+                    persoana=persoana)
     v.mesaj = m
     v.save(update_fields=["mesaj"])
     if m.stare == m.Stare.EROARE:
         v.expira_la = acum
         v.save(update_fields=["expira_la"])
-        raise EroareVerificare("Codul nu a putut fi trimis. Încearcă celălalt canal sau din nou peste câteva minute.")
+        raise EroareVerificare(_("Codul nu a putut fi trimis. Încearcă celălalt canal sau din nou peste câteva minute."))
     return v, cod
 
 
@@ -102,14 +110,16 @@ def jurnal_cod_demo(v: Verificare, cod: str, cand):
     from accounts.notify import simulat
     from asociatie.models import Asociatie
 
-    text = _text(v.canal, cod, v.descriere, Asociatie.curenta().denumire, v.persoana.prenume)
+    with limba.pentru_persoana(v.persoana):
+        text = _text(v.canal, cod, v.descriere, Asociatie.curenta().denumire, v.persoana.prenume)
+        subiect = _("Codul tău de confirmare Asocio: {cod}").format(cod=cod) if v.canal == "email" else ""
     v.mesaj = simulat(v.canal, v.contact, text, cand, scop=f"cod_{v.scop}"[:30], persoana=v.persoana,
-                      subiect=f"Codul tău de confirmare Asocio: {cod}" if v.canal == "email" else "")
+                      subiect=subiect)
     v.save(update_fields=["mesaj"])
 
 
 def _adauga_in_lant(v: Verificare):
-    for _ in range(3):
+    for _incercare in range(3):
         try:
             with transaction.atomic():
                 ultim = (Verificare.objects.select_for_update().filter(nr_lant__isnull=False)
@@ -122,25 +132,26 @@ def _adauga_in_lant(v: Verificare):
                 return
         except IntegrityError:  # two confirmations at the same instant: retry with the next number
             continue
-    raise EroareVerificare("Nu am putut înregistra confirmarea. Încearcă din nou.")
+    raise EroareVerificare(_("Nu am putut înregistra confirmarea. Încearcă din nou."))
 
 
 def confirma(request, v: Verificare, cod: str, hash_curent: str) -> Verificare:
     """Check the code. Raises EroareVerificare with the message for the user if it fails."""
     if v.verificata_la:
-        raise EroareVerificare("Codul a fost deja folosit.")
+        raise EroareVerificare(_("Codul a fost deja folosit."))
     if not v.in_asteptare:
-        raise EroareVerificare("Codul a expirat sau ai epuizat încercările. Cere un cod nou.")
+        raise EroareVerificare(_("Codul a expirat sau ai epuizat încercările. Cere un cod nou."))
     if hash_curent != v.hash_continut:
         v.expira_la = timezone.now()
         v.save(update_fields=["expira_la"])
-        raise EroareVerificare("Documentul s-a schimbat între timp. Citește versiunea nouă și cere un cod nou.")
+        raise EroareVerificare(_("Documentul s-a schimbat între timp. Citește versiunea nouă și cere un cod nou."))
     v.incercari += 1
     if not v.potriveste(cod):
         v.save(update_fields=["incercari"])
         ramase = v.incercari_ramase
-        raise EroareVerificare("Codul nu e corect." + (f" Mai ai {ramase} încercări." if ramase
-                                                       else " Ai epuizat încercările; cere un cod nou."))
+        urmare = (ngettext("Mai ai {n} încercare.", "Mai ai {n} încercări.", ramase).format(n=ramase) if ramase
+                  else _("Ai epuizat încercările; cere un cod nou."))
+        raise EroareVerificare(_("Codul nu e corect.") + " " + urmare)
     v.verificata_la = timezone.now()
     v.ip = ip_client(request)
     v.user_agent = request.META.get("HTTP_USER_AGENT", "")[:300]
@@ -156,7 +167,7 @@ def foloseste(v: Verificare):
     n = Verificare.objects.filter(pk=v.pk, verificata_la__isnull=False, folosita_la__isnull=True).update(
         folosita_la=timezone.now())
     if n != 1:
-        raise EroareVerificare("Confirmarea a fost deja folosită.")
+        raise EroareVerificare(_("Confirmarea a fost deja folosită."))
 
 
 def verifica_lant():
@@ -166,11 +177,11 @@ def verifica_lant():
     for v in Verificare.objects.filter(nr_lant__isnull=False).order_by("nr_lant").iterator():
         n += 1
         if v.nr_lant != asteptat_nr:
-            probleme.append(f"Lipsește dovada nr. {asteptat_nr} (urmează nr. {v.nr_lant}).")
+            probleme.append(_("Lipsește dovada nr. {nr} (urmează nr. {urmator}).").format(nr=asteptat_nr, urmator=v.nr_lant))
         asteptat_nr = v.nr_lant + 1
         if v.hash_anterior != anterior:
-            probleme.append(f"Dovada nr. {v.nr_lant}: legătura cu dovada anterioară nu se potrivește.")
+            probleme.append(_("Dovada nr. {nr}: legătura cu dovada anterioară nu se potrivește.").format(nr=v.nr_lant))
         if v.calculeaza_hash_dovada() != v.hash_dovada:
-            probleme.append(f"Dovada nr. {v.nr_lant}: conținutul a fost modificat după înregistrare.")
+            probleme.append(_("Dovada nr. {nr}: conținutul a fost modificat după înregistrare.").format(nr=v.nr_lant))
         anterior = v.hash_dovada
     return n, probleme

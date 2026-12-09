@@ -1,35 +1,35 @@
 {% extends "core/base.html" %}
-{% block title %}{{ ap }}{% endblock %}
+{% load i18n %}{% block title %}{{ ap }}{% endblock %}
 {% block content %}
 <header class="page-head">
-  <div><a class="crumb" href="{% url 'apartamente' %}">← Apartamente</a><h1>Apartamentul {{ ap.numar }}</h1>
-  <p>{% if ap.scara %}Scara {{ ap.scara.denumire }}{% endif %}{% if ap.etaj %} · etaj {{ ap.etaj }}{% endif %}{% if ap.nr_camere %} · {{ ap.nr_camere }} camere{% endif %}</p></div>
+  <div><a class="crumb" href="{% url 'apartamente' %}">{% translate "← Apartamente" %}</a><h1>{% blocktranslate trimmed with numar=ap.numar %}Apartamentul {{ numar }}{% endblocktranslate %}</h1>
+  <p>{% if ap.scara %}{% blocktranslate trimmed with denumire=ap.scara.denumire %}Scara {{ denumire }}{% endblocktranslate %}{% endif %}{% if ap.etaj %} · {% blocktranslate trimmed with etaj=ap.etaj %}etaj {{ etaj }}{% endblocktranslate %}{% endif %}{% if ap.nr_camere %} · {% blocktranslate trimmed with nr_camere=ap.nr_camere %}{{ nr_camere }} camere{% endblocktranslate %}{% endif %}</p></div>
   {% if poate.gestioneaza_proprietari %}<div class="row-flex">
-    <a class="btn btn-outline" href="{% url 'apartament_editeaza' ap.pk %}">Editează</a>
-    <a class="btn btn-primary" href="{% url 'proprietar_adauga' ap.pk %}">{% include "core/_icon.html" with i="plus" size=18 %}Adaugă proprietar</a>
+    <a class="btn btn-outline" href="{% url 'apartament_editeaza' ap.pk %}">{% translate "Editează" %}</a>
+    <a class="btn btn-primary" href="{% url 'proprietar_adauga' ap.pk %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Adaugă proprietar" %}</a>
   </div>{% endif %}
 </header>
 <section class="grid">
-  <div class="card stat"><span class="k">Cota-parte indiviză</span><span class="v">{{ ap.cota_parte|floatformat:4|default:"–" }}<small>{% if ap.cota_parte %}%{% endif %}</small></span></div>
-  <div class="card stat"><span class="k">Suprafață utilă</span><span class="v">{{ ap.suprafata_utila|floatformat:2|default:"–" }}<small>{% if ap.suprafata_utila %} m²{% endif %}</small></span></div>
-  <div class="card stat"><span class="k">Proprietari actuali</span><span class="v">{{ active|length }}</span></div>
+  <div class="card stat"><span class="k">{% translate "Cota-parte indiviză" %}</span><span class="v">{{ ap.cota_parte|floatformat:4|default:"–" }}<small>{% if ap.cota_parte %}%{% endif %}</small></span></div>
+  <div class="card stat"><span class="k">{% translate "Suprafață utilă" %}</span><span class="v">{{ ap.suprafata_utila|floatformat:2|default:"–" }}<small>{% if ap.suprafata_utila %} {% translate "m²" %}{% endif %}</small></span></div>
+  <div class="card stat"><span class="k">{% translate "Proprietari actuali" %}</span><span class="v">{{ active|length }}</span></div>
 </section>
 <section class="card">
-  <h2>Proprietari</h2>
+  <h2>{% translate "Proprietari" %}</h2>
   <div class="list">
   {% for pr in active %}
     <div class="list-row">
       <span class="avatar">{{ pr.persoana.initiale }}</span>
       <span class="grow"><a href="{% url 'persoana' pr.persoana.pk %}"><b>{{ pr.persoana }}</b></a>
-        <span class="caption muted">{{ pr.get_tip_display }}{% if pr.cota_detinere %} · cota {{ pr.cota_detinere }}{% endif %} · din {{ pr.data_inceput|date:"j M Y" }}{% if pr.contact_principal %} · contact principal{% endif %}{% if pr.act_proprietate %} · {{ pr.act_proprietate }}{% endif %}</span></span>
-      {% if poate.gestioneaza_proprietari %}<form method="post" action="{% url 'proprietate_incheie' pr.pk %}" onsubmit="return confirm('Trec {{ pr.persoana|escapejs }} în istoricul apartamentului (a vândut / nu mai e proprietar)?')">{% csrf_token %}<button class="btn btn-ghost btn-sm">Nu mai e proprietar</button></form>{% endif %}
+        <span class="caption muted">{{ pr.get_tip_display }}{% if pr.cota_detinere %} · {% blocktranslate trimmed with cota_detinere=pr.cota_detinere %}cota {{ cota_detinere }}{% endblocktranslate %}{% endif %} · {% blocktranslate trimmed with data_inceput=pr.data_inceput|date:"j M Y" %}din {{ data_inceput }}{% endblocktranslate %}{% if pr.contact_principal %} · {% translate "contact principal" %}{% endif %}{% if pr.act_proprietate %} · {{ pr.act_proprietate }}{% endif %}</span></span>
+      {% if poate.gestioneaza_proprietari %}<form method="post" action="{% url 'proprietate_incheie' pr.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed with persoana=pr.persoana %}Trec {{ persoana }} în istoricul apartamentului (a vândut / nu mai e proprietar)?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Nu mai e proprietar" %}</button></form>{% endif %}
     </div>
-  {% empty %}<p class="muted">Niciun proprietar în evidență.</p>{% endfor %}
+  {% empty %}<p class="muted">{% translate "Niciun proprietar în evidență." %}</p>{% endfor %}
   </div>
 </section>
 {% if istoric %}
-<section class="card"><h2>Foști proprietari</h2>
+<section class="card"><h2>{% translate "Foști proprietari" %}</h2>
   <div class="list">{% for pr in istoric %}<div class="list-row small"><span class="grow"><a href="{% url 'persoana' pr.persoana.pk %}">{{ pr.persoana }}</a><span class="caption muted">{{ pr.get_tip_display }} · {{ pr.data_inceput|date:"j M Y" }} – {{ pr.data_sfarsit|date:"j M Y" }}</span></span></div>{% endfor %}</div>
 </section>{% endif %}
-{% if ap.observatii %}<section class="card"><h2>Observații</h2><p class="small">{{ ap.observatii|linebreaksbr }}</p></section>{% endif %}
+{% if ap.observatii %}<section class="card"><h2>{% translate "Observații" %}</h2><p class="small">{{ ap.observatii|linebreaksbr }}</p></section>{% endif %}
 {% endblock %}

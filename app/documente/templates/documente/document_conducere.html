@@ -1,89 +1,89 @@
 {% extends "core/base.html" %}
-{% block title %}{{ doc.titlu }}{% endblock %}
+{% load i18n %}{% block title %}{{ doc.titlu }}{% endblock %}
 {% block content %}
-<a class="crumb" href="{% url 'documente' %}">← Documente</a>
+<a class="crumb" href="{% url 'documente' %}">{% translate "← Documente" %}</a>
 <header class="page-head" style="margin-top:-12px">
   <div class="stack" style="gap:6px">
     <span class="row-flex">
-      {% if doc.stare == "ciorna" %}<span class="chip">Ciornă · vizibilă doar conducerii</span>
-      {% elif doc.stare == "retras" %}<span class="chip bad">Retras pe {{ doc.retras_la|date:"j M Y"|lower }}</span>
-      {% else %}<span class="chip info">Publicat pentru {% if doc.destinatari == "proprietari" %}toți proprietarii{% else %}conducere{% endif %}{% if doc.cere_confirmare %} · cere luare la cunoștință{% endif %}</span>{% endif %}
+      {% if doc.stare == "ciorna" %}<span class="chip">{% translate "Ciornă · vizibilă doar conducerii" %}</span>
+      {% elif doc.stare == "retras" %}<span class="chip bad">{% blocktranslate trimmed with retras_la=doc.retras_la|date:"j M Y"|lower_ro %}Retras pe {{ retras_la }}{% endblocktranslate %}</span>
+      {% else %}<span class="chip info">{% translate "Publicat pentru" %} {% if doc.destinatari == "proprietari" %}{% translate "toți proprietarii" %}{% else %}{% translate "conducere" %}{% endif %}{% if doc.cere_confirmare %} · {% translate "cere luare la cunoștință" %}{% endif %}</span>{% endif %}
     </span>
     <h1 style="margin:0">{{ doc.titlu }}</h1>
-    <p style="margin:0">Versiunea {{ v.numar }}{% if v.publicata_la %} · publicat de {{ doc.get_emitent_display }} pe {{ v.publicata_la|date:"j M Y"|lower }}{% endif %}{% if doc.punct %} · legat de punctul {{ doc.punct.ordine }} al <a href="{% url 'sedinta' doc.punct.sedinta_id %}">{{ doc.punct.sedinta.tip_scurt }} din {{ doc.punct.sedinta.data_ora|date:"j M"|lower }}</a>{% elif doc.sedinta %} · legat de <a href="{% url 'sedinta' doc.sedinta_id %}">{{ doc.sedinta.tip_scurt }} din {{ doc.sedinta.data_ora|date:"j M"|lower }}</a>{% endif %}{% if doc.termen_confirmare %} · termen {{ doc.termen_confirmare|date:"j M"|lower }}{% endif %}</p>
+    <p style="margin:0">{% blocktranslate trimmed with numar=v.numar %}Versiunea {{ numar }}{% endblocktranslate %}{% if v.publicata_la %} · {% blocktranslate trimmed with emitent=doc.get_emitent_display publicata_la=v.publicata_la|date:"j M Y"|lower_ro %}publicat de {{ emitent }} pe {{ publicata_la }}{% endblocktranslate %}{% endif %}{% if doc.punct %} · {% blocktranslate trimmed with ordine=doc.punct.ordine %}legat de punctul {{ ordine }} al{% endblocktranslate %} <a href="{% url 'sedinta' doc.punct.sedinta_id %}">{% blocktranslate trimmed with tip_scurt=doc.punct.sedinta.tip_scurt data_ora=doc.punct.sedinta.data_ora|date:"j M"|lower_ro %}{{ tip_scurt }} din {{ data_ora }}{% endblocktranslate %}</a>{% elif doc.sedinta %} · {% translate "legat de" %} <a href="{% url 'sedinta' doc.sedinta_id %}">{% blocktranslate trimmed with tip_scurt=doc.sedinta.tip_scurt data_ora=doc.sedinta.data_ora|date:"j M"|lower_ro %}{{ tip_scurt }} din {{ data_ora }}{% endblocktranslate %}</a>{% endif %}{% if doc.termen_confirmare %} · {% blocktranslate trimmed with termen_confirmare=doc.termen_confirmare|date:"j M"|lower_ro %}termen {{ termen_confirmare }}{% endblocktranslate %}{% endif %}</p>
   </div>
   <div class="row-flex">
   {% if doc.stare == "ciorna" and poate_publica %}
-    <a class="btn btn-outline" href="{% url 'document_editeaza' doc.pk %}">Editează</a>
-    <a class="btn btn-primary" href="{% url 'document_publica' doc.pk %}">{% include "core/_icon.html" with i="trimite" size=18 %}Publică</a>
+    <a class="btn btn-outline" href="{% url 'document_editeaza' doc.pk %}">{% translate "Editează" %}</a>
+    <a class="btn btn-primary" href="{% url 'document_publica' doc.pk %}">{% include "core/_icon.html" with i="trimite" size=18 %}{% translate "Publică" %}</a>
   {% elif doc.publicat %}
-    <a class="btn btn-outline" href="{% url 'document_borderou' doc.pk %}?doar=neconfirmati" target="_blank" rel="noopener">Generează borderou pe hârtie</a>
-    {% if poate_publica and doc.cere_confirmare %}<form method="post" action="{% url 'document_reamintire' doc.pk %}">{% csrf_token %}<button class="btn btn-primary" {% if not de_reamintit %}disabled{% endif %}>{% include "core/_icon.html" with i="trimite" size=18 %}Trimite reamintire ({{ de_reamintit }})</button></form>{% endif %}
+    <a class="btn btn-outline" href="{% url 'document_borderou' doc.pk %}?doar=neconfirmati" target="_blank" rel="noopener">{% translate "Generează borderou pe hârtie" %}</a>
+    {% if poate_publica and doc.cere_confirmare %}<form method="post" action="{% url 'document_reamintire' doc.pk %}">{% csrf_token %}<button class="btn btn-primary" {% if not de_reamintit %}disabled{% endif %}>{% include "core/_icon.html" with i="trimite" size=18 %}{% blocktranslate trimmed with de_reamintit=de_reamintit %}Trimite reamintire ({{ de_reamintit }}){% endblocktranslate %}</button></form>{% endif %}
   {% endif %}
   </div>
 </header>
 
-{% if doc.stare == "retras" %}<p class="error">Motivul retragerii: {{ doc.motiv_retragere }}</p>{% endif %}
+{% if doc.stare == "retras" %}<p class="error">{% blocktranslate trimmed with motiv_retragere=doc.motiv_retragere %}Motivul retragerii: {{ motiv_retragere }}{% endblocktranslate %}</p>{% endif %}
 
 {% if st %}
 <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-  <div class="card stat"><span class="k">Trimis</span><span class="v">{{ st.trimis }}<small> / {{ st.total }}</small></span><span class="note">pe e-mail sau SMS, cu acord</span></div>
-  <div class="card stat"><span class="k">Livrat</span><span class="v">{{ st.livrat }}</span><span class="note">{% if ASOCIO_DEMO %}simulat în demo{% else %}raport de la furnizor{% endif %}</span></div>
-  <div class="card stat"><span class="k">Deschis</span><span class="v">{{ st.deschis }}</span><div class="meter"><span style="width:{% widthratio st.deschis st.total 100 %}%"></span></div></div>
-  <div class="card stat"><span class="k">Luat la cunoștință</span><span class="v">{{ st.confirmat }}</span><span class="note good">verificat cu cod</span><div class="meter good"><span style="width:{% widthratio st.confirmat st.total 100 %}%"></span></div></div>
-  <div class="card stat"><span class="k">Pe hârtie</span><span class="v">{{ st.hartie }}</span><span class="note">borderou semnat</span></div>
+  <div class="card stat"><span class="k">{% translate "Trimis" %}</span><span class="v">{{ st.trimis }}<small> / {{ st.total }}</small></span><span class="note">{% translate "pe e-mail sau SMS, cu acord" %}</span></div>
+  <div class="card stat"><span class="k">{% translate "Livrat" %}</span><span class="v">{{ st.livrat }}</span><span class="note">{% if ASOCIO_DEMO %}{% translate "simulat în demo" %}{% else %}{% translate "raport de la furnizor" %}{% endif %}</span></div>
+  <div class="card stat"><span class="k">{% translate "Deschis" %}</span><span class="v">{{ st.deschis }}</span><div class="meter"><span style="width:{% widthratio st.deschis st.total 100 %}%"></span></div></div>
+  <div class="card stat"><span class="k">{% translate "Luat la cunoștință" %}</span><span class="v">{{ st.confirmat }}</span><span class="note good">{% translate "verificat cu cod" %}</span><div class="meter good"><span style="width:{% widthratio st.confirmat st.total 100 %}%"></span></div></div>
+  <div class="card stat"><span class="k">{% translate "Pe hârtie" %}</span><span class="v">{{ st.hartie }}</span><span class="note">{% translate "borderou semnat" %}</span></div>
 </section>
 
 <section class="card" style="padding:8px 12px">
   <div class="card-head" style="padding:12px 8px 0;flex-wrap:wrap;gap:8px">
-    <nav class="filters" aria-label="Filtru">{% for x in filtre %}<a class="btn btn-sm {% if x.id == f %}btn-lead{% else %}btn-outline{% endif %}" href="?f={{ x.id }}" {% if x.id == f %}aria-current="true"{% endif %}>{{ x.eticheta }} ({{ x.n }})</a>{% endfor %}</nav>
+    <nav class="filters" aria-label="{% translate "Filtru" %}">{% for x in filtre %}<a class="btn btn-sm {% if x.id == f %}btn-lead{% else %}btn-outline{% endif %}" href="?f={{ x.id }}" {% if x.id == f %}aria-current="true"{% endif %}>{{ x.eticheta }} ({{ x.n }})</a>{% endfor %}</nav>
   </div>
   <div class="table-wrap">
   <table class="table responsive">
-    <thead><tr><th>Ap.</th><th>Proprietar</th><th>Canal</th><th>Nivel de dovadă</th><th>Ultima acțiune</th><th class="hide-sm"></th></tr></thead>
+    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Proprietar" %}</th><th>{% translate "Canal" %}</th><th>{% translate "Nivel de dovadă" %}</th><th>{% translate "Ultima acțiune" %}</th><th class="hide-sm"></th></tr></thead>
     <tbody>
     {% for inf in randuri %}
       <tr id="i{{ inf.pk }}">
-        <td data-label="Apartament" class="nowrap"><b>{{ inf.lista_apartamente|default:"–" }}</b></td>
-        <td data-label="Nume">{{ inf.persoana }}<span class="caption muted" style="display:block">{{ inf.calitate }}</span></td>
-        <td data-label="Canal">{{ inf.canal }}</td>
-        <td data-label="Nivel de dovadă">{% include "documente/_nivel.html" %}{% if inf.verificare %}<span class="caption muted" style="display:block">cod pe {{ inf.verificare.get_canal_display }}</span>{% endif %}</td>
-        <td data-label="Ultima acțiune" class="nowrap small">{% with u=inf.ultima_actiune %}{% if u %}{{ u|date:"j M, H:i"|lower }}{% else %}–{% endif %}{% endwith %}{% if inf.mod == "hartie" and inf.hartie_inregistrata_de %}<span class="caption muted" style="display:block">consemnat de {{ inf.hartie_inregistrata_de }}</span>{% endif %}</td>
+        <td data-label="{% translate "Apartament" %}" class="nowrap"><b>{{ inf.lista_apartamente|default:"–" }}</b></td>
+        <td data-label="{% translate "Nume" %}">{{ inf.persoana }}<span class="caption muted" style="display:block">{{ inf.calitate }}</span></td>
+        <td data-label="{% translate "Canal" %}">{{ inf.canal }}</td>
+        <td data-label="{% translate "Nivel de dovadă" %}">{% include "documente/_nivel.html" %}{% if inf.verificare %}<span class="caption muted" style="display:block">{% blocktranslate trimmed with canal=inf.verificare.get_canal_display %}cod pe {{ canal }}{% endblocktranslate %}</span>{% endif %}</td>
+        <td data-label="{% translate "Ultima acțiune" %}" class="nowrap small">{% with u=inf.ultima_actiune %}{% if u %}{{ u|date:"j M, H:i"|lower_ro }}{% else %}–{% endif %}{% endwith %}{% if inf.mod == "hartie" and inf.hartie_inregistrata_de %}<span class="caption muted" style="display:block">{% blocktranslate trimmed with hartie_inregistrata_de=inf.hartie_inregistrata_de %}consemnat de {{ hartie_inregistrata_de }}{% endblocktranslate %}</span>{% endif %}</td>
         <td data-label="" class="nowrap">
-          {% if inf.verificare %}<a class="btn btn-ghost btn-sm" href="{% url 'document_dovada' doc.pk inf.pk %}">Dovada</a>
-          {% elif poate_borderou and doc.publicat and not inf.confirmat_la %}<form method="post" action="{% url 'document_hartie' doc.pk inf.pk %}" class="row-flex" style="gap:6px">{% csrf_token %}<input type="hidden" name="f" value="{{ f }}"><button class="btn btn-ghost btn-sm" style="min-height:32px" title="Consemnează cu data de azi">Semnat pe hârtie</button></form>
-          {% elif poate_borderou and inf.mod == "hartie" %}<form method="post" action="{% url 'document_hartie' doc.pk inf.pk %}">{% csrf_token %}<input type="hidden" name="anuleaza" value="1"><input type="hidden" name="f" value="{{ f }}"><button class="btn btn-ghost btn-sm" style="min-height:32px">Anulează</button></form>{% endif %}
+          {% if inf.verificare %}<a class="btn btn-ghost btn-sm" href="{% url 'document_dovada' doc.pk inf.pk %}">{% translate "Dovada" %}</a>
+          {% elif poate_borderou and doc.publicat and not inf.confirmat_la %}<form method="post" action="{% url 'document_hartie' doc.pk inf.pk %}" class="row-flex" style="gap:6px">{% csrf_token %}<input type="hidden" name="f" value="{{ f }}"><button class="btn btn-ghost btn-sm" style="min-height:32px" title="{% translate "Consemnează cu data de azi" %}">{% translate "Semnat pe hârtie" %}</button></form>
+          {% elif poate_borderou and inf.mod == "hartie" %}<form method="post" action="{% url 'document_hartie' doc.pk inf.pk %}">{% csrf_token %}<input type="hidden" name="anuleaza" value="1"><input type="hidden" name="f" value="{{ f }}"><button class="btn btn-ghost btn-sm" style="min-height:32px">{% translate "Anulează" %}</button></form>{% endif %}
         </td>
       </tr>
-    {% empty %}<tr><td colspan="6" class="empty">Nimeni în această categorie.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="6" class="empty">{% translate "Nimeni în această categorie." %}</td></tr>{% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="caption muted" style="margin:8px">„Luat la cunoștință” înseamnă confirmat în aplicație cu un cod de unică folosință trimis pe telefonul sau e-mailul proprietarului, legat de amprenta SHA-256 a versiunii {{ v.numar }}. „Livrat” vine din rapoartele furnizorilor de e-mail și SMS{% if ASOCIO_DEMO %} (în demo e simulat){% else %}, încă neconectate{% endif %}.</p>
+  <p class="caption muted" style="margin:8px">{% blocktranslate trimmed with numar=v.numar %}„Luat la cunoștință” înseamnă confirmat în aplicație cu un cod de unică folosință trimis pe telefonul sau e-mailul proprietarului, legat de amprenta SHA-256 a versiunii {{ numar }}. „Livrat” vine din rapoartele furnizorilor de e-mail și SMS{% endblocktranslate %}{% if ASOCIO_DEMO %} {% translate "(în demo e simulat)" %}{% else %}{% translate ", încă neconectate" %}{% endif %}.</p>
 </section>
 {% endif %}
 
 <div class="grid-2">
   <section class="card stack" style="gap:12px">
-    <div class="card-head" style="margin:0"><h2>Conținutul</h2>{% if v.fisier %}<a class="small" href="{{ url_fisier }}" target="_blank" rel="noopener">Deschide fișierul ({{ v.extensie }})</a>{% endif %}</div>
+    <div class="card-head" style="margin:0"><h2>{% translate "Conținutul" %}</h2>{% if v.fisier %}<a class="small" href="{{ url_fisier }}" target="_blank" rel="noopener">{% blocktranslate trimmed with extensie=v.extensie %}Deschide fișierul ({{ extensie }}){% endblocktranslate %}</a>{% endif %}</div>
     {% if doc.descriere %}<p class="lead" style="margin:0">{{ doc.descriere }}</p>{% endif %}
-    {% if v.text %}<div class="doc-text" style="max-height:420px;overflow:auto">{{ v.text|linebreaks }}</div>{% elif not v.fisier %}<p class="muted">Fără conținut.</p>{% endif %}
-    {% if inf_mea %}<a class="btn btn-outline" href="?vezi=cititor">{% if inf_mea.confirmat_la %}Vezi confirmarea ta{% else %}Confirmă și tu, ca proprietar{% endif %}</a>{% endif %}
+    {% if v.text %}<div class="doc-text" style="max-height:420px;overflow:auto">{{ v.text|linebreaks }}</div>{% elif not v.fisier %}<p class="muted">{% translate "Fără conținut." %}</p>{% endif %}
+    {% if inf_mea %}<a class="btn btn-outline" href="?vezi=cititor">{% if inf_mea.confirmat_la %}{% translate "Vezi confirmarea ta" %}{% else %}{% translate "Confirmă și tu, ca proprietar" %}{% endif %}</a>{% endif %}
   </section>
   <div class="stack">
     <section class="card stack" style="gap:10px">
-      <h2 style="margin:0">Versiuni</h2>
-      <div class="list">{% for x in versiuni %}<div class="list-row"><span class="grow"><b class="small">Versiunea {{ x.numar }}{% if x.pk == v.pk %} · curentă{% endif %}</b><span class="caption muted">{% if x.publicata_la %}publicată {{ x.publicata_la|date:"j M Y, H:i"|lower }}{% else %}nepublicată{% endif %}{% if x.nota %} · {{ x.nota }}{% endif %}</span><span class="caption muted mono" title="{{ x.amprenta }}">SHA-256 {{ x.amprenta_scurta }}</span></span>{% if x.fisier %}<a class="small" href="{% url 'document_fisier' doc.pk x.numar %}" target="_blank" rel="noopener">fișier</a>{% endif %}</div>{% endfor %}</div>
-      {% if doc.publicat and poate_publica %}<div class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'document_versiune_noua' doc.pk %}">Publică o versiune nouă</a><a class="btn btn-ghost btn-sm" href="{% url 'document_retrage' doc.pk %}">Retrage documentul</a></div>{% endif %}
-      {% if doc.stare == "ciorna" and poate_publica %}<form method="post" action="{% url 'document_sterge_ciorna' doc.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Șterge ciorna</button></form>{% endif %}
+      <h2 style="margin:0">{% translate "Versiuni" %}</h2>
+      <div class="list">{% for x in versiuni %}<div class="list-row"><span class="grow"><b class="small">{% blocktranslate trimmed with numar=x.numar %}Versiunea {{ numar }}{% endblocktranslate %}{% if x.pk == v.pk %} · {% translate "curentă" %}{% endif %}</b><span class="caption muted">{% if x.publicata_la %}{% blocktranslate trimmed with publicata_la=x.publicata_la|date:"j M Y, H:i"|lower_ro %}publicată {{ publicata_la }}{% endblocktranslate %}{% else %}{% translate "nepublicată" %}{% endif %}{% if x.nota %} · {{ x.nota }}{% endif %}</span><span class="caption muted mono" title="{{ x.amprenta }}">SHA-256 {{ x.amprenta_scurta }}</span></span>{% if x.fisier %}<a class="small" href="{% url 'document_fisier' doc.pk x.numar %}" target="_blank" rel="noopener">{% translate "fișier" %}</a>{% endif %}</div>{% endfor %}</div>
+      {% if doc.publicat and poate_publica %}<div class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'document_versiune_noua' doc.pk %}">{% translate "Publică o versiune nouă" %}</a><a class="btn btn-ghost btn-sm" href="{% url 'document_retrage' doc.pk %}">{% translate "Retrage documentul" %}</a></div>{% endif %}
+      {% if doc.stare == "ciorna" and poate_publica %}<form method="post" action="{% url 'document_sterge_ciorna' doc.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Șterge ciorna" %}</button></form>{% endif %}
     </section>
     {% if doc.publicat %}
     <section class="card stack" style="gap:10px">
-      <h2 style="margin:0">Borderou pe hârtie</h2>
-      <p class="small muted" style="margin:0">Pentru cei fără aplicație: tipărește borderoul, strânge semnăturile, apoi bifează „Semnat pe hârtie” în tabel și încarcă scanul.</p>
-      {% if v.borderou_scan %}<p class="ok" style="margin:0">Borderou semnat încărcat {{ v.borderou_scan_la|date:"j M Y"|lower }} · <a href="{% url 'document_borderou_scan' doc.pk %}" target="_blank" rel="noopener">deschide</a></p>{% endif %}
-      <div class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}" target="_blank" rel="noopener">Borderou complet</a><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}?doar=neconfirmati" target="_blank" rel="noopener">Doar neconfirmații</a></div>
-      {% if poate_borderou %}<form method="post" action="{% url 'document_borderou_scan' doc.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="scan" aria-label="Borderoul semnat" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">Încarcă borderoul semnat</button></form>{% endif %}
+      <h2 style="margin:0">{% translate "Borderou pe hârtie" %}</h2>
+      <p class="small muted" style="margin:0">{% translate "Pentru cei fără aplicație: tipărește borderoul, strânge semnăturile, apoi bifează „Semnat pe hârtie” în tabel și încarcă scanul." %}</p>
+      {% if v.borderou_scan %}<p class="ok" style="margin:0">{% blocktranslate trimmed with borderou_scan_la=v.borderou_scan_la|date:"j M Y"|lower_ro %}Borderou semnat încărcat {{ borderou_scan_la }}{% endblocktranslate %} · <a href="{% url 'document_borderou_scan' doc.pk %}" target="_blank" rel="noopener">{% translate "deschide" %}</a></p>{% endif %}
+      <div class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}" target="_blank" rel="noopener">{% translate "Borderou complet" %}</a><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}?doar=neconfirmati" target="_blank" rel="noopener">{% translate "Doar neconfirmații" %}</a></div>
+      {% if poate_borderou %}<form method="post" action="{% url 'document_borderou_scan' doc.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="scan" aria-label="{% translate "Borderoul semnat" %}" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">{% translate "Încarcă borderoul semnat" %}</button></form>{% endif %}
     </section>
     {% endif %}
   </div>

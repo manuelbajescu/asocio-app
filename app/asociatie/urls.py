@@ -29,6 +29,7 @@ urlpatterns = [
     path("mesaje/", mesaje.mesaje, name="mesaje"),
     path("mesaje/export.csv", mesaje.mesaje_csv, name="mesaje_csv"),
     path("profil/", views.profil, name="profil"),
+    path("profil/limba/", views.profil_limba, name="profil_limba"),
     path("profil/acord/<str:canal>/", views.profil_acord, name="profil_acord"),
     path("profil/acord/<str:canal>/confirma/", views.profil_acord_confirma, name="profil_acord_confirma"),
     path("profil/acord/<str:canal>/retrage/", views.profil_acord_retrage, name="profil_acord_retrage"),

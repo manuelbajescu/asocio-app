@@ -149,6 +149,13 @@ For "I acknowledge" and for votes, a password login followed by a click is not e
 - **Export**: each register has an A4 print page ("Print or save as PDF") with the chain fingerprint at export time; the residents' book prints on landscape A4 pages, one per apartment.
 - **Rights**: owners see public extracts (general assembly minutes and decisions, technical book, mandates); the board sees everything; the president and committee write entries (technical book log, correspondence); only the president corrects, adds notes and changes decision status.
 
+### 6.5 Interface language (Romanian and English)
+
+- Django i18n with Romanian as the source language and default (`LANGUAGE_CODE = "ro"`); English lives in `app/locale/en/` (`.po` and the compiled `.mo`, both committed).
+- **Which language a page uses**: a signed-in user's choice from their profile (`User.limba`, `POST /profil/limba/`); if they never chose, the association's default (`Asociatie.limba_implicita`, set by the president on the association page); before signing in, the language cookie set by the RO/EN switcher (`/i18n/setlang/`), otherwise the browser's `Accept-Language`, otherwise Romanian. `core.middleware.LimbaUtilizator` applies this after authentication and keeps the cookie in sync.
+- **Messages to people** (notices, reminders, document notifications, one-time codes) are written in the recipient's language (`core.limba.pentru_persoana`); invitations use the association's default, because the person has no account yet. SMS stay without diacritics. Pages opened from a personal link (`/c/<token>/`, `/d/<token>/`) start in the recipient's language unless the visitor already picked one.
+- **What always stays Romanian**: official documents and their printouts (notice, signed notice list, minutes, acknowledgement sheet, registers, residents' register pages — `core.limba.romana`), generated minutes text, frozen vote results, register entries and the audit log, which are stored data. The consent text a person agrees to is stored in Romanian; English users also see an informative translation next to it.
+
 ## 7. Email (SMTP)
 
 Configured with the `SMTP_*` variables and `EMAIL_FROM` / `EMAIL_REPLY_TO`, usually shared by all instances. Port 587 with STARTTLS or 465 with `SMTP_SSL=1`. Without `SMTP_HOST`, emails are only written to the container log (handy locally). For deliverability, the sender domain needs **SPF, DKIM and DMARC**.

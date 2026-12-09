@@ -1,15 +1,15 @@
 {% extends "core/base.html" %}
-{% block title %}{{ titlu }}{% endblock %}
+{% load i18n %}{% block title %}{{ titlu }}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% if doc %}{% url 'document' doc.pk %}{% else %}{% url 'documente' %}{% endif %}">← {% if doc %}{{ doc.titlu }}{% else %}Documente{% endif %}</a><h1>{{ titlu }}</h1></div></header>
+<header class="page-head"><div><a class="crumb" href="{% if doc %}{% url 'document' doc.pk %}{% else %}{% url 'documente' %}{% endif %}">← {% if doc %}{{ doc.titlu }}{% else %}{% translate "Documente" %}{% endif %}</a><h1>{{ titlu }}</h1></div></header>
 <div class="card form-wide">
   {% if nota %}<p class="info-box">{{ nota }}</p>{% endif %}
   <form method="post" enctype="multipart/form-data" class="fields">{% csrf_token %}
     {% include "asociatie/_campuri.html" %}
-    <h2 style="margin:28px 0 0">Conținutul</h2>
-    {% if v.fisier %}<p class="small" style="margin:8px 0 0">Fișier încărcat: <a href="{% url 'document_fisier' doc.pk v.numar %}" target="_blank" rel="noopener">{{ v.nume_fisier|default:"deschide" }}</a></p>{% endif %}
+    <h2 style="margin:28px 0 0">{% translate "Conținutul" %}</h2>
+    {% if v.fisier %}<p class="small" style="margin:8px 0 0">{% translate "Fișier încărcat:" %} <a href="{% url 'document_fisier' doc.pk v.numar %}" target="_blank" rel="noopener">{{ v.nume_fisier|default:"deschide" }}</a></p>{% endif %}
     {% with form=cform %}{% include "asociatie/_campuri.html" %}{% endwith %}
-    <div class="actions"><button class="btn btn-primary btn-lg">Salvează ciorna</button></div>
+    <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Salvează ciorna" %}</button></div>
   </form>
 </div>
 {% endblock %}

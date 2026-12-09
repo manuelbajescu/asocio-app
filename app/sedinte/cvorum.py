@@ -7,6 +7,8 @@ At a committee meeting, the members with voting rights are counted.
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from django.utils.translation import gettext as _
+
 from . import reguli
 from .models import Participant, Sedinta
 
@@ -59,11 +61,11 @@ class Cvorum:
     @property
     def descriere_regula(self):
         if self.comitet:
-            return "Jumătate plus unu din membrii comitetului executiv."
+            return _("Jumătate plus unu din membrii comitetului executiv.")
         return {
-            "numar": "Jumătate plus unu din apartamentele cu proprietari.",
-            "cota": "Peste jumătate din cotele-părți indivize.",
-            "ambele": "Jumătate plus unu din apartamente și peste jumătate din cotele-părți.",
+            "numar": _("Jumătate plus unu din apartamentele cu proprietari."),
+            "cota": _("Peste jumătate din cotele-părți indivize."),
+            "ambele": _("Jumătate plus unu din apartamente și peste jumătate din cotele-părți."),
         }[self.regula]
 
 

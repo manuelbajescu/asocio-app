@@ -5,10 +5,12 @@ from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from accounts.models import Invitatie
 from accounts.notify import SEMNATURA, trimite, trimite_invitatie
 from accounts.telefon import normalizeaza, valid
+from core import limba
 
 from . import permisiuni
 from .audit import jurnal
@@ -26,7 +28,7 @@ def invita(request, p: Persoana, canal=None):
     """Create a new invitation (cancelling old ones) and send it. Returns (invitation, token, message)."""
     canal = canal or ("email" if p.email else "sms")
     if canal == "email" and not p.email or canal == "sms" and not p.telefon:
-        raise ValueError("Persoana nu are contact pe acest canal.")
+        raise ValueError(_("Persoana nu are contact pe acest canal."))
     p.invitatii.filter(folosita_la__isnull=True, expira_la__gt=timezone.now()).update(expira_la=timezone.now())
     ap = p.proprietati_active().first()
     rol = permisiuni.PRESEDINTE if p.mandate_active().filter(rol="presedinte").exists() else permisiuni.PROPRIETAR
@@ -73,15 +75,20 @@ def trimite_cod(p: Persoana, canal):
     contact = contact_pe_canal(p, canal)
     obj, cod = CodConfirmare.genereaza(p, canal, contact)
     nume = Asociatie.curenta().denumire
-    if canal == "sms":
-        m = trimite("sms", contact, f"Codul tău Asocio pentru acordul de comunicare: {cod}. "
-                    f"Valabil {CodConfirmare.VALABIL_MINUTE} minute.", scop="cod_acord", persoana=p)
-    else:
-        m = trimite("email", contact, (
-            f"Bună ziua, {p.prenume},\n\nCodul pentru confirmarea acordului de comunicare pe e-mail cu "
-            f"{nume} este:\n\n    {cod}\n\nCodul e valabil {CodConfirmare.VALABIL_MINUTE} minute. "
-            f"Dacă nu tu ai cerut codul, ignoră acest mesaj.\n\n{SEMNATURA}"),
-            subiect=f"Codul de confirmare: {cod}", scop="cod_acord", persoana=p)
+    minute = CodConfirmare.VALABIL_MINUTE
+    with limba.pentru_persoana(p):
+        if canal == "sms":
+            m = trimite("sms", contact, _("Codul tău Asocio pentru acordul de comunicare: {cod}. "
+                                          "Valabil {minute} minute.").format(cod=cod, minute=minute),
+                        scop="cod_acord", persoana=p)
+        else:
+            m = trimite("email", contact, (
+                _("Bună ziua, {prenume},").format(prenume=p.prenume) + "\n\n"
+                + _("Codul pentru confirmarea acordului de comunicare pe e-mail cu {asociatie} este:").format(asociatie=nume)
+                + f"\n\n    {cod}\n\n"
+                + _("Codul e valabil {minute} minute. Dacă nu tu ai cerut codul, ignoră acest mesaj.").format(minute=minute)
+                + f"\n\n{SEMNATURA}"),
+                subiect=_("Codul de confirmare: {cod}").format(cod=cod), scop="cod_acord", persoana=p)
     return obj, cod, m
 
 
@@ -121,7 +128,7 @@ def _ip(request):
 
 def adauga_mandat(request, p: Persoana, rol, data_inceput, hotarare=""):
     if rol != Mandat.Rol.CENZOR and not p.proprietati_active().exists():
-        raise ValueError("Președintele și membrii comitetului se aleg dintre proprietari.")
+        raise ValueError(_("Președintele și membrii comitetului se aleg dintre proprietari."))
     if rol == Mandat.Rol.PRESEDINTE:
         for m in Mandat.objects.filter(rol=rol, data_sfarsit__isnull=True).exclude(persoana=p):
             incheie_mandat(request, m, data_inceput)
@@ -153,15 +160,15 @@ def _dec(val):
     try:
         return Decimal(val)
     except InvalidOperation as exc:
-        raise ValueError(f"„{val}” nu e un număr") from exc
+        raise ValueError(_("„{valoare}” nu e un număr").format(valoare=val)) from exc
 
 
 def _apartament_din_rand(r):
     if not r.get("apartament"):
-        raise ValueError("lipsește numărul apartamentului")
+        raise ValueError(_("lipsește numărul apartamentului"))
     scara = None
     if r.get("scara"):
-        scara, _ = Scara.objects.get_or_create(denumire=r["scara"], defaults={"ordine": Scara.objects.count() + 1})
+        scara, _creata = Scara.objects.get_or_create(denumire=r["scara"], defaults={"ordine": Scara.objects.count() + 1})
     ap, creat = Apartament.objects.get_or_create(scara=scara, numar=r["apartament"])
     ap.etaj = r.get("etaj") or ap.etaj
     if r.get("camere"):
@@ -177,7 +184,7 @@ def _persoana_din_rand(r):
     email = r.get("email", "").lower()
     tel = normalizeaza(r.get("telefon", ""))
     if tel and not valid(tel):
-        raise ValueError(f"telefonul „{r['telefon']}” nu e valid")
+        raise ValueError(_("telefonul „{telefon}” nu e valid").format(telefon=r["telefon"]))
     p = Persoana.objects.filter(email__iexact=email).first() if email else None
     if p is None and tel:
         p = Persoana.objects.filter(telefon=tel).first()
@@ -208,7 +215,7 @@ def importa_csv(request, continut: bytes):
     delim = ";" if text.count(";") > text.count(",") else ","
     reader = csv.DictReader(io.StringIO(text), delimiter=delim)
     if not reader.fieldnames or "apartament" not in [f.strip().lower() for f in reader.fieldnames]:
-        return None, ["Lipsește coloana „apartament”. Folosește modelul de fișier."]
+        return None, [_("Lipsește coloana „apartament”. Folosește modelul de fișier.")]
     erori, rez = [], {"apartamente": 0, "persoane": 0, "proprietati": 0}
     with transaction.atomic():
         for i, rand in enumerate(reader, start=2):
@@ -218,7 +225,7 @@ def importa_csv(request, continut: bytes):
             try:
                 _importa_rand(r, rez)
             except (ValueError, TypeError) as exc:
-                erori.append(f"Rândul {i}: {exc}")
+                erori.append(_("Rândul {rand}: {eroare}").format(rand=i, eroare=exc))
         if erori:
             transaction.set_rollback(True)
             return None, erori

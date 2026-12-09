@@ -1,28 +1,28 @@
-{# The notice as a document: the same in the app and on the page opened from the email / SMS link. #}
+{% load i18n %}{# The notice as a document: the same in the app and on the page opened from the email / SMS link. #}
 <section class="card stack" style="gap:14px">
   <p class="eyebrow" style="margin:0">{{ a.denumire }}</p>
-  <h1 style="margin:0">Convocare</h1>
-  <p style="margin:0">Sunt convocați {% if s.este_ag %}toți proprietarii{% else %}membrii comitetului executiv{% endif %} la <b>{{ s.get_tip_display|lower }}</b>.</p>
-  {% if s.stare == "anulata" %}<p class="error" style="margin:0">Ședința a fost anulată. {{ s.motiv_anulare }}</p>{% endif %}
+  <h1 style="margin:0">{% translate "Convocare" %}</h1>
+  <p style="margin:0">{% if s.este_ag %}{% blocktranslate trimmed with tip=s.get_tip_display|lower %}Sunt convocați toți proprietarii la <b>{{ tip }}</b>.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with tip=s.get_tip_display|lower %}Sunt convocați membrii comitetului executiv la <b>{{ tip }}</b>.{% endblocktranslate %}{% endif %}</p>
+  {% if s.stare == "anulata" %}<p class="error" style="margin:0">{% blocktranslate trimmed with motiv_anulare=s.motiv_anulare %}Ședința a fost anulată. {{ motiv_anulare }}{% endblocktranslate %}</p>{% endif %}
   <div class="proof">
-    <span>Data și ora</span><b>{{ data_lunga|capfirst }}</b>
-    <span>Locul</span><b>{{ s.locatie|default:"online" }}</b>
-    {% if s.online %}<span>Online</span><b>{% if in_cont %}{% if s.link_online %}Linkul apare pe pagina ședinței când alegi „Particip online”{% else %}Linkul va fi anunțat în aplicație{% endif %}{% else %}Linkul îl găsești în aplicație, după ce intri în cont{% endif %}</b>{% endif %}
+    <span>{% translate "Data și ora" %}</span><b>{{ data_lunga|capfirst }}</b>
+    <span>{% translate "Locul" %}</span><b>{{ s.locatie|default:"online" }}</b>
+    {% if s.online %}<span>Online</span><b>{% if in_cont %}{% if s.link_online %}{% translate "Linkul apare pe pagina ședinței când alegi „Particip online”" %}{% else %}{% translate "Linkul va fi anunțat în aplicație" %}{% endif %}{% else %}{% translate "Linkul îl găsești în aplicație, după ce intri în cont" %}{% endif %}</b>{% endif %}
   </div>
   <div class="stack" style="gap:8px">
-    <h2 style="margin:0">Ordinea de zi</h2>
+    <h2 style="margin:0">{% translate "Ordinea de zi" %}</h2>
     <ol class="agenda">
     {% for pt in puncte %}
       <li><span class="nr">{{ forloop.counter }}</span><div class="body"><b>{{ pt.titlu }}</b>
         {% if pt.descriere %}<span class="small muted">{{ pt.descriere|linebreaksbr }}</span>{% endif %}
-        <span class="caption muted">{% if pt.tip == "vot" %}Supus votului{% else %}Informare{% endif %}</span>
-        {% if in_cont %}{% include "sedinte/_punct_docs.html" %}{% elif pt.documente.all %}<span class="caption muted">Documente: {% for d in pt.documente.all %}{{ d.titlu }}{% if not forloop.last %}, {% endif %}{% endfor %} (le deschizi din cont)</span>{% endif %}
+        <span class="caption muted">{% if pt.tip == "vot" %}{% translate "Supus votului" %}{% else %}{% translate "Informare" %}{% endif %}</span>
+        {% if in_cont %}{% include "sedinte/_punct_docs.html" %}{% elif pt.documente.all %}<span class="caption muted">{% translate "Documente:" %} {% for d in pt.documente.all %}{{ d.titlu }}{% if not forloop.last %}, {% endif %}{% endfor %} {% translate "(le deschizi din cont)" %}</span>{% endif %}
       </div></li>
-    {% empty %}<li class="empty">Ordinea de zi urmează să fie publicată.</li>{% endfor %}
+    {% empty %}<li class="empty">{% translate "Ordinea de zi urmează să fie publicată." %}</li>{% endfor %}
     </ol>
     {% if documente_generale %}<div class="docs" style="display:flex;flex-wrap:wrap;gap:6px">{% for d in documente_generale %}{% if in_cont %}<a class="doc-link" href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener">{{ d.titlu }} <small>{{ d.extensie }}</small></a>{% else %}<span class="doc-link">{{ d.titlu }}</span>{% endif %}{% endfor %}</div>{% endif %}
   </div>
   {% if s.descriere %}<p class="small" style="margin:0">{{ s.descriere|linebreaksbr }}</p>{% endif %}
-  {% if s.este_ag %}<p class="small" style="margin:0">Dacă nu poți participa, te poate reprezenta o altă persoană, pe baza unei împuterniciri scrise și semnate de tine.</p>{% endif %}
-  <p class="caption muted" style="margin:0">{% if s.convocata_la %}Convocare publicată pe {{ s.convocata_la|date:"j F Y"|lower }}{% endif %}{% if s.afis_afisat_la %}, afișată la avizier pe {{ s.afis_afisat_la|date:"j F Y"|lower }}{% endif %}.{% if s.este_ag %} Convocarea legală este afișul de la avizier împreună cu tabelul nominal convocator; mesajele electronice și aplicația te ajută să o primești mai ușor.{% endif %}</p>
+  {% if s.este_ag %}<p class="small" style="margin:0">{% translate "Dacă nu poți participa, te poate reprezenta o altă persoană, pe baza unei împuterniciri scrise și semnate de tine." %}</p>{% endif %}
+  <p class="caption muted" style="margin:0">{% if s.convocata_la %}{% blocktranslate trimmed with convocata_la=s.convocata_la|date:"j F Y"|lower_ro %}Convocare publicată pe {{ convocata_la }}{% endblocktranslate %}{% endif %}{% if s.afis_afisat_la %}{% blocktranslate trimmed with afis_afisat_la=s.afis_afisat_la|date:"j F Y"|lower_ro %}, afișată la avizier pe {{ afis_afisat_la }}{% endblocktranslate %}{% endif %}.{% if s.este_ag %} {% translate "Convocarea legală este afișul de la avizier împreună cu tabelul nominal convocator; mesajele electronice și aplicația te ajută să o primești mai ușor." %}{% endif %}</p>
 </section>

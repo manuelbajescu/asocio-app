@@ -6,10 +6,11 @@ from sedinte.forms import EXTENSII_DOCUMENTE, EXTENSII_IMAGINI, verifica_fisier
 from sedinte.models import Hotarare
 
 from .models import Corespondenta, DateCladire, DocumentTehnic, EvenimentTehnic, InscriereImobil
+from django.utils.translation import gettext as _, gettext_lazy
 
 MOTIV = forms.CharField(
-    label="motivul corecturii", max_length=400,
-    help_text="Apare în istoricul înscrierii, lângă valoarea veche. Ex.: nume scris greșit la înscriere.")
+    label=gettext_lazy("motivul corecturii"), max_length=400,
+    help_text=gettext_lazy("Apare în istoricul înscrierii, lângă valoarea veche. Ex.: nume scris greșit la înscriere."))
 
 
 def _widgets_data(form):
@@ -73,7 +74,7 @@ class EvenimentForm(CuMotiv):
     def clean(self):
         d = super().clean()
         if d.get("stare") == EvenimentTehnic.Stare.REZOLVAT and not d.get("data_rezolvare"):
-            self.add_error("data_rezolvare", "Completează data rezolvării.")
+            self.add_error("data_rezolvare", _("Completează data rezolvării."))
         return d
 
 
@@ -94,7 +95,7 @@ class InscriereForm(CuMotiv):
 
 
 class PlecareForm(forms.Form):
-    data_plecare = forms.DateField(label="data mutării (plecării)", widget=DATE)
+    data_plecare = forms.DateField(label=gettext_lazy("data mutării (plecării)"), widget=DATE)
 
     def __init__(self, *args, inscriere=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -103,7 +104,7 @@ class PlecareForm(forms.Form):
     def clean_data_plecare(self):
         d = self.cleaned_data["data_plecare"]
         if self.inscriere and d < self.inscriere.data_mutare:
-            raise forms.ValidationError("Data plecării e înaintea datei mutării.")
+            raise forms.ValidationError(_("Data plecării e înaintea datei mutării."))
         return d
 
 
@@ -127,22 +128,21 @@ class CorespondentaForm(CuMotiv):
     def clean_data(self):
         d = self.cleaned_data["data"]
         if self.instance.pk and d.year != self.instance.an:
-            raise forms.ValidationError(f"Numărul {self.instance.nr_complet} e din {self.instance.an}; "
-                                        "data trebuie să rămână în același an.")
+            raise forms.ValidationError(_("Numărul {nr_complet} e din {an}; data trebuie să rămână în același an.").format(nr_complet=self.instance.nr_complet, an=self.instance.an))
         return d
 
 
 class MentiuneForm(forms.Form):
-    text = forms.CharField(label="mențiunea de corectură", widget=forms.Textarea(attrs={"rows": 4}), max_length=400,
-                           help_text="Procesul-verbal publicat nu se modifică. Mențiunea apare în registru și pe "
-                                     "procesul-verbal tipărit. Ex.: la pagina 2, numele corect este …")
+    text = forms.CharField(label=gettext_lazy("mențiunea de corectură"), widget=forms.Textarea(attrs={"rows": 4}), max_length=400,
+                           help_text=gettext_lazy("Procesul-verbal publicat nu se modifică. Mențiunea apare în registru și pe "
+                                     "procesul-verbal tipărit. Ex.: la pagina 2, numele corect este …"))
 
 
 class StareHotarareForm(forms.Form):
-    stare = forms.ChoiceField(label="starea nouă", choices=Hotarare.Stare.choices)
-    prin = forms.CharField(label="prin ce act", max_length=200, required=False,
-                           help_text="Ex.: Hotărârea AG nr. 11/2026; acțiune în instanță, dosar nr. … (art. 52)")
-    motiv = forms.CharField(label="mențiune", max_length=400, required=False, widget=forms.Textarea(attrs={"rows": 3}))
+    stare = forms.ChoiceField(label=gettext_lazy("starea nouă"), choices=Hotarare.Stare.choices)
+    prin = forms.CharField(label=gettext_lazy("prin ce act"), max_length=200, required=False,
+                           help_text=gettext_lazy("Ex.: Hotărârea AG nr. 11/2026; acțiune în instanță, dosar nr. … (art. 52)"))
+    motiv = forms.CharField(label=gettext_lazy("mențiune"), max_length=400, required=False, widget=forms.Textarea(attrs={"rows": 3}))
 
     def __init__(self, *args, hotarare=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -151,7 +151,7 @@ class StareHotarareForm(forms.Form):
     def clean(self):
         d = super().clean()
         if self.hotarare and d.get("stare") == self.hotarare.stare:
-            raise forms.ValidationError("Hotărârea are deja această stare.")
+            raise forms.ValidationError(_("Hotărârea are deja această stare."))
         if d.get("stare") in ("modificata", "abrogata", "contestata") and not d.get("prin"):
-            self.add_error("prin", "Scrie prin ce act s-a schimbat starea.")
+            self.add_error("prin", _("Scrie prin ce act s-a schimbat starea."))
         return d

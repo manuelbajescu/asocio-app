@@ -17,6 +17,7 @@ from django.db import models
 from django.utils import timezone
 
 from asociatie.models import Apartament, Persoana
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def _hash(token: str) -> str:
@@ -25,42 +26,42 @@ def _hash(token: str) -> str:
 
 class Document(models.Model):
     class Categorie(models.TextChoices):
-        REGULAMENT = "regulament", "Regulamentul condominiului"
-        STATUT = "statut", "Statut și acord de asociere"
-        HOTARARE = "hotarare", "Hotărâre sau decizie"
-        CONTRACT = "contract", "Contract"
-        RAPORT_CENZOR = "raport_cenzor", "Raportul cenzorului"
-        BUGET = "buget", "Buget și situații supuse aprobării"
-        ANUNT = "anunt", "Anunț important"
-        ALTUL = "altul", "Alt document"
+        REGULAMENT = "regulament", gettext_lazy("Regulamentul condominiului")
+        STATUT = "statut", gettext_lazy("Statut și acord de asociere")
+        HOTARARE = "hotarare", gettext_lazy("Hotărâre sau decizie")
+        CONTRACT = "contract", gettext_lazy("Contract")
+        RAPORT_CENZOR = "raport_cenzor", gettext_lazy("Raportul cenzorului")
+        BUGET = "buget", gettext_lazy("Buget și situații supuse aprobării")
+        ANUNT = "anunt", gettext_lazy("Anunț important")
+        ALTUL = "altul", gettext_lazy("Alt document")
 
     class Emitent(models.TextChoices):
-        PRESEDINTE = "presedinte", "președintele asociației"
-        COMITET = "comitet", "comitetul executiv"
-        ADUNARE = "adunare", "adunarea generală"
-        CENZOR = "cenzor", "cenzorul"
+        PRESEDINTE = "presedinte", gettext_lazy("președintele asociației")
+        COMITET = "comitet", gettext_lazy("comitetul executiv")
+        ADUNARE = "adunare", gettext_lazy("adunarea generală")
+        CENZOR = "cenzor", gettext_lazy("cenzorul")
 
     class Destinatari(models.TextChoices):
-        PROPRIETARI = "proprietari", "Toți proprietarii"
-        CONDUCERE = "conducere", "Doar conducerea (președinte, comitet, cenzor)"
+        PROPRIETARI = "proprietari", gettext_lazy("Toți proprietarii")
+        CONDUCERE = "conducere", gettext_lazy("Doar conducerea (președinte, comitet, cenzor)")
 
     class Stare(models.TextChoices):
-        CIORNA = "ciorna", "Ciornă"
-        PUBLICAT = "publicat", "Publicat"
-        RETRAS = "retras", "Retras"
+        CIORNA = "ciorna", gettext_lazy("Ciornă")
+        PUBLICAT = "publicat", gettext_lazy("Publicat")
+        RETRAS = "retras", gettext_lazy("Retras")
 
-    titlu = models.CharField("titlu", max_length=200)
-    categorie = models.CharField("categorie", max_length=20, choices=Categorie.choices, default=Categorie.ALTUL)
-    emitent = models.CharField("emis de", max_length=20, choices=Emitent.choices, default=Emitent.COMITET)
-    descriere = models.TextField("pe scurt, pentru proprietari", blank=True)
-    destinatari = models.CharField("pentru cine", max_length=20, choices=Destinatari.choices,
+    titlu = models.CharField(gettext_lazy("titlu"), max_length=200)
+    categorie = models.CharField(gettext_lazy("categorie"), max_length=20, choices=Categorie.choices, default=Categorie.ALTUL)
+    emitent = models.CharField(gettext_lazy("emis de"), max_length=20, choices=Emitent.choices, default=Emitent.COMITET)
+    descriere = models.TextField(gettext_lazy("pe scurt, pentru proprietari"), blank=True)
+    destinatari = models.CharField(gettext_lazy("pentru cine"), max_length=20, choices=Destinatari.choices,
                                    default=Destinatari.PROPRIETARI)
-    cere_confirmare = models.BooleanField("cere „Am luat la cunoștință”", default=True)
-    termen_confirmare = models.DateField("termen pentru confirmare", null=True, blank=True)
+    cere_confirmare = models.BooleanField(gettext_lazy("cere „Am luat la cunoștință”"), default=True)
+    termen_confirmare = models.DateField(gettext_lazy("termen pentru confirmare"), null=True, blank=True)
     sedinta = models.ForeignKey("sedinte.Sedinta", null=True, blank=True, on_delete=models.SET_NULL,
-                                related_name="documente_publicate", verbose_name="legat de ședința")
+                                related_name="documente_publicate", verbose_name=gettext_lazy("legat de ședința"))
     punct = models.ForeignKey("sedinte.PunctOrdineZi", null=True, blank=True, on_delete=models.SET_NULL,
-                              related_name="+", verbose_name="punctul de pe ordinea de zi")
+                              related_name="+", verbose_name=gettext_lazy("punctul de pe ordinea de zi"))
     stare = models.CharField(max_length=10, choices=Stare.choices, default=Stare.CIORNA)
     creat_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name="+")
@@ -72,8 +73,8 @@ class Document(models.Model):
     motiv_retragere = models.CharField(max_length=300, blank=True)
 
     class Meta:
-        verbose_name = "document"
-        verbose_name_plural = "documente"
+        verbose_name = gettext_lazy("document")
+        verbose_name_plural = gettext_lazy("documente")
         ordering = ["-publicat_la", "-creat_la"]
 
     def __str__(self):
@@ -101,23 +102,23 @@ def _cale_versiune(instance, filename):
 class Versiune(models.Model):
     document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name="versiuni")
     numar = models.PositiveSmallIntegerField(default=1)
-    text = models.TextField("textul documentului", blank=True,
-                            help_text="Opțional. Se afișează direct în pagină, ușor de citit pe telefon.")
-    fisier = models.FileField("fișierul (PDF sau imagine)", upload_to=_cale_versiune, blank=True)
+    text = models.TextField(gettext_lazy("textul documentului"), blank=True,
+                            help_text=gettext_lazy("Opțional. Se afișează direct în pagină, ușor de citit pe telefon."))
+    fisier = models.FileField(gettext_lazy("fișierul (PDF sau imagine)"), upload_to=_cale_versiune, blank=True)
     nume_fisier = models.CharField(max_length=200, blank=True)
     marime = models.PositiveIntegerField(default=0)
-    nota = models.CharField("ce s-a schimbat", max_length=300, blank=True)
-    amprenta = models.CharField("amprenta SHA-256", max_length=64, editable=False)
+    nota = models.CharField(gettext_lazy("ce s-a schimbat"), max_length=300, blank=True)
+    amprenta = models.CharField(gettext_lazy("amprenta SHA-256"), max_length=64, editable=False)
     creata_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="+")
     creata_la = models.DateTimeField(default=timezone.now)
     publicata_la = models.DateTimeField(null=True, blank=True)
-    borderou_scan = models.FileField("borderoul semnat (scanat)", upload_to="documente/borderouri/", blank=True)
+    borderou_scan = models.FileField(gettext_lazy("borderoul semnat (scanat)"), upload_to="documente/borderouri/", blank=True)
     borderou_scan_la = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        verbose_name = "versiune a documentului"
-        verbose_name_plural = "versiuni ale documentelor"
+        verbose_name = gettext_lazy("versiune a documentului")
+        verbose_name_plural = gettext_lazy("versiuni ale documentelor")
         ordering = ["document", "-numar"]
         constraints = [models.UniqueConstraint(fields=["document", "numar"], name="versiune_unica")]
 
@@ -152,26 +153,26 @@ class Informare(models.Model):
     """A person who must be informed about a published version (the list is fixed at publication)."""
 
     class Mod(models.TextChoices):
-        APLICATIE = "aplicatie", "În aplicație, verificat cu cod"
-        HARTIE = "hartie", "Borderou semnat pe hârtie"
+        APLICATIE = "aplicatie", gettext_lazy("În aplicație, verificat cu cod")
+        HARTIE = "hartie", gettext_lazy("Borderou semnat pe hârtie")
 
     versiune = models.ForeignKey(Versiune, on_delete=models.PROTECT, related_name="informari")
     persoana = models.ForeignKey(Persoana, on_delete=models.PROTECT, related_name="informari")
     apartamente = models.ManyToManyField(Apartament, blank=True, related_name="+")
     calitate = models.CharField(max_length=60, blank=True)
-    deschis_la = models.DateTimeField("a deschis documentul", null=True, blank=True)
-    confirmat_la = models.DateTimeField("„Am luat la cunoștință”", null=True, blank=True)
+    deschis_la = models.DateTimeField(gettext_lazy("a deschis documentul"), null=True, blank=True)
+    confirmat_la = models.DateTimeField(gettext_lazy("„Am luat la cunoștință”"), null=True, blank=True)
     mod = models.CharField(max_length=10, choices=Mod.choices, blank=True)
     verificare = models.OneToOneField("verificare.Verificare", null=True, blank=True, on_delete=models.PROTECT,
                                       related_name="informare")
-    prin_link = models.BooleanField("confirmat din linkul primit, fără autentificare", default=False)
+    prin_link = models.BooleanField(gettext_lazy("confirmat din linkul primit, fără autentificare"), default=False)
     hartie_inregistrata_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                                on_delete=models.SET_NULL, related_name="+")
-    hartie_data = models.DateField("data semnării pe borderou", null=True, blank=True)
+    hartie_data = models.DateField(gettext_lazy("data semnării pe borderou"), null=True, blank=True)
 
     class Meta:
-        verbose_name = "informare"
-        verbose_name_plural = "informări"
+        verbose_name = gettext_lazy("informare")
+        verbose_name_plural = gettext_lazy("informări")
         ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["versiune", "persoana"], name="informare_unica")]
 
@@ -189,29 +190,29 @@ class Informare(models.Model):
         """(code, label) for the highest proof level reached."""
         if self.confirmat_la:
             if self.mod == self.Mod.HARTIE:
-                return "hartie", "Borderou semnat"
-            return "confirmat", "Luat la cunoștință"
+                return "hartie", _("Borderou semnat")
+            return "confirmat", _("Luat la cunoștință")
         notif = self.notificari_bune()
         if self.deschis_la or any(n.deschis_la for n in notif):
-            return "deschis", "Deschis"
+            return "deschis", _("Deschis")
         if any(n.livrat_la for n in notif):
-            return "livrat", "Livrat, nedeschis"
+            return "livrat", _("Livrat, nedeschis")
         if notif:
-            return "trimis", "Trimis, nedeschis"
+            return "trimis", _("Trimis, nedeschis")
         if any(n.esuata for n in self.notificari.all()):
-            return "eroare", "Eroare la trimitere"
+            return "eroare", _("Eroare la trimitere")
         if self.persoana.utilizator_id:
-            return "nenotificat", "Doar în aplicație"
-        return "nenotificat", "Fără cont, de dat pe borderou"
+            return "nenotificat", _("Doar în aplicație")
+        return "nenotificat", _("Fără cont, de dat pe borderou")
 
     @property
     def canal(self):
         if self.confirmat_la and self.mod == self.Mod.HARTIE:
-            return "Hârtie"
+            return _("Hârtie")
         if self.confirmat_la and not self.prin_link:
-            return "Aplicație"
+            return _("Aplicație")
         canale = sorted({n.get_canal_display() for n in self.notificari_bune()})
-        return " + ".join(canale) if canale else ("Aplicație" if self.persoana.utilizator_id else "–")
+        return " + ".join(canale) if canale else (_("Aplicație") if self.persoana.utilizator_id else "–")
 
     @property
     def ultima_actiune(self):
@@ -226,12 +227,12 @@ class Notificare(models.Model):
     """An email or SMS sent about a version, only on channels with written consent (spec 6.2)."""
 
     class Tip(models.TextChoices):
-        PUBLICARE = "publicare", "Publicare"
-        REAMINTIRE = "reamintire", "Reamintire"
+        PUBLICARE = "publicare", gettext_lazy("Publicare")
+        REAMINTIRE = "reamintire", gettext_lazy("Reamintire")
 
     informare = models.ForeignKey(Informare, on_delete=models.CASCADE, related_name="notificari")
     tip = models.CharField(max_length=12, choices=Tip.choices, default=Tip.PUBLICARE)
-    canal = models.CharField(max_length=10, choices=[("email", "E-mail"), ("sms", "SMS")])
+    canal = models.CharField(max_length=10, choices=[("email", gettext_lazy("E-mail")), ("sms", gettext_lazy("SMS"))])
     contact = models.CharField(max_length=254)
     acord = models.ForeignKey("asociatie.AcordComunicare", null=True, on_delete=models.PROTECT, related_name="+")
     mesaj = models.ForeignKey("accounts.Mesaj", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
@@ -241,12 +242,12 @@ class Notificare(models.Model):
     deschis_la = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        verbose_name = "notificare despre document"
-        verbose_name_plural = "notificări despre documente"
+        verbose_name = gettext_lazy("notificare despre document")
+        verbose_name_plural = gettext_lazy("notificări despre documente")
         ordering = ["informare", "trimis_la"]
 
     def __str__(self):
-        return f"{self.get_canal_display()} către {self.contact}"
+        return _("{canal} către {contact}").format(canal=self.get_canal_display(), contact=self.contact)
 
     @classmethod
     def creeaza(cls, **kwargs):

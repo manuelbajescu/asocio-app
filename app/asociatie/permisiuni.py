@@ -8,6 +8,7 @@ from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext_lazy
 
 PRESEDINTE, COMITET, CENZOR, PROPRIETAR = "presedinte", "comitet", "cenzor", "proprietar"
 CONDUCERE = {PRESEDINTE, COMITET, CENZOR}
@@ -59,10 +60,10 @@ MATRICE = {
 }
 
 ETICHETE_ROL = {
-    PRESEDINTE: "Președinte",
-    COMITET: "Comitet executiv",
-    CENZOR: "Cenzor",
-    PROPRIETAR: "Proprietar",
+    PRESEDINTE: gettext_lazy("Președinte"),
+    COMITET: gettext_lazy("Comitet executiv"),
+    CENZOR: gettext_lazy("Cenzor"),
+    PROPRIETAR: gettext_lazy("Proprietar"),
 }
 
 

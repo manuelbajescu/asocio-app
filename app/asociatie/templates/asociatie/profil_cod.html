@@ -1,14 +1,14 @@
 {% extends "core/base.html" %}
-{% block title %}Confirmă codul{% endblock %}
+{% load i18n %}{% block title %}{% translate "Confirmă codul" %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">← Profil</a><h1>Introdu codul</h1>
-<p>Ți-am trimis un cod de 6 cifre pe {{ eticheta }}, la {{ contact }}. E valabil 15 minute.</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'profil' %}">{% translate "← Profil" %}</a><h1>{% translate "Introdu codul" %}</h1>
+<p>{% blocktranslate trimmed with eticheta=eticheta contact=contact %}Ți-am trimis un cod de 6 cifre pe {{ eticheta }}, la {{ contact }}. E valabil 15 minute.{% endblocktranslate %}</p></div></header>
 <form method="post" class="card form fields" style="margin:0">{% csrf_token %}
-  {% if cod_demo %}<p class="info-box">Instanță demo: nu trimitem nimic real. Codul tău este <b>{{ cod_demo }}</b>.</p>{% endif %}
+  {% if cod_demo %}<p class="info-box">{% blocktranslate trimmed with cod_demo=cod_demo %}Instanță demo: nu trimitem nimic real. Codul tău este <b>{{ cod_demo }}</b>.{% endblocktranslate %}</p>{% endif %}
   {% if form.cod.errors %}<p class="error">{{ form.cod.errors|join:" " }}</p>{% endif %}
-  <label for="id_cod">Codul primit</label>
+  <label for="id_cod">{% translate "Codul primit" %}</label>
   <input id="id_cod" name="cod" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
-  <div class="actions"><button class="btn btn-primary btn-lg btn-block">Confirmă acordul</button></div>
-  <p class="caption muted" style="margin-top:12px">Nu a venit? <a href="{% url 'profil_acord' canal %}">Cere un cod nou</a>.</p>
+  <div class="actions"><button class="btn btn-primary btn-lg btn-block">{% translate "Confirmă acordul" %}</button></div>
+  <p class="caption muted" style="margin-top:12px">{% translate "Nu a venit?" %} <a href="{% url 'profil_acord' canal %}">{% translate "Cere un cod nou" %}</a>.</p>
 </form>
 {% endblock %}

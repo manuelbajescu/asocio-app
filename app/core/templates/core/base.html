@@ -1,5 +1,5 @@
-{% load static %}<!doctype html>
-<html lang="ro">
+{% load i18n %}{% load static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:"ro" }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,32 +12,32 @@
   <link rel="stylesheet" href="{% static 'core/css/asocio.css' %}">
 </head>
 <body>
-  {% if ASOCIO_DEMO %}<div class="demo-banner">Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-mailuri sau SMS-uri reale</div>{% endif %}
+  {% if ASOCIO_DEMO %}<div class="demo-banner">{% translate "Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-mailuri sau SMS-uri reale" %}</div>{% endif %}
   {% if user.is_authenticated %}
   <div class="shell">
-    <aside class="sidebar" aria-label="Navigare principală">
+    <aside class="sidebar" aria-label="{% translate "Navigare principală" %}">
       <a href="{% url 'home' %}"><img class="logo" src="{% static 'core/brand/asocio-logo-on-navy.svg' %}" alt="Asocio"></a>
-      <a class="asoc-card" href="{% url 'asociatie' %}"><b>{{ asociatie.obj.denumire }}</b><span>{{ asociatie.apartamente }} apartamente{% if asociatie.scari %} · {{ asociatie.scari }} scar{{ asociatie.scari|pluralize:"ă,i" }}{% endif %}</span></a>
-      <nav class="nav" aria-label="Module">
-        <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" %}Tablou de bord</a>
-        <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" %}Ședințe</a>
-        <a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" %}Documente</a>
-        <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" %}Registre</a>
-        {% if poate.vede_apartamente %}<a href="{% url 'apartamente' %}" {% if nav == "apartamente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="apartamente" %}Apartamente și proprietari</a>{% endif %}
-        {% if poate.vede_acorduri %}<a href="{% url 'acorduri' %}" {% if nav == "acorduri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acord" %}Acorduri de comunicare</a>{% endif %}
-        <a href="{% url 'roluri' %}" {% if nav == "roluri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="oameni" %}Conducere și roluri</a>
-        <a href="{% url 'asociatie' %}" {% if nav == "asociatie" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="asociatie" %}Asociația</a>
-        {% if poate.vede_mesaje %}<a href="{% url 'mesaje' %}" {% if nav == "mesaje" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="trimite" %}Mesaje trimise</a>{% endif %}
-        {% if poate.vede_jurnal %}<a href="{% url 'jurnal' %}" {% if nav == "jurnal" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="jurnal" %}Jurnal de audit</a>{% endif %}
-        <div class="nav-label">În curând</div>
-        <span class="soon">{% include "core/_icon.html" with i="voturi" %}Consultări<em>curând</em></span>
+      <a class="asoc-card" href="{% url 'asociatie' %}"><b>{{ asociatie.obj.denumire }}</b><span>{% blocktranslate trimmed with apartamente=asociatie.apartamente %}{{ apartamente }} apartamente{% endblocktranslate %}{% if asociatie.scari %} · {% blocktranslate trimmed count n=asociatie.scari %}{{ n }} scară{% plural %}{{ n }} scări{% endblocktranslate %}{% endif %}</span></a>
+      <nav class="nav" aria-label="{% translate "Module" %}">
+        <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" %}{% translate "Tablou de bord" %}</a>
+        <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" %}{% translate "Ședințe" %}</a>
+        <a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" %}{% translate "Documente" %}</a>
+        <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" %}{% translate "Registre" %}</a>
+        {% if poate.vede_apartamente %}<a href="{% url 'apartamente' %}" {% if nav == "apartamente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="apartamente" %}{% translate "Apartamente și proprietari" %}</a>{% endif %}
+        {% if poate.vede_acorduri %}<a href="{% url 'acorduri' %}" {% if nav == "acorduri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acord" %}{% translate "Acorduri de comunicare" %}</a>{% endif %}
+        <a href="{% url 'roluri' %}" {% if nav == "roluri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="oameni" %}{% translate "Conducere și roluri" %}</a>
+        <a href="{% url 'asociatie' %}" {% if nav == "asociatie" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="asociatie" %}{% translate "Asociația" %}</a>
+        {% if poate.vede_mesaje %}<a href="{% url 'mesaje' %}" {% if nav == "mesaje" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="trimite" %}{% translate "Mesaje trimise" %}</a>{% endif %}
+        {% if poate.vede_jurnal %}<a href="{% url 'jurnal' %}" {% if nav == "jurnal" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="jurnal" %}{% translate "Jurnal de audit" %}</a>{% endif %}
+        <div class="nav-label">{% translate "În curând" %}</div>
+        <span class="soon">{% include "core/_icon.html" with i="voturi" %}{% blocktranslate trimmed %}Consultări<em>curând</em>{% endblocktranslate %}</span>
       </nav>
       <div class="me">
         <a href="{% url 'profil' %}" style="display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;min-width:0">
           <span class="avatar">{{ persoana_mea.initiale|default:"?" }}</span>
-          <span style="min-width:0"><span style="font-size:14px;font-weight:600">{{ user }}</span><small>{{ rol_principal }}{% for pr in persoana_mea.proprietati_active|slice:":1" %} · ap. {{ pr.apartament.numar }}{% endfor %}</small></span>
+          <span style="min-width:0"><span style="font-size:14px;font-weight:600">{{ user }}</span><small>{{ rol_principal }}{% for pr in persoana_mea.proprietati_active|slice:":1" %} · {% blocktranslate trimmed with numar=pr.apartament.numar %}ap. {{ numar }}{% endblocktranslate %}{% endfor %}</small></span>
         </a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button title="Ieșire">{% include "core/_icon.html" with i="iesire" %}<span class="sr-only">Ieșire</span></button></form>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button title="{% translate "Ieșire" %}">{% include "core/_icon.html" with i="iesire" %}<span class="sr-only">{% translate "Ieșire" %}</span></button></form>
       </div>
     </aside>
     <div>
@@ -51,7 +51,14 @@
   <header class="topbar">
     <a href="{% url 'home' %}" class="brand"><img src="{% static 'core/brand/asocio-logo.svg' %}" alt="Asocio" height="28"></a>
     {% comment %}Paginile care au deja propriul buton „Intră în cont” golesc blocul, ca să nu apară două butoane cu același rol.{% endcomment %}
-    {% block header_cta %}<nav aria-label="Cont"><a class="btn btn-primary" href="{% url 'login' %}">Autentificare</a></nav>{% endblock %}
+    <div class="topbar-right">
+      {% get_current_language as LIMBA %}{% get_available_languages as LIMBI %}
+      <form class="lang-switch" method="post" action="{% url 'set_language' %}" aria-label="{% translate "Limba" %} · Language">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% for cod, nume in LIMBI %}<button name="language" value="{{ cod }}" lang="{{ cod }}" title="{{ nume }}"{% if cod == LIMBA %} aria-current="true"{% endif %}>{{ cod|upper }}</button>{% endfor %}
+      </form>
+      {% block header_cta %}<nav aria-label="{% translate "Cont" %}"><a class="btn btn-primary" href="{% url 'login' %}">{% translate "Autentificare" %}</a></nav>{% endblock %}
+    </div>
   </header>
   <main class="container">
     {% if messages %}<ul class="messages" style="margin-bottom:16px">{% for m in messages %}<li class="{% if m.tags == 'error' %}error{% else %}info-box{% endif %}">{{ m }}</li>{% endfor %}</ul>{% endif %}
@@ -60,20 +67,20 @@
   {% if user.is_authenticated %}
       </div></main>
     </div>
-    <nav class="tabbar" aria-label="Navigare principală">
-      <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" size=24 %}<span>Acasă</span></a>
-      <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" size=24 %}<span>Ședințe</span></a>
+    <nav class="tabbar" aria-label="{% translate "Navigare principală" %}">
+      <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" size=24 %}<span>{% translate "Acasă" %}</span></a>
+      <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" size=24 %}<span>{% translate "Ședințe" %}</span></a>
       {% if poate.vede_apartamente %}
-      <a href="{% url 'apartamente' %}" {% if nav == "apartamente" or nav == "acorduri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="apartamente" size=24 %}<span>Apartamente</span></a>
+      <a href="{% url 'apartamente' %}" {% if nav == "apartamente" or nav == "acorduri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="apartamente" size=24 %}<span>{% translate "Apartamente" %}</span></a>
       {% endif %}
-      {% if not poate.vede_apartamente %}<a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" size=24 %}<span>Documente</span></a>{% endif %}
-      <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" size=24 %}<span>Registre</span></a>
-      <a href="{% url 'profil' %}" {% if nav == "profil" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="profil" size=24 %}<span>Profil</span></a>
+      {% if not poate.vede_apartamente %}<a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" size=24 %}<span>{% translate "Documente" %}</span></a>{% endif %}
+      <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" size=24 %}<span>{% translate "Registre" %}</span></a>
+      <a href="{% url 'profil' %}" {% if nav == "profil" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="profil" size=24 %}<span>{% translate "Profil" %}</span></a>
     </nav>
   </div>
   {% else %}
   </main>
-  <footer class="footer">Asocio · Asociația ta. Vocea fiecăruia.</footer>
+  <footer class="footer">{% translate "Asocio · Asociația ta. Vocea fiecăruia." %}</footer>
   {% endif %}
 </body>
 </html>
