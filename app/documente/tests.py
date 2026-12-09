@@ -57,7 +57,7 @@ class PublicareTest(Baza):
         v = doc.versiune_publicata()
         self.assertEqual(doc.stare, "publicat")
         self.assertEqual(len(v.amprenta), 64)
-        # 5 proprietari (pres, prop, 2 coproprietari, fara); cenzorul extern nu
+        # 5 owners (pres, prop, 2 co-owners, fara); not the external auditor
         self.assertEqual(v.informari.count(), 5)
         self.assertFalse(v.informari.filter(persoana=self.cenz).exists())
         notif = Notificare.objects.all()
@@ -79,7 +79,7 @@ class PublicareTest(Baza):
         self.client.force_login(self.u_pres)
         n = Notificare.objects.count()
         self.client.post(f"/documente/{doc.pk}/reamintire/")
-        self.assertEqual(Notificare.objects.count(), n)  # tocmai a primit la publicare
+        self.assertEqual(Notificare.objects.count(), n)  # just received it at publication
         Notificare.objects.update(trimis_la=doc.publicat_la.replace(year=2020))
         self.client.post(f"/documente/{doc.pk}/reamintire/")
         self.assertEqual(Notificare.objects.count(), n + 2)
@@ -92,7 +92,7 @@ class ConfirmareVerificataTest(Baza):
         self.client.force_login(self.u_prop)
         self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "cod", "cod": "123456"})
         self.assertIsNone(self.informarea(doc, self.prop).confirmat_la)
-        # nici fără bifa „am citit”
+        # not without the "I have read" checkbox either
         r = self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "trimite", "canal": "email"})
         self.assertContains(r, "Bifează întâi")
         self.assertFalse(Verificare.objects.exists())
@@ -121,7 +121,7 @@ class ConfirmareVerificataTest(Baza):
         self.assertEqual(v.utilizator, self.u_prop)
         self.assertIsNotNone(v.folosita_la)
         self.assertTrue(Eveniment.objects.filter(actiune="document_confirmat").exists())
-        # dovada e vizibilă proprietarului, nu altui proprietar
+        # the proof is visible to the owner, not to another owner
         self.assertContains(self.client.get(f"/documente/{doc.pk}/informari/{inf.pk}/dovada/"), v.cod_dovada)
 
     def test_versiune_noua_invalideaza_codul_in_asteptare(self):
@@ -135,7 +135,7 @@ class ConfirmareVerificataTest(Baza):
         self.assertEqual(r.status_code, 302)
         self.assertEqual(doc.versiune_publicata().numar, 2)
         self.client.force_login(self.u_prop)
-        # codul era pentru v1; pe v2 nu e nicio verificare în așteptare
+        # the code was for v1; there is no pending verification for v2
         self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "cod", "cod": cod})
         self.assertIsNone(self.informarea(doc, self.prop).confirmat_la)
         self.assertFalse(Verificare.objects.filter(verificata_la__isnull=False).exists())

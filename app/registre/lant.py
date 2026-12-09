@@ -1,8 +1,8 @@
-"""Lanțul de hash-uri al registrelor (funcții pure, folosite și din migrații).
+"""The registers' hash chain (pure functions, also used from migrations).
 
-Fiecare operație dintr-un registru (înscriere, corectură, mențiune, schimbare de stare) primește
-un număr în lanț și un hash care include hash-ul operației anterioare. Modificarea ulterioară a
-oricărui rând din baza de date rupe lanțul și se vede la `manage.py verifica_registre`.
+Every operation in a register (entry, correction, note, status change) gets
+a sequence number and a hash that includes the previous operation's hash. Any later change to
+any database row breaks the chain and shows up in `manage.py verifica_registre`.
 """
 import hashlib
 import json
@@ -11,7 +11,7 @@ from decimal import Decimal
 
 
 def valoare(v):
-    """Forma JSON stabilă a unei valori de câmp."""
+    """Stable JSON form of a field value."""
     if isinstance(v, datetime):
         return v.isoformat()
     if isinstance(v, date):

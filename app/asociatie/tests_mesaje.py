@@ -1,4 +1,4 @@
-"""Evidența lunară a mesajelor trimise (e-mail, SMS) pentru președinte."""
+"""Monthly log of messages sent (email, SMS) for the president."""
 from datetime import date, datetime
 
 from django.test import override_settings
@@ -24,13 +24,13 @@ class SegmenteTests(Baza):
         self.assertEqual(lungime_sms("a" * 307)[2], 3)
         self.assertEqual(lungime_sms("ș" * 70), ("UCS-2", 70, 1))
         self.assertEqual(lungime_sms("ș" * 71)[2], 2)
-        self.assertEqual(lungime_sms("€" * 80), ("GSM-7", 160, 1))  # caracter extins = 2 poziții
+        self.assertEqual(lungime_sms("€" * 80), ("GSM-7", 160, 1))  # extended character = 2 positions
 
     @override_settings(SMS_PROVIDER="console")
     def test_trimite_scoate_diacriticele_si_numara_segmentele(self):
         m = trimite("sms", "0722111222", "Ședința asociației: „convocare” " + "x" * 140, scop="convocare")
         self.assertEqual(m.caractere, 172)
-        self.assertEqual(m.segmente, 2)  # fără diacritice: GSM 7-bit, 153 pe segment
+        self.assertEqual(m.segmente, 2)  # no diacritics: GSM 7-bit, 153 per segment
         e = trimite("email", "ion@exemplu.ro", "Ședință " * 100, subiect="Convocare", scop="convocare")
         self.assertEqual(e.segmente, 1)
 
@@ -60,7 +60,7 @@ class EvidentaTests(Baza):
 
     def test_istoric_include_lunile_goale(self):
         Mesaj.objects.filter(scop="inrolare").update(creat_la=_la(2026, 8))
-        r = istoric(date(2026, 11, 1), luni=12)  # nu merge înainte de primul mesaj (august)
+        r = istoric(date(2026, 11, 1), luni=12)  # doesn't go back before the first message (August)
         self.assertEqual([x["cheie"] for x in r], ["2026-11", "2026-10", "2026-09", "2026-08"])
         self.assertEqual([(x["email"], x["sms"]) for x in r], [(2, 2), (0, 0), (0, 0), (1, 0)])
 
@@ -84,7 +84,7 @@ class EvidentaTests(Baza):
         r = self.client.get("/mesaje/export.csv?luna=2026-11&canal=sms")
         self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
         linii = r.content.decode("utf-8-sig").strip().splitlines()
-        self.assertEqual(len(linii), 4)  # antet + 3 SMS (inclusiv cel eșuat)
+        self.assertEqual(len(linii), 4)  # header + 3 SMS (including the failed one)
         self.assertIn("Segmente SMS", linii[0])
 
 

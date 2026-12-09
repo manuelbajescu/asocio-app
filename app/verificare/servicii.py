@@ -1,10 +1,10 @@
-"""API-ul mecanismului de verificare, folosit de modulele de documente și (mai târziu) de vot.
+"""API of the verification mechanism, used by the documents and voting modules.
 
-    canale(persoana)                       → pe ce poate primi codul
-    trimite_cod(request, persoana, ...)    → creează verificarea și trimite codul
-    confirma(request, v, cod, hash_curent) → verifică codul, adaugă dovada în lanț
-    foloseste(v)                           → marchează verificarea ca folosită (în tranzacția acțiunii)
-    verifica_lant()                        → recalculează lanțul de dovezi
+    canale(persoana)                       → where the code can be received
+    trimite_cod(request, persoana, ...)    → create the verification and send the code
+    confirma(request, v, cod, hash_curent) → check the code, add the evidence to the chain
+    foloseste(v)                           → mark the verification as used (in the action's transaction)
+    verifica_lant()                        → recompute the evidence chain
 """
 from datetime import timedelta
 
@@ -21,7 +21,7 @@ CODURI_PE_ORA = 6
 
 
 class EroareVerificare(Exception):
-    """Mesajul e pentru utilizator."""
+    """The message is meant for the user."""
 
 
 def masca_email(email: str) -> str:
@@ -34,10 +34,10 @@ def afisare_contact(canal, contact):
 
 
 def canale(persoana) -> list[dict]:
-    """Canalele pe care persoana poate primi codul: contactele din evidența asociației.
+    """Channels on which the person can receive the code: the contacts in the association's records.
 
-    Codul de securitate nu e o comunicare a asociației, deci nu cere acordul din INIT 6.2;
-    contactul a fost însă definit de președinte și confirmat la înrolare sau la acord.
+    The security code is not an association communication, so it does not require the consent in spec 6.2;
+    but the contact was defined by the president and confirmed at enrollment or consent.
     """
     rez = []
     if persoana.telefon:
@@ -66,9 +66,9 @@ def _text(canal, cod, descriere, nume_asoc, prenume):
 
 
 def trimite_cod(request, persoana, *, canal, scop, obiect, descriere, hash_continut):
-    """Creează o verificare nouă (le anulează pe cele vechi pentru același obiect) și trimite codul.
+    """Create a new verification (cancelling old ones for the same object) and send the code.
 
-    Întoarce (verificare, cod_in_clar). Codul în clar se folosește doar pe instanța demo, pentru afișare.
+    Returns (verification, plain_code). The plain code is used only on the demo instance, for display.
     """
     from asociatie.models import Asociatie
 
@@ -98,7 +98,7 @@ def trimite_cod(request, persoana, *, canal, scop, obiect, descriere, hash_conti
 
 
 def jurnal_cod_demo(v: Verificare, cod: str, cand):
-    """Datele demo: mesajul cu codul apare în evidența mesajelor, ca unul trimis la `cand`."""
+    """Demo data: the message with the code shows up in the message log, as if sent at `cand`."""
     from accounts.notify import simulat
     from asociatie.models import Asociatie
 
@@ -120,13 +120,13 @@ def _adauga_in_lant(v: Verificare):
                 v.save(update_fields=["verificata_la", "ip", "user_agent", "incercari", "nr_lant",
                                       "hash_anterior", "hash_dovada"])
                 return
-        except IntegrityError:  # două confirmări în aceeași clipă: reîncercăm cu numărul următor
+        except IntegrityError:  # two confirmations at the same instant: retry with the next number
             continue
     raise EroareVerificare("Nu am putut înregistra confirmarea. Încearcă din nou.")
 
 
 def confirma(request, v: Verificare, cod: str, hash_curent: str) -> Verificare:
-    """Verifică codul. Ridică EroareVerificare cu mesajul pentru utilizator dacă nu merge."""
+    """Check the code. Raises EroareVerificare with the message for the user if it fails."""
     if v.verificata_la:
         raise EroareVerificare("Codul a fost deja folosit.")
     if not v.in_asteptare:
@@ -152,7 +152,7 @@ def confirma(request, v: Verificare, cod: str, hash_curent: str) -> Verificare:
 
 
 def foloseste(v: Verificare):
-    """Marchează verificarea ca folosită. Se apelează în tranzacția acțiunii; refuză a doua folosire."""
+    """Mark the verification as used. Called in the action's transaction; refuses a second use."""
     n = Verificare.objects.filter(pk=v.pk, verificata_la__isnull=False, folosita_la__isnull=True).update(
         folosita_la=timezone.now())
     if n != 1:
@@ -160,7 +160,7 @@ def foloseste(v: Verificare):
 
 
 def verifica_lant():
-    """Recalculează tot lanțul. Întoarce (numar_verificate, lista_de_probleme)."""
+    """Recompute the whole chain. Returns (number_checked, list_of_problems)."""
     probleme, anterior, n = [], "0" * 64, 0
     asteptat_nr = 1
     for v in Verificare.objects.filter(nr_lant__isnull=False).order_by("nr_lant").iterator():

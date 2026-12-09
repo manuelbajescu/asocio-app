@@ -30,7 +30,7 @@ def _url(s, pt, nume="vot_punct"):
 
 @require_GET
 def punct(request, pk, punct_pk):
-    """Pagina votului pentru conducere și cenzor: rezultat, căi de vot, consemnarea din sală."""
+    """Voting page for the board and auditor: result, voting paths, recording in the room."""
     s, pt = _punct(request, pk, punct_pk)
     if not _din_conducere(request.user):
         return redirect(_url(s, pt, "vot_buletin"))
@@ -107,7 +107,7 @@ def consemneaza(request, pk, punct_pk):
 
 @require_http_methods(["GET", "POST"])
 def buletin(request, pk, punct_pk):
-    """Buletinul de vot al proprietarului (sau al membrului comitetului): alege, primește codul, confirmă."""
+    """The ballot of the owner (or committee member): choose, receive the code, confirm."""
     s, pt = _punct(request, pk, punct_pk)
     vp = _vp(pt)
     participant = _participantul_meu(request, s)
@@ -140,7 +140,7 @@ def buletin(request, pk, punct_pk):
             return redirect(url)
         return render(request, "vot/buletin.html", ctx)
 
-    # Opțiunea aleasă la „trimite” rămâne în sesiune până la introducerea codului: codul e legat de ea.
+    # The option chosen at "send" stays in the session until the code is entered: the code is bound to it.
     if pas == "trimite":
         optiune = request.POST.get("optiune", "")
         if optiune not in Vot.Optiune.values:

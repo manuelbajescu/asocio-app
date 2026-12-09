@@ -1,8 +1,8 @@
-"""Golește instanța demo și o repopulează cu date fictive de prezentare.
+"""Empty the demo instance and repopulate it with fictional showcase data.
 
-Toate numele, adresele și contactele de aici sunt inventate. Domeniul
-exemplu.ro e folosit doar ca adresă de afișare: instanța demo nu trimite
-niciodată e-mailuri sau SMS-uri reale.
+All names, addresses and contacts here are made up. The exemplu.ro domain
+is used only as a display address: the demo instance never sends
+real emails or SMS.
 """
 import random
 import secrets
@@ -28,11 +28,11 @@ from sedinte.demo import DemoSedinte
 from vot.demo import DemoVot
 
 DEMO_PAROLA = "demo-asocio-2026"
-# (email, prenume, nume, rol, apartament)
+# (email, first name, last name, role, apartment)
 CONTURI = [
     ("presedinte@demo.asocio.ro", "Ana", "Popescu", "presedinte", "3"),
     ("comitet@demo.asocio.ro", "Mihai", "Ionescu", "comitet", "22"),
-    ("cenzor@demo.asocio.ro", "Elena", "Dumitru", "cenzor", None),  # cenzor din afara asociației
+    ("cenzor@demo.asocio.ro", "Elena", "Dumitru", "cenzor", None),  # auditor from outside the association
     ("proprietar@demo.asocio.ro", "Andrei", "Stan", "proprietar", "14"),
 ]
 PRENUME = ["Ion", "Maria", "Gheorghe", "Elena", "Vasile", "Ioana", "Constantin", "Mihaela", "Dan", "Cristina",
@@ -44,7 +44,7 @@ NUME = ["Popa", "Radu", "Stoica", "Matei", "Ciobanu", "Rusu", "Munteanu", "Oprea
 
 
 def _pdf_demo(titlu: str) -> bytes:
-    """Un PDF minimal, valid, cu un text: „formularul scanat” fictiv."""
+    """A minimal, valid PDF with one line of text: the fictional "scanned form"."""
     text = titlu.encode("latin-1", "replace").decode("latin-1")
     stream = f"BT /F1 14 Tf 60 760 Td ({text}) Tj 0 -24 Td (Formular fictiv - instanta demo Asocio) Tj ET"
     obiecte = [
@@ -66,26 +66,26 @@ def _pdf_demo(titlu: str) -> bytes:
 
 
 class Date:
-    """Generator determinist de date fictive (aceeași bază la fiecare resetare).
+    """Deterministic generator of fictional data (the same base on every reset).
 
-    `random` e folosit doar ca să varieze datele de prezentare, nu pentru nimic legat de securitate.
+    `random` is used only to vary the showcase data, not for anything security-related.
     """
 
     def __init__(self):
-        self._rnd = random.Random(7)  # NOSONAR - date demo fictive, fără rol de securitate
+        self._rnd = random.Random(7)  # NOSONAR - fictional demo data, no security role
         self.azi = timezone.localdate()
 
     def intre(self, a, b):
-        return self._rnd.randint(a, b)  # NOSONAR - date demo fictive
+        return self._rnd.randint(a, b)  # NOSONAR - fictional demo data
 
     def alege(self, lista):
-        return self._rnd.choice(lista)  # NOSONAR - date demo fictive
+        return self._rnd.choice(lista)  # NOSONAR - fictional demo data
 
     def amesteca(self, lista):
-        self._rnd.shuffle(lista)  # NOSONAR - date demo fictive
+        self._rnd.shuffle(lista)  # NOSONAR - fictional demo data
 
     def sansa(self, p):
-        return self._rnd.random() < p  # NOSONAR - date demo fictive
+        return self._rnd.random() < p  # NOSONAR - fictional demo data
 
     def telefon(self):
         return f"07{self.intre(20, 79)}{self.intre(100000, 999999)}"
@@ -135,7 +135,7 @@ class Command(BaseCommand):
         )
 
     def imobil(self):
-        """2 scări × 20 apartamente, parter + 4 etaje; cotele-părți dau exact 100%."""
+        """2 staircases × 20 apartments, ground floor + 4 floors; the shares add up to exactly 100%."""
         scari = [Scara.objects.create(denumire="A", ordine=1), Scara.objects.create(denumire="B", ordine=2)]
         tipuri = [(2, Decimal("52.40")), (3, Decimal("68.15")), (3, Decimal("67.90")), (2, Decimal("51.85"))]
         aps = []
@@ -181,7 +181,7 @@ class Command(BaseCommand):
                                        telefon=self.d.telefon())
 
     def proprietari(self, ap, demo):
-        """Ceilalți proprietari, împărțiți pe stări de înrolare. Ap. 38 rămâne fără proprietar introdus."""
+        """The other owners, split across enrollment states. Apt. 38 has no owner entered."""
         folosite = {(p.prenume, p.nume) for p in demo.values()}
         ocupate = {c[4] for c in CONTURI} | {"38"}
         persoane = []
@@ -205,7 +205,7 @@ class Command(BaseCommand):
         for p in grupe["fara_contact"]:
             p.email = p.telefon = ""
             p.save()
-        for p in grupe["neinvitat"][::2]:  # unii au doar telefon
+        for p in grupe["neinvitat"][::2]:  # some only have a phone number
             p.email = ""
             p.save()
         return grupe
@@ -225,7 +225,7 @@ class Command(BaseCommand):
         for p in grupe["inrolat"]:
             u = User(username=f"demo-{p.pk}", email=p.email, telefon=p.telefon or None, first_name=p.prenume,
                      last_name=p.nume, rol="proprietar")
-            u.set_password(secrets.token_urlsafe(24))  # cont fictiv: nimeni nu știe parola
+            u.set_password(secrets.token_urlsafe(24))  # fictional account: nobody knows the password
             u.save()
             p.utilizator = u
             p.save()
@@ -262,7 +262,7 @@ class Command(BaseCommand):
                                            f"({'pe hârtie' if mod == 'hartie' else 'în aplicație'})")
 
     def acorduri(self, demo, grupe):
-        """Contul proprietar@ rămâne fără acord, ca vizitatorul să încerce fluxul cu cod."""
+        """The proprietar@ account has no consent, so visitors can try the code flow."""
         self.presedinte = demo["presedinte"].utilizator
         self._acord(demo["presedinte"], "email", "aplicatie", 20)
         self._acord(demo["comitet"], "email", "aplicatie", 18)
@@ -270,11 +270,11 @@ class Command(BaseCommand):
         self._acord(demo["cenzor"], "email", "aplicatie", 15)
         for i, p in enumerate(grupe["inrolat"]):
             if i % 5 == 4:
-                continue  # fără acord
+                continue  # no consent
             self._acord(p, "email", "aplicatie", self.d.intre(1, 14), retras=1 if i == 3 else None)
             if i % 3 == 0 and p.telefon:
                 self._acord(p, "sms", "aplicatie", self.d.intre(1, 14))
-        for p in grupe["neinvitat"][1::2][:3]:  # semnat pe hârtie la ușă, încă neînrolați
+        for p in grupe["neinvitat"][1::2][:3]:  # signed on paper at the door, not enrolled yet
             self._acord(p, "email", "hartie", self.d.intre(2, 9))
 
     def jurnal(self, grupe):

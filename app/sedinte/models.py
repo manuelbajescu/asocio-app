@@ -1,10 +1,10 @@
-"""Ședințele: adunarea generală (ordinară / extraordinară) și ședința comitetului executiv (INIT 6).
+"""Meetings: the general assembly (ordinary / extraordinary) and the executive committee meeting (spec 6).
 
-Fluxul: ciornă → convocată (afiș la avizier, tabel nominal convocator, e-mail / SMS doar cu acord)
-→ în desfășurare (prezență, cvorum) → încheiată → proces-verbal publicat în registrul unic.
+The flow: draft → convened (board notice, signed notice list, email / SMS only with consent)
+→ in progress (attendance, quorum) → closed → minutes published in the single register.
 
-Regulile legale (termen de convocare, cvorum, majorități) sunt încă de verificat cu un jurist
-(INIT 10, L1–L3): stau în `reguli.py`, nu în cod, și aplicația nu afirmă validitatea juridică a nimic.
+The legal rules (notice period, quorum, majorities) still need checking with a lawyer
+(spec 10, L1–L3): they live in `reguli.py`, not in the code, and the app never claims legal validity.
 """
 import hashlib
 import secrets
@@ -63,7 +63,7 @@ class Sedinta(models.Model):
     anulata_la = models.DateTimeField(null=True, blank=True)
     motiv_anulare = models.CharField(max_length=300, blank=True)
 
-    # Baza legală a convocării (INIT 6.1): afișul la avizier și tabelul nominal convocator.
+    # Legal basis of the notice (spec 6.1): the board notice and the signed notice list.
     afis_afisat_la = models.DateField("data afișării la avizier", null=True, blank=True)
     afis_foto = models.FileField("fotografia afișului", upload_to="sedinte/afis/", blank=True)
     tabel_scan = models.FileField("tabelul nominal convocator semnat (scanat)", upload_to="sedinte/tabel/",
@@ -105,8 +105,8 @@ class Sedinta(models.Model):
 
     @property
     def confirmare_deschisa(self):
-        """„Am luat la cunoștință” se poate apăsa de la convocare până la ora de începere a ședinței
-        (sau până la deschiderea check-in-ului, dacă e mai devreme). După aceea rămâne doar evidența."""
+        """"I acknowledge" can be pressed from the notice until the meeting's start time
+        (or until check-in opens, if earlier). After that only the record remains."""
         return self.stare == self.Stare.CONVOCATA and self.data_ora > timezone.now()
 
     @property
@@ -115,7 +115,7 @@ class Sedinta(models.Model):
 
     @property
     def zile_inainte_convocare(self):
-        """Câte zile au fost între convocare și ședință."""
+        """How many days passed between the notice and the meeting."""
         if not self.convocata_la:
             return None
         return (timezone.localtime(self.data_ora).date() - timezone.localtime(self.convocata_la).date()).days
@@ -196,9 +196,9 @@ class DocumentSedinta(models.Model):
 
 
 class Participant(models.Model):
-    """O persoană convocată la ședință: proprietar (AG) sau membru al conducerii (comitet).
+    """A person convened to the meeting: owner (general assembly) or board member (committee).
 
-    Lista se fixează la convocare (cu apartamentele de atunci), ca istoria să rămână corectă.
+    The list is fixed at the notice (with the apartments at that time), so history stays correct.
     """
 
     class Rsvp(models.TextChoices):
@@ -256,10 +256,10 @@ class Participant(models.Model):
 
 
 class ConvocareElectronica(models.Model):
-    """O convocare trimisă pe e-mail sau SMS, doar pe canalele cu acord scris (INIT 6.2).
+    """A notice sent by email or SMS, only on channels with written consent (spec 6.2).
 
-    Nivelurile de dovadă (INIT 5.C): trimis → livrat → deschis → „Am luat la cunoștință”.
-    „Livrat” vine din raportul furnizorului (încă neconectat pentru instanțele reale).
+    Proof levels (spec 5.C): sent → delivered → opened → "I acknowledge".
+    "Delivered" comes from the provider's report (not yet wired for real instances).
     """
 
     participant = models.ForeignKey(Participant, on_delete=models.CASCADE, related_name="convocari")
@@ -310,8 +310,8 @@ class ConvocareElectronica(models.Model):
 
 
 class ProcesVerbal(models.Model):
-    """Procesul-verbal al ședinței. Proiectul se generează din date; după publicare nu se mai modifică
-    și intră în registrul unic de procese-verbale (art. 49 alin. (5))."""
+    """The meeting's minutes. The draft is generated from the data; once published it never changes
+    and enters the single register of minutes (art. 49(5))."""
 
     class Stare(models.TextChoices):
         CIORNA = "ciorna", "Proiect"
@@ -342,7 +342,7 @@ class ProcesVerbal(models.Model):
 
 
 class Hotarare(models.Model):
-    """Hotărâre a adunării generale sau decizie a comitetului executiv, consemnată în procesul-verbal."""
+    """A general assembly decision or executive committee decision, recorded in the minutes."""
 
     class Tip(models.TextChoices):
         HOTARARE_AG = "hotarare_ag", "Hotărâre AG"

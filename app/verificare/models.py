@@ -1,16 +1,16 @@
-"""Verificarea suplimentară a identității (step-up) pentru acțiunile cu valoare de dovadă.
+"""Step-up identity verification for actions with evidential value.
 
-Autentificarea cu parolă nu ajunge pentru „Am luat la cunoștință” sau pentru vot: în momentul
-acțiunii, aplicația trimite un cod de unică folosință pe telefonul sau e-mailul persoanei din
-evidența asociației. Codul e legat de un obiect anume (ex. versiunea 2 a unui document) și de
-amprenta lui SHA-256; dacă obiectul se schimbă între timp, codul nu mai e valabil.
+A password login is not enough for "I acknowledge" or for voting: at the moment of the
+action, the app sends a one-time code to the person's phone or email from the
+association's records. The code is bound to a specific object (e.g. version 2 of a document) and to
+its SHA-256 fingerprint; if the object changes in the meantime, the code is no longer valid.
 
-Fiecare verificare reușită primește un număr în lanț și un hash care include hash-ul verificării
-anterioare (`hash_dovada`). O modificare ulterioară a oricărui rând din baza de date rupe lanțul
-și se vede la `manage.py verifica_dovezi`.
+Every successful verification gets a sequence number and a hash that includes the previous
+verification's hash (`hash_dovada`). Any later change to any database row breaks the chain
+and shows up in `manage.py verifica_dovezi`.
 
-Modulele care folosesc mecanismul (documente, vot) păstrează o legătură către `Verificare`
-și marchează verificarea ca folosită (`foloseste`) în aceeași tranzacție cu acțiunea lor.
+Modules using the mechanism (documents, voting) keep a link to `Verificare`
+and mark the verification as used (`foloseste`) in the same transaction as their action.
 """
 import hashlib
 import json
@@ -100,7 +100,7 @@ class Verificare(models.Model):
         return secrets.compare_digest(asteptat, self.hash_cod((cod or "").strip(), f"{self.pk}:{self.persoana_id}:{self.obiect}"))
 
     def continut_dovada(self) -> dict:
-        """Câmpurile acoperite de hash-ul din lanț (ordinea cheilor e fixă)."""
+        """The fields covered by the chain hash (key order is fixed)."""
         return {
             "nr": self.nr_lant,
             "persoana": self.persoana_id,
@@ -120,6 +120,6 @@ class Verificare(models.Model):
 
     @property
     def cod_dovada(self):
-        """Prescurtare afișabilă a hash-ului (ex. pe chitanța proprietarului)."""
+        """Short displayable form of the hash (e.g. on the owner's receipt)."""
         h = self.hash_dovada
         return f"{h[:4]}-{h[4:8]}-{h[8:12]}".upper() if h else ""

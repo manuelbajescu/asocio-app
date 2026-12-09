@@ -1,8 +1,8 @@
-"""Documentele asociației: publicare cu versiuni și dovada informării (INIT 5.C).
+"""The association's documents: versioned publishing and proof of information (spec 5.C).
 
-Conducerea vede urmărirea pe fiecare proprietar (trimis, livrat, deschis, confirmat, pe hârtie);
-proprietarul citește documentul și confirmă „Am luat la cunoștință” cu un cod de unică folosință
-(aplicația `verificare`), nu doar cu un clic.
+The board sees tracking per owner (sent, delivered, opened, acknowledged, on paper);
+the owner reads the document and confirms "I acknowledge" with a one-time code
+(the `verificare` app), not just a click.
 """
 import mimetypes
 
@@ -34,7 +34,7 @@ FILTRE = [
 ]
 
 
-# --- Drepturi ------------------------------------------------------------------------
+# --- Permissions ---------------------------------------------------------------------
 
 def vizibil(user, doc: Document) -> bool:
     if poate(user, "vede_documente_toate"):
@@ -72,7 +72,7 @@ def _fisier(f, nume=None):
     return FileResponse(f.open("rb"), content_type=tip, filename=nume)
 
 
-# --- Listă -----------------------------------------------------------------------------
+# --- List ----------------------------------------------------------------------------
 
 @cere("vede_documente")
 @require_GET
@@ -107,7 +107,7 @@ def lista(request):
     })
 
 
-# --- Creare și editare ---------------------------------------------------------------
+# --- Create and edit ----------------------------------------------------------------
 
 @cere("publica_documente")
 @require_http_methods(["GET", "POST"])
@@ -160,7 +160,7 @@ def versiune_noua(request, pk):
     if request.method == "POST" and cform.is_valid():
         fisier = cform.cleaned_data.get("fisier")
         if not fisier and anterior.fisier and not cform.cleaned_data.get("sterge_fisier"):
-            fisier = None  # versiunea nouă fără fișier nou: doar textul se schimbă
+            fisier = None  # new version without a new file: only the text changes
         v = servicii.salveaza_versiune(request, doc, text=cform.cleaned_data["text"].strip(), fisier=fisier,
                                        nota=cform.cleaned_data.get("nota", ""))
         if v.amprenta == anterior.amprenta:
@@ -178,7 +178,7 @@ def versiune_noua(request, pk):
         "cform": cform, "doc": doc, "anterior": anterior, "nav": "documente"})
 
 
-# --- Pagina documentului -------------------------------------------------------------
+# --- Document page ------------------------------------------------------------------
 
 def _context_cititor(request, doc, v, inf, vp=None):
     vp = vp or (flux.pas(request, inf.persoana, **_args_verificare(v)) if inf and not inf.confirmat_la else None)
@@ -197,7 +197,7 @@ def _args_verificare(v):
 
 
 def _pasi(inf, doc):
-    """Pașii „Dovada informării” din macheta mobilă."""
+    """The "Proof of information" steps from the mobile mockup."""
     if inf is None:
         return []
     notif = sorted(inf.notificari_bune(), key=lambda n: n.trimis_la)
@@ -288,7 +288,7 @@ def fisier(request, pk, numar):
     return _fisier(v.fisier, v.nume_fisier or None)
 
 
-# --- Publicare și notificări ------------------------------------------------------------
+# --- Publishing and notifications ------------------------------------------------------
 
 def _text_trimitere(rez):
     if not rez:
@@ -362,7 +362,7 @@ def sterge_ciorna(request, pk):
     return redirect("documente")
 
 
-# --- Hârtie: borderou ------------------------------------------------------------------
+# --- Paper: acknowledgement sheet -------------------------------------------------------
 
 @login_required
 @require_GET
@@ -419,7 +419,7 @@ def borderou_scan(request, pk):
     return redirect("document", pk=doc.pk)
 
 
-# --- Dovada unei confirmări -----------------------------------------------------------
+# --- Proof of an acknowledgement -------------------------------------------------------
 
 @login_required
 @require_GET
@@ -440,7 +440,7 @@ def dovada(request, pk, inf_pk):
     })
 
 
-# --- Linkul personal din e-mail / SMS --------------------------------------------------
+# --- Personal link from email / SMS ----------------------------------------------------
 
 def _context_link(request, notif, token, vp=None):
     inf = notif.informare
@@ -457,7 +457,7 @@ def _context_link(request, notif, token, vp=None):
 
 @require_http_methods(["GET", "POST"])
 def link(request, token):
-    """Linkul personal: consemnează „deschis”; „Am luat la cunoștință” cere tot codul de verificare."""
+    """Personal link: records "opened"; "I acknowledge" still requires the verification code."""
     notif = Notificare.din_token(token)
     if notif is None:
         return render(request, "documente/link_invalid.html", status=404)

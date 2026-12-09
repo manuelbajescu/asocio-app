@@ -1,11 +1,11 @@
-"""Trimiterea mesajelor (e-mail, SMS), cu jurnal în `Mesaj`.
+"""Sending messages (email, SMS), logged in `Mesaj`.
 
-Orice mesaj trece pe aici, ca evidența lunară a președintelui (pagina „Mesaje
-trimise”) să fie completă. SMS-urile pleacă fără diacritice și li se numără
-segmentele, pentru că furnizorii taxează pe segment.
+Every message goes through here, so the president's monthly log (the "Sent
+messages" page) is complete. SMS go out without diacritics and their segments
+are counted, because providers bill per segment.
 
-Instanța demo nu trimite nimic real: setările forțează backend-urile de consolă,
-iar mesajele apar cu starea „simulat”.
+The demo instance never sends anything real: settings force the console backends,
+and messages are recorded with the "simulated" status.
 """
 import logging
 
@@ -20,7 +20,7 @@ SEMNATURA = "Asocio · Asociația ta. Vocea fiecăruia."
 
 
 def subiect_jurnal(subiect: str, scop: str) -> str:
-    """Subiectul din jurnal. Codurile de unică folosință nu intră în jurnal: președintele vede evidența."""
+    """Subject in the log. One-time codes are not logged: the president can see the log."""
     if scop.startswith("cod_"):
         return "Cod de confirmare (ascuns)" if subiect else ""
     return subiect[:200]
@@ -35,9 +35,9 @@ def _simulat(canal):
 
 
 def trimite(canal, destinatar, text, subiect="", scop="", persoana=None) -> Mesaj:
-    """Trimite pe canalul dat și întoarce rândul din jurnal. Nu ridică excepții: erorile se jurnalizează."""
+    """Send on the given channel and return the log row. Never raises: errors are logged."""
     if canal == "sms":
-        text = fara_diacritice(text)  # GSM 7-bit: 160 de caractere pe segment în loc de 70
+        text = fara_diacritice(text)  # GSM 7-bit: 160 characters per segment instead of 70
     m = Mesaj(canal=canal, destinatar=destinatar, subiect=subiect_jurnal(subiect, scop), scop=scop,
               persoana=persoana)
     m.masoara(text)
@@ -48,7 +48,7 @@ def trimite(canal, destinatar, text, subiect="", scop="", persoana=None) -> Mesa
             reply_to = [settings.EMAIL_REPLY_TO] if settings.EMAIL_REPLY_TO else None
             EmailMessage(subject=subiect, body=text, to=[destinatar], reply_to=reply_to).send()
         m.stare = Mesaj.Stare.SIMULAT if _simulat(canal) else Mesaj.Stare.TRIMIS
-    except Exception as exc:  # noqa: BLE001 - orice eroare a furnizorului se arată președintelui
+    except Exception as exc:  # noqa: BLE001 - any provider error is shown to the president
         log.exception("Trimiterea %s către %s a eșuat", canal, destinatar)
         m.stare = Mesaj.Stare.EROARE
         m.eroare = str(exc)[:300]
@@ -57,7 +57,7 @@ def trimite(canal, destinatar, text, subiect="", scop="", persoana=None) -> Mesa
 
 
 def mesaj_invitatie(inv, token) -> dict:
-    """Canalul, destinatarul, textul și subiectul invitației de înrolare."""
+    """Channel, recipient, text and subject of the enrollment invitation."""
     from asociatie.models import Asociatie
 
     nume_asoc = Asociatie.curenta().denumire
@@ -78,12 +78,12 @@ def mesaj_invitatie(inv, token) -> dict:
 
 
 def trimite_invitatie(inv, token) -> Mesaj:
-    """Trimite linkul de înrolare pe canalul invitației."""
+    """Send the enrollment link on the invitation's channel."""
     return trimite(**mesaj_invitatie(inv, token), scop="inrolare", persoana=inv.persoana)
 
 
 def simulat(canal, destinatar, text, creat_la, subiect="", scop="", persoana=None) -> Mesaj:
-    """Doar pentru datele demo: un mesaj „trimis” în trecut, măsurat ca unul real, fără să plece nimic."""
+    """Demo data only: a message "sent" in the past, measured like a real one, without sending anything."""
     if canal == "sms":
         text = fara_diacritice(text)
     m = Mesaj(canal=canal, destinatar=destinatar, subiect=subiect_jurnal(subiect, scop), scop=scop,

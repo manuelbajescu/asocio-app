@@ -1,8 +1,8 @@
-"""Documentele fictive ale instanței demo (apelat din `reset_demo`, după ședințe).
+"""Fictional documents of the demo instance (called from `reset_demo`, after meetings).
 
-Totul e inventat. Mesajele „trimise” sunt doar rânduri în jurnal, cu starea „simulat”; confirmările
-verificate cu cod sunt create direct, cu adrese IP din blocurile rezervate pentru documentație
-(192.0.2.0/24, 198.51.100.0/24), dar intră în același lanț de dovezi ca cele reale.
+Everything is made up. "Sent" messages are only log rows with the "simulated" status; code-verified
+acknowledgements are created directly, with IP addresses from the blocks reserved for documentation
+(192.0.2.0/24, 198.51.100.0/24), but they enter the same evidence chain as real ones.
 """
 from datetime import timedelta
 from types import SimpleNamespace
@@ -125,7 +125,7 @@ class DemoDocumente:
         inf.save()
 
     def _dovezi(self, v, moment, rata_deschis, rata_confirmat, rata_hartie, exclusi=()):
-        """Distribuie nivelurile de dovadă; confirmările se fac în ordinea timpului, ca lanțul să fie cronologic."""
+        """Spread the proof levels; acknowledgements are made in time order, so the chain is chronological."""
         actiuni = []
         for inf in v.informari.select_related("persoana").prefetch_related("notificari"):
             if inf.persoana in exclusi:
@@ -156,7 +156,7 @@ class DemoDocumente:
         ag = Sedinta.objects.filter(stare=Sedinta.Stare.CONVOCATA, tip="ag_ordinara").order_by("data_ora").first()
         punct = PunctOrdineZi.objects.filter(sedinta=ag, titlu__startswith="Regulamentul").first() if ag else None
 
-        # 1. Regulamentul condominiului: v1 de acum 3 săptămâni, v2 de acum 7 zile, legată de AG.
+        # 1. Condominium regulations: v1 from 3 weeks ago, v2 from 7 days ago, linked to the general assembly.
         doc = self._doc("Regulamentul condominiului", 22, categorie="regulament", emitent="comitet",
                         descriere="Regulile de conviețuire în bloc. Versiunea 2 se supune aprobării la adunarea generală.",
                         sedinta=ag, punct=punct, termen_confirmare=ag.data_ora.date() if ag else None)
@@ -166,14 +166,14 @@ class DemoDocumente:
         self._versiune(doc, REGULAMENT_V2, pdf_titlu="Regulamentul condominiului v2",
                        nota="Ore de liniște și după-amiaza, reguli pentru biciclete, lucrări și avizier (art. 1, 2, 4, 5)")
         v2, m2 = self._publica(doc, 7)
-        # contul demo „proprietar@” nu confirmă, ca vizitatorul să încerce fluxul cu cod
+        # the demo account "proprietar@" doesn't acknowledge, so visitors can try the code flow
         self._dovezi(v2, m2, 0.75, 0.72, 0.35, exclusi=[self.demo["proprietar"]])
         inf_demo = v2.informari.filter(persoana=self.demo["proprietar"]).first()
         if inf_demo:
             inf_demo.deschis_la = None
             inf_demo.save(update_fields=["deschis_la"])
 
-        # 2. Raportul cenzorului: doar de informare, cu fișier.
+        # 2. The auditor's report: for information only, with a file.
         doc = self._doc("Raportul cenzorului pe 2026", 12, categorie="raport_cenzor", emitent="cenzor",
                         descriere="Verificarea activității și a gestiunii asociației. Se prezintă la adunarea generală.",
                         sedinta=ag, cere_confirmare=False)
@@ -181,7 +181,7 @@ class DemoDocumente:
         v, m = self._publica(doc, 11)
         self._dovezi(v, m, 0.5, 0, 0)
 
-        # 3. Hotărârile AG din martie 2025, publicate cu luare la cunoștință (istoric, aproape complet).
+        # 3. The March 2025 general assembly decisions, published with acknowledgement (history, almost complete).
         doc = self._doc("Hotărârile AG din 15 martie 2025", 600, categorie="hotarare", emitent="adunare",
                         descriere="Bugetul pe 2025, contractul de administrare și alegerea conducerii.")
         self._versiune(doc, "Hotărârea nr. 1: se aprobă bugetul pe 2025.\n\nHotărârea nr. 2: se aprobă reînnoirea "
@@ -190,7 +190,7 @@ class DemoDocumente:
         v, m = self._publica(doc, 625, electronic=False)
         self._dovezi(v, m, 0.95, 0.9, 0.9)
 
-        # 4. Document intern al conducerii și o ciornă.
+        # 4. An internal board document and a draft.
         doc = self._doc("Contractul de curățenie 2027 (proiect)", 5, categorie="contract", emitent="comitet",
                         destinatari="conducere", cere_confirmare=False,
                         descriere="Proiectul de prelungire, cu prețul actualizat.")

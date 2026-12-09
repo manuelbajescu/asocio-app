@@ -1,21 +1,21 @@
-"""Regulile de majoritate folosite la numărarea voturilor.
+"""Majority rules used when counting votes.
 
-Toate valorile de aici sunt DE VERIFICAT cu un jurist (INIT 10: L3 majorități, L4 vot online,
-L5 votul absenților, L6 reprezentare). Aplicația calculează rezultatul orientativ după regula
-configurată; nu declară nicio hotărâre „valabilă juridic”.
+Every value here MUST BE CHECKED with a lawyer (spec 10: L3 majorities, L4 online voting,
+L5 absentees' votes, L6 representation). The app computes the indicative result under the
+configured rule; it never declares a decision "legally valid".
 """
 from decimal import Decimal
 
-# Majoritatea simplă se raportează la:
-#   "prezenti"  – apartamentele (sau cotele-părți) prezente la ședință; cine nu votează contează ca „nu pentru”
-#   "exprimate" – voturile exprimate (pentru + împotrivă + abțineri)
-# Implicit „prezenti”, varianta mai strictă, până la verificarea L3.
+# A simple majority is measured against:
+#   "prezenti"  – apartments (or shares) present at the meeting; not voting counts as "not in favour"
+#   "exprimate" – votes cast (for + against + abstentions)
+# Default "prezenti", the stricter option, until L3 is checked.
 BAZA_MAJORITATE_SIMPLA = "prezenti"
 
-# Majoritatea calificată (două treimi) se raportează la totalul apartamentelor (sau cotelor-părți) din asociație.
+# A qualified majority (two thirds) is measured against all apartments (or shares) in the association.
 PRAG_DOUA_TREIMI = Decimal(2) / Decimal(3)
 
-# Votul în scris al absenților (art. 50 din Legea 196/2018): oprit până la verificarea juridică (L5).
+# Absentees' written vote (art. 50 of Law 196/2018): disabled until legal review (L5).
 VOT_ABSENTI_ACTIV = False
 
 NOTA_LEGALA = ("Calcul orientativ, după regula de majoritate configurată. Majoritățile pe categorii de hotărâri, "
@@ -27,7 +27,7 @@ NOTA_ABSENTI = ("Legea 196/2018 (art. 50) prevede declarații scrise și semnate
 
 
 def baza_majoritate(majoritate: str) -> str:
-    """„prezenti”, „exprimate” sau „total”."""
+    """"prezenti", "exprimate" or "total"."""
     if majoritate in ("absoluta", "doua_treimi"):
         return "total"
     return BAZA_MAJORITATE_SIMPLA

@@ -1,13 +1,13 @@
-"""Documentele asociației și dovada informării proprietarilor (INIT 5.C, 8).
+"""The association's documents and proof that owners were informed (spec 5.C, 8).
 
-Un `Document` are versiuni (`Versiune`). La publicarea unei versiuni se fixează lista celor
-informați (`Informare`, una per persoană și versiune), iar pe canalele cu acord scris pleacă
-notificări (`Notificare`, cu link personal). Nivelurile de dovadă, pe fiecare informare:
-trimis → livrat → deschis → „Am luat la cunoștință” (verificat cu cod, vezi aplicația `verificare`)
-sau borderou semnat pe hârtie.
+A `Document` has versions (`Versiune`). When a version is published, the list of people to inform
+is fixed (`Informare`, one per person and version), and notifications go out on channels with
+written consent (`Notificare`, with a personal link). Proof levels, per information record:
+sent → delivered → opened → "I acknowledge" (code-verified, see the `verificare` app)
+or a signed paper sheet.
 
-O versiune nouă cere o confirmare nouă: confirmările vechi rămân în istoric, legate de amprenta
-SHA-256 a versiunii pe care au confirmat-o.
+A new version requires a new acknowledgement: old acknowledgements stay in the history, tied to
+the SHA-256 fingerprint of the version they acknowledged.
 """
 import hashlib
 import secrets
@@ -129,7 +129,7 @@ class Versiune(models.Model):
         return self.fisier.name.rsplit(".", 1)[-1].upper() if self.fisier and "." in self.fisier.name else ""
 
     def calculeaza_amprenta(self) -> str:
-        """SHA-256 peste text și peste octeții fișierului: confirmarea e legată de conținutul exact."""
+        """SHA-256 over the text and the file's bytes: the acknowledgement is tied to the exact content."""
         h = hashlib.sha256()
         h.update(b"text:")
         h.update(self.text.replace("\r\n", "\n").encode())
@@ -149,7 +149,7 @@ class Versiune(models.Model):
 
 
 class Informare(models.Model):
-    """O persoană care trebuie informată despre o versiune publicată (lista se fixează la publicare)."""
+    """A person who must be informed about a published version (the list is fixed at publication)."""
 
     class Mod(models.TextChoices):
         APLICATIE = "aplicatie", "În aplicație, verificat cu cod"
@@ -186,7 +186,7 @@ class Informare(models.Model):
 
     @property
     def nivel(self):
-        """(cod, etichetă) pentru cel mai înalt nivel de dovadă atins."""
+        """(code, label) for the highest proof level reached."""
         if self.confirmat_la:
             if self.mod == self.Mod.HARTIE:
                 return "hartie", "Borderou semnat"
@@ -223,7 +223,7 @@ class Informare(models.Model):
 
 
 class Notificare(models.Model):
-    """Un e-mail sau SMS trimis despre o versiune, doar pe canalele cu acord scris (INIT 6.2)."""
+    """An email or SMS sent about a version, only on channels with written consent (spec 6.2)."""
 
     class Tip(models.TextChoices):
         PUBLICARE = "publicare", "Publicare"

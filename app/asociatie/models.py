@@ -1,6 +1,6 @@
-"""Asociația, structura imobilului, persoanele, proprietățile, mandatele și acordurile.
+"""The association, building structure, people, ownerships, mandates and consents.
 
-O instanță = o asociație, deci `Asociatie` are un singur rând (pk=1).
+One instance = one association, so `Asociatie` has a single row (pk=1).
 """
 import hashlib
 import re
@@ -91,9 +91,9 @@ class Apartament(models.Model):
 
 
 class Persoana(models.Model):
-    """Un om din asociație: proprietar, coproprietar, membru în conducere.
+    """A person in the association: owner, co-owner, board member.
 
-    Contul (`utilizator`) apare abia după înrolare. Contactele sunt definite de președinte.
+    The account (`utilizator`) appears only after enrollment. Contacts are defined by the president.
     """
 
     prenume = models.CharField("prenume", max_length=100)
@@ -115,7 +115,7 @@ class Persoana(models.Model):
 
     @classmethod
     def proprietari_actuali(cls):
-        """Persoanele cu cel puțin o proprietate activă (fără mandatari sau foști proprietari)."""
+        """People with at least one active ownership (no proxies or former owners)."""
         return cls.objects.filter(pk__in=Proprietate.objects.filter(Proprietate.Q_ACTIVA).values("persoana"))
 
     @property
@@ -140,7 +140,7 @@ class Persoana(models.Model):
 
     @property
     def stare_inrolare(self):
-        """(cod, etichetă) pentru afișare."""
+        """(code, label) for display."""
         if self.utilizator_id and self.utilizator.has_usable_password():
             return "inrolat", "Înrolat"
         inv = self.ultima_invitatie()
@@ -152,7 +152,7 @@ class Persoana(models.Model):
 
 
 class Proprietate(models.Model):
-    """Legătura persoană ↔ apartament, cu perioadă (istoria rămâne)."""
+    """Person ↔ apartment link, with a period (history is kept)."""
 
     class Tip(models.TextChoices):
         PROPRIETAR = "proprietar", "Proprietar"
@@ -179,7 +179,7 @@ class Proprietate(models.Model):
 
 
 class Mandat(models.Model):
-    """Rol de conducere cu perioadă, ca istoria conducerii să rămână corectă (INIT 4.1)."""
+    """Board role with a period, so the board's history stays correct (spec 4.1)."""
 
     class Rol(models.TextChoices):
         PRESEDINTE = "presedinte", "Președinte"
@@ -214,7 +214,7 @@ class Canal(models.TextChoices):
 
 
 class AcordComunicare(models.Model):
-    """Acordul scris al unui proprietar pentru un canal (INIT 6.2). Nu se șterge: se retrage."""
+    """An owner's written consent for a channel (spec 6.2). Never deleted: withdrawn."""
 
     class Mod(models.TextChoices):
         APLICATIE = "aplicatie", "În aplicație, cu cod de confirmare"
@@ -255,7 +255,7 @@ def _hash(text: str) -> str:
 
 
 class CodConfirmare(models.Model):
-    """Cod de 6 cifre trimis pe canalul pentru care se dă acordul. Se păstrează doar hash-ul."""
+    """6-digit code sent on the channel the consent is for. Only the hash is stored."""
 
     VALABIL_MINUTE = 15
     INCERCARI_MAXIME = 5
@@ -296,7 +296,7 @@ class CodConfirmare(models.Model):
 
 
 class Eveniment(models.Model):
-    """Jurnal de audit: cine, ce, când, de unde."""
+    """Audit log: who, what, when, from where."""
 
     cand = models.DateTimeField(default=timezone.now, db_index=True)
     utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,

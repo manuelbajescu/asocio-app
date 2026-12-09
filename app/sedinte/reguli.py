@@ -1,15 +1,15 @@
-"""Regulile de procedură folosite de modulul de ședințe.
+"""Procedural rules used by the meetings module.
 
-Toate valorile de aici sunt DE VERIFICAT cu un jurist (INIT 10: L1 convocare, L2 cvorum, L3 majorități).
-Aplicația le folosește doar ca să afișeze avertizări și calcule orientative; nu declară nicio ședință
-sau hotărâre „valabilă juridic”.
+Every value here MUST BE CHECKED with a lawyer (spec 10: L1 notice, L2 quorum, L3 majorities).
+The app uses them only to show warnings and indicative calculations; it never declares a meeting
+or decision "legally valid".
 """
 from decimal import Decimal
 
-# Câte zile înainte de ședință ar trebui publicată convocarea (avertizare, nu blocare).
+# How many days before the meeting the notice should be published (warning, not blocking).
 TERMEN_CONVOCARE_ZILE = {"ag_ordinara": 10, "ag_extraordinara": 10, "comitet": 0}
 
-# Cvorum: „jumătate plus unu” din apartamente, respectiv peste 50% din cotele-părți.
+# Quorum: "half plus one" of apartments, or over 50% of the shares.
 PRAG_COTA = Decimal("50")
 
 NOTA_LEGALA = ("Calcul orientativ. Regulile de convocare, cvorum și majoritate se verifică cu juristul "

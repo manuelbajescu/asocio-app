@@ -24,10 +24,10 @@ class InrolareTests(TestCase):
         self.assertTrue(user.check_password("o-parola-buna-77"))
         self.assertEqual(user.first_name, "Ion")
 
-        # link de unică folosință
+        # single-use link
         self.assertEqual(self.client.get(f"/inrolare/{token}/").status_code, 410)
 
-        # login cu e-mailul
+        # login with the email
         self.client.logout()
         ok = self.client.login(username="ion@example.com", password="o-parola-buna-77")
         self.assertTrue(ok)

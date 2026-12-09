@@ -58,7 +58,7 @@ class PermisiuniTests(Baza):
         self.client.force_login(self.u_cenz)
         r = self.client.get("/apartamente/")
         self.assertEqual(r.status_code, 200)
-        self.assertNotContains(r, "ion@exemplu.ro")  # cenzorul nu vede contactele
+        self.assertNotContains(r, "ion@exemplu.ro")  # the auditor doesn't see contacts
         self.assertEqual(self.client.get("/apartamente/nou/").status_code, 403)
         self.client.force_login(self.u_pres)
         self.assertContains(self.client.get("/apartamente/"), "ion@exemplu.ro")
@@ -89,7 +89,7 @@ class PermisiuniTests(Baza):
         self.assertFalse(p.proprietati.exists())
         self.assertNotIn(p, Persoana.proprietari_actuali())
         self.assertContains(self.client.get("/roluri/"), "Din afara asociației")
-        # poate fi invitat și primește doar rolul de cenzor
+        # can be invited and only gets the auditor role
         _, token, _ = servicii.invita(None, p)
         self.client.logout()
         self.client.post(f"/inrolare/{token}/", {"parola1": PAROLA, "parola2": PAROLA})
@@ -143,7 +143,7 @@ class ApartamenteTests(Baza):
         ap = Apartament.objects.get(scara__denumire="B", numar="5")
         self.assertEqual(str(ap.cota_parte), "2.2500")
         self.assertEqual(ap.proprietati_active().count(), 2)
-        # reimportul nu dublează
+        # re-importing does not duplicate
         self.client.post("/apartamente/import/", {"fisier": SimpleUploadedFile("a.csv", csv.encode())})
         self.assertEqual(ap.proprietati_active().count(), 2)
 
@@ -196,7 +196,7 @@ class InvitatiiTests(Baza):
     def test_invitatii_in_grup(self):
         r = self.client.post("/invitatii/trimite/", {"toti": "1"})
         self.assertRedirects(r, "/apartamente/")
-        self.assertEqual(len(mail.outbox), 1)  # doar Radu: ceilalți sunt înrolați sau fără contact
+        self.assertEqual(len(mail.outbox), 1)  # only Radu: the others are enrolled or have no contact
         self.assertEqual(Invitatie.objects.get().persoana, self.nou)
 
     def test_redirect_doar_in_aplicatie(self):
@@ -206,7 +206,7 @@ class InvitatiiTests(Baza):
         self.assertRedirects(r, "/apartamente/?scara=A")
 
     def test_inrolarea_nu_preia_contul_altcuiva(self):
-        self.nou.email = "ion@exemplu.ro"  # contul lui Ion
+        self.nou.email = "ion@exemplu.ro"  # Ion's account
         self.nou.save()
         _, token, _ = servicii.invita(None, self.nou)
         self.client.logout()
@@ -231,7 +231,7 @@ class AcordTests(Baza):
         self.assertEqual(cod_obj.contact, "0722111222")
         with mock.patch("asociatie.models.secrets.randbelow", return_value=123456):
             servicii.trimite_cod(self.prop, "sms")
-        # codul vechi a fost anulat, sesiunea trimite la cel nou
+        # the old code was cancelled, the session points to the new one
         s = self.client.session
         s["cod_acord"] = CodConfirmare.objects.latest("creat_la").pk
         s.save()
@@ -242,10 +242,10 @@ class AcordTests(Baza):
         a = self.prop.acord_activ("sms")
         self.assertEqual((a.mod, a.contact, a.versiune_text), ("aplicatie", "0722111222", 1))
         self.assertIn("0722111222", a.text)
-        # retragere
+        # withdrawal
         self.client.post("/profil/acord/sms/retrage/")
         self.assertIsNone(self.prop.acord_activ("sms"))
-        self.assertEqual(AcordComunicare.objects.count(), 1)  # istoria rămâne
+        self.assertEqual(AcordComunicare.objects.count(), 1)  # history is kept
 
     def test_cod_blocat_dupa_incercari(self):
         obj, cod = CodConfirmare.genereaza(self.prop, "email", self.prop.email)

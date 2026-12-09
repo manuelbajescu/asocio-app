@@ -1,4 +1,4 @@
-{# Pasul de verificare cu cod. Variabile: vp, actiune (URL), bifa (text), buton (text), stil_buton, campuri (șablon inclus în formularul de alegere, ex. opțiunile de vot), nota (textul de sub buton) #}
+{# Code verification step. Variables: vp, actiune (URL), bifa (text), buton (text), stil_buton, campuri (template included in the choice form, e.g. the vote options), nota (text under the button) #}
 {% if vp.stare == "cod" %}
 <form method="post" action="{{ actiune }}" class="stack verificare-pas" style="gap:10px">{% csrf_token %}
   <input type="hidden" name="pas" value="cod">

@@ -65,7 +65,7 @@ def _gaseste_sau_creeaza(User, inv):
 
 
 def _utilizator_pentru_persoana(user_model, p):
-    """Contul unei persoane din evidență. Nu preia niciodată contul altcuiva."""
+    """Account of a person in the records. Never takes over someone else's account."""
     if p.utilizator_id:
         return p.utilizator, None
     conflict = None
@@ -83,7 +83,7 @@ def _utilizator_pentru_persoana(user_model, p):
 
 
 def _leaga_persoana(user, inv, request):
-    """Leagă contul de persoana din evidență și, pentru primul președinte, creează mandatul."""
+    """Link the account to the person in the records and, for the first president, create the mandate."""
     from asociatie import permisiuni
     from asociatie.audit import jurnal
     from asociatie.models import Mandat, Persoana

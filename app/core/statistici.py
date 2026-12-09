@@ -1,8 +1,8 @@
-"""Indicatorii unei instanțe, pentru monitorizarea găzduirii.
+"""An instance's indicators, for hosting monitoring.
 
-Rulat de pe server prin `docker exec asocio-<slug> python manage.py statistici`.
-Nu are URL: nu iese din server decât prin cine rulează comanda.
-Întoarce doar numărători și date, niciun nume, e-mail sau telefon.
+Run on the server with `docker exec asocio-<slug> python manage.py statistici`.
+It has no URL: the data leaves the server only through whoever runs the command.
+Returns only counts and dates, never a name, email or phone number.
 """
 from datetime import date, datetime, timedelta
 

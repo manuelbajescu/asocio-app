@@ -43,7 +43,7 @@ class Baza(TestCase):
         self.prop = Persoana.objects.create(prenume="Ion", nume="Stan", email="ion@exemplu.ro", telefon="0722111222")
         Proprietate.objects.create(persoana=self.prop, apartament=self.ap[1])
         self.u_prop = cont(self.prop)
-        # Coproprietari pe ap. 3: contează o singură dată la cvorum.
+        # Co-owners of apt. 3: count once for quorum.
         self.co1 = Persoana.objects.create(prenume="Dan", nume="Rusu")
         self.co2 = Persoana.objects.create(prenume="Ioana", nume="Rusu")
         for p in (self.co1, self.co2):
@@ -76,14 +76,14 @@ class ConvocareTests(Baza):
         self.convoaca(s)
         s.refresh_from_db()
         self.assertEqual(s.stare, "convocata")
-        self.assertEqual(s.participanti.count(), 5)  # toți proprietarii, inclusiv coproprietarii
+        self.assertEqual(s.participanti.count(), 5)  # all owners, including co-owners
         conv = ConvocareElectronica.objects.all()
         self.assertEqual(sorted(conv.values_list("canal", flat=True)), ["email", "sms"])
         self.assertTrue(all(c.participant.persoana == self.prop for c in conv))
-        self.assertEqual(len(mail.outbox), 1)  # acordul retras al lui Vasile nu contează
+        self.assertEqual(len(mail.outbox), 1)  # Vasile's withdrawn consent doesn't count
         self.assertIn("https://test.asocio.ro/c/", mail.outbox[0].body)
         self.assertEqual(Mesaj.objects.filter(scop="convocare").count(), 2)
-        # Retrimiterea nu dublează mesajele.
+        # Resending doesn't duplicate messages.
         self.client.post(f"/sedinte/{s.pk}/trimite/")
         self.assertEqual(ConvocareElectronica.objects.count(), 2)
 
@@ -127,7 +127,7 @@ class ConvocareTests(Baza):
         self.assertEqual((p.rsvp, p.reprezentant), ("reprezentant", "Maria Stan"))
         self.assertTrue(p.imputernicire)
         self.assertIsNotNone(p.luat_la_cunostinta_la)
-        # Alt proprietar nu poate deschide împuternicirea.
+        # Another owner can't open the proxy.
         self.client.force_login(cont(self.fara))
         self.assertEqual(self.client.get(f"/sedinte/{s.pk}/participanti/{p.pk}/imputernicire/").status_code, 403)
 
@@ -160,7 +160,7 @@ class ConfirmareConvocareTests(Baza):
         self.assertContains(r, "Sala de la parter")
         self.assertContains(r, "Am luat la cunoștință")
         self.assertContains(r, "E-mail la ion@exemplu.ro")
-        self.assertNotContains(r, "meet.exemplu.ro")  # linkul online doar pe pagina ședinței, după RSVP online
+        self.assertNotContains(r, "meet.exemplu.ro")  # the online link only on the meeting page, after an online RSVP
         self.assertEqual(self.client.get(f"/sedinte/{s.pk}/afis/").status_code, 200)
         self.client.post(f"/sedinte/{s.pk}/la-cunostinta/", {"inapoi": "convocare"})
         self.assertContains(self.client.get(f"/sedinte/{s.pk}/convocare/"), "Ai luat la cunoștință convocarea")
@@ -175,12 +175,12 @@ class ConfirmareConvocareTests(Baza):
         self.assertContains(r, "Confirmarea s-a închis")
         p.refresh_from_db()
         self.assertIsNone(p.luat_la_cunostinta_la)
-        # Și prin linkul din e-mail.
+        # And through the email link.
         _, token = ConvocareElectronica.creeaza(participant=p, canal="email", contact="ion@exemplu.ro")
         self.client.post(f"/c/{token}/")
         p.refresh_from_db()
         self.assertIsNone(p.luat_la_cunostinta_la)
-        # Ora ședinței a trecut, chiar dacă check-in-ul nu s-a deschis.
+        # The meeting time has passed, even if check-in hasn't opened.
         s2 = self.ag()
         self.convoaca(s2)
         Sedinta.objects.filter(pk=s2.pk).update(data_ora=timezone.now() - timedelta(minutes=1))
@@ -197,14 +197,14 @@ class ConfirmareConvocareTests(Baza):
         self.client.post(f"/sedinte/{s.pk}/reaminteste/")
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Reamintire", mail.outbox[0].subject)
-        self.assertEqual(ConvocareElectronica.objects.filter(reamintire=True).count(), 2)  # e-mail + SMS
-        # Statisticile nu numără reamintirile ca trimiteri noi.
+        self.assertEqual(ConvocareElectronica.objects.filter(reamintire=True).count(), 2)  # email + SMS
+        # Statistics don't count reminders as new sends.
         from .servicii import statistici_convocare
         self.assertEqual(statistici_convocare(s)["email"]["trimise"], 1)
-        # A doua reamintire în aceeași zi e refuzată.
+        # A second reminder on the same day is refused.
         self.client.post(f"/sedinte/{s.pk}/reaminteste/")
         self.assertEqual(len(mail.outbox), 1)
-        # Cine a confirmat nu mai primește reamintiri și dispare din filtru.
+        # Whoever acknowledged gets no more reminders and drops out of the filter.
         p = s.participanti.get(persoana=self.prop)
         p.luat_la_cunostinta_la = timezone.now()
         p.save()
@@ -213,7 +213,7 @@ class ConfirmareConvocareTests(Baza):
         self.assertEqual(len(mail.outbox), 1)
         r = self.client.get(f"/sedinte/{s.pk}/?tab=convocare&filtru=neconfirmati")
         self.assertNotContains(r, "Ion")
-        # Proprietarul nu poate trimite reamintiri.
+        # The owner can't send reminders.
         self.client.force_login(self.u_prop)
         self.assertEqual(self.client.post(f"/sedinte/{s.pk}/reaminteste/").status_code, 403)
 
@@ -245,12 +245,12 @@ class CvorumSiPVTests(Baza):
         self.client.post(f"/sedinte/{s.pk}/incheie/")
         pv = ProcesVerbal.objects.get(sedinta=s)
         self.assertIn("PROCES-VERBAL", pv.continut)
-        self.assertEqual(pv.hotarari.count(), 1)  # un punct supus votului
-        # După încheiere, prezența nu se mai modifică.
+        self.assertEqual(pv.hotarari.count(), 1)  # an item put to the vote
+        # After closing, attendance can't change.
         self.client.post(f"/sedinte/{s.pk}/participanti/{p.pk}/prezenta/", {"prezenta": ""})
         p.refresh_from_db()
         self.assertEqual(p.prezenta, "fizic")
-        # Proprietarul nu vede proiectul.
+        # The owner doesn't see the draft.
         self.client.force_login(self.u_prop)
         self.assertEqual(self.client.get(f"/sedinte/{s.pk}/pv/tipar/").status_code, 404)
         self.client.force_login(self.u_pres)
@@ -260,17 +260,17 @@ class CvorumSiPVTests(Baza):
         self.assertEqual(pv.inregistrare.numar, 1)
         self.assertEqual(pv.hotarari.get().numar, 1)
         self.assertEqual(self.client.post(f"/sedinte/{s.pk}/pv/", {"continut": "alt text"}).status_code, 403)
-        # A doua ședință (comitet): numerotarea în registrul unic continuă.
+        # Second meeting (committee): numbering in the single register continues.
         com = Sedinta.objects.create(tip="comitet", data_ora=timezone.now() + timedelta(days=1))
         PunctOrdineZi.objects.create(sedinta=com, ordine=1, titlu="Contract curățenie")
         self.client.post(f"/sedinte/{com.pk}/convoaca/")
-        self.assertEqual(com.participanti.filter(cu_drept_de_vot=True).count(), 1)  # cenzorul e invitat fără vot
+        self.assertEqual(com.participanti.filter(cu_drept_de_vot=True).count(), 1)  # the auditor is invited without a vote
         self.client.post(f"/sedinte/{com.pk}/incepe/")
         self.client.post(f"/sedinte/{com.pk}/incheie/")
         self.client.post(f"/sedinte/{com.pk}/pv/publica/", {"confirm": "1"})
         self.assertEqual(list(Inregistrare.objects.order_by("numar").values_list("numar", flat=True)), [1, 2])
         self.assertEqual(Hotarare.objects.get(tip="decizie_comitet").numar, 1)
-        # Proprietarul vede în registre doar extrasele AG.
+        # The owner sees only general assembly extracts in the registers.
         self.client.force_login(self.u_prop)
         r = self.client.get("/registre/")
         self.assertContains(r, "adunare generală ordinară")

@@ -1,4 +1,4 @@
-"""Verificarea lanțului registrelor și regulile de acces la cartea de imobil."""
+"""Register chain verification and access rules for the residents' book."""
 from django.apps import apps
 
 from asociatie.models import Apartament, Proprietate
@@ -6,7 +6,7 @@ from asociatie.permisiuni import PRESEDINTE, persoana, roluri
 
 from .models import Operatie
 
-# model_name din `obiect` → (aplicația, modelul)
+# model_name from `obiect` → (app, model)
 MODELE = {
     "inregistrare": ("registre", "Inregistrare"),
     "datecladire": ("registre", "DateCladire"),
@@ -57,9 +57,9 @@ def _verifica_inscrierea(obiect, stare, probleme):
 
 
 def verifica() -> tuple[int, list[str]]:
-    """Verifică lanțul de hash-uri și că starea curentă a fiecărei înscrieri e cea rezultată din operații.
+    """Check the hash chain and that each entry's current state is what the operations produce.
 
-    Întoarce (numărul de operații, lista problemelor).
+    Returns (number of operations, list of problems).
     """
     probleme, anterior, stari = [], "", {}
     ops = list(Operatie.objects.order_by("nr"))
@@ -71,7 +71,7 @@ def verifica() -> tuple[int, list[str]]:
     return len(ops), probleme
 
 
-# --- Cartea de imobil ------------------------------------------------------------------
+# --- Residents' book ------------------------------------------------------------------
 
 def e_presedinte(user):
     return PRESEDINTE in roluri(user)
@@ -86,7 +86,7 @@ def apartamente_proprii(user):
 
 
 def apartamente_vizibile(user):
-    """Paginile din cartea de imobil pe care le poate vedea utilizatorul."""
+    """The residents' book pages the user may see."""
     if e_presedinte(user):
         return Apartament.objects.select_related("scara").all()
     return apartamente_proprii(user)
@@ -118,7 +118,7 @@ def _afiseaza(field, v):
 
 
 def schimbari(op):
-    """[(etichetă, valoarea veche, valoarea nouă)] pentru afișarea unei corecturi."""
+    """[(label, old value, new value)] for displaying a correction."""
     nume = op.obiect.partition(":")[0]
     model = apps.get_model(*MODELE[nume]) if nume in MODELE else None
     rez = []

@@ -60,7 +60,7 @@ class VotDinAplicatieTest(Baza):
         self.assertContains(r, "ap. 2")
         mail.outbox.clear()
         self.client.post(self.url("buletin/"), {"pas": "trimite", "optiune": "pentru", "canal": "email"})
-        self.assertEqual(Vot.objects.count(), 0)  # fără cod, nu există vot
+        self.assertEqual(Vot.objects.count(), 0)  # no code, no vote
         self.assertIn("votul Pentru la pct. 1 Bugetul pe 2027 (ap. 2)", mail.outbox[-1].body)
         self.client.post(self.url("buletin/"), {"pas": "cod", "cod": ultimul_cod()})
         v = Vot.objects.get()
@@ -80,7 +80,7 @@ class VotDinAplicatieTest(Baza):
         self.client.post(self.url("buletin/"), {"pas": "trimite", "optiune": "pentru", "canal": "email"})
         vp = VotPunct.objects.get()
         sesiune = self.client.session
-        sesiune[f"vot_optiune:{vp.pk}"] = "impotriva"  # opțiunea schimbată după trimiterea codului
+        sesiune[f"vot_optiune:{vp.pk}"] = "impotriva"  # option changed after the code was sent
         sesiune.save()
         self.client.post(self.url("buletin/"), {"pas": "cod", "cod": ultimul_cod()})
         self.assertEqual(Vot.objects.count(), 0)
@@ -155,7 +155,7 @@ class ConducereTest(Baza):
         self.assertEqual((rez.total, rez.prezenti, rez.n["pentru"], rez.n["impotriva"]), (4, 3, 2, 1))
         self.assertEqual(rez.c["pentru"], Decimal("50"))
         self.assertEqual(rez.pe_cale, {"sala": 1, "aplicatie_sala": 1, "aplicatie_online": 1, "reprezentant": 0})
-        self.assertTrue(vp.adoptat)  # 2 din 3 prezenți
+        self.assertTrue(vp.adoptat)  # 2 of 3 present
         self.assertEqual(servicii.verifica_amprente(), (1, []))
         Vot.objects.filter(cale="sala").update(optiune="pentru")
         self.assertEqual(len(servicii.verifica_amprente()[1]), 1)
@@ -183,13 +183,13 @@ class ReguliTest(Baza):
         self.assertEqual(reguli.BAZA_MAJORITATE_SIMPLA, "prezenti")
         self.assertTrue(r.adoptat)
         r.majoritate = "absoluta"
-        self.assertFalse(r.adoptat)  # 2 din 4 nu e peste jumătate
+        self.assertFalse(r.adoptat)  # 2 of 4 is not over half
         r.n["pentru"] = 3
         self.assertTrue(r.adoptat)
         r.majoritate = "doua_treimi"
-        self.assertTrue(r.adoptat)  # 3 ≥ 2/3 din 4
+        self.assertTrue(r.adoptat)  # 3 ≥ 2/3 of 4
         r.numarare, r.c["pentru"] = "ambele", Decimal(60)
-        self.assertFalse(r.adoptat)  # 60% cote < 2/3
+        self.assertFalse(r.adoptat)  # 60% of shares < 2/3
 
     def test_comitetul_voteaza_pe_membri(self):
         s = Sedinta.objects.create(tip="comitet", data_ora=self.s.data_ora, locatie="Birou")
@@ -204,6 +204,6 @@ class ReguliTest(Baza):
         self.assertEqual(vp.numarare, "membri")
         self.client.post(f"/sedinte/{s.pk}/vot/{pt.pk}/consemneaza/", {"unitate": f"p{p.pk}", "optiune": "pentru"})
         rez = numarare.calculeaza(vp)
-        self.assertEqual((rez.total, rez.prezenti, rez.n["pentru"]), (1, 1, 1))  # cenzorul nu votează
+        self.assertEqual((rez.total, rez.prezenti, rez.n["pentru"]), (1, 1, 1))  # the auditor doesn't vote
         self.assertTrue(rez.adoptat)
         self.assertIsNone(Vot.objects.get().apartament)

@@ -1,4 +1,4 @@
-"""Operațiile modulului de ședințe: convocare, trimitere electronică, prezență, încheiere, proces-verbal."""
+"""Operations of the meetings module: notice, electronic sending, attendance, closing, minutes."""
 from datetime import timedelta
 
 from django.conf import settings
@@ -7,7 +7,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from accounts.notify import SEMNATURA, trimite
-from accounts.sms import fara_diacritice  # noqa: F401 - folosit și de documente, verificare
+from accounts.sms import fara_diacritice  # noqa: F401 - also used by documente, verificare
 from asociatie.audit import jurnal
 from asociatie.models import Asociatie, Mandat, Persoana, Proprietate
 from registre.models import Inregistrare
@@ -21,7 +21,7 @@ LUNI = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "
 
 
 def data_lunga(dt, cu_ora=True):
-    """„joi, 18 decembrie 2026, ora 19:00”, independent de limba activă."""
+    """"joi, 18 decembrie 2026, ora 19:00", regardless of the active language."""
     dt = timezone.localtime(dt)
     text = f"{ZILE[dt.weekday()]}, {dt.day} {LUNI[dt.month - 1]} {dt.year}"
     return f"{text}, ora {dt:%H:%M}" if cu_ora else text
@@ -34,7 +34,7 @@ def loc_si_forma(s: Sedinta) -> str:
     return loc
 
 
-# --- Convocare --------------------------------------------------------------------
+# --- Notice --------------------------------------------------------------------
 
 def _participanti_ag():
     proprietati = (Proprietate.objects.filter(Proprietate.Q_ACTIVA)
@@ -58,7 +58,7 @@ def _participanti_comitet():
 
 
 def sincronizeaza_participanti(s: Sedinta):
-    """Fixează lista celor convocați. Adaugă proprietarii noi; nu șterge pe nimeni deja convocat."""
+    """Fix the list of people convened. Adds new owners; never removes anyone already convened."""
     existenti = set(s.participanti.values_list("persoana_id", flat=True))
     lista = _participanti_ag() if s.este_ag else _participanti_comitet()
     noi = 0
@@ -73,7 +73,7 @@ def sincronizeaza_participanti(s: Sedinta):
 
 
 def avertizari_convocare(s: Sedinta, cand=None):
-    """Avertizări (nu blocări) înainte de convocare."""
+    """Warnings (not blocks) before convening."""
     cand = cand or timezone.now()
     rez = []
     termen = reguli.TERMEN_CONVOCARE_ZILE.get(s.tip, 0)
@@ -153,9 +153,9 @@ def _trimite_pe_canal(p: Participant, canal, acord, nume_asoc, reamintire=False)
 
 
 def trimite_convocari(request, s: Sedinta) -> dict:
-    """Trimite convocarea pe e-mail / SMS celor cu acord activ pe acel canal, o singură dată pe canal.
+    """Send the notice by email / SMS to those with active consent on that channel, once per channel.
 
-    Reîncearcă doar trimiterile eșuate și canalele cu acord nou. Întoarce numărătorile.
+    Retries only failed sends and channels with new consent. Returns the counts.
     """
     nume_asoc = Asociatie.curenta().denumire
     rez = {"email": 0, "sms": 0, "erori": 0, "fara_acord": 0}
@@ -186,15 +186,15 @@ REAMINTIRE_PAUZA = timedelta(hours=20)
 
 
 def poate_reaminti(s: Sedinta, cand=None):
-    """Reamintirea se trimite cât timp confirmarea e deschisă, cel mult o dată pe zi."""
+    """Reminders are sent while acknowledgement is open, at most once a day."""
     cand = cand or timezone.now()
     return s.confirmare_deschisa and (s.reamintire_la is None or cand - s.reamintire_la >= REAMINTIRE_PAUZA)
 
 
 def trimite_reamintiri(request, s: Sedinta) -> dict:
-    """Retrimite linkul convocării celor care n-au apăsat „Am luat la cunoștință”, pe canalele cu acord.
+    """Resend the notice link to those who haven't pressed "I acknowledge", on channels with consent.
 
-    Cei fără acord nu primesc nimic electronic: pentru ei rămâne semnătura în tabelul nominal convocator.
+    Those without consent receive nothing electronically: for them the signature on the signed notice list remains.
     """
     nume_asoc = Asociatie.curenta().denumire
     rez = {"email": 0, "sms": 0, "erori": 0, "persoane": 0, "fara_acord": 0}
@@ -241,7 +241,7 @@ def statistici_convocare(s: Sedinta) -> dict:
     st["confirmate"] = sum(1 for p in participanti if p.luat_la_cunostinta_la)
     st["semnat_tabel"] = sum(1 for p in participanti if p.tabel_semnat_la)
     st["neconfirmate"] = st["total"] - st["confirmate"]
-    # Fără confirmare în aplicație și fără semnătură în tabel: nu avem nicio dovadă că au fost informați.
+    # No acknowledgement in the app and no signature on the list: we have no proof they were informed.
     st["fara_dovada"] = sum(1 for p in participanti if not p.luat_la_cunostinta_la and not p.tabel_semnat_la)
     return st
 
@@ -253,7 +253,7 @@ def marcheaza_vazut(p: Participant):
 
 
 def ia_la_cunostinta(request, p: Participant, conv: ConvocareElectronica = None) -> bool:
-    """Consemnează „Am luat la cunoștință”. Întoarce False dacă termenul a trecut (ședința a început)."""
+    """Record "I acknowledge". Returns False if the deadline has passed (the meeting has started)."""
     if not p.sedinta.confirmare_deschisa:
         return False
     acum = timezone.now()
@@ -271,7 +271,7 @@ def ia_la_cunostinta(request, p: Participant, conv: ConvocareElectronica = None)
     return True
 
 
-# --- RSVP și prezență ------------------------------------------------------------
+# --- RSVP and attendance ------------------------------------------------------------
 
 def inregistreaza_rsvp(request, p: Participant, rsvp, reprezentant="", imputernicire=None, in_numele=False):
     p.rsvp = rsvp
@@ -311,7 +311,7 @@ def incepe(request, s: Sedinta):
 
 
 def _vot_inchis(pt):
-    """Votul înghețat al punctului (modulul de vot), dacă a existat."""
+    """The item's frozen vote (voting module), if there was one."""
     from vot.models import VotPunct
 
     vp = VotPunct.objects.filter(punct=pt, stare=VotPunct.Stare.INCHIS).first()
@@ -337,7 +337,7 @@ def incheie(request, s: Sedinta):
             elif vp.adoptat:
                 Hotarare.objects.create(proces_verbal=pv, punct=pt, tip=tip, text=f"Se aprobă: {pt.titlu}. …",
                                         rezultat_vot=vp.rezultat.get("text", "")[:300])
-            # O propunere respinsă nu devine hotărâre: rezultatul rămâne consemnat în procesul-verbal.
+            # A rejected proposal doesn't become a decision: the result stays recorded in the minutes.
     jurnal(request, "sedinta_incheiata",
            f"S-a încheiat: {s}. Prezenți {c.prezenti} din {c.total}"
            + (f" apartamente ({c.procent_cota}% din cote-părți)" if s.este_ag else " membri") + ".")
@@ -352,7 +352,7 @@ def anuleaza(request, s: Sedinta, motiv):
     jurnal(request, "sedinta_anulata", f"Anulată: {s}. Motiv: {motiv}")
 
 
-# --- Proces-verbal ------------------------------------------------------------------
+# --- Minutes ------------------------------------------------------------------
 
 def genereaza_continut_pv(s: Sedinta) -> str:
     a = Asociatie.curenta()
@@ -438,7 +438,7 @@ def publica_pv(request, pv: ProcesVerbal):
 
 
 def persoane_neconvocate(s: Sedinta):
-    """Proprietari actuali care nu sunt în lista celor convocați (ex. adăugați după convocare)."""
+    """Current owners not in the list of people convened (e.g. added after the notice)."""
     if not s.este_ag:
         return Persoana.objects.none()
     return Persoana.proprietari_actuali().exclude(pk__in=s.participanti.values("persoana"))

@@ -1,4 +1,4 @@
-"""Tipărește indicatorii instanței în JSON, pentru monitorizarea găzduirii (vezi core/statistici.py)."""
+"""Print the instance's indicators as JSON, for hosting monitoring (see core/statistici.py)."""
 import json
 
 from django.core.management.base import BaseCommand

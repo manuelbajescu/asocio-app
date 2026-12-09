@@ -19,7 +19,7 @@ def _widgets_data(form):
 
 
 class CuMotiv(forms.ModelForm):
-    """Formular de corectură: aceleași câmpuri, plus motivul obligatoriu."""
+    """Correction form: the same fields, plus a mandatory reason."""
 
     def __init__(self, *args, corectura=False, **kwargs):
         super().__init__(*args, **kwargs)

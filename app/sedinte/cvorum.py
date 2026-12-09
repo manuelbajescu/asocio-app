@@ -1,8 +1,8 @@
-"""Calculul cvorumului: după apartamente (proprietari) și după cotele-părți indivize.
+"""Quorum calculation: by apartments (owners) and by undivided shares.
 
-Un apartament e „prezent” dacă cel puțin unul dintre proprietarii lui convocați e prezent
-(personal sau prin reprezentant). Coproprietarii aceluiași apartament contează o singură dată.
-La ședința comitetului se numără membrii cu drept de vot.
+An apartment is "present" if at least one of its convened owners is present
+(in person or through a representative). Co-owners of the same apartment count once.
+At a committee meeting, the members with voting rights are counted.
 """
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -74,7 +74,7 @@ def _contat(p: Participant, sursa: str) -> bool:
 
 
 def calculeaza(sedinta: Sedinta, sursa: str = "prezenta") -> Cvorum:
-    """`sursa`: „prezenta” (check-in) sau „rsvp” (estimare din confirmări)."""
+    """`sursa`: "prezenta" (check-in) or "rsvp" (estimate from replies)."""
     participanti = list(sedinta.participanti.filter(cu_drept_de_vot=True).prefetch_related("apartamente"))
     c = Cvorum(regula=sedinta.regula_cvorum, comitet=not sedinta.este_ag, sursa=sursa)
     if c.comitet:

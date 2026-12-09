@@ -8,7 +8,7 @@ class CoreTests(TestCase):
         self.assertContains(r, "Asocio")
 
     def test_un_singur_buton_de_login(self):
-        # Pe pagina de start și pe pagina de login nu dublăm butonul din antet.
+        # On the home page and the login page we don't duplicate the header button.
         for url in ("/", reverse("login")):
             r = self.client.get(url, follow=True)
             self.assertNotContains(r, 'aria-label="Cont"')
@@ -23,7 +23,7 @@ class CoreTests(TestCase):
 
 
 class StatisticiTests(TestCase):
-    """Indicatorii pentru monitorizare: doar numărători, fără date personale."""
+    """Indicators for monitoring: only counts, no personal data."""
 
     def test_instanta_goala(self):
         from core.statistici import statistici

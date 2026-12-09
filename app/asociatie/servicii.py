@@ -1,4 +1,4 @@
-"""Operațiile modulului, folosite de view-uri, comenzi și resetarea demo."""
+"""The module's operations, used by views, commands and the demo reset."""
 import csv
 import io
 from decimal import Decimal, InvalidOperation
@@ -16,14 +16,14 @@ from .models import AcordComunicare, Apartament, Asociatie, CodConfirmare, Manda
 from .texte import VERSIUNE_CURENTA, text_acord
 
 
-# --- Invitații -----------------------------------------------------------------
+# --- Invitations ---------------------------------------------------------------
 
 def poate_fi_invitata(p: Persoana) -> bool:
     return bool(p.email or p.telefon) and p.stare_inrolare[0] != "inrolat"
 
 
 def invita(request, p: Persoana, canal=None):
-    """Creează o invitație nouă (anulează cele vechi) și o trimite. Întoarce (invitatie, token, mesaj)."""
+    """Create a new invitation (cancelling old ones) and send it. Returns (invitation, token, message)."""
     canal = canal or ("email" if p.email else "sms")
     if canal == "email" and not p.email or canal == "sms" and not p.telefon:
         raise ValueError("Persoana nu are contact pe acest canal.")
@@ -41,10 +41,10 @@ def invita(request, p: Persoana, canal=None):
     return inv, token, m
 
 
-# --- Contacte ------------------------------------------------------------------
+# --- Contacts ------------------------------------------------------------------
 
 def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
-    """Schimbă contactul. Acordul pe un canal al cărui contact se schimbă se retrage (6.2 pct. 6)."""
+    """Change the contact. Consent on a channel whose contact changes is withdrawn (6.2 point 6)."""
     vechi = {"email": p.email, "sms": p.telefon}
     nou = {"email": email.strip().lower(), "sms": normalizeaza(telefon)}
     p.email, p.telefon = nou["email"], nou["sms"]
@@ -63,7 +63,7 @@ def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
         u.save(update_fields=["email", "telefon", "first_name", "last_name"])
 
 
-# --- Acorduri ------------------------------------------------------------------
+# --- Consents ------------------------------------------------------------------
 
 def contact_pe_canal(p: Persoana, canal):
     return p.email if canal == "email" else p.telefon
@@ -117,7 +117,7 @@ def _ip(request):
     return ip_client(request)
 
 
-# --- Mandate -------------------------------------------------------------------
+# --- Mandates -------------------------------------------------------------------
 
 def adauga_mandat(request, p: Persoana, rol, data_inceput, hotarare=""):
     if rol != Mandat.Rol.CENZOR and not p.proprietati_active().exists():
@@ -140,7 +140,7 @@ def incheie_mandat(request, m: Mandat, data=None):
            f"s-a încheiat la {m.data_sfarsit:%d.%m.%Y}", persoana=m.persoana)
 
 
-# --- Import CSV ----------------------------------------------------------------
+# --- CSV import ----------------------------------------------------------------
 
 COLOANE_CSV = ["scara", "apartament", "etaj", "camere", "suprafata", "cota_parte",
                "prenume", "nume", "email", "telefon", "calitate"]
@@ -173,7 +173,7 @@ def _apartament_din_rand(r):
 
 
 def _persoana_din_rand(r):
-    """Întoarce (persoana, creata). Persoana existentă se recunoaște după e-mail sau telefon."""
+    """Return (person, created). An existing person is matched by email or phone."""
     email = r.get("email", "").lower()
     tel = normalizeaza(r.get("telefon", ""))
     if tel and not valid(tel):
@@ -203,7 +203,7 @@ def _importa_rand(r, rez):
 
 
 def importa_csv(request, continut: bytes):
-    """Importă apartamente și proprietari. Întoarce (rezumat, erori). Nimic nu se salvează dacă există erori."""
+    """Import apartments and owners. Returns (summary, errors). Nothing is saved if there are errors."""
     text = continut.decode("utf-8-sig", errors="replace")
     delim = ";" if text.count(";") > text.count(",") else ","
     reader = csv.DictReader(io.StringIO(text), delimiter=delim)

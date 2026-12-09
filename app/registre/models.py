@@ -1,13 +1,13 @@
-"""Registrele asociației (INIT 7).
+"""The association's registers (spec 7).
 
-Registre cu temei în Legea nr. 196/2018:
-- registrul unic de procese-verbale (art. 49 alin. (5)), cu indexul hotărârilor și deciziilor;
-- cartea tehnică a construcției, cu jurnalul evenimentelor (art. 57 lit. j), art. 37);
-- cartea de imobil (art. 57 lit. i)), o pagină pe apartament, după formatul tipizat.
-Evidența corespondenței e internă (nu e un registru numit de lege).
+Registers with a basis in Law no. 196/2018:
+- the single register of minutes (art. 49(5)), with the index of decisions;
+- the technical book of the building, with the event log (art. 57(j), art. 37);
+- the residents' book (art. 57(i)), one page per apartment, in the standard format.
+The correspondence record is internal (not a register named by law).
 
-Regula comună: o înscriere nu se șterge și nu se renumerotează. O corectură păstrează valoarea
-veche în `Operatie`, iar toate operațiile formează un lanț de hash-uri (vezi `lant.py`).
+Common rule: an entry is never deleted or renumbered. A correction keeps the old value
+in `Operatie`, and all operations form a hash chain (see `lant.py`).
 """
 from django.conf import settings
 from django.db import models, transaction
@@ -17,9 +17,9 @@ from . import lant
 
 
 class Operatie(models.Model):
-    """O operație într-un registru: înscriere, corectură, plecare, mențiune, schimbare de stare.
+    """An operation in a register: entry, correction, departure, note, status change.
 
-    Rândurile nu se modifică și nu se șterg; fiecare e legat de cel anterior prin hash.
+    Rows are never modified or deleted; each is linked to the previous one by hash.
     """
 
     class Tip(models.TextChoices):
@@ -80,11 +80,11 @@ class Operatie(models.Model):
 
 
 class InRegistru(models.Model):
-    """Comportamentul comun al unei înscrieri: instantaneu, înscriere, corectură cu istoric."""
+    """Common behaviour of an entry: snapshot, entry, correction with history."""
 
     COD_REGISTRU = ""
     CAMPURI: list = []
-    CAMPURI_ACTUALIZARE: set = set()  # schimbări firești (ex. starea), nu corecturi ale unei greșeli
+    CAMPURI_ACTUALIZARE: set = set()  # natural changes (e.g. status), not corrections of a mistake
 
     class Meta:
         abstract = True
@@ -107,7 +107,7 @@ class InRegistru(models.Model):
         return self.operatii().exclude(tip=Operatie.Tip.INSCRIERE)
 
     def corecteaza(self, valori: dict, motiv: str, utilizator=None, tip=None):
-        """Aplică valorile noi și consemnează vechiul și noul. Întoarce operația sau None dacă nu s-a schimbat nimic."""
+        """Apply the new values and record old and new. Returns the operation, or None if nothing changed."""
         inainte = self.instantaneu(list(valori))
         for camp, v in valori.items():
             setattr(self, camp, v)
@@ -124,12 +124,12 @@ class InRegistru(models.Model):
                 utilizator=utilizator, motiv=motiv)
 
 
-# --- Registrul unic de procese-verbale ------------------------------------------------
+# --- Single register of minutes ------------------------------------------------
 
 class Inregistrare(InRegistru):
-    """O înscriere în registrul unic de procese-verbale (art. 49 alin. (5)): AG și comitet executiv.
+    """An entry in the single register of minutes (art. 49(5)): general assembly and executive committee.
 
-    Procesele-verbale ale cenzorului nu intră aici (decizie 8 dec. 2026).
+    The auditor's minutes are not included here.
     """
 
     class Registru(models.TextChoices):
@@ -159,9 +159,9 @@ class Inregistrare(InRegistru):
 
     @classmethod
     def adauga(cls, registru, **kwargs):
-        """Adaugă la sfârșitul registrului, cu următorul număr de ordine (numerotare continuă).
+        """Append to the end of the register, with the next sequence number (continuous numbering).
 
-        Înscrierea și hotărârile procesului-verbal intră în lanțul registrelor.
+        The entry and the minutes' decisions enter the register chain.
         """
         with transaction.atomic():
             ultima = cls.objects.select_for_update().filter(registru=registru).order_by("-numar").first()
@@ -193,10 +193,10 @@ def consemneaza_hotararea(h, utilizator=None, la=None):
                                 utilizator=utilizator, la=la)
 
 
-# --- Cartea tehnică a construcției ------------------------------------------------------
+# --- Technical book of the building ------------------------------------------------------
 
 class DateCladire(InRegistru):
-    """Fișa clădirii din cartea tehnică (un singur rând)."""
+    """The building record in the technical book (a single row)."""
 
     COD_REGISTRU = "teh"
     CAMPURI = ["an_constructie", "regim_inaltime", "structura", "suprafata_construita", "proiectant", "constructor",
@@ -235,7 +235,7 @@ def _cale_teh(instance, filename):
 
 
 class DocumentTehnic(InRegistru):
-    """Inventarul documentelor din cartea tehnică, pe capitole."""
+    """Inventory of the technical book's documents, by chapter."""
 
     class Capitol(models.TextChoices):
         PROIECTARE = "A", "A · Documentația privind proiectarea"
@@ -265,8 +265,8 @@ class DocumentTehnic(InRegistru):
 
 
 class EvenimentTehnic(InRegistru):
-    """Jurnalul evenimentelor din cartea tehnică: constatări, intervenții, lucrări, revizii,
-    modificări ale proprietăților individuale (art. 37). Numerotare continuă."""
+    """The technical book's event log: findings, interventions, works, inspections,
+    changes to individual units (art. 37). Continuous numbering."""
 
     class Categorie(models.TextChoices):
         CONSTATARE = "constatare", "Constatare, degradare sau avarie"
@@ -324,13 +324,13 @@ class EvenimentTehnic(InRegistru):
             return ev
 
 
-# --- Cartea de imobil -------------------------------------------------------------------
+# --- Residents' book -------------------------------------------------------------------
 
 class InscriereImobil(InRegistru):
-    """Un rând din cartea de imobil (pagina apartamentului), după formatul tipizat (INIT 7.1).
+    """A row in the residents' book (the apartment's page), in the standard format (spec 7.1).
 
-    Persoana plecată rămâne înscrisă, cu data plecării. Acces: președintele (toate paginile) și
-    proprietarul apartamentului (doar pagina lui).
+    A person who moved out stays recorded, with the departure date. Access: the president (all pages) and
+    the apartment's owner (their page only).
     """
 
     class ActTip(models.TextChoices):
@@ -398,15 +398,15 @@ class InscriereImobil(InRegistru):
         return ("•" * max(len(s) - 2, 2) + s[-2:]) if len(s) > 2 else "••"
 
 
-# --- Evidența corespondenței (internă) ---------------------------------------------------
+# --- Correspondence record (internal) ---------------------------------------------------
 
 def _cale_cor(instance, filename):
     return f"registre/corespondenta/{instance.an}/{filename}"
 
 
 class Corespondenta(InRegistru):
-    """Evidența corespondenței (art. 55 alin. (2) „corespondența”; nu e un registru numit de lege).
-    Numerotare pe an: nr. 12/2026."""
+    """Correspondence record (art. 55(2) "correspondence"; not a register named by law).
+    Numbered per year: no. 12/2026."""
 
     class Directie(models.TextChoices):
         INTRARE = "intrare", "Intrare"

@@ -9,12 +9,12 @@ from django.utils import timezone
 
 
 class User(AbstractUser):
-    """Utilizator al unei singure instanțe (asociații).
+    """User of a single instance (association).
 
-    Se autentifică cu e-mailul sau cu numărul de telefon. `username` rămâne
-    intern (generat), ca să nu-l vadă nimeni.
-    Rolurile reale (mandate cu perioadă) vin într-un modul separat; `rol` e
-    doar rolul de pornire, setat la înrolare.
+    Logs in with email or phone number. `username` stays
+    internal (generated), so nobody sees it.
+    Actual roles (mandates with a period) come from a separate module; `rol` is
+    only the starting role, set at enrollment.
     """
 
     class Rol(models.TextChoices):
@@ -40,9 +40,9 @@ def _expira():
 
 
 class Invitatie(models.Model):
-    """Link de înrolare: președintele definește contactul, proprietarul își setează parola.
+    """Enrollment link: the president defines the contact, the owner sets the password.
 
-    Tokenul se trimite doar în link; în baza de date păstrăm hash-ul lui.
+    The token is sent only in the link; the database keeps its hash.
     """
 
     class Canal(models.TextChoices):
@@ -78,7 +78,7 @@ class Invitatie(models.Model):
 
     @classmethod
     def creeaza(cls, **kwargs):
-        """Creează invitația și întoarce (invitatie, token_in_clar)."""
+        """Create the invitation and return (invitation, plain_token)."""
         token = secrets.token_urlsafe(32)
         inv = cls.objects.create(token_hash=_hash(token), **kwargs)
         return inv, token
@@ -98,7 +98,7 @@ class Invitatie(models.Model):
         return f"{settings.ASOCIO_BASE_URL.rstrip('/')}/inrolare/{token}/"
 
 
-# Scopul fiecărui mesaj, pentru evidența lunară (ordinea e cea din tabele).
+# Purpose of each message, for the monthly log (order as in the tables).
 SCOPURI = {
     "convocare": "Convocare la ședință",
     "reamintire_convocare": "Reamintire convocare",
@@ -120,7 +120,7 @@ def eticheta_scop(scop: str) -> str:
 
 
 class Mesaj(models.Model):
-    """Jurnalul mesajelor trimise (e-mail, SMS): dovada „trimis” din INIT 6.1 și evidența pentru facturare."""
+    """Log of messages sent (email, SMS): the "sent" proof from spec 6.1 and the record for billing."""
 
     class Stare(models.TextChoices):
         TRIMIS = "trimis", "Trimis"
@@ -156,7 +156,7 @@ class Mesaj(models.Model):
         return eticheta_scop(self.scop)
 
     def masoara(self, text: str):
-        """Completează lungimea și segmentele din textul trimis."""
+        """Fill in length and segments from the text sent."""
         from .sms import lungime_sms
 
         self.caractere = len(text)

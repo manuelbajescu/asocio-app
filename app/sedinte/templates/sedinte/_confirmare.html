@@ -1,4 +1,4 @@
-{# Starea „Am luat la cunoștință” pentru participantul p. Variabile: actiune (URL POST), inapoi (opțional). #}
+{# "I acknowledge" status for participant p. Variables: actiune (POST URL), inapoi (optional). #}
 {% if p and s.stare != "anulata" %}
 <section class="card stack" style="gap:10px{% if s.confirmare_deschisa and not p.luat_la_cunostinta_la %};border-color:var(--cyan-300){% endif %}">
   {% if p.luat_la_cunostinta_la %}

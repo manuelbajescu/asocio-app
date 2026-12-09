@@ -1,7 +1,7 @@
-"""Versiunile textului acordului pentru comunicare electronică (INIT 6.2).
+"""Versions of the consent text for electronic communication (spec 6.2).
 
-Un text publicat nu se mai modifică: o schimbare înseamnă o versiune nouă.
-Fiecare acord păstrează și o copie a textului exact, la data acordării.
+A published text is never changed: a change means a new version.
+Each consent also keeps a copy of the exact text, as of the date it was given.
 """
 from datetime import date
 

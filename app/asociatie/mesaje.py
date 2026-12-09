@@ -1,9 +1,9 @@
-"""Evidența mesajelor trimise (e-mail, SMS), pe luni, pentru președinte.
+"""Monthly log of messages sent (email, SMS) for the president.
 
-Sursa e jurnalul `accounts.Mesaj`, completat de `accounts.notify.trimite` la
-fiecare mesaj. Se numără mesajele trimise și cele simulate (demo / fără
-furnizor); cele eșuate apar separat, pentru că nu au plecat. La SMS contează și
-segmentele: furnizorii taxează pe segment.
+The source is the `accounts.Mesaj` log, filled by `accounts.notify.trimite` for
+every message. Sent and simulated messages (demo / no provider) are counted;
+failed ones are listed separately, because they never left. For SMS the
+segments matter too: providers bill per segment.
 """
 import csv
 from datetime import date, datetime
@@ -68,7 +68,7 @@ def _totaluri(qs) -> dict:
 
 
 def sumar_luna(luna: date) -> dict:
-    """Totalurile lunii și defalcarea pe scop (convocare, reamintire, cod, document...)."""
+    """Totals for the month and breakdown by purpose (notice, reminder, code, document...)."""
     qs = mesaje_din_luna(luna)
     pe_scop = {}
     for r in qs.filter(PLECATE).values("scop", "canal").annotate(n=Count("pk"), seg=Sum("segmente")):
@@ -86,8 +86,8 @@ def sumar_luna(luna: date) -> dict:
 
 
 def istoric(pana_la: date, luni: int = 12) -> list[dict]:
-    """Ultimele `luni` luni până la `pana_la` inclusiv, cele mai noi primele, inclusiv lunile fără mesaje
-    (dar nu cele dinaintea primului mesaj al instanței)."""
+    """The last `luni` months up to `pana_la` inclusive, newest first, including months without messages
+    (but not those before the instance's first message)."""
     inceput = pana_la
     for _ in range(luni - 1):
         inceput = _luna_anterioara(inceput)
@@ -103,7 +103,7 @@ def istoric(pana_la: date, luni: int = 12) -> list[dict]:
             rand["sms"] += r["n"]
             rand["segmente"] += r["seg"] or 0
     prima = Mesaj.objects.order_by("creat_la").values_list("creat_la", flat=True).first()
-    if prima:  # nu arăta lunile dinaintea primului mesaj
+    if prima:  # don't show months before the first message
         luni = min(luni, max(1, (pana_la.year - timezone.localtime(prima).year) * 12
                              + pana_la.month - timezone.localtime(prima).month + 1))
     else:

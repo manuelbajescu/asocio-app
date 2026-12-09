@@ -25,7 +25,7 @@ TPL_FORM = "asociatie/form.html"
 CONDUCERE = {permisiuni.PRESEDINTE, permisiuni.COMITET, permisiuni.CENZOR}
 
 
-# --- Drepturi ------------------------------------------------------------------------
+# --- Permissions ------------------------------------------------------------------------
 
 def _din_conducere(user):
     return bool(permisiuni.roluri(user) & CONDUCERE)
@@ -40,7 +40,7 @@ def vizibila(user, s: Sedinta) -> bool:
 
 
 def poate_edita(user, s: Sedinta) -> bool:
-    """Pregătirea ședinței: date, ordine de zi, documente."""
+    """Meeting preparation: details, agenda, documents."""
     if s.este_ag:
         return poate(user, "editeaza_ordinea_de_zi")
     return poate(user, "gestioneaza_sedinta_comitet")
@@ -51,7 +51,7 @@ def poate_convoca(user, s: Sedinta) -> bool:
 
 
 def poate_conduce(user, s: Sedinta) -> bool:
-    """Check-in, prezență, încheiere."""
+    """Check-in, attendance, closing."""
     return poate(user, "inregistreaza_prezenta" if s.este_ag else "gestioneaza_sedinta_comitet")
 
 
@@ -87,7 +87,7 @@ def _tipuri_permise(user):
     return tipuri
 
 
-# --- Lista și formularul ședinței ---------------------------------------------------
+# --- Meeting list and form ---------------------------------------------------
 
 @cere("vede_sedinte")
 @require_GET
@@ -143,7 +143,7 @@ def editeaza(request, pk):
     return render(request, TPL_FORM, {"form": form, "titlu": "Editează ședința", "nav": "sedinte"})
 
 
-# --- Pagina ședinței ------------------------------------------------------------------
+# --- Meeting page ------------------------------------------------------------------
 
 def _puncte(s):
     return s.puncte.select_related("propus_de").prefetch_related("documente")
@@ -235,7 +235,7 @@ def _pagina_proprietar(request, s, form=None):
 
 
 def _convocari_primite(p):
-    """Pe ce canale i-a fost trimisă convocarea (prima trimitere, fără reamintiri)."""
+    """Which channels the notice was sent on (first send, no reminders)."""
     if p is None:
         return []
     return list(p.convocari.filter(reamintire=False).select_related("mesaj").order_by("trimis_la"))
@@ -243,7 +243,7 @@ def _convocari_primite(p):
 
 @require_GET
 def convocare(request, pk):
-    """Convocarea, ca document de citit în aplicație: ce, când, unde, ordinea de zi, documentele, cum participi."""
+    """The notice, as a document to read in the app: what, when, where, agenda, documents, how to take part."""
     s = _sedinta(request, pk)
     if s.stare == Sedinta.Stare.CIORNA:
         raise Http404
@@ -254,13 +254,13 @@ def convocare(request, pk):
            "data_lunga": servicii.data_lunga(s.data_ora), "loc": servicii.loc_si_forma(s),
            "primite": _convocari_primite(p)}
     if settings.ASOCIO_DEMO and p is not None:
-        # În demo nu pleacă e-mailuri: arătăm textul exact pe care l-ar fi primit proprietarul.
+        # No emails go out on demo: show the exact text the owner would have received.
         ctx["email_demo"] = servicii._text_email(s, p, f"{settings.ASOCIO_BASE_URL.rstrip('/')}/c/…/",
                                                  Asociatie.curenta().denumire)
     return render(request, "sedinte/convocare.html", ctx)
 
 
-# --- Ordinea de zi ------------------------------------------------------------------
+# --- Agenda ------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
 def punct_form(request, pk, punct_pk=None):
@@ -325,7 +325,7 @@ def punct_muta(request, pk, punct_pk):
 
 @require_POST
 def punct_decizie(request, pk, punct_pk):
-    """Conducerea preia sau nu un punct propus de un proprietar."""
+    """The board accepts or declines an item proposed by an owner."""
     s = _sedinta(request, pk, poate_edita)
     pt = get_object_or_404(PunctOrdineZi, pk=punct_pk, sedinta=s, stare=PunctOrdineZi.Stare.PROPUS)
     if request.POST.get("decizie") == "accepta":
@@ -374,7 +374,7 @@ def propune(request, pk):
     return redirect("sedinta", pk=s.pk)
 
 
-# --- Documente -------------------------------------------------------------------------
+# --- Documents -------------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
 def document_nou(request, pk):
@@ -414,7 +414,7 @@ def document_sterge(request, pk, doc_pk):
     return redirect("sedinta", pk=s.pk)
 
 
-# --- Convocare -------------------------------------------------------------------------
+# --- Notice -------------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
 def convoaca(request, pk):
@@ -461,7 +461,7 @@ def trimite(request, pk):
 
 
 def _afis_vizibil(user, s):
-    """Afișul e public la avizier: îl vede oricine are acces la ședință, după convocare."""
+    """The board notice is public: anyone with access to the meeting sees it, after the notice is issued."""
     return s.stare != Sedinta.Stare.CIORNA or poate_edita(user, s)
 
 
@@ -534,7 +534,7 @@ def participant_semnat(request, pk, part_pk):
     return redirect(f"/sedinte/{s.pk}/?tab=convocare#p{p.pk}")
 
 
-# --- Răspunsul proprietarului --------------------------------------------------------
+# --- The owner's reply --------------------------------------------------------
 
 @require_POST
 def rsvp(request, pk):
@@ -556,7 +556,7 @@ def rsvp(request, pk):
 
 @require_http_methods(["GET", "POST"])
 def participant_rsvp(request, pk, part_pk):
-    """Conducerea înregistrează răspunsul unui proprietar (ex. împuternicire adusă pe hârtie)."""
+    """The board records an owner's reply (e.g. a proxy brought on paper)."""
     s = _sedinta(request, pk, poate_conduce)
     p = get_object_or_404(Participant, pk=part_pk, sedinta=s)
     form = RsvpForm(request.POST or None, request.FILES or None, sedinta=s, participant=p,
@@ -618,7 +618,7 @@ def reaminteste(request, pk):
 
 @require_http_methods(["GET", "POST"])
 def convocare_token(request, token):
-    """Linkul din e-mail / SMS: consemnează „deschis” și permite „Am luat la cunoștință” fără cont."""
+    """The link from email / SMS: records "opened" and allows "I acknowledge" without an account."""
     conv = ConvocareElectronica.din_token(token)
     if conv is None:
         return render(request, "sedinte/convocare_invalida.html", status=404)
@@ -640,7 +640,7 @@ def convocare_token(request, token):
     })
 
 
-# --- Desfășurarea ședinței --------------------------------------------------------
+# --- Running the meeting --------------------------------------------------------
 
 @require_POST
 def incepe(request, pk):
@@ -697,7 +697,7 @@ def anuleaza(request, pk):
                                       "nota": "Ședința rămâne în istoric, marcată ca anulată."})
 
 
-# --- Procesul-verbal ---------------------------------------------------------------
+# --- Minutes ---------------------------------------------------------------
 
 def _pv(request, pk):
     s = _sedinta(request, pk)

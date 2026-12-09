@@ -1,7 +1,7 @@
-"""Ședințele fictive ale instanței demo (apelat din `reset_demo`).
+"""Fictional meetings of the demo instance (called from `reset_demo`).
 
-Totul e inventat. Mesajele „trimise” sunt doar rânduri în jurnal, cu starea „simulat”:
-instanța demo nu trimite niciodată e-mailuri sau SMS-uri reale.
+Everything is made up. "Sent" messages are only log rows with the "simulated" status:
+the demo instance never sends real emails or SMS.
 """
 from datetime import date, datetime, time, timedelta
 from types import SimpleNamespace
@@ -20,11 +20,11 @@ from .models import ConvocareElectronica, DocumentSedinta, Hotarare, Participant
 
 class DemoSedinte:
     def __init__(self, d, presedinte_user, demo, pdf):
-        """`d`: generatorul determinist din reset_demo; `demo`: persoanele conturilor demo; `pdf`: fabrică de PDF."""
+        """`d`: the deterministic generator from reset_demo; `demo`: the demo accounts' people; `pdf`: PDF factory."""
         self.d, self.demo, self.pdf = d, demo, pdf
         self.req = SimpleNamespace(user=presedinte_user, META={})
 
-    # --- utilitare ---------------------------------------------------------------
+    # --- helpers ---------------------------------------------------------------
     def _cand(self, zi, ora=19, minut=0):
         return timezone.make_aware(datetime.combine(zi, time(ora, minut)))
 
@@ -32,7 +32,7 @@ class DemoSedinte:
         return Eveniment.objects.aggregate(m=Max("pk"))["m"] or 0
 
     def _muta_evenimente(self, marcaj, moment):
-        """Evenimentele de jurnal create de servicii apar la data „reală” a acțiunii, nu azi."""
+        """Audit events created by services appear at the action's "real" date, not today."""
         Eveniment.objects.filter(pk__gt=marcaj).update(cand=moment)
 
     def _sedinta(self, tip, zi, ora, locatie, puncte, online=False):
@@ -65,7 +65,7 @@ class DemoSedinte:
         self._muta_evenimente(marcaj, moment)
 
     def _trimite(self, s, moment):
-        """Convocări electronice simulate, doar pe canalele cu acord (ca în producție)."""
+        """Simulated electronic notices, only on channels with consent (as in production)."""
         nume_asoc = Asociatie.curenta().denumire
         for p in s.participanti.select_related("persoana"):
             for canal in ("email", "sms"):
@@ -92,9 +92,9 @@ class DemoSedinte:
                             .values_list("participant_id", flat=True))
         for p in participanti:
             if p.persoana in self.demo.values() and not prezente:
-                continue  # conturile demo răspund singure
+                continue  # the demo accounts reply on their own
             cand = s.convocata_la + timedelta(days=self.d.intre(0, zile_dupa), hours=self.d.intre(1, 10))
-            cand = min(cand, timezone.now() - timedelta(minutes=self.d.intre(5, 300)))  # nimic în viitor
+            cand = min(cand, timezone.now() - timedelta(minutes=self.d.intre(5, 300)))  # nothing in the future
             if p.pk in conv_deschise and self.d.sansa(0.8):
                 p.luat_la_cunostinta_la = p.vazut_la = cand
             if self.d.sansa(0.45):
@@ -138,10 +138,10 @@ class DemoSedinte:
             self._muta_evenimente(marcaj, moment)
         return pv
 
-    # --- scenariul ------------------------------------------------------------
+    # --- the scenario ------------------------------------------------------------
     def creeaza(self):
         azi = self.d.azi
-        # 1. Adunarea generală din martie 2025, cu alegerea conducerii (PV nr. 1, hotărârile 1–3).
+        # 1. The March 2025 general assembly, electing the board (minutes no. 1, decisions 1–3).
         s = self._sedinta("ag_ordinara", date(2025, 3, 15), 18, "Sala de la parter, scara A", [
             ("Raportul de activitate și raportul cenzorului pe 2024", "", "informare"),
             ("Aprobarea bugetului de venituri și cheltuieli pe 2025", "", "vot"),
@@ -160,7 +160,7 @@ class DemoSedinte:
              "cenzor Elena Dumitru (expert contabil, din afara asociației).", "30 pentru, 2 abțineri"),
         ])
 
-        # 2. Ședință de comitet de acum ~6 săptămâni, cu PV publicat (deciziile 1–2).
+        # 2. Committee meeting ~6 weeks ago, with published minutes (decisions 1–2).
         zi = azi - timedelta(days=44)
         s = self._sedinta("comitet", zi, 19, "Biroul asociației, parter scara B", [
             ("Oferte pentru reabilitarea acoperișului", "Analiza celor 3 oferte primite", "vot"),
@@ -177,7 +177,7 @@ class DemoSedinte:
              "Adunarea generală ordinară se convoacă pentru luna decembrie, în sala de la parter.", "3 pentru"),
         ])
 
-        # 3. Ședință de comitet încheiată acum câteva zile: PV încă proiect (de publicat în demo).
+        # 3. Committee meeting closed a few days ago: minutes still a draft (to publish in the demo).
         zi = azi - timedelta(days=4)
         s = self._sedinta("comitet", zi, 18, "Biroul asociației, parter scara B", [
             ("Pregătirea documentelor pentru adunarea generală", "", "informare"),
@@ -192,7 +192,7 @@ class DemoSedinte:
              "3 pentru"),
         ], publica=False)
 
-        # 4. Adunarea generală care urmează: convocată, cu răspunsuri, dovezi și o propunere în analiză.
+        # 4. The upcoming general assembly: convened, with replies, evidence and a proposal under review.
         zi = azi + timedelta(days=10)
         s = self._sedinta("ag_ordinara", zi, 19, "Sala de la parter, scara A", [
             ("Raportul de activitate al comitetului", "Include raportul cenzorului", "informare"),
@@ -216,7 +216,7 @@ class DemoSedinte:
                                      stare=PunctOrdineZi.Stare.PROPUS, propus_de=propunator, majoritate="",
                                      propus_la=timezone.now() - timedelta(days=1))
 
-        # 5. O ședință de comitet în ciornă, săptămâna viitoare.
+        # 5. A draft committee meeting, next week.
         self._sedinta("comitet", azi + timedelta(days=6), 18, "Biroul asociației, parter scara B", [
             ("Organizarea adunării generale", "Sala, tabelul nominal, primirea împuternicirilor", "informare"),
         ])

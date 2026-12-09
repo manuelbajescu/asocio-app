@@ -1,10 +1,10 @@
-"""Votul în instanța demo (apelat din `reset_demo`): o adunare generală extraordinară în desfășurare.
+"""Voting on the demo instance (called from `reset_demo`): an extraordinary general assembly in progress.
 
-- punctul 1: vot închis, adoptat;
-- punctul 2: vot deschis, cu voturi parțiale; contul proprietar@ (ap. 14) e prezent online și n-a votat,
-  deci poate încerca votul cu cod (codul apare pe ecran, demo nu trimite nimic);
-- punctul 3: vot încă nedeschis (președintele îl poate deschide).
-Totul e inventat.
+- item 1: vote closed, adopted;
+- item 2: vote open, with partial votes; the proprietar@ account (apt. 14) is present online and hasn't voted,
+  so it can try the code-verified vote (the code is shown on screen, demo sends nothing);
+- item 3: vote not opened yet (the president can open it).
+Everything is made up.
 """
 from datetime import timedelta
 from types import SimpleNamespace
@@ -45,7 +45,7 @@ class DemoVot:
         return v, h
 
     def _voteaza(self, vp, unitati, rata, ponderi, exceptii=()):
-        """Voturi pentru o parte din unitățile prezente: din aplicație (cine are cont), altfel în sală."""
+        """Votes for part of the units present: from the app (those with an account), otherwise in the room."""
         for u in unitati:
             if not u["prezent"] or any(p.persoana in exceptii for p in u["participanti"]):
                 continue
@@ -99,11 +99,11 @@ class DemoVot:
         Eveniment.objects.filter(pk__gt=marcaj).update(cand=inceput)
 
         unitati = numarare.unitati(s)
-        # Punctul 1: votat de aproape toți, închis.
+        # Item 1: voted by almost everyone, closed.
         vp1 = servicii.deschide(self.req, puncte[0])
         self._voteaza(vp1, unitati, 0.97, ["pentru"] * 8 + ["impotriva", "abtinere"])
         servicii.inchide(self.req, vp1)
-        # Punctul 2: deschis, cam jumătate au votat; președintele și proprietar@ n-au votat încă.
+        # Item 2: open, about half have voted; the president and proprietar@ haven't voted yet.
         vp2 = servicii.deschide(self.req, puncte[1])
         self._voteaza(vp2, unitati, 0.55, ["pentru"] * 5 + ["impotriva"] * 2 + ["abtinere"],
                       exceptii=(self.demo["presedinte"], self.demo["proprietar"]))

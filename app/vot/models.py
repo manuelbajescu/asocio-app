@@ -1,14 +1,14 @@
-"""Votul pe punctele ordinii de zi (INIT 5.B).
+"""Voting on agenda items (spec 5.B).
 
-Un punct supus votului primește, la deschidere, un `VotPunct`. Unitatea de vot este
-apartamentul la adunarea generală (coproprietarii au un singur vot pe apartament) și membrul
-cu drept de vot la ședința comitetului. Fiecare vot e un rând `Vot`, care nu se modifică:
-schimbarea votului anulează rândul vechi și creează unul nou, cu legătură între ele.
+An item put to the vote gets a `VotPunct` when voting opens. The voting unit is
+the apartment at the general assembly (co-owners have one vote per apartment) and the member
+with voting rights at a committee meeting. Each vote is a `Vot` row that is never modified:
+changing a vote cancels the old row and creates a new one, linked to each other.
 
-Votul din aplicație cere verificarea identității cu cod de unică folosință (aplicația
-`verificare`), legat de opțiunea aleasă. Votul din sală și cel prin reprezentant le consemnează
-conducerea, cu numele celui care a consemnat. La închidere rezultatul se îngheață, iar amprenta
-SHA-256 a tuturor voturilor valabile se păstrează, ca o modificare ulterioară să se vadă.
+Voting in the app requires identity verification with a one-time code (the
+`verificare` app), bound to the chosen option. Votes in the room and through a representative are recorded
+by the board, with the name of whoever recorded them. On closing, the result is frozen, and the
+SHA-256 fingerprint of all valid votes is kept, so any later change shows up.
 """
 import json
 from decimal import Decimal

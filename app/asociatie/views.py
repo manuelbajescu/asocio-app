@@ -34,7 +34,7 @@ def _demo_info(request, text):
         messages.info(request, text)
 
 
-# --- Asociația -------------------------------------------------------------------
+# --- Association -----------------------------------------------------------------
 
 @cere("vede_asociatia")
 def asociatie(request):
@@ -60,7 +60,7 @@ def asociatie_editeaza(request):
                                                    "inapoi": "asociatie"})
 
 
-# --- Apartamente ---------------------------------------------------------------
+# --- Apartments ---------------------------------------------------------------
 
 def _persoane_cu_stare(qs):
     return qs.prefetch_related(
@@ -164,7 +164,7 @@ def proprietate_incheie(request, pk):
     return redirect("apartament", pk=pr.apartament_id)
 
 
-# --- Import CSV ----------------------------------------------------------------
+# --- CSV import ----------------------------------------------------------------
 
 @cere("gestioneaza_proprietari")
 def importa(request):
@@ -191,7 +191,7 @@ def import_model(request):
     return r
 
 
-# --- Persoane --------------------------------------------------------------------
+# --- People ---------------------------------------------------------------------
 
 @cere("vede_apartamente")
 def persoana(request, pk):
@@ -254,7 +254,7 @@ def persoana_invita(request, pk):
 
 def _de_invitat(p, toti):
     cod = p.stare_inrolare[0]
-    # Selectați explicit: se poate retrimite și unei invitații încă valabile.
+    # Select explicitly: an invitation that is still valid can be resent too.
     return cod in ("neinvitat", "expirata") or (cod == "invitat" and not toti)
 
 
@@ -297,7 +297,7 @@ def invitatii_grup(request):
     return redirect(inapoi)
 
 
-# --- Acorduri (vedere conducere) ---------------------------------------------------
+# --- Consents (board view) --------------------------------------------------------
 
 @cere("vede_acorduri")
 def acorduri(request):
@@ -367,7 +367,7 @@ def acord_text(request):
     return render(request, "asociatie/acord_text.html", {"versiuni": versiuni, "nav": "profil"})
 
 
-# --- Roluri ---------------------------------------------------------------------
+# --- Roles ---------------------------------------------------------------------
 
 @cere("vede_roluri")
 def roluri(request):
@@ -406,7 +406,7 @@ def mandat_incheie(request, pk):
     return redirect("roluri")
 
 
-# --- Jurnal ------------------------------------------------------------------
+# --- Audit log ---------------------------------------------------------------
 
 @cere("vede_jurnal")
 def jurnal_audit(request):
@@ -414,7 +414,7 @@ def jurnal_audit(request):
     return render(request, "asociatie/jurnal.html", {"evenimente": ev, "nav": "jurnal"})
 
 
-# --- Profilul meu -------------------------------------------------------------
+# --- My profile ---------------------------------------------------------------
 
 def _persoana_mea(request):
     p = permisiuni.persoana(request.user)
@@ -473,7 +473,7 @@ def profil_acord(request, canal):
 
 
 def _confirma_cod(request, p, canal, obj, form):
-    """Întoarce un redirect dacă acordul s-a încheiat (reușit sau nu), altfel None (formularul are eroarea)."""
+    """Return a redirect if the consent flow ended (successfully or not), otherwise None (the form has the error)."""
     if not obj.verifica(form.cleaned_data["cod"]):
         ramase = CodConfirmare.INCERCARI_MAXIME - obj.incercari
         urmare = f" Mai ai {ramase} încercări." if ramase > 0 else " Ai epuizat încercările; cere un cod nou."

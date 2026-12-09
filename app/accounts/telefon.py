@@ -2,7 +2,7 @@ import re
 
 
 def normalizeaza(telefon: str) -> str:
-    """Forma în care păstrăm numerele: 07xxxxxxxx pentru România, +<cod> pentru străinătate."""
+    """How numbers are stored: 07xxxxxxxx for Romania, +<code> abroad."""
     t = re.sub(r"[\s().\-/]", "", telefon or "")
     if t.startswith("0040"):
         t = "0" + t[4:]
@@ -14,7 +14,7 @@ def normalizeaza(telefon: str) -> str:
 
 
 def e164(telefon: str) -> str:
-    """Pentru furnizorul SMS: +40722123456."""
+    """For the SMS provider: +40722123456."""
     t = normalizeaza(telefon)
     if t.startswith("0"):
         return "+40" + t[1:]

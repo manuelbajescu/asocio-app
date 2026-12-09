@@ -1,7 +1,7 @@
-"""Setări Asocio. Tot ce diferă între instanțe vine din variabile de mediu.
+"""Asocio settings. Everything that differs between instances comes from environment variables.
 
-O instanță = o asociație de proprietari = un container + o bază de date proprie.
-Vezi ARCHITECTURE.md.
+One instance = one homeowners' association = one container + its own database.
+See ARCHITECTURE.md.
 """
 import os
 from pathlib import Path
@@ -19,34 +19,34 @@ def env_bool(name, default=False):
     return env(name, str(default)).strip().lower() in {"1", "true", "yes", "da"}
 
 
-# --- Instanța ---------------------------------------------------------------
+# --- Instance ----------------------------------------------------------------
 ASOCIO_SLUG = env("ASOCIO_SLUG", "local")
 ASOCIO_NAME = env("ASOCIO_NAME", "Asociația de Proprietari (local)")
 ASOCIO_DOMAIN = env("ASOCIO_DOMAIN", "asocio.ro")
 ASOCIO_DEMO = env_bool("ASOCIO_DEMO")
-# Adresa publică a instanței, folosită în linkurile din e-mail / SMS.
+# The instance's public address, used in email / SMS links.
 ASOCIO_BASE_URL = env("ASOCIO_BASE_URL", f"https://{ASOCIO_SLUG}.{ASOCIO_DOMAIN}")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
 
-# --- Securitate ---------------------------------------------------------------
+# --- Security ----------------------------------------------------------------
 DEBUG = env_bool("DEBUG")
 SECRET_KEY = env("SECRET_KEY") or ("dev-insecure-key" if DEBUG else None)
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY lipsește (setează-l în .env-ul instanței).")
 
 ALLOWED_HOSTS = [h.strip() for h in env("ALLOWED_HOSTS", "").split(",") if h.strip()]
-ALLOWED_HOSTS += ["localhost", "127.0.0.1"]  # healthcheck-ul din container
+ALLOWED_HOSTS += ["localhost", "127.0.0.1"]  # the container healthcheck
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
-# Traefik termină TLS și trimite X-Forwarded-Proto.
+# Traefik terminates TLS and sends X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = False  # redirectul http→https îl face Traefik
+SECURE_SSL_REDIRECT = False  # Traefik does the http→https redirect
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = env_bool("SECURE_COOKIES", not DEBUG)
 SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
 
-# --- Aplicații ----------------------------------------------------------------
+# --- Apps --------------------------------------------------------------------
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -96,7 +96,7 @@ TEMPLATES = [
     },
 ]
 
-# --- Baza de date: una per instanță -----------------------------------------
+# --- Database: one per instance ---------------------------------------------
 DATABASES = {
     "default": dj_database_url.parse(
         env("DATABASE_URL", f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
@@ -105,7 +105,7 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Autentificare ----------------------------------------------------------
+# --- Authentication -----------------------------------------------------------
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOrPhoneBackend"]
 LOGIN_URL = "login"
@@ -119,20 +119,20 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# --- Limbă și fus orar ------------------------------------------------------
+# --- Language and time zone --------------------------------------------------
 LANGUAGE_CODE = "ro"
-# Doar română: altfel LocaleMiddleware ar alege limba browserului (ex. luni în engleză).
+# Romanian only: otherwise LocaleMiddleware would pick the browser language (e.g. weekdays in English).
 LANGUAGES = [("ro", "Română")]
 TIME_ZONE = "Europe/Bucharest"
 USE_I18N = True
 USE_TZ = True
 
-# --- Fișiere ------------------------------------------------------------------
+# --- Files -------------------------------------------------------------------
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
-# Fișierele încărcate (ex. acorduri scanate) nu sunt publice: se servesc doar prin view-uri cu verificarea dreptului.
+# Uploaded files (e.g. scanned consents) are not public: they are served only through views that check permissions.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 STORAGES = {
@@ -144,9 +144,9 @@ STORAGES = {
     },
 }
 
-# --- E-mail (SMTP din variabile de mediu) ----------------------------------
-# Fără SMTP_HOST, mesajele se afișează în consolă (util local).
-# Instanța demo nu trimite niciodată e-mailuri sau SMS-uri reale.
+# --- Email (SMTP from environment variables) ---------------------------------
+# Without SMTP_HOST, messages are printed to the console (handy locally).
+# The demo instance never sends real emails or SMS.
 SMTP_HOST = None if ASOCIO_DEMO else env("SMTP_HOST")
 if SMTP_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -161,15 +161,15 @@ else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", f"Asocio <noreply@{ASOCIO_DOMAIN}>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
-# Răspunsurile la e-mailurile automate ajung aici (ex. contact@asocio.ro).
+# Replies to automatic emails go here (e.g. contact@asocio.ro).
 EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")
 
-# --- SMS (furnizor terț, ales prin variabilă) ------------------------------
+# --- SMS (third-party provider, chosen by variable) --------------------------
 SMS_PROVIDER = "console" if ASOCIO_DEMO else env("SMS_PROVIDER", "console")  # console | bird | smslink (accounts/sms.py)
 SMS_SENDER = env("SMS_SENDER", "Asocio")
 SMS_API_USER = env("SMS_API_USER", "")
 SMS_API_KEY = env("SMS_API_KEY", "")
-# SMSLink trimite expeditorul doar dacă e activat în cont (altfel mesajul e respins).
+# SMSLink sends the sender name only if it is enabled on the account (otherwise the message is rejected).
 SMS_SENDER_SMSLINK = env_bool("SMS_SENDER_SMSLINK", False)
 SMS_BIRD_PROFILE = env("SMS_BIRD_PROFILE", "")
 

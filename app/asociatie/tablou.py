@@ -1,4 +1,4 @@
-"""Datele tabloului de bord (pagina de start după autentificare)."""
+"""Dashboard data (the home page after login)."""
 from django.db.models import Count, Q
 from django.utils import timezone
 
@@ -74,13 +74,13 @@ def context_tablou(request):
 
 
 def _sedinte(user, p):
-    """Următoarea ședință vizibilă utilizatorului și răspunsul lui, pentru tablou."""
+    """The next meeting visible to the user and their reply, for the dashboard."""
     from sedinte.models import Sedinta
     from sedinte.views import vizibila
 
     rez = {}
     qs = Sedinta.objects.filter(stare__in=["ciorna", "convocata", "in_desfasurare"]).order_by("data_ora")
-    # Întâi ședințele convocate sau în desfășurare, apoi ciornele.
+    # Convened or ongoing meetings first, then drafts.
     for s in sorted(qs[:10], key=lambda x: x.stare == "ciorna"):
         if vizibila(user, s):
             rez["sedinta"] = s

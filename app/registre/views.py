@@ -1,5 +1,5 @@
-"""Registrele asociației (INIT 7): o pagină cu lista registrelor și conținutul celui ales,
-paginile de înscriere și corectură, cartea de imobil și exporturile pentru tipar / PDF."""
+"""The association's registers (spec 7): a page with the list of registers and the selected one's content,
+entry and correction pages, the residents' book and print / PDF exports."""
 import mimetypes
 
 from django.contrib import messages
@@ -29,7 +29,7 @@ GET_POST = ["GET", "POST"]
 
 INTERNA = "evidență internă"
 
-# cod → (denumire, subtitlu, temei / natură, cine vede: "toti" | "conducere" | "imobil")
+# code → (name, subtitle, legal basis / nature, who sees it: "toti" | "conducere" | "imobil")
 REGISTRE = {
     "pv": ("Registrul unic de procese-verbale", "adunarea generală și comitetul executiv", "art. 49 alin. (5)", "toti"),
     "hot": ("Hotărâri AG și decizii ale comitetului", "index generat din registrul unic", "art. 49, art. 55", "toti"),
@@ -65,7 +65,7 @@ def _vizibile(user):
     return rez
 
 
-# --- Datele fiecărui registru (folosite și pe ecran, și la tipar) -------------------------------
+# --- Each register's data (used both on screen and in print) -------------------------------
 
 def _pv(user):
     complet = poate(user, "vede_registre_complete")
@@ -200,7 +200,7 @@ def registre(request):
 @cere("vede_registre")
 @require_GET
 def tipar(request, r):
-    """Exportul unui registru pentru tipar sau PDF (din browser: Tipărește → Salvează ca PDF)."""
+    """Export a register for printing or PDF (from the browser: Print → Save as PDF)."""
     if r == "imob":
         return redirect(f"{reverse('carte_imobil_tipar')}?ap=toate")
     if r not in _vizibile(request.user):
@@ -212,7 +212,7 @@ def tipar(request, r):
     return render(request, "registre/tipar.html", ctx)
 
 
-# --- Registrul unic: mențiuni de corectură; indexul: starea hotărârilor ----------------------
+# --- Single register: correction notes; index: decision status ----------------------
 
 @cere("corecteaza_registre")
 @require_http_methods(GET_POST)
@@ -256,7 +256,7 @@ def stare_hotarare(request, pk):
         "nav": "registre"})
 
 
-# --- Cartea tehnică ----------------------------------------------------------------------------
+# --- Technical book ----------------------------------------------------------------------------
 
 @cere("corecteaza_registre")
 @require_http_methods(GET_POST)
@@ -315,7 +315,7 @@ def _corectura(request, obj, form_cls, titlu, inapoi, nota=""):
         campuri = [c for c in form.fields if c != "motiv"]
         valori = {c: form.cleaned_data[c] for c in campuri}
         obj.refresh_from_db()
-        op = obj.corecteaza(valori, form.cleaned_data["motiv"], request.user)  # starea → actualizare, restul → corectură
+        op = obj.corecteaza(valori, form.cleaned_data["motiv"], request.user)  # status → update, everything else → correction
         if op is None:
             messages.info(request, "Nu ai schimbat nimic.")
         else:
@@ -372,7 +372,7 @@ def document_tehnic_fisier(request, pk):
     return _fisier(get_object_or_404(DocumentTehnic, pk=pk).fisier)
 
 
-# --- Evidența corespondenței ---------------------------------------------------------------------
+# --- Correspondence record ---------------------------------------------------------------------
 
 @cere("inregistreaza_registre")
 @require_http_methods(GET_POST)
@@ -412,10 +412,10 @@ def corespondenta_fisier(request, pk):
     return _fisier(get_object_or_404(Corespondenta, pk=pk).fisier)
 
 
-# --- Cartea de imobil ----------------------------------------------------------------------------
+# --- Residents' book ----------------------------------------------------------------------------
 
 def _apartament_permis(request, ap_pk):
-    """Apartamentul cerut, doar dacă utilizatorul are voie să-i vadă pagina (INIT 7.1)."""
+    """The requested apartment, only if the user may see its page (spec 7.1)."""
     if not request.user.is_authenticated:
         raise PermissionDenied
     ap = servicii.apartamente_vizibile(request.user).filter(pk=ap_pk).first()
@@ -433,7 +433,7 @@ def carte_imobil(request):
     cerut = request.GET.get("ap")
     ap = next((a for a in aps if str(a.pk) == cerut), None) if cerut else aps[0]
     if ap is None:
-        raise PermissionDenied  # pagina altui apartament (INIT 7.1)
+        raise PermissionDenied  # another apartment's page (spec 7.1)
     arata = request.GET.get("acte") == "1"
     inscrieri = list(InscriereImobil.objects.filter(apartament=ap).order_by("data_mutare", "pk"))
     corectate = set(Operatie.objects.filter(obiect__in=[i.ref for i in inscrieri], tip=Operatie.Tip.CORECTURA)
@@ -501,7 +501,7 @@ def inscriere_plecare(request, pk):
 @cere("vede_registre")
 @require_GET
 def carte_imobil_tipar(request):
-    """Pagina (sau toate paginile, pentru președinte) în formatul tipizat."""
+    """The page (or all pages, for the president) in the standard format."""
     cerut = request.GET.get("ap", "")
     if cerut == "toate":
         if not servicii.e_presedinte(request.user):

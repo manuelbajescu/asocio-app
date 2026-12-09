@@ -13,7 +13,7 @@ def home(request):
 
 
 def healthz(request):
-    """Folosit de Docker healthcheck și de workflow-ul de deploy."""
+    """Used by the Docker healthcheck and the deploy workflow."""
     with connection.cursor() as cur:
         cur.execute("SELECT 1")
     return JsonResponse({"status": "ok"})

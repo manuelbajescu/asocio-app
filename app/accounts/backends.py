@@ -6,7 +6,7 @@ from .telefon import normalizeaza
 
 
 class EmailOrPhoneBackend(ModelBackend):
-    """Autentificare cu e-mail sau telefon (câmpul `username` din formular)."""
+    """Log in with email or phone number (the form's `username` field)."""
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         if not username or not password:
@@ -15,7 +15,7 @@ class EmailOrPhoneBackend(ModelBackend):
         ident = username.strip()
         user = User.objects.filter(Q(email__iexact=ident) | Q(telefon=normalizeaza(ident))).first()
         if user is None:
-            User().set_password(password)  # timp constant, ca la ModelBackend
+            User().set_password(password)  # constant time, like ModelBackend
             return None
         if user.check_password(password) and self.user_can_authenticate(user):
             return user

@@ -1,4 +1,4 @@
-"""Operațiile votului: deschidere, vot din aplicație (cu cod), consemnare în sală, închidere."""
+"""Voting operations: opening, in-app vote (with code), recording in the room, closing."""
 import json
 
 from django.db import transaction
@@ -14,7 +14,7 @@ from .models import Vot, VotPunct
 
 
 class EroareVot(Exception):
-    """Mesajul e pentru utilizator."""
+    """The message is meant for the user."""
 
 
 def numar_punct(punct: PunctOrdineZi) -> int:
@@ -25,10 +25,10 @@ def numar_punct(punct: PunctOrdineZi) -> int:
 def _numarare_implicita(s: Sedinta):
     if not s.este_ag:
         return VotPunct.Numarare.MEMBRI
-    return s.regula_cvorum  # numar / cota / ambele
+    return s.regula_cvorum  # number / share / both
 
 
-# --- Deschidere și închidere ---------------------------------------------------------------
+# --- Opening and closing ---------------------------------------------------------------
 
 def deschide(request, punct: PunctOrdineZi) -> VotPunct:
     s = punct.sedinta
@@ -71,7 +71,7 @@ def inchide_toate(request, s: Sedinta):
 
 
 def verifica_amprente():
-    """Recalculează amprenta fiecărui vot închis. Întoarce (numar_verificate, lista_de_probleme)."""
+    """Recompute the fingerprint of every closed vote. Returns (number_checked, list_of_problems)."""
     probleme, n = [], 0
     for vp in VotPunct.objects.filter(stare=VotPunct.Stare.INCHIS).select_related("punct"):
         n += 1
@@ -81,8 +81,8 @@ def verifica_amprente():
 
 
 def _inlocuieste(vechi, acum, creeaza=True, **campuri):
-    """Anulează votul vechi (dacă există) și creează votul nou, cu legătură între ele. Rândurile nu se modifică
-    altfel: istoricul rămâne întreg."""
+    """Cancel the old vote (if any) and create the new one, linked to each other. Rows are never modified
+    otherwise: the history stays complete."""
     if vechi is not None:
         vechi.anulat_la = acum
         vechi.save(update_fields=["anulat_la"])
@@ -93,7 +93,7 @@ def _inlocuieste(vechi, acum, creeaza=True, **campuri):
     return nou
 
 
-# --- Votul din aplicație ------------------------------------------------------------------
+# --- In-app vote ------------------------------------------------------------------
 
 def apartamente_votant(vp: VotPunct, participant: Participant):
     if not vp.punct.sedinta.este_ag:
@@ -102,7 +102,7 @@ def apartamente_votant(vp: VotPunct, participant: Participant):
 
 
 def poate_vota(vp: VotPunct, participant: Participant):
-    """(True, "") sau (False, motivul pentru utilizator)."""
+    """(True, "") or (False, the reason for the user)."""
     if participant is None:
         return False, "Nu ești în lista celor convocați la această ședință."
     if not participant.cu_drept_de_vot:
@@ -121,7 +121,7 @@ def poate_vota(vp: VotPunct, participant: Participant):
 
 
 def alte_voturi_pe_apartamente(vp, participant):
-    """Voturile valabile date din aplicație de un coproprietar pentru apartamentele mele."""
+    """Valid in-app votes cast by a co-owner for my apartments."""
     aps = apartamente_votant(vp, participant)
     return list(vp.voturi_valabile().filter(apartament__in=aps, cale=Vot.Cale.APLICATIE)
                 .exclude(participant=participant).select_related("apartament", "participant__persoana"))
@@ -143,7 +143,7 @@ def hash_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
 
 
 def descriere_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
-    """Textul scurt din mesajul cu cod, ex. „votul Pentru la pct. 2 Reabilitarea acoperișului (ap. 14)”."""
+    """Short text for the code message, e.g. "votul Pentru la pct. 2 Reabilitarea acoperișului (ap. 14)"."""
     pt = vp.punct
     eticheta = Vot.Optiune(optiune).label
     aps = apartamente_votant(vp, participant)
@@ -152,7 +152,7 @@ def descriere_vot(vp: VotPunct, participant: Participant, optiune: str) -> str:
 
 
 def voteaza(request, vp: VotPunct, participant: Participant, optiune: str, v_verificare, hash_continut: str):
-    """Înregistrează votul din aplicație, după verificarea cu cod. Înlocuiește votul anterior al aceleiași persoane."""
+    """Record the in-app vote, after code verification. Replaces the same person's previous vote."""
     if optiune not in Vot.Optiune.values:
         raise EroareVot("Alege o opțiune.")
     with transaction.atomic():
@@ -187,10 +187,10 @@ def voteaza(request, vp: VotPunct, participant: Participant, optiune: str, v_ver
     return vp.voturi_valabile().filter(participant=participant).first()
 
 
-# --- Lista voturilor unei ședințe ---------------------------------------------------------------
+# --- A meeting's vote list ---------------------------------------------------------------
 
 def puncte_cu_vot(s: Sedinta, participant=None):
-    """Rândurile pentru lista de voturi a ședinței (tabul „Vot” și pagina proprietarului)."""
+    """Rows for the meeting's vote list (the "Vote" tab and the owner's page)."""
     rez = []
     voturi = {vp.punct_id: vp for vp in VotPunct.objects.filter(punct__sedinta=s)}
     lista_unitati = None
@@ -209,12 +209,12 @@ def puncte_cu_vot(s: Sedinta, participant=None):
 
 
 
-# --- Consemnarea în sală ----------------------------------------------------------------------
+# --- Recording in the room ----------------------------------------------------------------------
 
 def consemneaza(request, vp: VotPunct, cheie: str, optiune: str):
-    """Votul din sală (sau prin reprezentant), consemnat de conducere pentru o unitate de vot.
+    """A vote in the room (or through a representative), recorded by the board for one voting unit.
 
-    `optiune` gol șterge consemnarea. Un vot dat din aplicație, cu cod, nu poate fi suprascris.
+    An empty `optiune` clears the record. A vote cast in the app, with a code, can't be overwritten.
     """
     if optiune and optiune not in Vot.Optiune.values:
         raise EroareVot("Opțiune necunoscută.")

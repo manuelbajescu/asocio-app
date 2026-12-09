@@ -1,14 +1,14 @@
-"""Trimiterea SMS printr-un furnizor terț.
+"""Sending SMS through a third-party provider.
 
-Furnizorul se alege cu SMS_PROVIDER:
-- `console`: scrie mesajul în log (implicit; instanța demo îl folosește mereu);
-- `bird`: Bird (bird.com), API-ul SMS v1 (POST /v1/sms/messages);
-- `smslink`: SMSLink.ro, SMS Gateway HTTP.
+The provider is chosen with SMS_PROVIDER:
+- `console`: writes the message to the log (default; the demo instance always uses it);
+- `bird`: Bird (bird.com), SMS API v1 (POST /v1/sms/messages);
+- `smslink`: SMSLink.ro, HTTP SMS Gateway.
 
-Trecerea de la un furnizor la altul e doar o schimbare de configurare (SMS_PROVIDER + cheile).
+Switching providers is only a configuration change (SMS_PROVIDER + keys).
 
-Interfața e aceeași pentru orice furnizor: send(telefon, text) -> id_mesaj.
-Vezi ARCHITECTURE.md, secțiunea SMS.
+The interface is the same for every provider: send(phone, text) -> message_id.
+See ARCHITECTURE.md, SMS section.
 """
 import json
 import logging
@@ -30,20 +30,20 @@ class SMSError(Exception):
     pass
 
 
-# --- Lungimea facturată: segmente --------------------------------------------
-# Furnizorii taxează pe segment, nu pe mesaj. Cu alfabetul GSM 7-bit un SMS are
-# 160 de caractere (153 pe segment când e lung); cu un singur caracter din afara
-# lui (ex. ă, ș, ț, „”) tot mesajul trece pe UCS-2: 70 de caractere (67 pe segment).
+# --- Billed length: segments ---------------------------------------------------
+# Providers bill per segment, not per message. With the GSM 7-bit alphabet an SMS has
+# 160 characters (153 per segment when long); a single character outside it
+# (e.g. ă, ș, ț, „”) switches the whole message to UCS-2: 70 characters (67 per segment).
 
 GSM_BAZA = set(
     "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?"
     "¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà"
 )
-GSM_EXTINS = set("^{}\\[~]|€\f")  # ocupă câte 2 poziții (caracter de escape + caracter)
+GSM_EXTINS = set("^{}\\[~]|€\f")  # take 2 positions each (escape character + character)
 
 
 def lungime_sms(text: str) -> tuple[str, int, int]:
-    """(codare, unități, segmente) pentru textul dat, așa cum îl numără operatorul."""
+    """(encoding, units, segments) for the given text, as the operator counts it."""
     if all(c in GSM_BAZA or c in GSM_EXTINS for c in text):
         unitati = sum(2 if c in GSM_EXTINS else 1 for c in text)
         return "GSM-7", unitati, 1 if unitati <= 160 else math.ceil(unitati / 153)
@@ -52,7 +52,7 @@ def lungime_sms(text: str) -> tuple[str, int, int]:
 
 
 def fara_diacritice(text: str) -> str:
-    """Textul SMS fără diacritice: rămâne în GSM 7-bit, deci de 2 ori mai multe caractere pe segment."""
+    """SMS text without diacritics: stays in GSM 7-bit, so twice as many characters per segment."""
     text = text.replace("ș", "s").replace("ş", "s").replace("ț", "t").replace("ţ", "t")
     text = text.replace("Ș", "S").replace("Ş", "S").replace("Ț", "T").replace("Ţ", "T")
     text = text.replace("„", '"').replace("”", '"').replace("“", '"').replace("–", "-").replace("—", "-")
@@ -67,10 +67,10 @@ class ConsoleSMS:
 
 
 class BirdSMS:
-    """Bird (ex-MessageBird). Cheia API (bk_eu1_… sau bk_us1_…) alege și regiunea.
+    """Bird (formerly MessageBird). The API key (bk_eu1_… or bk_us1_…) also selects the region.
 
-    Variabile: SMS_API_KEY, SMS_SENDER (ID alfanumeric înregistrat, ex. „Asocio”),
-    opțional SMS_BIRD_PROFILE (messaging_profile_id, dacă cheia e limitată la un profil).
+    Variables: SMS_API_KEY, SMS_SENDER (registered alphanumeric ID, e.g. "Asocio"),
+    optional SMS_BIRD_PROFILE (messaging_profile_id, if the key is limited to a profile).
     """
 
     timeout = 15
@@ -116,11 +116,11 @@ class BirdSMS:
 
 
 class SMSLinkSMS:
-    """SMSLink.ro, SMS Gateway HTTP: https://secure.smslink.ro/sms/gateway/communicate/
+    """SMSLink.ro, HTTP SMS Gateway: https://secure.smslink.ro/sms/gateway/communicate/
 
-    Variabile: SMS_API_USER (Connection ID), SMS_API_KEY (parola conexiunii),
-    SMS_SENDER (expeditor personalizat, doar dacă e activat în cont; altfel gol).
-    Răspuns: „MESSAGE;<cod>;<id_mesaj>;...” la succes, „ERROR;<cod>;<text>” la eroare.
+    Variables: SMS_API_USER (Connection ID), SMS_API_KEY (connection password),
+    SMS_SENDER (custom sender, only if enabled on the account; otherwise empty).
+    Response: "MESSAGE;<code>;<message_id>;..." on success, "ERROR;<code>;<text>" on error.
     """
 
     url = "https://secure.smslink.ro/sms/gateway/communicate/"

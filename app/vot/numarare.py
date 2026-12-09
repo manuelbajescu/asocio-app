@@ -1,7 +1,7 @@
-"""Numărarea voturilor: pe apartamente și pe cote-părți la AG, pe membri la comitet.
+"""Vote counting: by apartments and by shares at the general assembly, by members at the committee.
 
-Un apartament e „prezent” dacă cel puțin unul dintre proprietarii lui convocați e prezent
-(personal, online sau prin reprezentant), ca la cvorum. Coproprietarii au un singur vot.
+An apartment is "present" if at least one of its convened owners is present
+(in person, online or through a representative), as for quorum. Co-owners have a single vote.
 """
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -12,7 +12,7 @@ OPTIUNI = ("pentru", "impotriva", "abtinere")
 
 
 def unitati(sedinta):
-    """Unitățile de vot ale ședinței, în ordinea apartamentelor (sau a membrilor)."""
+    """The meeting's voting units, in apartment (or member) order."""
     participanti = list(sedinta.participanti.filter(cu_drept_de_vot=True).select_related("persoana")
                         .prefetch_related("apartamente", "apartamente__scara"))
     if not sedinta.este_ag:
@@ -47,7 +47,7 @@ class Rezultat:
     pe_cale: dict = field(default_factory=lambda: {"sala": 0, "aplicatie_sala": 0, "aplicatie_online": 0,
                                                    "reprezentant": 0})
 
-    # --- baze de calcul --------------------------------------------------------
+    # --- calculation bases --------------------------------------------------------
     @property
     def exprimate(self):
         return sum(self.n.values())
@@ -97,7 +97,7 @@ class Rezultat:
         return reguli.descriere(self.majoritate, self.comitet)
 
     def bare(self):
-        """Pentru afișare: procent din voturile exprimate."""
+        """For display: percentage of votes cast."""
         t = self.exprimate
         etichete = {"pentru": "Pentru", "impotriva": "Împotrivă", "abtinere": "Abținere"}
         return [{"cheie": k, "eticheta": etichete[k], "n": self.n[k], "cota": self.c[k],
@@ -112,7 +112,7 @@ class Rezultat:
             txt += f"; cote-părți pentru: {str(self.c['pentru'].quantize(Decimal('0.01'))).replace('.', ',')}%"
         return txt
 
-    # --- îngheț ------------------------------------------------------------------
+    # --- freeze ------------------------------------------------------------------
     def to_dict(self):
         return {"majoritate": self.majoritate, "numarare": self.numarare, "comitet": self.comitet,
                 "total": self.total, "prezenti": self.prezenti, "cota_totala": str(self.cota_totala),
@@ -129,7 +129,7 @@ class Rezultat:
 
 
 def calculeaza(vp, lista_unitati=None) -> Rezultat:
-    """Rezultatul curent (sau cel înghețat, dacă votul e închis)."""
+    """The current result (or the frozen one, if voting is closed)."""
     if vp.inchis and vp.rezultat:
         return Rezultat.from_dict(vp.rezultat)
     s = vp.punct.sedinta

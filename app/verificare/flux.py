@@ -1,6 +1,6 @@
-"""Pasul de verificare în pagină, reutilizabil de orice view (document, vot).
+"""The in-page verification step, reusable from any view (document, vote).
 
-Folosire într-un view:
+Usage in a view:
 
     vp = flux.pas(request, persoana, scop="document_confirmare", obiect="document:5:v2",
                   descriere="Am luat la cunoștință «Regulament», versiunea 2", hash_continut=h,
@@ -8,14 +8,14 @@ Folosire într-un view:
     if vp.verificat:
         with transaction.atomic():
             servicii.foloseste(vp.verificare)
-            ... acțiunea, cu legătura către vp.verificare ...
+            ... the action, linked to vp.verificare ...
         return redirect(...)
     if vp.redirect:
         return redirect(request.get_full_path())
     return render(..., {"vp": vp})
 
-Șablonul include `verificare/_pas.html` cu `vp`, `actiune` (URL-ul formularului), `bifa` și `buton`.
-Formularul trimite `pas=trimite` (cu `canal`) și apoi `pas=cod` (cu `cod`), sau `pas=renunta`.
+The template includes `verificare/_pas.html` with `vp`, `actiune` (the form URL), `bifa` and `buton`.
+The form posts `pas=trimite` (with `canal`) and then `pas=cod` (with `cod`), or `pas=renunta`.
 """
 from django.conf import settings
 from django.contrib import messages

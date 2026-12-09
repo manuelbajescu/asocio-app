@@ -1,4 +1,4 @@
-"""Operațiile modulului de documente: versiuni, publicare, notificări, confirmări, borderou."""
+"""Operations of the documents module: versions, publishing, notifications, acknowledgements, paper sheet."""
 from datetime import timedelta
 
 from django.conf import settings
@@ -26,7 +26,7 @@ def descriere_confirmare(v: Versiune) -> str:
     return f"Am luat la cunoștință „{v.document.titlu}”, versiunea {v.numar}"
 
 
-# --- Versiuni ---------------------------------------------------------------------
+# --- Versions ---------------------------------------------------------------------
 
 def salveaza_versiune(request, doc: Document, *, text="", fisier=None, nota="") -> Versiune:
     numar = (doc.versiuni.aggregate(m=Max("numar"))["m"] or 0) + 1
@@ -42,7 +42,7 @@ def salveaza_versiune(request, doc: Document, *, text="", fisier=None, nota="") 
 
 
 def inlocuieste_ciorna(request, v: Versiune, *, text, fisier=None, sterge_fisier=False, nota=""):
-    """O versiune nepublicată se poate modifica; după publicare, doar versiune nouă."""
+    """An unpublished version can be edited; after publication, only a new version."""
     assert v.publicata_la is None
     v.text, v.nota = text, nota
     if sterge_fisier and v.fisier:
@@ -57,7 +57,7 @@ def inlocuieste_ciorna(request, v: Versiune, *, text, fisier=None, sterge_fisier
     v.save()
 
 
-# --- Publicare și notificări ------------------------------------------------------
+# --- Publishing and notifications ------------------------------------------------
 
 def _lista_destinatari(doc: Document):
     return _participanti_ag() if doc.destinatari == Document.Destinatari.PROPRIETARI else _participanti_comitet()
@@ -119,10 +119,10 @@ def _text_sms(v: Versiune, link: str, nume_asoc: str, reamintire: bool) -> str:
 
 
 def trimite_notificari(request, v: Versiune, reamintire=False) -> dict:
-    """Trimite pe e-mail / SMS celor cu acord activ pe acel canal.
+    """Send by email / SMS to those with active consent on that channel.
 
-    La publicare: o singură dată pe canal (reîncearcă doar eșecurile). La reamintire: doar celor care
-    n-au confirmat încă și n-au mai primit nimic în ultimele 12 ore.
+    On publication: once per channel (retries only failures). On reminder: only to those who
+    haven't acknowledged yet and received nothing in the last 12 hours.
     """
     nume_asoc = Asociatie.curenta().denumire
     baza = settings.ASOCIO_BASE_URL.rstrip("/")
@@ -180,7 +180,7 @@ def retrage(request, doc: Document, motiv: str):
     jurnal(request, "document_retras", f"Retras: „{doc.titlu}”. Motiv: {motiv}")
 
 
-# --- Dovezi -----------------------------------------------------------------------
+# --- Evidence -----------------------------------------------------------------------
 
 def marcheaza_deschis(inf: Informare, notif: Notificare | None = None):
     acum = timezone.now()
@@ -193,7 +193,7 @@ def marcheaza_deschis(inf: Informare, notif: Notificare | None = None):
 
 
 def confirma(request, inf: Informare, v_verificare, prin_link=False):
-    """„Am luat la cunoștință”, după verificarea cu cod. Leagă confirmarea de verificare (o singură dată)."""
+    """"I acknowledge", after code verification. Ties the acknowledgement to the verification (once)."""
     with transaction.atomic():
         inf = Informare.objects.select_for_update().get(pk=inf.pk)
         if inf.confirmat_la:

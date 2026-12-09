@@ -4,7 +4,7 @@ from .models import Eveniment
 def ip_client(request):
     if request is None:
         return None
-    # Traefik pune IP-ul real primul în X-Forwarded-For.
+    # Traefik puts the real IP first in X-Forwarded-For.
     fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
     return (fwd.split(",")[0].strip() if fwd else request.META.get("REMOTE_ADDR")) or None
 

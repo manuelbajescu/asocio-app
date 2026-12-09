@@ -34,7 +34,7 @@ class AcordAdmin(admin.ModelAdmin):
     list_filter = ("canal", "mod")
 
     def has_delete_permission(self, request, obj=None):
-        return False  # acordurile se retrag, nu se șterg
+        return False  # consents are withdrawn, not deleted
 
 
 @admin.register(Eveniment)

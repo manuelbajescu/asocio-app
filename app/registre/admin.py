@@ -5,10 +5,10 @@ from .models import Corespondenta, EvenimentTehnic, Inregistrare, Operatie
 
 class FaraStergere(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
-        return False  # registrele nu se șterg
+        return False  # registers are never deleted
 
     def has_change_permission(self, request, obj=None):
-        return False  # corecturile se fac din aplicație, cu istoric în lanț
+        return False  # corrections are made in the app, with history in the chain
 
 
 @admin.register(Inregistrare)
@@ -31,7 +31,7 @@ class CorespondentaAdmin(FaraStergere):
 
 @admin.register(Operatie)
 class OperatieAdmin(FaraStergere):
-    """Lanțul se citește doar; nu se modifică din administrare."""
+    """The chain is read-only; it is not edited from the admin."""
     list_display = ["nr", "registru", "obiect", "tip", "la", "utilizator"]
     list_filter = ["registru", "tip"]
 

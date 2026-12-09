@@ -1,8 +1,8 @@
-"""Registrele fictive ale instanței demo (apelat din `reset_demo`, după ședințe, documente și vot).
+"""Fictional registers of the demo instance (called from `reset_demo`, after meetings, documents and votes).
 
-Totul e inventat: nume, adrese, serii și numere de acte. Seria „ZZ” nu e folosită de nicio
-carte de identitate reală. La final, lanțul registrelor e reordonat cronologic și recalculat,
-pentru că ședințele demo mută datele procesele-verbale în trecut după publicare.
+Everything is made up: names, addresses, ID series and numbers. The "ZZ" series is not used by any
+real ID card. At the end, the register chain is reordered chronologically and recomputed,
+because the demo meetings move the minutes' dates into the past after publication.
 """
 from datetime import date, datetime, time, timedelta
 
@@ -40,7 +40,7 @@ class DemoRegistre:
     def _fisier(self, obj, camp, nume, titlu):
         getattr(obj, camp).save(nume, ContentFile(self.pdf(titlu)), save=False)
 
-    # --- cartea tehnică ---------------------------------------------------------------
+    # --- technical book ---------------------------------------------------------------
     def cladire(self):
         m = self._marcaj()
         DateCladire.curente().corecteaza({
@@ -119,7 +119,7 @@ class DemoRegistre:
                                "rezolvare": "Lucrare recepționată de comitet, fără observații."},
                               "Lucrarea s-a încheiat", self.user)
                 self._la(m, self._moment(rezolvat, 21))
-        # O corectură vizibilă: fisura de pe scara B, reparată și reîncadrată.
+        # A visible correction: the crack on staircase B, repaired and reclassified.
         ev = EvenimentTehnic.objects.get(titlu__startswith="Fisură")
         m = self._marcaj()
         ev.corecteaza({"titlu": "Fisură în tencuiala casei scării B, etajul 2"}, "Etajul a fost trecut greșit la "
@@ -131,7 +131,7 @@ class DemoRegistre:
                       "Reparație încheiată", self.user)
         self._la(m, self._moment(date(2024, 3, 15)))
 
-    # --- cartea de imobil -------------------------------------------------------------
+    # --- residents' book -------------------------------------------------------------
     def _inscrie(self, ap, nume, prenume, mutare, fel="domiciliu", domiciliu=None, act="CI", plecare=None):
         m = self._marcaj()
         i = InscriereImobil.objects.create(
@@ -169,7 +169,7 @@ class DemoRegistre:
 
     def _pagina(self, ap, proprietari):
         mutare = min(p.data_inceput for p in proprietari)
-        demo = ap.numar == "14"  # pagina proprietarului demo, cu toate cazurile
+        demo = ap.numar == "14"  # the demo owner's page, with every case
         if demo:
             self._inscrie(ap, "Vasilescu", "Dorin", date(2008, 6, 1), plecare=mutare - timedelta(days=30))
         for p in proprietari:
@@ -185,7 +185,7 @@ class DemoRegistre:
         for ap in Apartament.objects.select_related("scara"):
             if ap.pk in pe_ap:
                 self._pagina(ap, pe_ap[ap.pk])
-        # O corectură: prenumele scris greșit pe pagina proprietarului demo, apoi îndreptat.
+        # A correction: the first name misspelled on the demo owner's page, then fixed.
         prop14 = self.demo["proprietar"]
         i = InscriereImobil.objects.filter(apartament__numar="14", nume=prop14.nume).exclude(
             prenume=prop14.prenume).first()
@@ -197,7 +197,7 @@ class DemoRegistre:
             i.corecteaza({"prenume": corect}, "Prenumele corect, după actul de identitate", self.user)
             self._la(m, self._moment(self.d.azi - timedelta(days=15)))
 
-    # --- corespondența ---------------------------------------------------------------
+    # --- correspondence ---------------------------------------------------------------
     def corespondenta(self):
         azi = self.d.azi
         intrari = [
@@ -221,9 +221,9 @@ class DemoRegistre:
             self._la(m, self._moment(zi, 17))
             create.append(c)
 
-    # --- registrul unic și indexul hotărârilor ----------------------------------------
+    # --- single register and decisions index ----------------------------------------
     def pv_si_hotarari(self):
-        """Datele înscrierilor din registrul unic au fost mutate în trecut de demo-ul ședințelor."""
+        """The single register's entry dates were moved into the past by the meetings demo."""
         for inr in Inregistrare.objects.select_related("proces_verbal").prefetch_related("proces_verbal__hotarari"):
             Operatie.objects.filter(obiect=inr.ref, tip=Operatie.Tip.INSCRIERE).update(
                 continut=inr.instantaneu(), la=inr.creata_la)
@@ -250,7 +250,7 @@ class DemoRegistre:
             self._la(m, h.proces_verbal.inregistrare.creata_la + timedelta(days=25))
 
     def reordoneaza_lantul(self):
-        """Lanțul demo, în ordinea cronologică a operațiilor, cu hash-urile recalculate."""
+        """The demo chain, in chronological order of operations, with recomputed hashes."""
         with transaction.atomic():
             ops = list(Operatie.objects.order_by("la", "nr"))
             Operatie.objects.update(nr=F("nr") + 1_000_000)

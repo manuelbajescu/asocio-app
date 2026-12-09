@@ -46,7 +46,7 @@ class ApartamentForm(forms.ModelForm):
 
 
 class PersoanaForm(forms.ModelForm):
-    """Datele persoanei și contactele definite de președinte."""
+    """The person's details and the contacts defined by the president."""
 
     class Meta:
         model = Persoana
@@ -89,7 +89,7 @@ class ProprietateForm(forms.ModelForm):
 
 
 class MandatForm(forms.ModelForm):
-    """Președintele și membrii comitetului se aleg dintre proprietari; cenzorul poate fi și din exterior."""
+    """The president and committee members are chosen from owners; the auditor can also be external."""
 
     persoana = forms.ModelChoiceField(
         queryset=Persoana.objects.all(), label="persoana", required=False,
@@ -149,7 +149,7 @@ class MandatForm(forms.ModelForm):
             data["ext_telefon"] = verificare.cleaned_data["telefon"]
 
     def persoana_aleasa(self):
-        """Persoana existentă sau cea externă, creată acum."""
+        """The existing person or the external one, created now."""
         d = self.cleaned_data
         if d.get("persoana"):
             return d["persoana"]
