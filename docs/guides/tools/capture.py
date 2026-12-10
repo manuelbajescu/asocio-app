@@ -10,9 +10,8 @@ Images are written to docs/guides/img/. Some steps change the demo data
 (a vote is started to show the code screen), so reset the demo before
 running the script again.
 
-Not covered yet: comun-parola-uitata, comun-parola-noua and
-presedinte-resetare-parola (password reset) were taken by hand; the new
-password page needs a reset link from a real request.
+Not covered: comun-parola-noua (the new password page) needs a reset link
+from a real request, so it was taken by hand.
 """
 import argparse
 import io
@@ -57,6 +56,10 @@ def _vot_cod(p):
     _cod_completat(p)
 
 
+def _deschide_resetarea(p):
+    p.locator("summary", has_text="A uitat parola?").click()
+
+
 def _document_cod(p):
     p.check('input[type=checkbox]')
     p.click('main button:has-text("Am luat la cunoștință")')
@@ -67,6 +70,7 @@ def _document_cod(p):
 CADRE = [
     # Shared screens
     ("comun-autentificare", None, "/autentificare/", MOBIL, {}),
+    ("comun-parola-uitata", None, "/parola-uitata/", MOBIL, {}),
     ("comun-profil", PROP, PROFIL, MOBIL, {}),
     ("comun-acord", PROP, "/profil/acord/sms/", MOBIL, {}),
     ("comun-limba", PROP, PROFIL, MOBIL, {"scroll": "Limba · Language"}),
@@ -91,6 +95,7 @@ CADRE = [
     ("presedinte-apartamente", PRES, "/apartamente/", DESKTOP, {}),
     ("presedinte-import", PRES, "/apartamente/import/", DESKTOP, {}),
     ("presedinte-persoana", PRES, "/persoane/30/", DESKTOP, {}),
+    ("presedinte-resetare-parola", PRES, "/persoane/24/", DESKTOP, {"action": _deschide_resetarea}),
     ("presedinte-roluri", PRES, "/roluri/", DESKTOP, {}),
     ("presedinte-acorduri", PRES, "/acorduri/", DESKTOP, {}),
     ("presedinte-sedinta-noua", PRES, "/sedinte/noua/", DESKTOP, {}),

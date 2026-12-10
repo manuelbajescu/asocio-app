@@ -24,7 +24,8 @@ playwright install chromium   # or set CHROMIUM_PATH to an existing Chromium
 # 1. Screenshots: a local instance with the fictional demo data
 cd app
 DEBUG=1 ASOCIO_DEMO=1 python manage.py reset_demo
-DEBUG=1 ASOCIO_DEMO=1 ALLOWED_HOSTS=localhost python manage.py runserver 8000 &
+DEBUG=1 ASOCIO_DEMO=1 ALLOWED_HOSTS=localhost ASOCIO_NAME="Asociația de Proprietari Bloc M7" \
+  python manage.py runserver 8000 &
 cd ..
 python docs/guides/tools/capture.py            # all, or --only name1,name2
 
