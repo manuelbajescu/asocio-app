@@ -58,8 +58,10 @@ def _font_face() -> str:
 def citeste(nume: str) -> tuple[dict, str]:
     text = (SURSE / f"{nume}.md").read_text(encoding="utf-8")
     meta_bloc, _, corp = text.partition("\n\n")
-    meta = dict(linie.split(":", 1) for linie in meta_bloc.splitlines())
-    meta = {k.strip(): v.strip() for k, v in meta.items()}
+    meta = {}
+    for linie in meta_bloc.splitlines():
+        cheie, _, valoare = linie.partition(":")
+        meta[cheie.strip()] = valoare.strip()
 
     def include(m):
         return (SURSE / m.group(1)).read_text(encoding="utf-8")
