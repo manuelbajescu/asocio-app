@@ -8753,3 +8753,71 @@ msgstr ""
 #: vot/views.py:165
 msgid "Votul tău e înregistrat și verificat."
 msgstr "Your vote is recorded and verified."
+
+msgid "Ghid de utilizare"
+msgstr "User guide"
+
+msgid "Pas cu pas, cu imagini: ce poți face în Asocio în rolul tău."
+msgstr "Step by step, with pictures: what you can do in Asocio in your role."
+
+msgid "Deschide ghidurile"
+msgstr "Open the guides"
+
+msgid "Ghidul președintelui"
+msgstr "President's guide"
+
+msgid "Ghidul membrului în comitetul executiv"
+msgstr "Executive committee member's guide"
+
+msgid "Ghidul cenzorului"
+msgstr "Auditor's guide"
+
+msgid "Ghidul proprietarului"
+msgstr "Owner's guide"
+
+msgid ""
+"Asociația și proprietarii, convocarea și conducerea ședințelor, documentele,"
+" registrele."
+msgstr ""
+"The association and its owners, calling and running meetings, documents, "
+"registers."
+
+msgid ""
+"Pregătirea ședințelor, check-in, vot, procesul-verbal, documentele și "
+"registrele."
+msgstr ""
+"Preparing meetings, check-in, voting, minutes, documents and registers."
+
+msgid ""
+"Verificarea ședințelor, voturilor, documentelor, registrelor și a jurnalului"
+" de audit."
+msgstr "Checking meetings, votes, documents, registers and the audit log."
+
+msgid ""
+"Convocări, participare, vot cu cod, documente de confirmat, registre și "
+"profil."
+msgstr ""
+"Meeting notices, attendance, voting with a code, documents to acknowledge, "
+"registers and profile."
+
+msgid ""
+"Pas cu pas, cu imagini: ce poți face în Asocio în fiecare rol. Ghidurile se "
+"deschid ca PDF, pe care îl poți salva sau tipări."
+msgstr ""
+"Step by step, with pictures: what you can do in Asocio in each role. The "
+"guides open as a PDF you can save or print."
+
+msgid "Ghidurile sunt deocamdată doar în limba română."
+msgstr "The guides are only available in Romanian for now."
+
+msgid "Pentru rolurile tale"
+msgstr "For your roles"
+
+msgid "Pentru rolul tău"
+msgstr "For your role"
+
+msgid "Celelalte roluri"
+msgstr "Other roles"
+
+msgid "Deschide ghidul (PDF)"
+msgstr "Open the guide (PDF)"

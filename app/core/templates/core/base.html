@@ -29,6 +29,7 @@
         <a href="{% url 'asociatie' %}" {% if nav == "asociatie" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="asociatie" %}{% translate "Asociația" %}</a>
         {% if poate.vede_mesaje %}<a href="{% url 'mesaje' %}" {% if nav == "mesaje" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="trimite" %}{% translate "Mesaje trimise" %}</a>{% endif %}
         {% if poate.vede_jurnal %}<a href="{% url 'jurnal' %}" {% if nav == "jurnal" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="jurnal" %}{% translate "Jurnal de audit" %}</a>{% endif %}
+        <a href="{% url 'ghid' %}" {% if nav == "ghid" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="ajutor" %}{% translate "Ghid de utilizare" %}</a>
         <div class="nav-label">{% translate "În curând" %}</div>
         <span class="soon">{% include "core/_icon.html" with i="voturi" %}{% blocktranslate trimmed %}Consultări<em>curând</em>{% endblocktranslate %}</span>
       </nav>

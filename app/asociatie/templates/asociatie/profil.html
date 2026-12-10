@@ -54,6 +54,11 @@
       <p class="small muted">{% translate "Te autentifici cu e-mailul sau cu numărul de telefon și parola ta." %}</p>
       <a class="btn btn-outline" href="{% url 'parola' %}">{% translate "Schimbă parola" %}</a>
     </section>
+    <section class="card">
+      <h2>{% translate "Ghid de utilizare" %}</h2>
+      <p class="small muted">{% translate "Pas cu pas, cu imagini: ce poți face în Asocio în rolul tău." %}</p>
+      <a class="btn btn-outline" href="{% url 'ghid' %}">{% translate "Deschide ghidurile" %}</a>
+    </section>
     {% if istoric %}<section class="card"><h2>{% translate "Istoricul acordurilor mele" %}</h2>
       <div class="list">{% for a in istoric %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact }}<span class="muted">{% blocktranslate trimmed with acordat_la=a.acordat_la|date:"j M Y, H:i" %}dat {{ acordat_la }}{% endblocktranslate %}{% if a.retras_la %} · {% blocktranslate trimmed with retras_la=a.retras_la|date:"j M Y, H:i" %}retras {{ retras_la }}{% endblocktranslate %}{% endif %}</span></span>{% if a.document %}<a href="{% url 'acord_document' a.pk %}" target="_blank" rel="noopener">{% translate "formular" %}</a>{% endif %}<span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}{% translate "activ" %}{% else %}{% translate "retras" %}{% endif %}</span></div>{% endfor %}</div></section>{% endif %}
   </div>
