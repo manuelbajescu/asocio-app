@@ -253,6 +253,32 @@ def persoana_invita(request, pk):
     return redirect("persoana", pk=pk)
 
 
+@cere("trimite_invitatii")
+@require_POST
+def persoana_reseteaza_parola(request, pk):
+    from accounts import resetare
+
+    p = get_object_or_404(Persoana.objects.select_related("utilizator"), pk=pk)
+    u = p.utilizator
+    if not resetare.poate_reseta(u):
+        messages.error(request, _("Persoana nu are un cont activ. Trimite-i o invitație de înrolare."))
+        return redirect("persoana", pk=pk)
+    try:
+        r, token, m = resetare.trimite_de_presedinte(request, u, request.POST.get("canal"))
+    except ValueError:
+        messages.error(request, _("Contul nu are contact pe acest canal."))
+        return redirect("persoana", pk=pk)
+    if m.stare == m.Stare.EROARE:
+        messages.error(request, _("Linkul de resetare nu a putut fi trimis: {eroare}").format(eroare=m.eroare))
+    else:
+        messages.success(request, _("Linkul de resetare a parolei a fost trimis pe {canal} către {nume_complet}. "
+                                    "Parola actuală rămâne valabilă până când își alege una nouă.").format(
+            canal=r.get_canal_display(), nume_complet=p.nume_complet))
+        _demo_info(request, _("Instanță demo: nu se trimite nimic real. Linkul de resetare este {link}").format(
+            link=r.link(token)))
+    return redirect("persoana", pk=pk)
+
+
 def _de_invitat(p, toti):
     cod = p.stare_inrolare[0]
     # Select explicitly: an invitation that is still valid can be resent too.

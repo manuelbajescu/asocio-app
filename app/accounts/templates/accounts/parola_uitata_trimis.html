@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Verifică mesajele" %}{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>{% translate "Verifică mesajele" %}</h1>
+  <p>{% blocktranslate trimmed %}Dacă există un cont activ cu aceste date, ți-am trimis un link de resetare a parolei. Linkul e valabil {{ ore }} ore și poate fi folosit o singură dată.{% endblocktranslate %}</p>
+  <p class="small muted">{% translate "Nu ai primit nimic în câteva minute? Verifică și folderul Spam, apoi încearcă cu celălalt contact (e-mail sau telefon). Dacă tot nu merge sau contul nu a fost încă activat, cere ajutor președintelui asociației." %}</p>
+  {% if demo %}<p class="small muted">{% translate "Instanță demo: nu se trimite nimic real." %}</p>{% endif %}
+  <a class="btn btn-primary" href="{% url 'login' %}">{% translate "Mergi la autentificare" %}</a>
+</div>
+{% endblock %}

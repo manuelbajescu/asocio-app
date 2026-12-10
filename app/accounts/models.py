@@ -103,6 +103,61 @@ class Invitatie(models.Model):
         return f"{settings.ASOCIO_BASE_URL.rstrip('/')}/inrolare/{token}/"
 
 
+def _expira_resetare():
+    return timezone.now() + timedelta(hours=settings.PASSWORD_RESET_LINK_HOURS)
+
+
+class ResetareParola(models.Model):
+    """Password reset link for an account that is already active.
+
+    Asked for by the owner ("Forgot password") or sent by the president. Like the
+    invitation, the token travels only in the link and the database keeps its hash.
+    The current password keeps working until the link is used.
+    """
+
+    utilizator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="resetari_parola")
+    canal = models.CharField(max_length=10, choices=Invitatie.Canal.choices)
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    creata_de = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        help_text=gettext_lazy("Gol: cerută chiar de titularul contului."),
+    )
+    creata_la = models.DateTimeField(auto_now_add=True)
+    expira_la = models.DateTimeField(default=_expira_resetare)
+    folosita_la = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("resetare parolă")
+        verbose_name_plural = gettext_lazy("resetări parolă")
+        ordering = ["-creata_la"]
+
+    def __str__(self):
+        return f"{self.utilizator} · {self.get_canal_display()} · {self.creata_la:%Y-%m-%d %H:%M}"
+
+    @classmethod
+    def creeaza(cls, utilizator, canal, creata_de=None):
+        """Cancel the user's earlier links, create a new one and return (reset, plain_token)."""
+        acum = timezone.now()
+        cls.objects.filter(utilizator=utilizator, folosita_la__isnull=True, expira_la__gt=acum).update(expira_la=acum)
+        token = secrets.token_urlsafe(32)
+        r = cls.objects.create(utilizator=utilizator, canal=canal, creata_de=creata_de, token_hash=_hash(token))
+        return r, token
+
+    @classmethod
+    def gaseste_valida(cls, token: str):
+        r = cls.objects.select_related("utilizator").filter(token_hash=_hash(token)).first()
+        if r and r.este_valida and r.utilizator.is_active:
+            return r
+        return None
+
+    @property
+    def este_valida(self):
+        return self.folosita_la is None and self.expira_la > timezone.now()
+
+    def link(self, token: str) -> str:
+        return f"{settings.ASOCIO_BASE_URL.rstrip('/')}/parola-noua/{token}/"
+
+
 # Purpose of each message, for the monthly log (order as in the tables).
 SCOPURI = {
     "convocare": gettext_lazy("Convocare la ședință"),
@@ -110,6 +165,7 @@ SCOPURI = {
     "document": gettext_lazy("Notificare document nou"),
     "reamintire_document": gettext_lazy("Reamintire document"),
     "inrolare": gettext_lazy("Invitație de activare a contului"),
+    "resetare_parola": gettext_lazy("Link de resetare a parolei"),
     "cod_acord": gettext_lazy("Cod: acord de comunicare"),
     "cod_vot": gettext_lazy("Cod: vot"),
     "cod_document_confirmare": gettext_lazy("Cod: confirmare document"),
