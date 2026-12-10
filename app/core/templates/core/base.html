@@ -22,6 +22,7 @@
         <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" %}{% translate "Tablou de bord" %}</a>
         <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" %}{% translate "Ședințe" %}</a>
         <a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" %}{% translate "Documente" %}</a>
+        <a href="{% url 'consultari' %}" {% if nav == "consultari" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="consultari" %}{% translate "Consultări" %}</a>
         <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" %}{% translate "Registre" %}</a>
         {% if poate.vede_apartamente %}<a href="{% url 'apartamente' %}" {% if nav == "apartamente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="apartamente" %}{% translate "Apartamente și proprietari" %}</a>{% endif %}
         {% if poate.vede_acorduri %}<a href="{% url 'acorduri' %}" {% if nav == "acorduri" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acord" %}{% translate "Acorduri de comunicare" %}</a>{% endif %}
@@ -30,8 +31,6 @@
         {% if poate.vede_mesaje %}<a href="{% url 'mesaje' %}" {% if nav == "mesaje" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="trimite" %}{% translate "Mesaje trimise" %}</a>{% endif %}
         {% if poate.vede_jurnal %}<a href="{% url 'jurnal' %}" {% if nav == "jurnal" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="jurnal" %}{% translate "Jurnal de audit" %}</a>{% endif %}
         <a href="{% url 'ghid' %}" {% if nav == "ghid" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="ajutor" %}{% translate "Ghid de utilizare" %}</a>
-        <div class="nav-label">{% translate "În curând" %}</div>
-        <span class="soon">{% include "core/_icon.html" with i="voturi" %}{% blocktranslate trimmed %}Consultări<em>curând</em>{% endblocktranslate %}</span>
       </nav>
       <div class="me">
         <a href="{% url 'profil' %}" style="display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;min-width:0">

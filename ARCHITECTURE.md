@@ -87,6 +87,7 @@ app/                  the Django app (one image for all instances)
   documente/          versioned documents, publishing, notifications, proof of information, paper sheet
   verificare/         identity verification with a one-time code for acknowledgements and votes
   vot/                voting on agenda items: code-verified votes, votes recorded in the room, counting by apartments and shares
+  consultari/         consultations: non-binding polls of the owners' opinion, named or anonymous
   core/               home page, /healthz, demo reset, styles
   Dockerfile
 deploy/local/         database init for local docker compose
@@ -159,11 +160,20 @@ For "I acknowledge" and for votes, a password login followed by a click is not e
 - **Export**: each register has an A4 print page ("Print or save as PDF") with the chain fingerprint at export time; the residents' book prints on landscape A4 pages, one per apartment.
 - **Rights**: owners see public extracts (general assembly minutes and decisions, technical book, mandates); the board sees everything; the president and committee write entries (technical book log, correspondence); only the president corrects, adds notes and changes decision status.
 
-### 6.5 Interface language (Romanian and English)
+### 6.5 "Consultations" module (`consultari` app)
+
+- A **consultation** asks the owners' opinion before a decision ("Do we change the cleaning company?", "Which evening suits you for the general meeting?"). It is **not a vote**: no legal effect, no verification code, not in the registers or the minutes, and every screen and message says so ("Consultativ · fără valoare juridică").
+- `Consultare` (topic, background, for all owners or the board only, named or anonymous, when owners see the results, optional deadline) → `Intrebare` (single choice, multiple choice or free text, required or optional) → `Optiune`. Created as a draft by the president or the committee; the auditor sees everything read-only.
+- On opening, `Participant` rows are fixed (one per person, like the people convened to a meeting; owners added later join when they open it) and `Notificare` goes out by email / SMS only with written consent, with a personal link `/p/<token>/` that opens the form without logging in. Messages are logged with the purposes `consultare` / `reamintire_consultare`, so they count in "Sent messages". Reminders go only to those who have not answered, at most once every 12 hours per person.
+- **One answer per person.** Named: the answer (`Raspuns`) is tied to the participant, the board sees who chose what, and the person can change it until closing. Anonymous: the answer is stored with no link to the person (random UUID keys, no timestamp, free-text answers listed alphabetically); the participant only records *that* they answered, the answer is final, and results are shown to everyone, the board included, only after closing, because watching live totals would reveal who answered what. The audit log records that a person answered, never what.
+- Results: per option, count and share of those who answered the question (multiple choice can add up to over 100%); free-text answers are shown to the board only. CSV export for the board (named consultations also get one row per person).
+- It closes manually or automatically at the deadline (end of the chosen day), checked whenever a consultation page or the dashboard is opened.
+
+### 6.6 Interface language (Romanian and English)
 
 - Django i18n with Romanian as the source language and default (`LANGUAGE_CODE = "ro"`); English lives in `app/locale/en/` (`.po` and the compiled `.mo`, both committed).
 - **Which language a page uses**: a signed-in user's choice from their profile (`User.limba`, `POST /profil/limba/`); if they never chose, the association's default (`Asociatie.limba_implicita`, set by the president on the association page); before signing in, the language cookie set by the RO/EN switcher (`/i18n/setlang/`), otherwise the browser's `Accept-Language`, otherwise Romanian. `core.middleware.LimbaUtilizator` applies this after authentication and keeps the cookie in sync.
-- **Messages to people** (notices, reminders, document notifications, one-time codes) are written in the recipient's language (`core.limba.pentru_persoana`); invitations use the association's default, because the person has no account yet. SMS stay without diacritics. Pages opened from a personal link (`/c/<token>/`, `/d/<token>/`) start in the recipient's language unless the visitor already picked one.
+- **Messages to people** (notices, reminders, document notifications, one-time codes) are written in the recipient's language (`core.limba.pentru_persoana`); invitations use the association's default, because the person has no account yet. SMS stay without diacritics. Pages opened from a personal link (`/c/<token>/`, `/d/<token>/`, `/p/<token>/`) start in the recipient's language unless the visitor already picked one.
 - **What always stays Romanian**: official documents and their printouts (notice, signed notice list, minutes, acknowledgement sheet, registers, residents' register pages — `core.limba.romana`), generated minutes text, frozen vote results, register entries and the audit log, which are stored data. The consent text a person agrees to is stored in Romanian; English users also see an informative translation next to it.
 
 ## 7. Email (SMTP)

@@ -112,6 +112,9 @@ A user can hold several roles (e.g. owner + committee member) and belong to seve
 | Send a report / proposal | ✓ | ✓ | ✓ | ✓ |
 | See the residents' book (full page, including ID documents) | ✓ | – | – | own apartment's page only |
 | See the audit log | ✓ | ✓ | ✓ | own actions only |
+| Create / open / close a consultation | ✓ | ✓ | – | – |
+| Answer a consultation | as owner | as owner | if asked (board-only consultations) | ✓ |
+| See who answered what (named consultations) | ✓ | ✓ | ✓ | own answer only |
 
 Exact permissions (e.g. what the committee may decide without the assembly) depend on the law and the association's statute; they are **configurable per association**.
 
@@ -145,7 +148,7 @@ Three separate flows, linked by the same meeting / decision / document, all endi
 - Voting in the meeting (in person or online), per agenda item.
 - Voting through a representative.
 - Written vote of absentees, where the law allows (see section 10).
-- **Advisory** consultation / poll, visibly marked "no legal effect".
+- **Advisory** consultation / poll, visibly marked "no legal effect": one or more questions (single choice, multiple choice, free text), named or anonymous at the creator's choice, answered from the app or the personal email / SMS link without a verification code; not entered in the registers.
 - Each item has its configured majority type; the result is computed automatically; the vote is frozen at closing.
 
 ### 5.C Information and acknowledgement

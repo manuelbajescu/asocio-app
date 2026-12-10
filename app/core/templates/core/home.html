@@ -52,10 +52,12 @@
     </div>
     {% endif %}
     {% include "sedinte/_card_tablou.html" %}
+    {% include "consultari/_card_tablou.html" %}
   </div>
 </section>
 {% else %}
 {% if sedinta %}{% include "sedinte/_card_tablou.html" %}{% endif %}
+{% include "consultari/_card_tablou.html" %}
 <section class="grid-2">
   <div class="card stack">
     <div>

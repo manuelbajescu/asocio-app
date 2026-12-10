@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Consultări" %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{% translate "Consultări" %}</h1><p>{% if vede_tot %}{% translate "Afli părerea proprietarilor înainte de o decizie. Consultările nu au valoare juridică și nu înlocuiesc votul din adunarea generală." %}{% else %}{% translate "Conducerea asociației îți cere părerea. Durează un minut și ajută la decizii mai bune." %}{% endif %}</p></div>
+  {% if poate_gestiona %}<a class="btn btn-primary" href="{% url 'consultare_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Consultare nouă" %}</a>{% endif %}
+</header>
+
+{% if de_raspuns %}
+<section class="card stack" style="gap:4px;border-color:var(--cyan-300)">
+  <div class="card-head"><h2>{% translate "Așteaptă părerea ta" %}</h2><span class="chip info">{{ de_raspuns|length }}</span></div>
+  {% for r in de_raspuns %}
+  <a class="meeting-row" href="{% url 'consultare' r.c.pk %}{% if vede_tot %}?vezi=raspuns{% endif %}">
+    <span class="date-tile" aria-hidden="true">{% include "core/_icon.html" with i="consultari" size=22 %}</span>
+    <span class="grow"><h3>{{ r.c.titlu }}</h3><span class="small muted">{% blocktranslate trimmed count n=r.c.intrebari.all|length %}{{ n }} întrebare{% plural %}{{ n }} întrebări{% endblocktranslate %}{% if r.c.anonima %} · {% translate "anonimă" %}{% endif %}{% if r.c.termen %} · {% blocktranslate trimmed with termen=r.c.termen|date:"j F"|lower_ro %}până pe {{ termen }}{% endblocktranslate %}{% endif %}</span></span>
+    <span class="btn btn-primary btn-sm">{% translate "Răspunde" %}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>{% translate "Deschise" %}</h2></div>
+  {% for r in deschise %}{% include "consultari/_rand.html" %}
+  {% empty %}<p class="empty">{% translate "Nicio consultare deschisă acum." %}{% if poate_gestiona %} <a href="{% url 'consultare_noua' %}">{% translate "Pornește una" %}</a>.{% endif %}</p>{% endfor %}
+</section>
+
+{% if ciorne %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Ciorne" %}</h2><span class="caption muted">{% translate "Vizibile doar conducerii" %}</span></div>
+  {% for r in ciorne %}{% include "consultari/_rand.html" %}{% endfor %}
+</section>
+{% endif %}
+
+{% if inchise %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "Închise" %}</h2></div>
+  {% for r in inchise %}{% include "consultari/_rand.html" %}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

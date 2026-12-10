@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "verificare",
     "documente",
     "vot",
+    "consultari",
     "core",
 ]
 

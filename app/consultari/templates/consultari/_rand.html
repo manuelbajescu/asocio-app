@@ -1,0 +1,14 @@
+{% load i18n %}<a class="meeting-row" href="{% url 'consultare' r.c.pk %}">
+  {% if r.c.stare == "ciorna" %}<span class="date-tile past"><b>{{ r.c.creat_la|date:"j" }}</b><span>{{ r.c.creat_la|date:"M"|lower_ro }}</span></span>
+  {% elif r.c.stare == "inchisa" %}<span class="date-tile past"><b>{{ r.c.inchisa_la|date:"j" }}</b><span>{{ r.c.inchisa_la|date:"M y"|lower_ro }}</span></span>
+  {% else %}<span class="date-tile"><b>{{ r.c.deschisa_la|date:"j" }}</b><span>{{ r.c.deschisa_la|date:"M"|lower_ro }}</span></span>{% endif %}
+  <span class="grow"><h3>{{ r.c.titlu }}</h3>
+    <span class="small muted">{% blocktranslate trimmed count n=r.c.intrebari.all|length %}{{ n }} întrebare{% plural %}{{ n }} întrebări{% endblocktranslate %}{% if r.c.anonima %} · {% translate "anonimă" %}{% endif %}{% if r.c.destinatari == "conducere" %} · {% translate "doar conducerea" %}{% endif %}{% if r.c.stare == "deschisa" and r.c.termen %} · {% blocktranslate trimmed with termen=r.c.termen|date:"j F"|lower_ro %}până pe {{ termen }}{% endblocktranslate %}{% endif %}</span>
+    {% if vede_tot and r.st %}<span class="meter good" style="height:6px;margin-top:6px;max-width:320px" title="{{ r.st.au_raspuns }} / {{ r.st.total }}"><span style="width:{{ r.st.procent }}%"></span></span>{% endif %}
+  </span>
+  {% if vede_tot and r.st %}<span class="small nowrap"><b>{{ r.st.au_raspuns }}</b><span class="muted">{% blocktranslate trimmed with total=r.st.total %}/{{ total }} au răspuns{% endblocktranslate %}</span></span>
+  {% elif r.part.raspuns_la %}<span class="chip good">{% translate "Ai răspuns" %}</span>
+  {% elif r.c.stare == "deschisa" %}<span class="chip warn">{% translate "Așteaptă răspunsul tău" %}</span>
+  {% elif r.c.stare == "ciorna" %}<span class="chip">{% translate "Ciornă" %}</span>
+  {% else %}<span class="chip">{% translate "Închisă" %}</span>{% endif %}
+</a>

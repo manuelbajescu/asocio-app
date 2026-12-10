@@ -1,0 +1,100 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{{ c.titlu }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'consultari' %}">{% translate "← Consultări" %}</a>
+<header class="page-head" style="margin-top:-12px">
+  <div class="stack" style="gap:6px">
+    <span class="row-flex">{% include "consultari/_stare.html" %}{% include "consultari/_eticheta.html" %}</span>
+    <h1 style="margin:0">{{ c.titlu }}</h1>
+    <p style="margin:0">{{ c.get_destinatari_display }}{% if c.deschisa_la %} · {% blocktranslate trimmed with deschisa_la=c.deschisa_la|date:"j M Y"|lower_ro %}deschisă pe {{ deschisa_la }}{% endblocktranslate %}{% endif %}{% if c.stare == "inchisa" %} · {% blocktranslate trimmed with inchisa_la=c.inchisa_la|date:"j M Y, H:i"|lower_ro %}închisă pe {{ inchisa_la }}{% endblocktranslate %}{% elif c.termen %} · {% blocktranslate trimmed with termen=c.termen|date:"j M Y, H:i"|lower_ro %}se închide pe {{ termen }}{% endblocktranslate %}{% endif %}</p>
+  </div>
+  <div class="row-flex">
+  {% if c.stare == "ciorna" and poate_gestiona %}
+    <a class="btn btn-outline" href="{% url 'consultare_editeaza' c.pk %}">{% translate "Editează" %}</a>
+    <a class="btn btn-primary" href="{% url 'consultare_deschide' c.pk %}">{% include "core/_icon.html" with i="trimite" size=18 %}{% translate "Deschide consultarea" %}</a>
+  {% elif c.deschisa and poate_gestiona %}
+    <form method="post" action="{% url 'consultare_reamintire' c.pk %}">{% csrf_token %}<button class="btn btn-outline" {% if not de_reamintit %}disabled{% endif %}>{% include "core/_icon.html" with i="trimite" size=18 %}{% blocktranslate trimmed with de_reamintit=de_reamintit %}Trimite reamintire ({{ de_reamintit }}){% endblocktranslate %}</button></form>
+    <form method="post" action="{% url 'consultare_inchide' c.pk %}">{% csrf_token %}<button class="btn btn-primary">{% translate "Închide acum" %}</button></form>
+  {% endif %}
+  {% if st %}<a class="btn btn-ghost" href="{% url 'consultare_csv' c.pk %}">{% translate "Export CSV" %}</a>{% endif %}
+  </div>
+</header>
+
+{% if st %}
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+  <div class="card stat"><span class="k">{% translate "Au răspuns" %}</span><span class="v">{{ st.au_raspuns }}<small> / {{ st.total }}</small></span><div class="meter good"><span style="width:{{ st.procent }}%"></span></div><span class="note">{% blocktranslate trimmed with procent=st.procent %}participare {{ procent }}%{% endblocktranslate %}</span></div>
+  <div class="card stat"><span class="k">{% translate "N-au răspuns încă" %}</span><span class="v">{{ st.nu_au_raspuns }}</span><span class="note">{% if c.deschisa %}{% translate "le poți trimite o reamintire" %}{% else %}{% translate "consultarea e închisă" %}{% endif %}</span></div>
+  <div class="card stat"><span class="k">{% translate "Răspunsuri" %}</span><span class="v" style="font-size:20px;line-height:1.3">{% if c.anonima %}{% translate "Anonime" %}{% else %}{% translate "Nominale" %}{% endif %}</span><span class="note">{% if c.anonima %}{% translate "nimeni nu vede cine ce a răspuns" %}{% else %}{% translate "vizibile doar conducerii" %}{% endif %}</span></div>
+  <div class="card stat"><span class="k">{% translate "Proprietarii văd rezultatele" %}</span><span class="v" style="font-size:20px;line-height:1.3">{{ c.get_rezultate_display }}</span></div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card stack" style="gap:14px">
+    {% if st %}
+      <div class="card-head" style="margin:0"><h2>{% if c.stare == "inchisa" %}{% translate "Rezultate finale" %}{% elif rez %}{% translate "Rezultate parțiale" %}{% else %}{% translate "Rezultate" %}{% endif %}</h2></div>
+      {% if c.descriere %}<p class="small muted" style="margin:0">{{ c.descriere|linebreaksbr }}</p>{% endif %}
+      {% if rez %}{% include "consultari/_rezultate.html" with conducere_rez=True %}
+      {% else %}<p class="info-box" style="margin:0">{% translate "Consultare anonimă: rezultatele apar după închidere, pentru toată lumea. Dacă s-ar vedea pe parcurs, urmărind cum se schimbă totalurile s-ar putea afla cine ce a răspuns." %}</p>{% endif %}
+    {% else %}
+      <div class="card-head" style="margin:0"><h2>{% translate "Întrebări" %}</h2>{% if poate_gestiona %}<a class="btn btn-outline btn-sm" href="{% url 'consultare_intrebare_noua' c.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}{% translate "Adaugă o întrebare" %}</a>{% endif %}</div>
+      {% if c.descriere %}<p class="small muted" style="margin:0">{{ c.descriere|linebreaksbr }}</p>{% endif %}
+      <div class="list">
+      {% for i in intrebari %}
+        <div class="list-row" id="q{{ i.pk }}" style="align-items:flex-start">
+          <span class="grow"><b class="small">{{ forloop.counter }}. {{ i.text }}</b>
+            <span class="caption muted">{{ i.get_tip_display }}{% if not i.obligatorie %} · {% translate "opțională" %}{% endif %}</span>
+            {% if i.cu_variante %}<span class="caption" style="display:block;margin-top:4px">{% for o in i.optiuni.all %}<span class="chip lead-soft" style="margin:2px 4px 2px 0">{{ o.text }}</span>{% endfor %}</span>{% endif %}
+          </span>
+          {% if poate_gestiona %}<span class="row-flex" style="gap:2px;flex-wrap:nowrap">
+            {% if not forloop.first %}<form method="post" action="{% url 'consultare_intrebare_muta' c.pk i.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" name="directie" value="sus" title="{% translate "Mută mai sus" %}">↑</button></form>{% endif %}
+            {% if not forloop.last %}<form method="post" action="{% url 'consultare_intrebare_muta' c.pk i.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" name="directie" value="jos" title="{% translate "Mută mai jos" %}">↓</button></form>{% endif %}
+            <a class="btn btn-ghost btn-sm" href="{% url 'consultare_intrebare' c.pk i.pk %}">{% translate "Editează" %}</a>
+            <form method="post" action="{% url 'consultare_intrebare_sterge' c.pk i.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Șterge" %}</button></form>
+          </span>{% endif %}
+        </div>
+      {% empty %}<p class="empty">{% translate "Nicio întrebare încă." %}{% if poate_gestiona %} <a href="{% url 'consultare_intrebare_noua' c.pk %}">{% translate "Adaugă prima întrebare" %}</a>.{% endif %}</p>{% endfor %}
+      </div>
+      {% if poate_gestiona %}<form method="post" action="{% url 'consultare_sterge' c.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Șterge ciorna" %}</button></form>{% endif %}
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    {% if part_meu %}<section class="card stack" style="gap:10px">
+      <h2 style="margin:0">{% translate "Și tu ești consultat" %}</h2>
+      <p class="small muted" style="margin:0">{% if part_meu.raspuns_la %}{% blocktranslate trimmed with raspuns_la=part_meu.raspuns_la|date:"j M, H:i"|lower_ro %}Ai răspuns pe {{ raspuns_la }}.{% endblocktranslate %}{% else %}{% translate "Ca proprietar, ai și tu un răspuns de dat." %}{% endif %}</p>
+      <a class="btn btn-outline" href="?vezi=raspuns">{% if part_meu.raspuns_la %}{% translate "Vezi răspunsul tău" %}{% else %}{% translate "Răspunde ca proprietar" %}{% endif %}</a>
+    </section>{% endif %}
+    <section class="card stack" style="gap:10px">
+      <h2 style="margin:0">{% translate "Ce înseamnă o consultare" %}</h2>
+      <p class="small" style="margin:0">{% translate "Afli părerea proprietarilor înainte de o decizie. Nu are valoare juridică: nu înlocuiește votul din adunarea generală, nu se verifică cu cod și nu intră în registre." %}</p>
+      <p class="small muted" style="margin:0">{% translate "Fiecare persoană consultată răspunde o singură dată, din aplicație sau din linkul personal primit pe e-mail / SMS." %} {% if c.anonima %}{% translate "Fiind anonimă, răspunsul se păstrează fără legătură cu persoana și nu mai poate fi schimbat." %}{% else %}{% translate "Răspunsul se poate schimba până la închidere." %}{% endif %}</p>
+    </section>
+  </div>
+</div>
+
+{% if st %}
+<section class="card" style="padding:8px 12px">
+  <div class="card-head" style="padding:12px 8px 0;flex-wrap:wrap;gap:8px">
+    <h2>{% translate "Cine a fost consultat" %}</h2>
+    <nav class="filters" aria-label="{% translate "Filtru" %}">{% for x in filtre %}<a class="btn btn-sm {% if x.id == f %}btn-lead{% else %}btn-outline{% endif %}" href="?f={{ x.id }}" {% if x.id == f %}aria-current="true"{% endif %}>{{ x.eticheta }} ({{ x.n }})</a>{% endfor %}</nav>
+  </div>
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Nume" %}</th><th>{% translate "Canal" %}</th><th>{% translate "A răspuns" %}</th></tr></thead>
+    <tbody>
+    {% for x in randuri %}
+      <tr>
+        <td data-label="{% translate "Apartament" %}" class="nowrap"><b>{{ x.lista_apartamente|default:"–" }}</b></td>
+        <td data-label="{% translate "Nume" %}">{{ x.persoana }}<span class="caption muted" style="display:block">{{ x.calitate }}</span></td>
+        <td data-label="{% translate "Canal" %}">{{ x.canal }}</td>
+        <td data-label="{% translate "A răspuns" %}" class="small">{% if x.raspuns_la %}<span class="chip good">{% translate "Da" %}</span> <span class="nowrap">{{ x.raspuns_la|date:"j M, H:i"|lower_ro }}</span>{% if x.prin_link %}<span class="caption muted" style="display:block">{% translate "din linkul primit" %}</span>{% endif %}{% elif x.deschis_la %}<span class="chip">{% translate "A deschis, n-a răspuns" %}</span>{% else %}<span class="chip">{% translate "Nu" %}</span>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="empty">{% translate "Nimeni în această categorie." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if c.anonima %}<p class="caption muted" style="margin:8px">{% translate "Consultare anonimă: se vede doar cine a răspuns, nu și ce a răspuns." %}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

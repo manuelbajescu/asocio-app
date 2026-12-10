@@ -23,6 +23,7 @@ def context_tablou(request):
         ctx["acord_sms"] = p.acord_activ("sms")
     ctx["conducere"] = Mandat.objects.filter(Mandat.Q_ACTIV).select_related("persoana").order_by("rol")
     ctx.update(_sedinte(user, p))
+    ctx.update(_consultari(user, p))
     if not permisiuni.poate(user, "vede_apartamente"):
         return ctx
 
@@ -91,3 +92,23 @@ def _sedinte(user, p):
             rez["participarea_mea"] = s.participanti.filter(persoana=p).first() if p else None
             break
     return rez
+
+
+def _consultari(user, p):
+    """Open consultations visible to the user, with their own answer status, for the dashboard."""
+    from consultari.models import Consultare
+    from consultari.servicii import statistici
+    from consultari.views import vizibila
+
+    Consultare.inchide_expirate()
+    ale_mele = {x.consultare_id: x for x in p.consultari.all()} if p is not None else {}
+    toate = permisiuni.poate(user, "vede_consultari_toate")
+    rez = []
+    for c in Consultare.objects.filter(stare=Consultare.Stare.DESCHISA).order_by("termen", "-deschisa_la")[:10]:
+        if not vizibila(user, c):
+            continue
+        part = ale_mele.get(c.pk)
+        if not toate and part is None and c.destinatari != Consultare.Destinatari.PROPRIETARI:
+            continue
+        rez.append({"c": c, "part": part, "st": statistici(c) if toate else None})
+    return {"consultari_deschise": rez[:4]}

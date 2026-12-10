@@ -57,6 +57,10 @@ MATRICE = {
     "vede_documente_toate": {PRESEDINTE, COMITET, CENZOR},  # drafts, internal documents, proof of information
     "publica_documente": {PRESEDINTE, COMITET},
     "inregistreaza_borderou": {PRESEDINTE, COMITET},
+    # Consultations: non-binding polls of the owners' opinion (spec 5.B)
+    "vede_consultari": {PRESEDINTE, COMITET, CENZOR, PROPRIETAR},
+    "vede_consultari_toate": {PRESEDINTE, COMITET, CENZOR},  # drafts, participation, named answers
+    "gestioneaza_consultari": {PRESEDINTE, COMITET},
 }
 
 ETICHETE_ROL = {
