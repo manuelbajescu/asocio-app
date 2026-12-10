@@ -25,10 +25,10 @@ def gaseste_cont(identificator: str):
     ident = (identificator or "").strip()
     if not ident:
         return None
-    User = get_user_model()
+    user_model = get_user_model()
     if "@" in ident:
-        return User.objects.filter(email__iexact=ident).first()
-    return User.objects.filter(telefon=normalizeaza(ident)).first()
+        return user_model.objects.filter(email__iexact=ident).first()
+    return user_model.objects.filter(telefon=normalizeaza(ident)).first()
 
 
 def poate_reseta(user) -> bool:

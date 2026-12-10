@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from django.conf import settings
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from . import resetare
 from .forms import ParolaUitataForm, SetareParolaForm
@@ -20,7 +20,7 @@ def inrolare(request, token):
     if inv is None:
         return render(request, "accounts/inrolare_invalida.html", status=410)
 
-    User = get_user_model()
+    user_model = get_user_model()
     form = SetareParolaForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -28,12 +28,12 @@ def inrolare(request, token):
             if not inv.este_valida:
                 return render(request, "accounts/inrolare_invalida.html", status=410)
             if inv.persoana_id:
-                user, eroare = _utilizator_pentru_persoana(User, inv.persoana)
+                user, eroare = _utilizator_pentru_persoana(user_model, inv.persoana)
                 if eroare:
                     form.add_error(None, eroare)
                     return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
             else:
-                user = inv.utilizator or _gaseste_sau_creeaza(User, inv)
+                user = inv.utilizator or _gaseste_sau_creeaza(user_model, inv)
             user.set_password(form.cleaned_data["parola1"])
             user.is_active = True
             user.save()
@@ -49,17 +49,17 @@ def inrolare(request, token):
     return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
 
 
-def _gaseste_sau_creeaza(User, inv):
+def _gaseste_sau_creeaza(user_model, inv):
     if inv.email:
-        user = User.objects.filter(email__iexact=inv.email).first()
+        user = user_model.objects.filter(email__iexact=inv.email).first()
         if user:
             return user
     if inv.telefon:
-        user = User.objects.filter(telefon=inv.telefon).first()
+        user = user_model.objects.filter(telefon=inv.telefon).first()
         if user:
             return user
     prenume, _, nume = inv.nume.partition(" ")
-    return User(
+    return user_model(
         username=uuid.uuid4().hex,
         email=inv.email or None,
         telefon=inv.telefon or None,
@@ -122,6 +122,7 @@ def parola_uitata(request):
     return render(request, "accounts/parola_uitata.html", {"form": form})
 
 
+@require_GET
 def parola_uitata_trimis(request):
     return render(request, "accounts/parola_uitata_trimis.html", {
         "ore": settings.PASSWORD_RESET_LINK_HOURS, "demo": settings.ASOCIO_DEMO})
