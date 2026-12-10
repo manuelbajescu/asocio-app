@@ -66,6 +66,7 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | `DEBUG`, `SECURE_COOKIES`, `LOG_LEVEL` | `0`, `1` without debug, `INFO` | |
 | `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
 | `ENROLLMENT_LINK_DAYS` | `14` | enrollment link validity |
+| `PASSWORD_RESET_LINK_HOURS`, `PASSWORD_RESET_MAX_PER_DAY` | `24`, `3` | password reset link validity; self-service resets per account per 24 hours |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_SSL` | without `SMTP_HOST`, emails go to the log | |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | `Asocio <noreply@<domain>>` | |
 | `SMS_PROVIDER` and the other `SMS_*` | `console` | see section 8 |
@@ -107,7 +108,16 @@ The flow: **the president defines each apartment's contact details, the owner re
 
 Link with consent to electronic communication (specification, 6.2): opening the link proves the address or number belongs to the owner, but **is not consent** to receive notices on that channel. After enrollment the owner lands on the profile screen, where consent is given separately, per channel.
 
-Next steps: password reset (same link mechanism), login rate limiting, optional SMS one-time code.
+### Password reset
+
+For accounts that are already active (enrolled). Same link mechanism as enrollment: a random 256-bit token, only its SHA-256 hash stored (`accounts.ResetareParola`), valid for **24 hours** (`PASSWORD_RESET_LINK_HOURS`) and **once**, at `https://<slug>.<domain>/parola-noua/<token>/`.
+
+- **Self-service**: "Forgot your password?" on the login page (`/parola-uitata/`). The owner enters the email or phone number they log in with; the link goes to that same contact (email, or SMS for a phone number). The answer is the same whether or not an account exists. Each link is a billed message, so self-service requests are capped at **3 per account per 24 hours** (`PASSWORD_RESET_MAX_PER_DAY`). Accounts not yet enrolled get nothing: they need an enrollment link.
+- **Sent by the president** from the person's page (email or SMS, to the contact the account logs in with), for owners who can't manage on their own. The president never sees the link (except on the demo instance).
+- The current password keeps working until the link is used. A new link cancels the earlier ones. Using it sets the password, logs the owner in and ends their other sessions.
+- The message goes out in the account holder's language, through `accounts.notify.trimite`, so it shows up in the sent-messages log (purpose `resetare_parola`). Every step is in the audit log.
+
+Next steps: login rate limiting, optional SMS one-time code.
 
 ### 6.1 "Association and apartments" module (`asociatie` app)
 

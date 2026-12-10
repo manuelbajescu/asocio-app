@@ -26,6 +26,15 @@
         <span class="chip {% if stare.0 == 'inrolat' %}good{% elif stare.0 == 'invitat' %}info{% elif stare.0 == 'neinvitat' %}{% else %}warn{% endif %}">{{ stare.1 }}</span></div>
       {% if stare.0 == "inrolat" %}
         <p class="small muted">{% translate "Cont activ" %}{% if p.utilizator.last_login %}{% blocktranslate trimmed with last_login=p.utilizator.last_login|date:"j M Y, H:i" %}; ultima autentificare {{ last_login }}{% endblocktranslate %}{% endif %}.</p>
+        {% if poate.trimite_invitatii %}
+        <details style="margin-top:8px"><summary class="small">{% translate "A uitat parola?" %}</summary>
+          <p class="caption muted">{% translate "Proprietarul își poate reseta singur parola din pagina de autentificare („Ai uitat parola?”). Dacă nu reușește, trimite-i tu un link de resetare pe contactul cu care intră în cont." %}</p>
+          <form method="post" action="{% url 'persoana_reseteaza_parola' p.pk %}" class="row-flex">{% csrf_token %}
+            {% if p.utilizator.email %}<button class="btn btn-outline btn-sm" name="canal" value="email">{% translate "Trimite link pe e-mail" %}</button>{% endif %}
+            {% if p.utilizator.telefon %}<button class="btn btn-outline btn-sm" name="canal" value="sms">{% translate "Trimite link pe SMS" %}</button>{% endif %}
+          </form>
+        </details>
+        {% endif %}
       {% elif stare.0 == "fara_contact" %}
         <p class="small muted">{% translate "Adaugă un e-mail sau un telefon ca să-i poți trimite invitația." %}</p>
       {% else %}

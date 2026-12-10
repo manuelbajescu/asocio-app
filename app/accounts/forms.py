@@ -19,3 +19,8 @@ class SetareParolaForm(forms.Form):
         if p1:
             password_validation.validate_password(p1, self.user)
         return data
+
+
+class ParolaUitataForm(forms.Form):
+    identificator = forms.CharField(label=gettext_lazy("E-mail sau telefon"), max_length=254,
+                                    widget=forms.TextInput(attrs={"autocomplete": "username"}))

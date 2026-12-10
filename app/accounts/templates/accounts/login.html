@@ -13,5 +13,6 @@
     <input id="id_password" name="password" type="password" autocomplete="current-password" required>
     <button class="btn btn-primary">{% translate "Intră în cont" %}</button>
   </form>
+  <p class="caption muted" style="margin-top:12px"><a href="{% url 'parola_uitata' %}">{% translate "Ai uitat parola?" %}</a></p>
 </div>
 {% endblock %}

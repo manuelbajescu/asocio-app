@@ -6,8 +6,12 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from .forms import SetareParolaForm
-from .models import Invitatie
+from django.conf import settings
+from django.views.decorators.http import require_http_methods
+
+from . import resetare
+from .forms import ParolaUitataForm, SetareParolaForm
+from .models import Invitatie, ResetareParola
 from django.utils.translation import gettext as _
 
 
@@ -104,3 +108,43 @@ def _leaga_persoana(user, inv, request):
     permisiuni.sincronizeaza_rol(user)
     jurnal(request, "inrolare", f"{p.nume_complet} și-a activat contul (invitație pe {inv.get_canal_display()})",
            persoana=p, utilizator=user)
+
+
+# --- Password reset ---------------------------------------------------------------
+
+@require_http_methods(["GET", "POST"])
+def parola_uitata(request):
+    form = ParolaUitataForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        resetare.cere(request, form.cleaned_data["identificator"])
+        # Same answer whether or not an account exists.
+        return redirect("parola_uitata_trimis")
+    return render(request, "accounts/parola_uitata.html", {"form": form})
+
+
+def parola_uitata_trimis(request):
+    return render(request, "accounts/parola_uitata_trimis.html", {
+        "ore": settings.PASSWORD_RESET_LINK_HOURS, "demo": settings.ASOCIO_DEMO})
+
+
+@require_http_methods(["GET", "POST"])
+def parola_noua(request, token):
+    from asociatie.models import Persoana
+    from core import limba
+
+    r = ResetareParola.gaseste_valida(token)
+    if r is None:
+        return render(request, "accounts/parola_noua_invalida.html", status=410)
+    limba.pentru_vizitator(request, Persoana.objects.filter(utilizator=r.utilizator).first())
+    user = r.utilizator
+    form = SetareParolaForm(request.POST or None, user=user)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            r = ResetareParola.objects.select_for_update().select_related("utilizator").get(pk=r.pk)
+            if not r.este_valida:
+                return render(request, "accounts/parola_noua_invalida.html", status=410)
+            resetare.finalizeaza(request, r, form.cleaned_data["parola1"])
+        login(request, r.utilizator, backend="accounts.backends.EmailOrPhoneBackend")
+        messages.success(request, _("Parola a fost schimbată. Ești autentificat cu parola nouă."))
+        return redirect("home")
+    return render(request, "accounts/parola_noua.html", {"form": form, "cont": user.email or user.telefon})
