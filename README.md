@@ -9,6 +9,7 @@ The code is public so that anyone (a president, an owner, a lawyer) can check fo
 The user interface is available in **Romanian** (default) and **English**. Each user picks their language in their profile; the association sets the default for new users. Official documents (notices, minutes, registers) are always generated in Romanian.
 
 - Functional specification: [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md)
+- User guides (Romanian, one per role): [`docs/guides/`](docs/guides/)
 - Architecture and configuration: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Hosted version: [asocio.ro](https://www.asocio.ro) · demo: [demo.asocio.ro](https://demo.asocio.ro)
 

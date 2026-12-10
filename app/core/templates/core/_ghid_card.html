@@ -1,0 +1,5 @@
+{% load i18n static %}<a class="card stack" href="{% static g.fisier %}" target="_blank" rel="noopener" style="gap:8px;text-decoration:none;color:inherit">
+  <span class="row-flex" style="gap:10px;align-items:center">{% include "core/_icon.html" with i="documente" size=24 %}<b style="font-size:17px">{{ g.titlu }}</b></span>
+  <span class="small muted">{{ g.descriere }}</span>
+  <span class="btn {% if principal %}btn-primary{% else %}btn-outline{% endif %} btn-sm" style="align-self:flex-start">{% translate "Deschide ghidul (PDF)" %}</span>
+</a>
