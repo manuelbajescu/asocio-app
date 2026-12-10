@@ -27,6 +27,9 @@ ASOCIO_DEMO = env_bool("ASOCIO_DEMO")
 # The instance's public address, used in email / SMS links.
 ASOCIO_BASE_URL = env("ASOCIO_BASE_URL", f"https://{ASOCIO_SLUG}.{ASOCIO_DOMAIN}")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
+PASSWORD_RESET_LINK_HOURS = int(env("PASSWORD_RESET_LINK_HOURS", "24"))
+# Self-service resets per account in 24 hours (each one is a billed email/SMS).
+PASSWORD_RESET_MAX_PER_DAY = int(env("PASSWORD_RESET_MAX_PER_DAY", "3"))
 
 # --- Security ----------------------------------------------------------------
 DEBUG = env_bool("DEBUG")

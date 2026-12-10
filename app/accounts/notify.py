@@ -89,6 +89,46 @@ def trimite_invitatie(inv, token) -> Mesaj:
     return trimite(**mesaj_invitatie(inv, token), scop="inrolare", persoana=inv.persoana)
 
 
+def mesaj_resetare(r, token) -> dict:
+    """Channel, recipient, text and subject of a password reset link, in the account holder's language."""
+    from asociatie.models import Asociatie
+    from core import limba
+
+    u = r.utilizator
+    nume_asoc = Asociatie.curenta().denumire
+    link = r.link(token)
+    with translation.override(limba.a_utilizatorului(u)):
+        if r.canal == "sms":
+            return {"canal": "sms", "destinatar": u.telefon,
+                    "text": _("{asociatie}: setează o parolă nouă pentru contul Asocio aici: {link}").format(
+                        asociatie=nume_asoc, link=link)}
+        salut = _("Bună ziua, {nume},").format(nume=u.get_full_name()) if u.get_full_name() else _("Bună ziua,")
+        if r.creata_de_id and r.creata_de_id != u.pk:
+            intro = _("Președintele asociației {asociatie} ți-a trimis un link ca să-ți setezi o parolă nouă "
+                      "în Asocio.").format(asociatie=nume_asoc)
+        else:
+            intro = _("Am primit o cerere de resetare a parolei contului tău Asocio pentru asociația "
+                      "{asociatie}.").format(asociatie=nume_asoc)
+        text = (
+            f"{salut}\n\n{intro}\n\n"
+            + _("Ca să alegi o parolă nouă, deschide linkul:") + f"\n{link}\n\n"
+            + _("Linkul e valabil {ore} ore și poate fi folosit o singură dată.").format(
+                ore=settings.PASSWORD_RESET_LINK_HOURS)
+            + " " + _("Dacă nu tu ai cerut resetarea, ignoră mesajul: parola ta actuală rămâne valabilă.")
+            + f"\n\n{SEMNATURA}"
+        )
+        return {"canal": "email", "destinatar": u.email, "text": text,
+                "subiect": _("Parolă nouă pentru contul Asocio · {asociatie}").format(asociatie=nume_asoc)}
+
+
+def trimite_resetare(r, token) -> Mesaj:
+    """Send the password reset link on its channel (logged like every other message)."""
+    from asociatie.models import Persoana
+
+    persoana = Persoana.objects.filter(utilizator=r.utilizator).first()
+    return trimite(**mesaj_resetare(r, token), scop="resetare_parola", persoana=persoana)
+
+
 def simulat(canal, destinatar, text, creat_la, subiect="", scop="", persoana=None) -> Mesaj:
     """Demo data only: a message "sent" in the past, measured like a real one, without sending anything."""
     if canal == "sms":

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Link expirat" %}{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>{% translate "Linkul nu mai e valabil" %}</h1>
+  <p class="muted">{% translate "Linkul de resetare a parolei a expirat, a fost deja folosit sau a fost înlocuit de unul mai nou. Poți cere altul." %}</p>
+  <a class="btn btn-primary" href="{% url 'parola_uitata' %}">{% translate "Cere un link nou" %}</a>
+</div>
+{% endblock %}

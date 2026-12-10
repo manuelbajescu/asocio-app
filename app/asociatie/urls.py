@@ -17,6 +17,7 @@ urlpatterns = [
     path("persoane/<int:pk>/", views.persoana, name="persoana"),
     path("persoane/<int:pk>/editeaza/", views.persoana_editeaza, name="persoana_editeaza"),
     path("persoane/<int:pk>/invita/", views.persoana_invita, name="persoana_invita"),
+    path("persoane/<int:pk>/reseteaza-parola/", views.persoana_reseteaza_parola, name="persoana_reseteaza_parola"),
     path("persoane/<int:pk>/acord-hartie/", views.acord_hartie, name="acord_hartie"),
     path("invitatii/trimite/", views.invitatii_grup, name="invitatii_grup"),
     path("acorduri/", views.acorduri, name="acorduri"),

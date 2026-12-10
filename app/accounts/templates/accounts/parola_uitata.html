@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Ai uitat parola?" %}{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>{% translate "Ai uitat parola?" %}</h1>
+  <p class="muted">{{ ASOCIO_NAME }}</p>
+  <p>{% translate "Scrie e-mailul sau numărul de telefon cu care intri în cont. Îți trimitem acolo un link cu care îți alegi o parolă nouă: pe e-mail dacă scrii e-mailul, prin SMS dacă scrii telefonul." %}</p>
+  <form method="post">{% csrf_token %}
+    <label for="id_identificator">{% translate "E-mail sau telefon" %}</label>{{ form.identificator }}{{ form.identificator.errors }}
+    <button class="btn btn-primary">{% translate "Trimite linkul" %}</button>
+  </form>
+  <p class="caption muted" style="margin-top:12px"><a href="{% url 'login' %}">{% translate "Înapoi la autentificare" %}</a></p>
+</div>
+{% endblock %}

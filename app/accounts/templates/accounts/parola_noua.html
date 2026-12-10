@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{% translate "Alege o parolă nouă" %}{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>{% translate "Alege o parolă nouă" %}</h1>
+  <p class="muted">{{ ASOCIO_NAME }}</p>
+  <p>{% blocktranslate trimmed %}Contul: <strong>{{ cont }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
+  {{ form.non_field_errors }}
+  <form method="post">{% csrf_token %}
+    <label for="id_parola1">{% translate "Parola nouă" %}</label>{{ form.parola1 }}{{ form.parola1.errors }}
+    <label for="id_parola2">{% translate "Confirmă parola" %}</label>{{ form.parola2 }}{{ form.parola2.errors }}
+    <button class="btn btn-primary">{% translate "Salvează parola" %}</button>
+  </form>
+</div>
+{% endblock %}
