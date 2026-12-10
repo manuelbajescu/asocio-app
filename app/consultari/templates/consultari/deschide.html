@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% blocktranslate trimmed with titlu=c.titlu %}Deschide · {{ titlu }}{% endblocktranslate %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'consultare' c.pk %}">← {{ c.titlu }}</a><h1>{% translate "Deschide consultarea" %}</h1></div></header>
+<div class="card form-wide stack" style="gap:12px">
+  <div class="proof">
+    <span>{% translate "Pe cine întrebăm" %}</span><b>{{ c.get_destinatari_display }}</b>
+    <span>{% translate "Persoane consultate" %}</span><b>{{ n }}</b>
+    <span>{% translate "Cu acord pentru e-mail / SMS" %}</span><b>{{ cu_acord }}</b>
+    <span>{% translate "Răspunsuri" %}</span><b>{% if c.anonima %}{% translate "anonime" %}{% else %}{% translate "nominale, vizibile conducerii" %}{% endif %}</b>
+    <span>{% translate "Proprietarii văd rezultatele" %}</span><b>{{ c.get_rezultate_display|lower }}</b>
+    <span>{% translate "Se închide" %}</span><b>{% if c.termen %}{{ c.termen|date:"j F Y, H:i"|lower_ro }}{% else %}{% translate "când o închizi tu" %}{% endif %}</b>
+  </div>
+  {% if probleme %}
+    <ul class="error" style="margin:0;padding-left:28px">{% for x in probleme %}<li>{{ x }}</li>{% endfor %}</ul>
+    <a class="btn btn-outline" href="{% url 'consultare' c.pk %}">{% translate "Înapoi la întrebări" %}</a>
+  {% else %}
+  <p class="caption muted" style="margin:0">{% translate "După deschidere, întrebările și variantele nu se mai pot schimba, iar alegerea între nominal și anonim rămâne fixă." %}</p>
+  {% if n != cu_acord %}<p class="info-box" style="margin:0">{% blocktranslate trimmed with n=n|add:0 cu_acord=cu_acord %}{{ n }} persoane, dintre care {{ cu_acord }} primesc mesaj. Ceilalți găsesc consultarea în aplicație.{% endblocktranslate %}</p>{% endif %}
+  <form method="post" class="stack" style="gap:12px">{% csrf_token %}
+    <label class="row-flex small" style="font-weight:500;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" name="trimite" value="1" checked style="width:20px;height:20px;accent-color:var(--cyan-700)"> {% blocktranslate trimmed with cu_acord=cu_acord %}Trimite acum pe e-mail / SMS celor {{ cu_acord }} cu acord{% endblocktranslate %}{% if ASOCIO_DEMO %} {% translate "(simulat în demo)" %}{% endif %}</label>
+    <button class="btn btn-primary btn-lg">{% translate "Deschide consultarea" %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

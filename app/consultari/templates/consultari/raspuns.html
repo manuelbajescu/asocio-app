@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block header_cta %}{% endblock %}
+{% block title %}{{ c.titlu }}{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:600px;width:100%;margin:0 auto;gap:18px">
+  {% if token %}<p class="eyebrow" style="margin:0">{{ asociatie.obj.denumire }}</p>{% else %}<a class="crumb" style="margin:0" href="{% url 'consultari' %}">{% translate "← Consultări" %}</a>{% endif %}
+  <header class="stack" style="gap:8px">
+    <span class="row-flex">{% include "consultari/_stare.html" %}{% include "consultari/_eticheta.html" %}</span>
+    <h1 style="margin:0;font-size:24px;line-height:1.25">{{ c.titlu }}</h1>
+    {% if c.descriere %}<p class="muted" style="margin:0;font-size:15px;line-height:1.55">{{ c.descriere|linebreaksbr }}</p>{% endif %}
+    {% if c.deschisa and c.termen %}<p class="caption muted" style="margin:0">{% blocktranslate trimmed with termen=c.termen|date:"l, j F, H:i"|lower_ro %}Poți răspunde până {{ termen }}.{% endblocktranslate %}</p>{% endif %}
+  </header>
+
+  {% if form %}
+    <form method="post" class="stack" style="gap:18px" action="{{ request.get_full_path }}">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% for q in form.campuri %}
+        <section class="card stack{% if q.i.tip == 'text' %} fields{% endif %}" style="gap:12px">
+        {% if q.i.tip == "text" %}
+          <label for="{{ q.f.id_for_label }}" style="font:700 17px var(--font-heading);margin:0">{{ q.i.text }}{% if not q.i.obligatorie %} <span class="muted" style="font-weight:400;font-size:14px">{% translate "(opțional)" %}</span>{% endif %}</label>
+          {{ q.f }}
+        {% else %}
+          <fieldset class="vot-optiuni">
+            <legend>{{ q.i.text }}{% if not q.i.obligatorie %} <span class="muted" style="font-weight:400;font-size:14px">{% translate "(opțional)" %}</span>{% endif %}</legend>
+            {% if q.i.tip == "multiplu" %}<p class="caption muted" style="margin:-6px 0 2px">{% translate "Poți alege mai multe variante." %}</p>{% endif %}
+            {% for o in q.i.optiuni.all %}
+            <label class="vot-opt{% if q.i.tip == 'multiplu' %} multi{% endif %}" style="--o:var(--cyan-700)"><input type="{% if q.i.tip == 'multiplu' %}checkbox{% else %}radio{% endif %}" name="{{ q.f.html_name }}" value="{{ o.pk }}" {% if q.i.tip == "unic" and q.i.obligatorie %}required{% endif %} {% if o.pk|stringformat:"s" in q.alese %}checked{% endif %}><span class="o"></span>{{ o.text }}</label>
+            {% endfor %}
+          </fieldset>
+        {% endif %}
+        {{ q.f.errors }}
+        </section>
+      {% endfor %}
+      <button class="btn btn-primary btn-lg btn-block">{% if a_raspuns %}{% translate "Salvează răspunsul nou" %}{% else %}{% translate "Trimite răspunsul" %}{% endif %}</button>
+      <p class="caption muted" style="margin:0;text-align:center">{% if c.anonima %}{% translate "Consultare anonimă: nimeni, nici conducerea, nu va vedea ce ai răspuns. După trimitere, răspunsul nu mai poate fi schimbat." %}{% else %}{% translate "Conducerea asociației vede ce ai răspuns. Poți schimba răspunsul până la închiderea consultării." %}{% endif %}</p>
+    </form>
+  {% elif a_raspuns %}
+    <section class="vot-receipt">
+      <span class="ic">{% include "core/_icon.html" with i="bifa" size=26 %}</span>
+      <h2>{% translate "Mulțumim, ai răspuns" %}</h2>
+      <p>{% blocktranslate trimmed with cand=p.modificat_la|default:p.raspuns_la|date:"j F Y, H:i"|lower_ro %}Înregistrat pe {{ cand }}.{% endblocktranslate %} {% if c.anonima %}{% translate "Răspunsul tău e anonim: s-a păstrat fără legătură cu numele tău." %}{% endif %}</p>
+      {% if ale_mele %}<div class="stack" style="gap:6px;width:100%">{% for x in ale_mele %}<p><b>{{ x.i.text }}</b><br>{{ x.text|default:"–" }}</p>{% endfor %}</div>{% endif %}
+      {% if poate_schimba %}<a class="btn btn-outline btn-sm" href="?schimba=1">{% translate "Schimbă răspunsul" %}</a>{% endif %}
+    </section>
+  {% elif c.stare == "inchisa" %}
+    <p class="info-box">{% translate "Consultarea s-a închis." %}{% if p %} {% translate "Nu ai răspuns la timp." %}{% endif %}</p>
+  {% elif not p %}
+    <p class="info-box">{% translate "Această consultare nu ți se adresează." %}</p>
+  {% endif %}
+
+  {% if rez %}
+    <section class="card stack" style="gap:14px">
+      <div><h2 style="margin:0">{% if c.stare == "inchisa" %}{% translate "Rezultate" %}{% else %}{% translate "Rezultate până acum" %}{% endif %}</h2>
+      <span class="caption muted">{% blocktranslate trimmed with au=st.au_raspuns total=st.total %}{{ au }} din {{ total }} persoane consultate au răspuns{% endblocktranslate %}</span></div>
+      {% include "consultari/_rezultate.html" with conducere_rez=False %}
+    </section>
+  {% elif a_raspuns and c.rezultate == "la_inchidere" %}
+    <p class="caption muted" style="margin:0;text-align:center">{% translate "Rezultatele se văd aici după închiderea consultării." %}</p>
+  {% endif %}
+
+  <p class="caption muted" style="margin:0;text-align:center">{% translate "Consultarea arată părerea proprietarilor, fără valoare juridică. Deciziile obligatorii se iau prin vot în adunarea generală." %}</p>
+  {% if conducere %}<a class="btn btn-outline btn-block" href="{% url 'consultare' c.pk %}">{% translate "Pagina consultării pentru conducere" %}</a>{% endif %}
+  {% if token and not user.is_authenticated %}<a class="btn btn-ghost btn-block" href="{% url 'login' %}">{% translate "Intră în cont" %}</a>{% endif %}
+</div>
+{% endblock %}

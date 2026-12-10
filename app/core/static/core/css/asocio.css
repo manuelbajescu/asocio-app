@@ -303,6 +303,7 @@ form:has(input[name=rsvp][value=reprezentant]:not(:checked)) #repr { display: no
 .vot-opt:has(input:checked) { border: 2px solid var(--navy-900); box-shadow: 0 4px 14px rgba(16,30,53,.10); }
 .vot-opt:has(input:focus-visible) { outline: 2px solid var(--cyan-500); outline-offset: 2px; }
 .vot-opt input:checked + .o { border: 6px solid var(--o, var(--green-600)); }
+.vot-opt.multi .o { border-radius: 6px; }
 .vot-receipt { background: var(--green-50); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .vot-receipt .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--green-600); color: #fff; display: flex; align-items: center; justify-content: center; }
 .vot-receipt h2 { font: 800 20px var(--font-heading); margin: 0; color: #0B5E42; }

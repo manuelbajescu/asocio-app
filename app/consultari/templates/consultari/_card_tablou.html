@@ -1,0 +1,14 @@
+{% load i18n %}{% if consultari_deschise %}<div class="card stack" style="gap:6px">
+  <div class="card-head" style="margin:0"><p class="eyebrow" style="margin:0">{% translate "Consultări deschise" %}</p><a class="small" href="{% url 'consultari' %}">{% translate "Toate" %}</a></div>
+  {% for r in consultari_deschise %}
+  <a class="meeting-row" href="{% url 'consultare' r.c.pk %}{% if not r.st and r.part and poate.vede_consultari_toate %}?vezi=raspuns{% endif %}" style="padding:10px 0">
+    <span class="grow"><h3 style="font-size:15px">{{ r.c.titlu }}</h3>
+      <span class="caption muted">{% if r.c.termen %}{% blocktranslate trimmed with termen=r.c.termen|date:"j F"|lower_ro %}până pe {{ termen }}{% endblocktranslate %}{% else %}{% translate "fără termen" %}{% endif %}{% if r.c.anonima %} · {% translate "anonimă" %}{% endif %}</span>
+      {% if r.st %}<span class="meter good" style="height:6px;margin-top:6px"><span style="width:{{ r.st.procent }}%"></span></span>{% endif %}
+    </span>
+    {% if r.st %}<span class="small nowrap"><b>{{ r.st.au_raspuns }}</b><span class="muted">/{{ r.st.total }}</span></span>
+    {% elif r.part.raspuns_la %}<span class="chip good">{% translate "Ai răspuns" %}</span>
+    {% else %}<span class="btn btn-primary btn-sm">{% translate "Răspunde" %}</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>{% endif %}

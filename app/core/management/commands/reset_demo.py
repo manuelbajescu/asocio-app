@@ -22,6 +22,7 @@ from accounts.notify import mesaj_invitatie, simulat
 from asociatie.models import (AcordComunicare, Apartament, Asociatie, Eveniment, Mandat, Persoana, Proprietate,
                               Scara)
 from asociatie.texte import VERSIUNE_CURENTA, text_acord
+from consultari.demo import DemoConsultari
 from documente.demo import DemoDocumente
 from registre.demo import DemoRegistre
 from sedinte.demo import DemoSedinte
@@ -121,9 +122,10 @@ class Command(BaseCommand):
         n_documente = DemoDocumente(self.d, self.presedinte, demo, _pdf_demo).creeaza()
         n_sedinte += DemoVot(self.d, self.presedinte, demo, _pdf_demo).creeaza()
         n_locatari = DemoRegistre(self.d, self.presedinte, demo, _pdf_demo).creeaza()
+        n_consultari = DemoConsultari(self.d, self.presedinte, demo).creeaza()
         self.stdout.write(self.style.SUCCESS(
             f"Demo resetat: {Apartament.objects.count()} apartamente, {Persoana.objects.count()} persoane, "
-            f"{n_sedinte} ședințe, {n_documente} documente, {n_locatari} înscrieri în cartea de imobil, "
+            f"{n_sedinte} ședințe, {n_documente} documente, {n_consultari} consultări, {n_locatari} înscrieri în cartea de imobil, "
             f"{len(CONTURI)} conturi de prezentare cu parola „{DEMO_PAROLA}”."))
 
     def asociatie(self):

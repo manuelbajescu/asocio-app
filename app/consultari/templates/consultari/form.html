@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{{ titlu }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% if c %}{% url 'consultare' c.pk %}{% else %}{% url 'consultari' %}{% endif %}">← {% if c %}{{ c.titlu }}{% else %}{% translate "Consultări" %}{% endif %}</a><h1>{{ titlu }}</h1></div></header>
+<div class="card form-wide">
+  <p class="info-box">{% translate "Cu o consultare afli părerea proprietarilor înainte de o decizie. Nu are valoare juridică: nu înlocuiește votul din adunarea generală și nu intră în registre." %}</p>
+  <form method="post" class="fields">{% csrf_token %}
+    {% include "asociatie/_campuri.html" %}
+    <div class="actions"><button class="btn btn-primary btn-lg">{% if c %}{% translate "Salvează" %}{% else %}{% translate "Continuă cu întrebările" %}{% endif %}</button></div>
+  </form>
+</div>
+{% endblock %}

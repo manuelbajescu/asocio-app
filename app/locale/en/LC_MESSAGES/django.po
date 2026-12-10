@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 09:44+0200\n"
+"POT-Creation-Date: 2026-12-10 18:43+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,22 +41,22 @@ msgstr "The passwords don't match."
 msgid "E-mail sau telefon"
 msgstr "Email or phone"
 
-#: accounts/models.py:22 asociatie/models.py:190 asociatie/permisiuni.py:63
+#: accounts/models.py:22 asociatie/models.py:190 asociatie/permisiuni.py:67
 #: asociatie/templates/asociatie/roluri.html:44
 msgid "Președinte"
 msgstr "President"
 
-#: accounts/models.py:23 asociatie/permisiuni.py:64
+#: accounts/models.py:23 asociatie/permisiuni.py:68
 #: asociatie/templates/asociatie/roluri.html:45
 msgid "Comitet executiv"
 msgstr "Executive committee"
 
-#: accounts/models.py:24 asociatie/models.py:192 asociatie/permisiuni.py:65
+#: accounts/models.py:24 asociatie/models.py:192 asociatie/permisiuni.py:69
 #: asociatie/templates/asociatie/roluri.html:46
 msgid "Cenzor"
 msgstr "Auditor"
 
-#: accounts/models.py:25 asociatie/models.py:163 asociatie/permisiuni.py:66
+#: accounts/models.py:25 asociatie/models.py:163 asociatie/permisiuni.py:70
 #: asociatie/templates/asociatie/acorduri.html:15
 #: asociatie/templates/asociatie/acorduri.html:19
 #: asociatie/templates/asociatie/roluri.html:47
@@ -71,7 +71,7 @@ msgstr "Owner"
 
 #: accounts/models.py:27 asociatie/forms.py:100 asociatie/models.py:106
 #: asociatie/views.py:30 core/templates/core/home.html:31
-#: core/templates/core/home.html:71
+#: core/templates/core/home.html:73
 #: sedinte/templates/sedinte/_tab_participanti.html:20
 msgid "e-mail"
 msgstr "email"
@@ -100,15 +100,15 @@ msgstr "Empty: the association's default language."
 #: asociatie/templates/asociatie/persoana.html:18
 #: asociatie/templates/asociatie/persoana.html:61
 #: asociatie/templates/asociatie/profil.html:44 asociatie/views.py:29
-#: documente/models.py:235 sedinte/models.py:267
+#: consultari/models.py:229 documente/models.py:235 sedinte/models.py:267
 #: sedinte/templates/sedinte/_tab_convocare.html:48
 #: sedinte/templates/sedinte/_tab_convocare.html:54 verificare/models.py:37
 #: verificare/servicii.py:50
 msgid "E-mail"
 msgstr "Email"
 
-#: accounts/models.py:55 asociatie/models.py:218 documente/models.py:235
-#: sedinte/models.py:267 verificare/models.py:38
+#: accounts/models.py:55 asociatie/models.py:218 consultari/models.py:229
+#: documente/models.py:235 sedinte/models.py:267 verificare/models.py:38
 msgid "SMS"
 msgstr "SMS"
 
@@ -148,53 +148,62 @@ msgstr "New document notification"
 msgid "Reamintire document"
 msgstr "Document reminder"
 
-#: accounts/models.py:167
+#: accounts/models.py:167 consultari/templates/consultari/lista.html:6
+#: consultari/views.py:128
+msgid "Consultare nouă"
+msgstr "New consultation"
+
+#: accounts/models.py:168
+msgid "Reamintire consultare"
+msgstr "Consultation reminder"
+
+#: accounts/models.py:169
 msgid "Invitație de activare a contului"
 msgstr "Account activation invitation"
 
-#: accounts/models.py:168
+#: accounts/models.py:170
 msgid "Link de resetare a parolei"
 msgstr "Password reset link"
 
-#: accounts/models.py:169
+#: accounts/models.py:171
 msgid "Cod: acord de comunicare"
 msgstr "Code: communication consent"
 
-#: accounts/models.py:170
+#: accounts/models.py:172
 msgid "Cod: vot"
 msgstr "Code: vote"
 
-#: accounts/models.py:171
+#: accounts/models.py:173
 msgid "Cod: confirmare document"
 msgstr "Code: document acknowledgement"
 
-#: accounts/models.py:179
+#: accounts/models.py:181
 msgid "Cod de verificare"
 msgstr "Verification code"
 
-#: accounts/models.py:180
+#: accounts/models.py:182
 msgid "Altele"
 msgstr "Other"
 
-#: accounts/models.py:187
+#: accounts/models.py:189
 #: documente/templates/documente/document_conducere.html:30
 #: documente/views.py:210
 msgid "Trimis"
 msgstr "Sent"
 
-#: accounts/models.py:188 asociatie/mesaje.py:165
+#: accounts/models.py:190 asociatie/mesaje.py:165
 msgid "Eroare"
 msgstr "Error"
 
-#: accounts/models.py:189
+#: accounts/models.py:191
 msgid "Simulat (demo / fără furnizor)"
 msgstr "Simulated (demo / no provider)"
 
-#: accounts/models.py:201
+#: accounts/models.py:203
 msgid "Lungimea textului trimis."
 msgstr "Length of the text sent."
 
-#: accounts/models.py:203
+#: accounts/models.py:205
 msgid ""
 "SMS: segmentele taxate de furnizor (160/153 caractere GSM, 70/67 cu "
 "diacritice). E-mail: 1."
@@ -202,15 +211,16 @@ msgstr ""
 "SMS: segments billed by the provider (160/153 GSM characters, 70/67 with "
 "diacritics). Email: 1."
 
-#: accounts/models.py:208
+#: accounts/models.py:210
 msgid "mesaj trimis"
 msgstr "sent message"
 
-#: accounts/models.py:209
+#: accounts/models.py:211
 msgid "mesaje trimise"
 msgstr "sent messages"
 
-#: accounts/models.py:213 documente/models.py:250 sedinte/models.py:284
+#: accounts/models.py:215 consultari/models.py:243 documente/models.py:250
+#: sedinte/models.py:284
 #, python-brace-format
 msgid "{canal} către {contact}"
 msgstr "{canal} to {contact}"
@@ -336,6 +346,7 @@ msgstr "Link expired"
 
 #: accounts/templates/accounts/inrolare_invalida.html:5
 #: accounts/templates/accounts/parola_noua_invalida.html:6
+#: consultari/templates/consultari/link_invalid.html:5
 #: documente/templates/documente/link_invalid.html:5
 msgid "Linkul nu mai e valabil"
 msgstr "This link is no longer valid"
@@ -366,7 +377,10 @@ msgstr "The email / phone number or password is incorrect."
 msgid "Parola"
 msgstr "Password"
 
-#: accounts/templates/accounts/login.html:14 core/templates/core/home.html:9
+#: accounts/templates/accounts/login.html:14
+#: consultari/templates/consultari/link_invalid.html:7
+#: consultari/templates/consultari/raspuns.html:63
+#: core/templates/core/home.html:9
 #: documente/templates/documente/document_cititor.html:54
 #: documente/templates/documente/link_invalid.html:7
 #: sedinte/templates/sedinte/convocare_invalida.html:4
@@ -479,7 +493,7 @@ msgstr ""
 "An account with your phone number already exists. Ask the association's "
 "president to check your contact details."
 
-#: accounts/views.py:148
+#: accounts/views.py:149
 msgid "Parola a fost schimbată. Ești autentificat cu parola nouă."
 msgstr ""
 "Your password has been changed. You are logged in with the new password."
@@ -623,6 +637,8 @@ msgid "Data"
 msgstr "Date"
 
 #: asociatie/mesaje.py:163 asociatie/templates/asociatie/mesaje.html:57
+#: consultari/templates/consultari/consultare.html:84
+#: consultari/templates/consultari/consultare.html:90
 #: documente/templates/documente/document_conducere.html:43
 #: documente/templates/documente/document_conducere.html:49
 msgid "Canal"
@@ -920,8 +936,8 @@ msgstr ""
 "Your Asocio code for the communication consent: {cod}. Valid for {minute} "
 "minutes."
 
-#: asociatie/servicii.py:86 documente/servicii.py:108 sedinte/servicii.py:132
-#: verificare/servicii.py:65
+#: asociatie/servicii.py:86 consultari/servicii.py:99 documente/servicii.py:108
+#: sedinte/servicii.py:132 verificare/servicii.py:65
 #, python-brace-format
 msgid "Bună ziua, {prenume},"
 msgstr "Hello {prenume},"
@@ -988,50 +1004,50 @@ msgstr "Good afternoon"
 msgid "Bună seara"
 msgstr "Good evening"
 
-#: asociatie/tablou.py:57
+#: asociatie/tablou.py:58
 #, python-brace-format
 msgid "Un apartament fără proprietar în evidență"
 msgid_plural "{n} apartamente fără proprietar în evidență"
 msgstr[0] "One apartment with no owner on record"
 msgstr[1] "{n} apartments with no owner on record"
 
-#: asociatie/tablou.py:60
+#: asociatie/tablou.py:61
 msgid "Adaugă proprietarii sau importă-i dintr-un fișier CSV."
 msgstr "Add the owners or import them from a CSV file."
 
-#: asociatie/tablou.py:63
+#: asociatie/tablou.py:64
 #, python-brace-format
 msgid "{fara_contact} proprietari fără e-mail sau telefon"
 msgstr "{fara_contact} owners with no email or phone"
 
-#: asociatie/tablou.py:64
+#: asociatie/tablou.py:65
 msgid "Fără contact nu pot primi invitația de înrolare."
 msgstr "Without a contact they can't receive the enrollment invitation."
 
-#: asociatie/tablou.py:66
+#: asociatie/tablou.py:67
 #, python-brace-format
 msgid "{neinvitat} proprietari încă neinvitați"
 msgstr "{neinvitat} owners not invited yet"
 
-#: asociatie/tablou.py:67
+#: asociatie/tablou.py:68
 msgid "Le poți trimite invitațiile tuturor dintr-un singur clic."
 msgstr "You can send everyone their invitations in a single click."
 
-#: asociatie/tablou.py:69
+#: asociatie/tablou.py:70
 #, python-brace-format
 msgid "{expirata} invitații expirate"
 msgstr "{expirata} expired invitations"
 
-#: asociatie/tablou.py:70
+#: asociatie/tablou.py:71
 msgid "Retrimite-le: linkul nou e valabil încă 14 zile."
 msgstr "Resend them: the new link is valid for another 14 days."
 
-#: asociatie/tablou.py:72
+#: asociatie/tablou.py:73
 #, python-brace-format
 msgid "{fara_acord} proprietari fără acord pentru comunicare electronică"
 msgstr "{fara_acord} owners without consent to electronic communication"
 
-#: asociatie/tablou.py:73
+#: asociatie/tablou.py:74
 msgid ""
 "Ei vor fi convocați doar prin afiș la avizier și tabel nominal convocator."
 msgstr ""
@@ -1084,6 +1100,8 @@ msgstr "No consent"
 #: asociatie/templates/asociatie/_campuri.html:6
 #: asociatie/templates/asociatie/roluri.html:27
 #: asociatie/templates/asociatie/roluri.html:34
+#: consultari/templates/consultari/raspuns.html:20
+#: consultari/templates/consultari/raspuns.html:24
 msgid "(opțional)"
 msgstr "(optional)"
 
@@ -1108,6 +1126,7 @@ msgstr "Association's language (%(limba)s)"
 
 #: asociatie/templates/asociatie/_limba.html:10
 #: asociatie/templates/asociatie/form.html:9
+#: consultari/templates/consultari/form.html:9
 #: registre/templates/registre/form.html:10
 msgid "Salvează"
 msgstr "Save"
@@ -1213,7 +1232,7 @@ msgstr ""
 "The consent you give, and the one that is kept, is the Romanian text above."
 
 #: asociatie/templates/asociatie/acorduri.html:2
-#: core/templates/core/base.html:27
+#: core/templates/core/base.html:28
 msgid "Acorduri de comunicare"
 msgstr "Communication consents"
 
@@ -1253,6 +1272,7 @@ msgstr "convened by notice board and notice list"
 
 #: asociatie/templates/asociatie/acorduri.html:15
 #: asociatie/templates/asociatie/apartamente.html:36
+#: consultari/templates/consultari/consultare.html:84 consultari/views.py:395
 #: documente/templates/documente/document_conducere.html:43
 #: registre/templates/registre/registre.html:93
 #: registre/templates/registre/registre.html:94
@@ -1265,6 +1285,7 @@ msgstr "Apt."
 
 #: asociatie/templates/asociatie/acorduri.html:20
 #: asociatie/templates/asociatie/apartamente.html:41
+#: consultari/templates/consultari/consultare.html:88
 #: documente/templates/documente/document_conducere.html:47
 #: registre/templates/registre/registre.html:85
 #: registre/templates/registre/registre.html:86
@@ -1320,7 +1341,7 @@ msgstr "Apartment %(numar)s"
 
 #: asociatie/templates/asociatie/apartament.html:6
 #: asociatie/templates/asociatie/apartamente.html:16
-#: asociatie/templates/asociatie/profil.html:8 core/templates/core/home.html:63
+#: asociatie/templates/asociatie/profil.html:8 core/templates/core/home.html:65
 #: registre/templates/registre/carte_imobil.html:23
 #, python-format
 msgid "Scara %(denumire)s"
@@ -1338,6 +1359,8 @@ msgid "%(nr_camere)s camere"
 msgstr "%(nr_camere)s rooms"
 
 #: asociatie/templates/asociatie/apartament.html:8
+#: consultari/templates/consultari/consultare.html:13
+#: consultari/templates/consultari/consultare.html:52
 #: documente/templates/documente/document_conducere.html:17
 #: sedinte/templates/sedinte/_tab_ordine.html:14
 #: sedinte/templates/sedinte/_tab_pv.html:22
@@ -1412,7 +1435,7 @@ msgstr "Notes"
 
 #: asociatie/templates/asociatie/apartamente.html:2
 #: asociatie/templates/asociatie/apartamente.html:5
-#: core/templates/core/base.html:26
+#: core/templates/core/base.html:27
 #: registre/templates/registre/registre.html:100
 msgid "Apartamente și proprietari"
 msgstr "Apartments and owners"
@@ -1577,7 +1600,7 @@ msgid "Invită toți neînrolații (%(n_de_invitat)s)"
 msgstr "Invite everyone not enrolled (%(n_de_invitat)s)"
 
 #: asociatie/templates/asociatie/asociatie.html:2
-#: core/templates/core/base.html:29
+#: core/templates/core/base.html:30
 msgid "Asociația"
 msgstr "The association"
 
@@ -1765,7 +1788,7 @@ msgstr ""
 "or phone) are not duplicated."
 
 #: asociatie/templates/asociatie/jurnal.html:2
-#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:31
+#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:32
 msgid "Jurnal de audit"
 msgstr "Audit log"
 
@@ -1797,7 +1820,7 @@ msgstr "No entries yet."
 msgid "Mesaje trimise · %(nume_luna)s"
 msgstr "Sent messages · %(nume_luna)s"
 
-#: asociatie/templates/asociatie/mesaje.html:5 core/templates/core/base.html:30
+#: asociatie/templates/asociatie/mesaje.html:5 core/templates/core/base.html:31
 #: documente/templates/documente/dovada.html:44
 msgid "Mesaje trimise"
 msgstr "Sent messages"
@@ -2091,7 +2114,7 @@ msgstr "Mandates"
 
 #: asociatie/templates/asociatie/persoana.html:54
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:58
+#: asociatie/templates/asociatie/profil.html:63
 msgid "activ"
 msgstr "active"
 
@@ -2109,7 +2132,7 @@ msgid "Istoricul acordurilor (%(istoric_acorduri)s)"
 msgstr "Consent history (%(istoric_acorduri)s)"
 
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:58
+#: asociatie/templates/asociatie/profil.html:63
 #, python-format
 msgid "dat %(acordat_la)s"
 msgstr "given %(acordat_la)s"
@@ -2120,7 +2143,7 @@ msgid "retras %(retras_la)s: %(motiv_retragere)s"
 msgstr "withdrawn %(retras_la)s: %(motiv_retragere)s"
 
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:58
+#: asociatie/templates/asociatie/profil.html:63
 msgid "retras"
 msgstr "withdrawn"
 
@@ -2138,7 +2161,7 @@ msgstr "My profile"
 
 #: asociatie/templates/asociatie/profil.html:8
 #: asociatie/templates/asociatie/profil.html:46
-#: core/templates/core/home.html:63
+#: core/templates/core/home.html:65
 #, python-format
 msgid "Ap. %(numar)s"
 msgstr "Apt. %(numar)s"
@@ -2156,7 +2179,7 @@ msgstr ""
 "president to add you."
 
 #: asociatie/templates/asociatie/profil.html:19
-#: core/templates/core/home.html:69
+#: core/templates/core/home.html:71
 msgid "Convocări și hotărâri"
 msgstr "Meeting notices and decisions"
 
@@ -2234,6 +2257,8 @@ msgid "Datele mele"
 msgstr "My details"
 
 #: asociatie/templates/asociatie/profil.html:43
+#: consultari/templates/consultari/consultare.html:84
+#: consultari/templates/consultari/consultare.html:89 consultari/views.py:395
 #: documente/templates/documente/document_conducere.html:48
 #: sedinte/templates/sedinte/_tab_convocare.html:53
 #: sedinte/templates/sedinte/_tab_participanti.html:11
@@ -2244,7 +2269,7 @@ msgid "Nume"
 msgstr "Name"
 
 #: asociatie/templates/asociatie/profil.html:46
-#: core/templates/core/home.html:64
+#: core/templates/core/home.html:66
 #, python-format
 msgid "cota-parte indiviză %(cota_parte)s%%"
 msgstr "undivided share %(cota_parte)s%%"
@@ -2255,7 +2280,7 @@ msgstr "Mandate"
 
 #: asociatie/templates/asociatie/profil.html:47
 #: asociatie/templates/asociatie/roluri.html:14
-#: core/templates/core/home.html:82
+#: core/templates/core/home.html:84
 #, python-format
 msgid "%(rol)s din %(data_inceput)s"
 msgstr "%(rol)s since %(data_inceput)s"
@@ -2276,16 +2301,30 @@ msgstr "Security"
 msgid "Te autentifici cu e-mailul sau cu numărul de telefon și parola ta."
 msgstr "You log in with your email or phone number and your password."
 
-#: asociatie/templates/asociatie/profil.html:57
+#: asociatie/templates/asociatie/profil.html:58
+#: core/templates/core/base.html:33 core/templates/core/ghid.html:2
+#: core/templates/core/ghid.html:4
+msgid "Ghid de utilizare"
+msgstr "User guide"
+
+#: asociatie/templates/asociatie/profil.html:59
+msgid "Pas cu pas, cu imagini: ce poți face în Asocio în rolul tău."
+msgstr "Step by step, with pictures: what you can do in Asocio in your role."
+
+#: asociatie/templates/asociatie/profil.html:60
+msgid "Deschide ghidurile"
+msgstr "Open the guides"
+
+#: asociatie/templates/asociatie/profil.html:62
 msgid "Istoricul acordurilor mele"
 msgstr "My consent history"
 
-#: asociatie/templates/asociatie/profil.html:58
+#: asociatie/templates/asociatie/profil.html:63
 #, python-format
 msgid "retras %(retras_la)s"
 msgstr "withdrawn %(retras_la)s"
 
-#: asociatie/templates/asociatie/profil.html:58
+#: asociatie/templates/asociatie/profil.html:63
 msgid "formular"
 msgstr "form"
 
@@ -2391,7 +2430,7 @@ msgid "Proprietatea"
 msgstr "Ownership"
 
 #: asociatie/templates/asociatie/roluri.html:2
-#: asociatie/templates/asociatie/roluri.html:4 core/templates/core/base.html:28
+#: asociatie/templates/asociatie/roluri.html:4 core/templates/core/base.html:29
 #: registre/templates/registre/registre.html:110
 msgid "Conducere și roluri"
 msgstr "Management and roles"
@@ -2727,6 +2766,1041 @@ msgstr ""
 "You have withdrawn your consent for {CANALE}. It applies from the next "
 "communication."
 
+#: consultari/apps.py:8 consultari/templates/consultari/form.html:4
+#: consultari/templates/consultari/lista.html:2
+#: consultari/templates/consultari/lista.html:5
+#: core/templates/core/base.html:25
+msgid "Consultări"
+msgstr "Consultations"
+
+#: consultari/forms.py:16
+msgid "se închide automat la sfârșitul zilei de"
+msgstr "closes automatically at the end of"
+
+#: consultari/forms.py:17
+msgid "Fără termen, o închizi tu, când vrei."
+msgstr "Without a deadline, you close it whenever you want."
+
+#: consultari/forms.py:23
+msgid "De exemplu: „Schimbăm firma de curățenie?”"
+msgstr "For example: “Should we change the cleaning company?”"
+
+#: consultari/forms.py:24
+msgid "De ce întrebați și ce urmează după consultare."
+msgstr "Why you are asking and what happens after the consultation."
+
+#: consultari/forms.py:35
+msgid "Alege o zi de azi încolo."
+msgstr "Pick today or a later day."
+
+#: consultari/forms.py:41
+msgid ""
+"La o consultare anonimă, rezultatele se văd doar după închidere: altfel, "
+"urmărind totalurile, s-ar putea afla cine ce a răspuns."
+msgstr ""
+"In an anonymous consultation, results are shown only after closing: "
+"otherwise, by watching the totals, one could work out who answered what."
+
+#: consultari/forms.py:54
+msgid "variantele de răspuns, câte una pe rând"
+msgstr "answer options, one per line"
+
+#: consultari/forms.py:56
+msgid ""
+"Pentru întrebările cu variante: între 2 și 12. De exemplu: Da / Nu / Nu mă "
+"interesează."
+msgstr ""
+"For questions with options: between 2 and 12. For example: Yes / No / I "
+"don't mind."
+
+#: consultari/forms.py:73
+msgid "Scrie cel puțin două variante, câte una pe rând."
+msgstr "Write at least two options, one per line."
+
+#: consultari/forms.py:75
+#, python-brace-format
+msgid "Cel mult {n} variante."
+msgstr "At most {n} options."
+
+#: consultari/forms.py:135
+msgid "Răspunde la cel puțin o întrebare."
+msgstr "Answer at least one question."
+
+#: consultari/models.py:35 documente/models.py:45
+msgid "Toți proprietarii"
+msgstr "All owners"
+
+#: consultari/models.py:36 documente/models.py:46
+msgid "Doar conducerea (președinte, comitet, cenzor)"
+msgstr "Management only (president, committee, auditor)"
+
+#: consultari/models.py:39
+msgid "Imediat după ce răspund"
+msgstr "Right after they answer"
+
+#: consultari/models.py:40
+msgid "După închiderea consultării"
+msgstr "After the consultation closes"
+
+#: consultari/models.py:41
+msgid "Doar conducerea vede rezultatele"
+msgstr "Only the board sees the results"
+
+#: consultari/models.py:44 consultari/templates/consultari/_rand.html:12
+#: consultari/templates/consultari/_stare.html:1 documente/models.py:49
+#: documente/templates/documente/document_cititor.html:7
+#: documente/templates/documente/lista.html:46 sedinte/models.py:32
+#: sedinte/templates/sedinte/_stare.html:1
+msgid "Ciornă"
+msgstr "Draft"
+
+#: consultari/models.py:45 consultari/templates/consultari/_stare.html:1
+msgid "Deschisă"
+msgstr "Open"
+
+#: consultari/models.py:46 consultari/templates/consultari/_rand.html:13
+#: consultari/templates/consultari/_stare.html:1
+msgid "Închisă"
+msgstr "Closed"
+
+#: consultari/models.py:48
+msgid "întrebarea sau tema"
+msgstr "question or topic"
+
+#: consultari/models.py:49
+msgid "context pentru proprietari"
+msgstr "background for owners"
+
+#: consultari/models.py:50
+msgid "pe cine întrebăm"
+msgstr "who we ask"
+
+#: consultari/models.py:53
+msgid "consultare anonimă"
+msgstr "anonymous consultation"
+
+#: consultari/models.py:54
+msgid ""
+"Nimeni, nici conducerea, nu vede ce a răspuns fiecare: se vede doar cine a "
+"participat. Răspunsul nu mai poate fi schimbat după trimitere."
+msgstr ""
+"Nobody, not even the board, sees what each person answered: only who took "
+"part. An answer can't be changed once sent."
+
+#: consultari/models.py:56
+msgid "proprietarii văd rezultatele"
+msgstr "owners see the results"
+
+#: consultari/models.py:58
+msgid "se închide automat la"
+msgstr "closes automatically at"
+
+#: consultari/models.py:71
+msgid "consultare"
+msgstr "consultation"
+
+#: consultari/models.py:72
+msgid "consultări"
+msgstr "consultations"
+
+#: consultari/models.py:120
+msgid "O singură variantă"
+msgstr "Single choice"
+
+#: consultari/models.py:121
+msgid "Mai multe variante"
+msgstr "Multiple choice"
+
+#: consultari/models.py:122
+msgid "Răspuns liber (text)"
+msgstr "Free answer (text)"
+
+#: consultari/models.py:126
+msgid "întrebarea"
+msgstr "question"
+
+#: consultari/models.py:127
+msgid "tipul răspunsului"
+msgstr "answer type"
+
+#: consultari/models.py:128
+msgid "răspuns obligatoriu"
+msgstr "answer required"
+
+#: consultari/models.py:131
+msgid "întrebare"
+msgstr "question"
+
+#: consultari/models.py:132
+msgid "întrebări"
+msgstr "questions"
+
+#: consultari/models.py:149
+msgid "variantă de răspuns"
+msgstr "answer option"
+
+#: consultari/models.py:150
+msgid "variante de răspuns"
+msgstr "answer options"
+
+#: consultari/models.py:165
+msgid "a răspuns la"
+msgstr "answered at"
+
+#: consultari/models.py:167
+msgid "a răspuns din linkul primit, fără autentificare"
+msgstr "answered from the link received, without logging in"
+
+#: consultari/models.py:170
+msgid "persoană consultată"
+msgstr "person consulted"
+
+#: consultari/models.py:171
+msgid "persoane consultate"
+msgstr "people consulted"
+
+#: consultari/models.py:187 documente/models.py:213 documente/models.py:215
+#: vot/templates/vot/punct.html:80
+msgid "Aplicație"
+msgstr "App"
+
+#: consultari/models.py:202
+msgid "răspuns"
+msgstr "answer"
+
+#: consultari/models.py:203
+msgid "răspunsuri"
+msgstr "answers"
+
+#: consultari/models.py:224
+msgid "Deschidere"
+msgstr "Opening"
+
+#: consultari/models.py:225 documente/models.py:231
+msgid "Reamintire"
+msgstr "Reminder"
+
+#: consultari/models.py:238
+msgid "notificare despre consultare"
+msgstr "consultation notification"
+
+#: consultari/models.py:239
+msgid "notificări despre consultări"
+msgstr "consultation notifications"
+
+#: consultari/servicii.py:55
+msgid "Adaugă cel puțin o întrebare."
+msgstr "Add at least one question."
+
+#: consultari/servicii.py:58
+#, python-brace-format
+msgid "Întrebarea „{text}” are nevoie de cel puțin două variante."
+msgstr "The question “{text}” needs at least two options."
+
+#: consultari/servicii.py:60
+msgid "Termenul de închidere e în trecut."
+msgstr "The closing deadline is in the past."
+
+#: consultari/servicii.py:91
+#, python-brace-format
+msgid ""
+"Îți reamintim de consultarea „{titlu}” a {asociatie}. Nu ne-ai spus încă "
+"părerea ta."
+msgstr ""
+"A reminder about the consultation “{titlu}” of {asociatie}. You haven't told "
+"us your opinion yet."
+
+#: consultari/servicii.py:93
+#, python-brace-format
+msgid "Conducerea {asociatie} vrea să afle părerea ta: „{titlu}”."
+msgstr "The board of {asociatie} would like your opinion: “{titlu}”."
+
+#: consultari/servicii.py:96
+#, python-brace-format
+msgid "Poți răspunde până pe {data}."
+msgstr "You can answer until {data}."
+
+#: consultari/servicii.py:102
+msgid "Răspunde aici, durează un minut:"
+msgstr "Answer here, it takes a minute:"
+
+#: consultari/servicii.py:104
+msgid "Consultarea e anonimă: nimeni nu va vedea ce ai răspuns."
+msgstr "The consultation is anonymous: nobody will see what you answered."
+
+#: consultari/servicii.py:105
+msgid ""
+"Este o consultare, fără valoare juridică: nu înlocuiește votul din adunarea "
+"generală."
+msgstr ""
+"This is a consultation with no legal effect: it does not replace the vote in "
+"the general meeting."
+
+#: consultari/servicii.py:106 documente/servicii.py:117
+msgid ""
+"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru "
+"acest canal. Îl poți retrage oricând din profilul tău Asocio."
+msgstr ""
+"You receive this message by email because you gave written consent for this "
+"channel. You can withdraw it at any time from your Asocio profile."
+
+#: consultari/servicii.py:113
+#, python-brace-format
+msgid "{asociatie}: Reamintire consultare \"{titlu}\". Raspunde aici: {link}"
+msgstr "{asociatie}: Reminder, consultation \"{titlu}\". Answer here: {link}"
+
+#: consultari/servicii.py:114
+#, python-brace-format
+msgid "{asociatie}: Consultare \"{titlu}\". Spune-ne parerea ta: {link}"
+msgstr "{asociatie}: Consultation \"{titlu}\". Tell us what you think: {link}"
+
+#: consultari/servicii.py:149 documente/servicii.py:166
+#, python-brace-format
+msgid "Reamintire: {titlu}"
+msgstr "Reminder: {titlu}"
+
+#: consultari/servicii.py:149
+#, python-brace-format
+msgid "Consultare: {titlu}"
+msgstr "Consultation: {titlu}"
+
+#: consultari/templates/consultari/_card_tablou.html:2
+msgid "Consultări deschise"
+msgstr "Open consultations"
+
+#: consultari/templates/consultari/_card_tablou.html:2
+#: vot/templates/vot/punct.html:54
+msgid "Toate"
+msgstr "All"
+
+#: consultari/templates/consultari/_card_tablou.html:6
+#: consultari/templates/consultari/_rand.html:6
+#: consultari/templates/consultari/lista.html:15
+#, python-format
+msgid "până pe %(termen)s"
+msgstr "until %(termen)s"
+
+#: consultari/templates/consultari/_card_tablou.html:6
+msgid "fără termen"
+msgstr "no deadline"
+
+#: consultari/templates/consultari/_card_tablou.html:6
+#: consultari/templates/consultari/_rand.html:6
+#: consultari/templates/consultari/lista.html:15
+msgid "anonimă"
+msgstr "anonymous"
+
+#: consultari/templates/consultari/_card_tablou.html:10
+#: consultari/templates/consultari/_rand.html:10
+msgid "Ai răspuns"
+msgstr "You answered"
+
+#: consultari/templates/consultari/_card_tablou.html:11
+#: consultari/templates/consultari/lista.html:16
+msgid "Răspunde"
+msgstr "Answer"
+
+#: consultari/templates/consultari/_eticheta.html:1
+msgid ""
+"Consultare: nu înlocuiește votul din adunarea generală și nu intră în "
+"registre."
+msgstr ""
+"Consultation: it does not replace the vote in the general meeting and is not "
+"entered in the registers."
+
+#: consultari/templates/consultari/_eticheta.html:1
+msgid "Consultativ · fără valoare juridică"
+msgstr "Advisory · no legal effect"
+
+#: consultari/templates/consultari/_eticheta.html:1
+msgid "Anonimă"
+msgstr "Anonymous"
+
+#: consultari/templates/consultari/_rand.html:6
+#: consultari/templates/consultari/lista.html:15
+#, python-format
+msgid "%(n)s întrebare"
+msgid_plural "%(n)s întrebări"
+msgstr[0] "%(n)s question"
+msgstr[1] "%(n)s questions"
+
+#: consultari/templates/consultari/_rand.html:6
+#: documente/templates/documente/lista.html:28
+msgid "doar conducerea"
+msgstr "management only"
+
+#: consultari/templates/consultari/_rand.html:9
+#, python-format
+msgid "/%(total)s au răspuns"
+msgstr "/%(total)s answered"
+
+#: consultari/templates/consultari/_rand.html:11
+msgid "Așteaptă răspunsul tău"
+msgstr "Awaiting your answer"
+
+#: consultari/templates/consultari/_rezultate.html:5
+#, python-format
+msgid "%(n)s răspuns"
+msgid_plural "%(n)s răspunsuri"
+msgstr[0] "%(n)s answer"
+msgstr[1] "%(n)s answers"
+
+#: consultari/templates/consultari/_rezultate.html:12
+msgid "Cine a ales"
+msgstr "Who chose this"
+
+#: consultari/templates/consultari/_rezultate.html:16
+#, python-format
+msgid ""
+"Se puteau alege mai multe variante: procentele sunt din cei care au răspuns "
+"și pot depăși împreună 100%%."
+msgstr ""
+"Several options could be chosen: percentages are of those who answered and "
+"can add up to more than 100%%."
+
+#: consultari/templates/consultari/_rezultate.html:19
+msgid "Niciun răspuns încă."
+msgstr "No answers yet."
+
+#: consultari/templates/consultari/_rezultate.html:20
+msgid "Răspunsurile libere le vede doar conducerea."
+msgstr "Only the board sees the free-text answers."
+
+#: consultari/templates/consultari/consultare.html:4
+#: consultari/templates/consultari/raspuns.html:6
+msgid "← Consultări"
+msgstr "← Consultations"
+
+#: consultari/templates/consultari/consultare.html:9
+#, python-format
+msgid "deschisă pe %(deschisa_la)s"
+msgstr "opened on %(deschisa_la)s"
+
+#: consultari/templates/consultari/consultare.html:9
+#, python-format
+msgid "închisă pe %(inchisa_la)s"
+msgstr "closed on %(inchisa_la)s"
+
+#: consultari/templates/consultari/consultare.html:9
+#, python-format
+msgid "se închide pe %(termen)s"
+msgstr "closes on %(termen)s"
+
+#: consultari/templates/consultari/consultare.html:14
+#: consultari/templates/consultari/deschide.html:4
+#: consultari/templates/consultari/deschide.html:22
+msgid "Deschide consultarea"
+msgstr "Open the consultation"
+
+#: consultari/templates/consultari/consultare.html:16
+#: documente/templates/documente/document_conducere.html:21
+#, python-format
+msgid "Trimite reamintire (%(de_reamintit)s)"
+msgstr "Send a reminder (%(de_reamintit)s)"
+
+#: consultari/templates/consultari/consultare.html:17
+msgid "Închide acum"
+msgstr "Close now"
+
+#: consultari/templates/consultari/consultare.html:19
+msgid "Export CSV"
+msgstr "Export CSV"
+
+#: consultari/templates/consultari/consultare.html:25 consultari/views.py:31
+msgid "Au răspuns"
+msgstr "Answered"
+
+#: consultari/templates/consultari/consultare.html:25
+#, python-format
+msgid "participare %(procent)s%%"
+msgstr "%(procent)s%% participation"
+
+#: consultari/templates/consultari/consultare.html:26 consultari/views.py:32
+msgid "N-au răspuns încă"
+msgstr "Not answered yet"
+
+#: consultari/templates/consultari/consultare.html:26
+msgid "le poți trimite o reamintire"
+msgstr "you can send them a reminder"
+
+#: consultari/templates/consultari/consultare.html:26
+msgid "consultarea e închisă"
+msgstr "the consultation is closed"
+
+#: consultari/templates/consultari/consultare.html:27
+#: consultari/templates/consultari/deschide.html:10 consultari/views.py:387
+msgid "Răspunsuri"
+msgstr "Answers"
+
+#: consultari/templates/consultari/consultare.html:27
+msgid "Anonime"
+msgstr "Anonymous"
+
+#: consultari/templates/consultari/consultare.html:27
+msgid "Nominale"
+msgstr "Named"
+
+#: consultari/templates/consultari/consultare.html:27
+msgid "nimeni nu vede cine ce a răspuns"
+msgstr "nobody sees who answered what"
+
+#: consultari/templates/consultari/consultare.html:27
+msgid "vizibile doar conducerii"
+msgstr "visible to the board only"
+
+#: consultari/templates/consultari/consultare.html:28
+#: consultari/templates/consultari/deschide.html:11
+msgid "Proprietarii văd rezultatele"
+msgstr "Owners see the results"
+
+#: consultari/templates/consultari/consultare.html:35
+msgid "Rezultate finale"
+msgstr "Final results"
+
+#: consultari/templates/consultari/consultare.html:35
+msgid "Rezultate parțiale"
+msgstr "Partial results"
+
+#: consultari/templates/consultari/consultare.html:35
+#: consultari/templates/consultari/raspuns.html:53
+msgid "Rezultate"
+msgstr "Results"
+
+#: consultari/templates/consultari/consultare.html:38
+msgid ""
+"Consultare anonimă: rezultatele apar după închidere, pentru toată lumea. "
+"Dacă s-ar vedea pe parcurs, urmărind cum se schimbă totalurile s-ar putea "
+"afla cine ce a răspuns."
+msgstr ""
+"Anonymous consultation: results appear after closing, for everyone. If they "
+"were visible along the way, watching the totals change could reveal who "
+"answered what."
+
+#: consultari/templates/consultari/consultare.html:40
+msgid "Întrebări"
+msgstr "Questions"
+
+#: consultari/templates/consultari/consultare.html:40
+msgid "Adaugă o întrebare"
+msgstr "Add a question"
+
+#: consultari/templates/consultari/consultare.html:46
+msgid "opțională"
+msgstr "optional"
+
+#: consultari/templates/consultari/consultare.html:50
+#: sedinte/templates/sedinte/_tab_ordine.html:16
+msgid "Mută mai sus"
+msgstr "Move up"
+
+#: consultari/templates/consultari/consultare.html:51
+#: sedinte/templates/sedinte/_tab_ordine.html:17
+msgid "Mută mai jos"
+msgstr "Move down"
+
+#: consultari/templates/consultari/consultare.html:53
+#: sedinte/templates/sedinte/_tab_ordine.html:47
+#: sedinte/templates/sedinte/_tab_pv.html:23
+msgid "Șterge"
+msgstr "Delete"
+
+#: consultari/templates/consultari/consultare.html:56
+msgid "Nicio întrebare încă."
+msgstr "No questions yet."
+
+#: consultari/templates/consultari/consultare.html:56
+msgid "Adaugă prima întrebare"
+msgstr "Add the first question"
+
+#: consultari/templates/consultari/consultare.html:58
+#: documente/templates/documente/document_conducere.html:78
+msgid "Șterge ciorna"
+msgstr "Delete the draft"
+
+#: consultari/templates/consultari/consultare.html:64
+msgid "Și tu ești consultat"
+msgstr "You are consulted too"
+
+#: consultari/templates/consultari/consultare.html:65
+#, python-format
+msgid "Ai răspuns pe %(raspuns_la)s."
+msgstr "You answered on %(raspuns_la)s."
+
+#: consultari/templates/consultari/consultare.html:65
+msgid "Ca proprietar, ai și tu un răspuns de dat."
+msgstr "As an owner, you have an answer to give too."
+
+#: consultari/templates/consultari/consultare.html:66
+msgid "Vezi răspunsul tău"
+msgstr "See your answer"
+
+#: consultari/templates/consultari/consultare.html:66
+msgid "Răspunde ca proprietar"
+msgstr "Answer as an owner"
+
+#: consultari/templates/consultari/consultare.html:69
+msgid "Ce înseamnă o consultare"
+msgstr "What a consultation is"
+
+#: consultari/templates/consultari/consultare.html:70
+msgid ""
+"Afli părerea proprietarilor înainte de o decizie. Nu are valoare juridică: "
+"nu înlocuiește votul din adunarea generală, nu se verifică cu cod și nu "
+"intră în registre."
+msgstr ""
+"You learn the owners' opinion before a decision. It has no legal effect: it "
+"does not replace the vote in the general meeting, needs no verification code "
+"and is not entered in the registers."
+
+#: consultari/templates/consultari/consultare.html:71
+msgid ""
+"Fiecare persoană consultată răspunde o singură dată, din aplicație sau din "
+"linkul personal primit pe e-mail / SMS."
+msgstr ""
+"Each person consulted answers once, in the app or from the personal link "
+"received by email / SMS."
+
+#: consultari/templates/consultari/consultare.html:71
+msgid ""
+"Fiind anonimă, răspunsul se păstrează fără legătură cu persoana și nu mai "
+"poate fi schimbat."
+msgstr ""
+"As it is anonymous, the answer is stored with no link to the person and "
+"can't be changed."
+
+#: consultari/templates/consultari/consultare.html:71
+msgid "Răspunsul se poate schimba până la închidere."
+msgstr "Answers can be changed until it closes."
+
+#: consultari/templates/consultari/consultare.html:79
+msgid "Cine a fost consultat"
+msgstr "Who was consulted"
+
+#: consultari/templates/consultari/consultare.html:80
+#: documente/templates/documente/document_conducere.html:39
+#: vot/templates/vot/punct.html:53
+msgid "Filtru"
+msgstr "Filter"
+
+#: consultari/templates/consultari/consultare.html:84
+#: consultari/templates/consultari/consultare.html:91
+msgid "A răspuns"
+msgstr "Answered"
+
+#: consultari/templates/consultari/consultare.html:91
+msgid "Da"
+msgstr "Yes"
+
+#: consultari/templates/consultari/consultare.html:91
+msgid "din linkul primit"
+msgstr "from the link received"
+
+#: consultari/templates/consultari/consultare.html:91
+msgid "A deschis, n-a răspuns"
+msgstr "Opened, no answer"
+
+#: consultari/templates/consultari/consultare.html:91
+#: sedinte/templates/sedinte/_tab_convocare.html:56
+msgid "Nu"
+msgstr "No"
+
+#: consultari/templates/consultari/consultare.html:93
+#: documente/templates/documente/document_conducere.html:58
+msgid "Nimeni în această categorie."
+msgstr "Nobody in this category."
+
+#: consultari/templates/consultari/consultare.html:97
+msgid "Consultare anonimă: se vede doar cine a răspuns, nu și ce a răspuns."
+msgstr ""
+"Anonymous consultation: only who answered is shown, not what they answered."
+
+#: consultari/templates/consultari/deschide.html:2
+#, python-format
+msgid "Deschide · %(titlu)s"
+msgstr "Open · %(titlu)s"
+
+#: consultari/templates/consultari/deschide.html:7
+msgid "Pe cine întrebăm"
+msgstr "Who we ask"
+
+#: consultari/templates/consultari/deschide.html:8
+msgid "Persoane consultate"
+msgstr "People consulted"
+
+#: consultari/templates/consultari/deschide.html:9
+#: documente/templates/documente/publica.html:9
+msgid "Cu acord pentru e-mail / SMS"
+msgstr "With email / SMS consent"
+
+#: consultari/templates/consultari/deschide.html:10
+msgid "anonime"
+msgstr "anonymous"
+
+#: consultari/templates/consultari/deschide.html:10
+msgid "nominale, vizibile conducerii"
+msgstr "named, visible to the board"
+
+#: consultari/templates/consultari/deschide.html:12
+msgid "Se închide"
+msgstr "Closes"
+
+#: consultari/templates/consultari/deschide.html:12
+msgid "când o închizi tu"
+msgstr "when you close it"
+
+#: consultari/templates/consultari/deschide.html:16
+msgid "Înapoi la întrebări"
+msgstr "Back to the questions"
+
+#: consultari/templates/consultari/deschide.html:18
+msgid ""
+"După deschidere, întrebările și variantele nu se mai pot schimba, iar "
+"alegerea între nominal și anonim rămâne fixă."
+msgstr ""
+"Once open, the questions and options can't be changed, and the named or "
+"anonymous choice is fixed."
+
+#: consultari/templates/consultari/deschide.html:19
+#, python-format
+msgid ""
+"%(n)s persoane, dintre care %(cu_acord)s primesc mesaj. Ceilalți găsesc "
+"consultarea în aplicație."
+msgstr ""
+"%(n)s people, of whom %(cu_acord)s get a message. The others find the "
+"consultation in the app."
+
+#: consultari/templates/consultari/deschide.html:21
+#: documente/templates/documente/publica.html:15
+#, python-format
+msgid "Trimite acum pe e-mail / SMS celor %(cu_acord)s cu acord"
+msgstr "Send now by email / SMS to the %(cu_acord)s with consent"
+
+#: consultari/templates/consultari/deschide.html:21
+#: documente/templates/documente/publica.html:15
+#: documente/templates/documente/versiune_noua.html:10
+#: sedinte/templates/sedinte/convoaca.html:19
+msgid "(simulat în demo)"
+msgstr "(simulated in the demo)"
+
+#: consultari/templates/consultari/form.html:6
+msgid ""
+"Cu o consultare afli părerea proprietarilor înainte de o decizie. Nu are "
+"valoare juridică: nu înlocuiește votul din adunarea generală și nu intră în "
+"registre."
+msgstr ""
+"A consultation lets you learn the owners' opinion before a decision. It has "
+"no legal effect: it does not replace the vote in the general meeting and is "
+"not entered in the registers."
+
+#: consultari/templates/consultari/form.html:9
+msgid "Continuă cu întrebările"
+msgstr "Continue with the questions"
+
+#: consultari/templates/consultari/intrebare_form.html:9
+msgid "Salvează întrebarea"
+msgstr "Save the question"
+
+#: consultari/templates/consultari/intrebare_form.html:10
+msgid "Salvează și adaugă încă una"
+msgstr "Save and add another"
+
+#: consultari/templates/consultari/link_invalid.html:3
+#: documente/templates/documente/link_invalid.html:3
+#: sedinte/templates/sedinte/convocare_invalida.html:3
+msgid "Link invalid"
+msgstr "Invalid link"
+
+#: consultari/templates/consultari/link_invalid.html:6
+msgid ""
+"Nu am găsit consultarea. Intră în cont ca să vezi consultările asociației."
+msgstr ""
+"We couldn't find the consultation. Log in to see the association's "
+"consultations."
+
+#: consultari/templates/consultari/lista.html:5
+msgid ""
+"Afli părerea proprietarilor înainte de o decizie. Consultările nu au valoare "
+"juridică și nu înlocuiesc votul din adunarea generală."
+msgstr ""
+"Learn the owners' opinion before a decision. Consultations have no legal "
+"effect and do not replace the vote in the general meeting."
+
+#: consultari/templates/consultari/lista.html:5
+msgid ""
+"Conducerea asociației îți cere părerea. Durează un minut și ajută la decizii "
+"mai bune."
+msgstr ""
+"The association's board asks for your opinion. It takes a minute and helps "
+"make better decisions."
+
+#: consultari/templates/consultari/lista.html:11
+msgid "Așteaptă părerea ta"
+msgstr "Waiting for your opinion"
+
+#: consultari/templates/consultari/lista.html:23
+msgid "Deschise"
+msgstr "Open"
+
+#: consultari/templates/consultari/lista.html:25
+msgid "Nicio consultare deschisă acum."
+msgstr "No open consultations right now."
+
+#: consultari/templates/consultari/lista.html:25
+msgid "Pornește una"
+msgstr "Start one"
+
+#: consultari/templates/consultari/lista.html:30
+#: documente/templates/documente/lista.html:41
+msgid "Ciorne"
+msgstr "Drafts"
+
+#: consultari/templates/consultari/lista.html:30
+#: documente/templates/documente/lista.html:41
+msgid "Vizibile doar conducerii"
+msgstr "Visible to the management only"
+
+#: consultari/templates/consultari/lista.html:37
+msgid "Închise"
+msgstr "Closed"
+
+#: consultari/templates/consultari/raspuns.html:11
+#, python-format
+msgid "Poți răspunde până %(termen)s."
+msgstr "You can answer until %(termen)s."
+
+#: consultari/templates/consultari/raspuns.html:25
+msgid "Poți alege mai multe variante."
+msgstr "You can choose several options."
+
+#: consultari/templates/consultari/raspuns.html:34
+msgid "Salvează răspunsul nou"
+msgstr "Save the new answer"
+
+#: consultari/templates/consultari/raspuns.html:34
+#: sedinte/templates/sedinte/sedinta_proprietar.html:52
+msgid "Trimite răspunsul"
+msgstr "Send reply"
+
+#: consultari/templates/consultari/raspuns.html:35
+msgid ""
+"Consultare anonimă: nimeni, nici conducerea, nu va vedea ce ai răspuns. După "
+"trimitere, răspunsul nu mai poate fi schimbat."
+msgstr ""
+"Anonymous consultation: nobody, not even the board, will see what you "
+"answered. Once sent, your answer can't be changed."
+
+#: consultari/templates/consultari/raspuns.html:35
+msgid ""
+"Conducerea asociației vede ce ai răspuns. Poți schimba răspunsul până la "
+"închiderea consultării."
+msgstr ""
+"The association's board sees what you answered. You can change your answer "
+"until the consultation closes."
+
+#: consultari/templates/consultari/raspuns.html:40
+msgid "Mulțumim, ai răspuns"
+msgstr "Thank you, you answered"
+
+#: consultari/templates/consultari/raspuns.html:41
+#, python-format
+msgid "Înregistrat pe %(cand)s."
+msgstr "Recorded on %(cand)s."
+
+#: consultari/templates/consultari/raspuns.html:41
+msgid "Răspunsul tău e anonim: s-a păstrat fără legătură cu numele tău."
+msgstr "Your answer is anonymous: it was stored with no link to your name."
+
+#: consultari/templates/consultari/raspuns.html:43
+msgid "Schimbă răspunsul"
+msgstr "Change your answer"
+
+#: consultari/templates/consultari/raspuns.html:46
+msgid "Consultarea s-a închis."
+msgstr "The consultation has closed."
+
+#: consultari/templates/consultari/raspuns.html:46
+msgid "Nu ai răspuns la timp."
+msgstr "You didn't answer in time."
+
+#: consultari/templates/consultari/raspuns.html:48
+msgid "Această consultare nu ți se adresează."
+msgstr "This consultation isn't addressed to you."
+
+#: consultari/templates/consultari/raspuns.html:53
+msgid "Rezultate până acum"
+msgstr "Results so far"
+
+#: consultari/templates/consultari/raspuns.html:54
+#, python-format
+msgid "%(au)s din %(total)s persoane consultate au răspuns"
+msgstr "%(au)s of %(total)s people consulted answered"
+
+#: consultari/templates/consultari/raspuns.html:58
+msgid "Rezultatele se văd aici după închiderea consultării."
+msgstr "Results will show here after the consultation closes."
+
+#: consultari/templates/consultari/raspuns.html:61
+msgid ""
+"Consultarea arată părerea proprietarilor, fără valoare juridică. Deciziile "
+"obligatorii se iau prin vot în adunarea generală."
+msgstr ""
+"A consultation shows the owners' opinion, with no legal effect. Binding "
+"decisions are taken by vote in the general meeting."
+
+#: consultari/templates/consultari/raspuns.html:62
+msgid "Pagina consultării pentru conducere"
+msgstr "Board page of the consultation"
+
+#: consultari/views.py:30 documente/views.py:32
+msgid "Toți"
+msgstr "Everyone"
+
+#: consultari/views.py:62
+msgid "Consultarea a fost deschisă: întrebările nu se mai pot schimba."
+msgstr "The consultation is open: the questions can no longer be changed."
+
+#: consultari/views.py:125
+msgid "Ciorna e salvată. Adaugă acum întrebările."
+msgstr "Draft saved. Now add the questions."
+
+#: consultari/views.py:138
+msgid "Modificările sunt salvate."
+msgstr "Changes saved."
+
+#: consultari/views.py:141
+msgid "Editează consultarea"
+msgstr "Edit the consultation"
+
+#: consultari/views.py:150 documente/views.py:368
+msgid "Ciorna a fost ștearsă."
+msgstr "The draft has been deleted."
+
+#: consultari/views.py:174
+msgid "Întrebarea a fost adăugată."
+msgstr "Question added."
+
+#: consultari/views.py:180
+msgid "Întrebare nouă"
+msgstr "New question"
+
+#: consultari/views.py:191
+msgid "Întrebarea a fost salvată."
+msgstr "Question saved."
+
+#: consultari/views.py:194
+msgid "Editează întrebarea"
+msgstr "Edit the question"
+
+#: consultari/views.py:205
+msgid "Întrebarea a fost ștearsă."
+msgstr "Question deleted."
+
+#: consultari/views.py:234
+#, python-brace-format
+msgid "Consultarea e deschisă pentru o persoană."
+msgid_plural "Consultarea e deschisă pentru {n} persoane."
+msgstr[0] "The consultation is open for one person."
+msgstr[1] "The consultation is open for {n} people."
+
+#: consultari/views.py:237
+#, python-brace-format
+msgid "Trimise: {email} e-mail, {sms} SMS."
+msgstr "Sent: {email} email, {sms} SMS."
+
+#: consultari/views.py:239
+#, python-brace-format
+msgid "Erori: {erori}."
+msgstr "Errors: {erori}."
+
+#: consultari/views.py:254
+msgid "Consultarea e închisă. Rezultatele sunt finale."
+msgstr "The consultation is closed. The results are final."
+
+#: consultari/views.py:266
+#, python-brace-format
+msgid "Reamintire trimisă unei persoane ({email} e-mail, {sms} SMS)."
+msgid_plural ""
+"Reamintire trimisă către {n} persoane ({email} e-mail, {sms} SMS)."
+msgstr[0] "Reminder sent to one person ({email} email, {sms} SMS)."
+msgstr[1] "Reminder sent to {n} people ({email} email, {sms} SMS)."
+
+#: consultari/views.py:271
+msgid ""
+"Nu e nimeni de reamintit acum: ceilalți au răspuns, nu au acord de "
+"comunicare sau au primit un mesaj în ultimele 12 ore."
+msgstr ""
+"Nobody to remind right now: the others have answered, have no communication "
+"consent or got a message in the last 12 hours."
+
+#: consultari/views.py:324
+msgid "Mulțumim! Răspunsul tău a fost înregistrat."
+msgstr "Thank you! Your answer has been recorded."
+
+#: consultari/views.py:387
+msgid "Întrebare"
+msgstr "Question"
+
+#: consultari/views.py:387
+msgid "Variantă"
+msgstr "Option"
+
+#: consultari/views.py:387
+msgid "Procent"
+msgstr "Percentage"
+
+#: consultari/views.py:395
+msgid "A răspuns la"
+msgstr "Answered at"
+
+#: core/ghiduri.py:22
+msgid "Ghidul președintelui"
+msgstr "President's guide"
+
+#: core/ghiduri.py:23
+msgid ""
+"Asociația și proprietarii, convocarea și conducerea ședințelor, documentele, "
+"registrele."
+msgstr ""
+"The association and its owners, calling and running meetings, documents, "
+"registers."
+
+#: core/ghiduri.py:24
+msgid "Ghidul membrului în comitetul executiv"
+msgstr "Executive committee member's guide"
+
+#: core/ghiduri.py:25
+msgid ""
+"Pregătirea ședințelor, check-in, vot, procesul-verbal, documentele și "
+"registrele."
+msgstr ""
+"Preparing meetings, check-in, voting, minutes, documents and registers."
+
+#: core/ghiduri.py:26
+msgid "Ghidul cenzorului"
+msgstr "Auditor's guide"
+
+#: core/ghiduri.py:27
+msgid ""
+"Verificarea ședințelor, voturilor, documentelor, registrelor și a jurnalului "
+"de audit."
+msgstr "Checking meetings, votes, documents, registers and the audit log."
+
+#: core/ghiduri.py:28
+msgid "Ghidul proprietarului"
+msgstr "Owner's guide"
+
+#: core/ghiduri.py:29
+msgid ""
+"Convocări, participare, vot cu cod, documente de confirmat, registre și "
+"profil."
+msgstr ""
+"Meeting notices, attendance, voting with a code, documents to acknowledge, "
+"registers and profile."
+
+#: core/templates/core/_ghid_card.html:4
+msgid "Deschide ghidul (PDF)"
+msgstr "Open the guide (PDF)"
+
 #: core/templates/core/base.html:15
 msgid ""
 "Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-"
@@ -2771,19 +3845,11 @@ msgstr "Meetings"
 msgid "Documente"
 msgstr "Documents"
 
-#: core/templates/core/base.html:25 core/templates/core/base.html:78
+#: core/templates/core/base.html:26 core/templates/core/base.html:78
 #: registre/apps.py:7 registre/templates/registre/registre.html:2
 #: registre/templates/registre/registre.html:10
 msgid "Registre"
 msgstr "Registers"
-
-#: core/templates/core/base.html:32
-msgid "În curând"
-msgstr "Coming soon"
-
-#: core/templates/core/base.html:33
-msgid "Consultări<em>curând</em>"
-msgstr "Consultations<em>soon</em>"
 
 #: core/templates/core/base.html:38
 #: registre/templates/registre/registre.html:77
@@ -2802,6 +3868,30 @@ msgstr "Home"
 #: core/templates/core/base.html:79
 msgid "Profil"
 msgstr "Profile"
+
+#: core/templates/core/ghid.html:5
+msgid ""
+"Pas cu pas, cu imagini: ce poți face în Asocio în fiecare rol. Ghidurile se "
+"deschid ca PDF, pe care îl poți salva sau tipări."
+msgstr ""
+"Step by step, with pictures: what you can do in Asocio in each role. The "
+"guides open as a PDF you can save or print."
+
+#: core/templates/core/ghid.html:6
+msgid "Ghidurile sunt deocamdată doar în limba română."
+msgstr "The guides are only available in Romanian for now."
+
+#: core/templates/core/ghid.html:9
+msgid "Pentru rolurile tale"
+msgstr "For your roles"
+
+#: core/templates/core/ghid.html:9
+msgid "Pentru rolul tău"
+msgstr "For your role"
+
+#: core/templates/core/ghid.html:15
+msgid "Celelalte roluri"
+msgstr "Other roles"
 
 #: core/templates/core/home.html:6
 msgid "Instanța asociației"
@@ -2891,24 +3981,24 @@ msgstr "Recent activity"
 msgid "Tot jurnalul"
 msgstr "Full log"
 
-#: core/templates/core/home.html:62
+#: core/templates/core/home.html:64
 msgid "Apartamentul tău"
 msgstr "Your apartment"
 
-#: core/templates/core/home.html:65
+#: core/templates/core/home.html:67
 msgid "Nu ești înregistrat ca proprietar la niciun apartament."
 msgstr "You are not registered as the owner of any apartment."
 
-#: core/templates/core/home.html:71
+#: core/templates/core/home.html:73
 msgid "Le primești pe"
 msgstr "You receive them by"
 
-#: core/templates/core/home.html:71
+#: core/templates/core/home.html:73
 #: sedinte/templates/sedinte/sedinta_proprietar.html:28
 msgid "și"
 msgstr "and"
 
-#: core/templates/core/home.html:73
+#: core/templates/core/home.html:75
 msgid ""
 "Nu ți-ai dat acordul pentru comunicare electronică. Vei fi convocat doar "
 "prin afiș la avizier și tabel nominal convocator."
@@ -2916,19 +4006,19 @@ msgstr ""
 "You haven't given consent to electronic communication. You will be convened "
 "only by the notice-board notice and the signed notice list."
 
-#: core/templates/core/home.html:75
+#: core/templates/core/home.html:77
 msgid "Alege canalele"
 msgstr "Choose channels"
 
-#: core/templates/core/home.html:80
+#: core/templates/core/home.html:82
 msgid "Conducerea asociației"
 msgstr "The association's management"
 
-#: core/templates/core/home.html:80
+#: core/templates/core/home.html:82
 msgid "Toate rolurile"
 msgstr "All roles"
 
-#: core/templates/core/home.html:83
+#: core/templates/core/home.html:85
 msgid "Nu e înregistrat niciun mandat."
 msgstr "No mandate recorded."
 
@@ -3048,20 +4138,6 @@ msgstr "the general meeting"
 #: documente/models.py:42
 msgid "cenzorul"
 msgstr "the auditor"
-
-#: documente/models.py:45
-msgid "Toți proprietarii"
-msgstr "All owners"
-
-#: documente/models.py:46
-msgid "Doar conducerea (președinte, comitet, cenzor)"
-msgstr "Management only (president, committee, auditor)"
-
-#: documente/models.py:49 documente/templates/documente/document_cititor.html:7
-#: documente/templates/documente/lista.html:46 sedinte/models.py:32
-#: sedinte/templates/sedinte/_stare.html:1
-msgid "Ciornă"
-msgstr "Draft"
 
 #: documente/models.py:50 registre/templates/registre/registre.html:33
 #: sedinte/models.py:319
@@ -3220,18 +4296,9 @@ msgstr "No account, to sign the paper sheet"
 msgid "Hârtie"
 msgstr "Paper"
 
-#: documente/models.py:213 documente/models.py:215
-#: vot/templates/vot/punct.html:80
-msgid "Aplicație"
-msgstr "App"
-
 #: documente/models.py:230 sedinte/templates/sedinte/_tab_pv.html:32
 msgid "Publicare"
 msgstr "Publication"
-
-#: documente/models.py:231
-msgid "Reamintire"
-msgstr "Reminder"
 
 #: documente/models.py:245
 msgid "notificare despre document"
@@ -3281,14 +4348,6 @@ msgstr ""
 msgid "Termen: {data}."
 msgstr "Deadline: {data}."
 
-#: documente/servicii.py:117
-msgid ""
-"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru "
-"acest canal. Îl poți retrage oricând din profilul tău Asocio."
-msgstr ""
-"You receive this message by email because you gave written consent for this "
-"channel. You can withdraw it at any time from your Asocio profile."
-
 #: documente/servicii.py:126
 #, python-brace-format
 msgid ""
@@ -3317,11 +4376,6 @@ msgstr ""
 #, python-brace-format
 msgid "{asociatie}: Document nou \"{titlu}\" (v{versiune}). Citeste: {link}"
 msgstr "{asociatie}: New document \"{titlu}\" (v{versiune}). Read it: {link}"
-
-#: documente/servicii.py:166
-#, python-brace-format
-msgid "Reamintire: {titlu}"
-msgstr "Reminder: {titlu}"
 
 #: documente/servicii.py:166
 #, python-brace-format
@@ -3517,11 +4571,6 @@ msgstr "Publish"
 msgid "Generează borderou pe hârtie"
 msgstr "Generate a paper acknowledgement sheet"
 
-#: documente/templates/documente/document_conducere.html:21
-#, python-format
-msgid "Trimite reamintire (%(de_reamintit)s)"
-msgstr "Send a reminder (%(de_reamintit)s)"
-
 #: documente/templates/documente/document_conducere.html:26
 #, python-format
 msgid "Motivul retragerii: %(motiv_retragere)s"
@@ -3556,11 +4605,6 @@ msgstr "On paper"
 #: documente/templates/documente/document_conducere.html:34
 msgid "borderou semnat"
 msgstr "signed acknowledgement sheet"
-
-#: documente/templates/documente/document_conducere.html:39
-#: vot/templates/vot/punct.html:53
-msgid "Filtru"
-msgstr "Filter"
 
 #: documente/templates/documente/document_conducere.html:43
 #: documente/templates/documente/document_conducere.html:50
@@ -3599,10 +4643,6 @@ msgstr "Signed on paper"
 #: vot/templates/vot/punct.html:74
 msgid "Anulează"
 msgstr "Cancel"
-
-#: documente/templates/documente/document_conducere.html:58
-msgid "Nimeni în această categorie."
-msgstr "Nobody in this category."
 
 #: documente/templates/documente/document_conducere.html:62
 #, python-format
@@ -3670,10 +4710,6 @@ msgstr "Publish a new version"
 #: documente/templates/documente/document_conducere.html:77
 msgid "Retrage documentul"
 msgstr "Withdraw the document"
-
-#: documente/templates/documente/document_conducere.html:78
-msgid "Șterge ciorna"
-msgstr "Delete the draft"
 
 #: documente/templates/documente/document_conducere.html:82
 msgid "Borderou pe hârtie"
@@ -3883,11 +4919,6 @@ msgstr "Uploaded file:"
 msgid "Salvează ciorna"
 msgstr "Save draft"
 
-#: documente/templates/documente/link_invalid.html:3
-#: sedinte/templates/sedinte/convocare_invalida.html:3
-msgid "Link invalid"
-msgstr "Invalid link"
-
 #: documente/templates/documente/link_invalid.html:6
 msgid ""
 "Nu am găsit documentul. Intră în cont ca să vezi documentele asociației."
@@ -3933,10 +4964,6 @@ msgstr "Published"
 msgid "%(categorie)s · versiunea %(numar)s · %(emitent)s"
 msgstr "%(categorie)s · version %(numar)s · %(emitent)s"
 
-#: documente/templates/documente/lista.html:28
-msgid "doar conducerea"
-msgstr "management only"
-
 #: documente/templates/documente/lista.html:31
 #, python-format
 msgid "/%(total)s confirmări"
@@ -3965,14 +4992,6 @@ msgstr "No documents published yet."
 msgid "Adaugă primul document"
 msgstr "Add the first document"
 
-#: documente/templates/documente/lista.html:41
-msgid "Ciorne"
-msgstr "Drafts"
-
-#: documente/templates/documente/lista.html:41
-msgid "Vizibile doar conducerii"
-msgstr "Visible to the management only"
-
 #: documente/templates/documente/lista.html:45
 #, python-format
 msgid "%(categorie)s · creat de %(creat_de)s"
@@ -4000,10 +5019,6 @@ msgstr "For"
 msgid "Persoane de informat"
 msgstr "People to inform"
 
-#: documente/templates/documente/publica.html:9
-msgid "Cu acord pentru e-mail / SMS"
-msgstr "With email / SMS consent"
-
 #: documente/templates/documente/publica.html:10
 msgid "Cer „Am luat la cunoștință”"
 msgstr "Ask for “I acknowledge”"
@@ -4028,17 +5043,6 @@ msgstr ""
 "%(n)s people, of whom %(cu_acord)s receive a message. The others see the "
 "document in the app; for people without an account, print the paper "
 "acknowledgement sheet."
-
-#: documente/templates/documente/publica.html:15
-#, python-format
-msgid "Trimite acum pe e-mail / SMS celor %(cu_acord)s cu acord"
-msgstr "Send now by email / SMS to the %(cu_acord)s with consent"
-
-#: documente/templates/documente/publica.html:15
-#: documente/templates/documente/versiune_noua.html:10
-#: sedinte/templates/sedinte/convoaca.html:19
-msgid "(simulat în demo)"
-msgstr "(simulated in the demo)"
 
 #: documente/templates/documente/versiune_noua.html:2
 #, python-format
@@ -4077,10 +5081,6 @@ msgstr "Notify those with written consent by email / SMS"
 #: documente/templates/documente/versiune_noua.html:11
 msgid "Publică versiunea nouă"
 msgstr "Publish the new version"
-
-#: documente/views.py:32
-msgid "Toți"
-msgstr "Everyone"
 
 #: documente/views.py:33
 msgid "Nedeschis"
@@ -4223,10 +5223,6 @@ msgid ""
 msgstr ""
 "Owners no longer see the document as valid, but it isn't deleted: the "
 "confirmations remain as proof."
-
-#: documente/views.py:368
-msgid "Ciorna a fost ștearsă."
-msgstr "The draft has been deleted."
 
 #: documente/views.py:397
 #, python-brace-format
@@ -6631,10 +7627,6 @@ msgid "doar afiș și tabel"
 msgstr "notice board and list only"
 
 #: sedinte/templates/sedinte/_tab_convocare.html:56
-msgid "Nu"
-msgstr "No"
-
-#: sedinte/templates/sedinte/_tab_convocare.html:56
 #, python-format
 msgid "reamintit %(reamintit)s"
 msgstr "reminded %(reamintit)s"
@@ -6663,14 +7655,6 @@ msgstr "proposed by %(propus_de)s"
 #: sedinte/templates/sedinte/_tab_ordine.html:15
 msgid "Atașează document"
 msgstr "Attach a document"
-
-#: sedinte/templates/sedinte/_tab_ordine.html:16
-msgid "Mută mai sus"
-msgstr "Move up"
-
-#: sedinte/templates/sedinte/_tab_ordine.html:17
-msgid "Mută mai jos"
-msgstr "Move down"
 
 #: sedinte/templates/sedinte/_tab_ordine.html:18
 msgid "Scoți punctul de pe ordinea de zi?"
@@ -6715,11 +7699,6 @@ msgstr "Attach"
 #: sedinte/templates/sedinte/_tab_ordine.html:47
 msgid "Ștergi documentul?"
 msgstr "Delete the document?"
-
-#: sedinte/templates/sedinte/_tab_ordine.html:47
-#: sedinte/templates/sedinte/_tab_pv.html:23
-msgid "Șterge"
-msgstr "Delete"
 
 #: sedinte/templates/sedinte/_tab_ordine.html:49
 msgid "Niciun document general. Documentele pe puncte apar la fiecare punct."
@@ -7535,10 +8514,6 @@ msgstr ""
 #: sedinte/templates/sedinte/sedinta_proprietar.html:52
 msgid "Actualizează răspunsul"
 msgstr "Update reply"
-
-#: sedinte/templates/sedinte/sedinta_proprietar.html:52
-msgid "Trimite răspunsul"
-msgstr "Send reply"
 
 #: sedinte/templates/sedinte/sedinta_proprietar.html:53
 #, python-format
@@ -8639,10 +9614,6 @@ msgstr ""
 msgid "Voturi pe"
 msgstr "Votes by"
 
-#: vot/templates/vot/punct.html:54
-msgid "Toate"
-msgstr "All"
-
 #: vot/templates/vot/punct.html:55
 msgid "Prezenți fără vot"
 msgstr "Present, not voted"
@@ -8753,71 +9724,3 @@ msgstr ""
 #: vot/views.py:165
 msgid "Votul tău e înregistrat și verificat."
 msgstr "Your vote is recorded and verified."
-
-msgid "Ghid de utilizare"
-msgstr "User guide"
-
-msgid "Pas cu pas, cu imagini: ce poți face în Asocio în rolul tău."
-msgstr "Step by step, with pictures: what you can do in Asocio in your role."
-
-msgid "Deschide ghidurile"
-msgstr "Open the guides"
-
-msgid "Ghidul președintelui"
-msgstr "President's guide"
-
-msgid "Ghidul membrului în comitetul executiv"
-msgstr "Executive committee member's guide"
-
-msgid "Ghidul cenzorului"
-msgstr "Auditor's guide"
-
-msgid "Ghidul proprietarului"
-msgstr "Owner's guide"
-
-msgid ""
-"Asociația și proprietarii, convocarea și conducerea ședințelor, documentele,"
-" registrele."
-msgstr ""
-"The association and its owners, calling and running meetings, documents, "
-"registers."
-
-msgid ""
-"Pregătirea ședințelor, check-in, vot, procesul-verbal, documentele și "
-"registrele."
-msgstr ""
-"Preparing meetings, check-in, voting, minutes, documents and registers."
-
-msgid ""
-"Verificarea ședințelor, voturilor, documentelor, registrelor și a jurnalului"
-" de audit."
-msgstr "Checking meetings, votes, documents, registers and the audit log."
-
-msgid ""
-"Convocări, participare, vot cu cod, documente de confirmat, registre și "
-"profil."
-msgstr ""
-"Meeting notices, attendance, voting with a code, documents to acknowledge, "
-"registers and profile."
-
-msgid ""
-"Pas cu pas, cu imagini: ce poți face în Asocio în fiecare rol. Ghidurile se "
-"deschid ca PDF, pe care îl poți salva sau tipări."
-msgstr ""
-"Step by step, with pictures: what you can do in Asocio in each role. The "
-"guides open as a PDF you can save or print."
-
-msgid "Ghidurile sunt deocamdată doar în limba română."
-msgstr "The guides are only available in Romanian for now."
-
-msgid "Pentru rolurile tale"
-msgstr "For your roles"
-
-msgid "Pentru rolul tău"
-msgstr "For your role"
-
-msgid "Celelalte roluri"
-msgstr "Other roles"
-
-msgid "Deschide ghidul (PDF)"
-msgstr "Open the guide (PDF)"

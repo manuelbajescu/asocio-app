@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{{ titlu }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'consultare' c.pk %}">← {{ c.titlu }}</a><h1>{{ titlu }}{% if nr %} <span class="muted" style="font-weight:600">#{{ nr }}</span>{% endif %}</h1></div></header>
+<div class="card form-wide">
+  <form method="post" class="fields">{% csrf_token %}
+    {% include "asociatie/_campuri.html" %}
+    <div class="actions row-flex">
+      <button class="btn btn-primary btn-lg">{% translate "Salvează întrebarea" %}</button>
+      {% if not i %}<button class="btn btn-outline btn-lg" name="inca_una" value="1">{% translate "Salvează și adaugă încă una" %}</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -164,6 +164,8 @@ SCOPURI = {
     "reamintire_convocare": gettext_lazy("Reamintire convocare"),
     "document": gettext_lazy("Notificare document nou"),
     "reamintire_document": gettext_lazy("Reamintire document"),
+    "consultare": gettext_lazy("Consultare nouă"),
+    "reamintire_consultare": gettext_lazy("Reamintire consultare"),
     "inrolare": gettext_lazy("Invitație de activare a contului"),
     "resetare_parola": gettext_lazy("Link de resetare a parolei"),
     "cod_acord": gettext_lazy("Cod: acord de comunicare"),

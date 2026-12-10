@@ -9,6 +9,7 @@ urlpatterns = [
     path("", include("registre.urls")),
     path("", include("documente.urls")),
     path("", include("vot.urls")),
+    path("", include("consultari.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 ]

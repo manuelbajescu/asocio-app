@@ -1,0 +1,23 @@
+{% load i18n %}<div class="stack" style="gap:22px">
+{% for r in rez %}
+  <div class="stack" style="gap:12px" id="r{{ r.i.pk }}">
+    <div><h3 style="margin:0">{% if rez|length > 1 %}{{ forloop.counter }}. {% endif %}{{ r.i.text }}</h3>
+      <span class="caption muted">{{ r.i.get_tip_display }} · {% blocktranslate trimmed count n=r.n %}{{ n }} răspuns{% plural %}{{ n }} răspunsuri{% endblocktranslate %}</span></div>
+    {% if r.i.cu_variante %}
+    <div class="vot-bars">
+      {% for v in r.variante %}
+      <div>
+        <div class="vot-bar-head"><b>{{ v.o.text }}</b><span>{{ v.n }} · {{ v.pct }}%</span></div>
+        <div class="meter {% if v.max %}good{% endif %}" role="img" aria-label="{{ v.o.text }}: {{ v.n }}, {{ v.pct }}%"><span style="width:{{ v.pct }}%"></span></div>
+        {% if v.nume %}<details class="caption muted" style="margin-top:4px"><summary style="cursor:pointer">{% translate "Cine a ales" %}</summary>{{ v.nume|join:", " }}</details>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if r.i.tip == "multiplu" %}<p class="caption muted" style="margin:0">{% translate "Se puteau alege mai multe variante: procentele sunt din cei care au răspuns și pot depăși împreună 100%." %}</p>{% endif %}
+    {% elif r.texte %}
+    <div class="list">{% for t in r.texte %}<div class="list-row small"><span class="grow">„{{ t.text|linebreaksbr }}”{% if t.persoana %}<span class="caption muted" style="display:block">{{ t.persoana }}</span>{% endif %}</span></div>{% endfor %}</div>
+    {% elif r.i.tip == "text" and conducere_rez %}<p class="small muted" style="margin:0">{% translate "Niciun răspuns încă." %}</p>
+    {% elif r.i.tip == "text" %}<p class="small muted" style="margin:0">{% translate "Răspunsurile libere le vede doar conducerea." %}</p>{% endif %}
+  </div>
+{% endfor %}
+</div>
