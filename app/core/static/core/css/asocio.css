@@ -190,6 +190,18 @@ dl.facts dt { color: var(--slate-600); } dl.facts dd { margin: 0; font-weight: 5
 .fields .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin-top: 16px; }
 .form input:focus, .form select:focus, .form textarea:focus, .fields input:focus, .fields select:focus, .fields textarea:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
 .form .btn { width: 100%; margin-top: 24px; }
+/* Selects: no native chrome, same chevron everywhere (placed after the field rules so the chevron survives their background shorthand). */
+select:not([multiple]) { -webkit-appearance: none; appearance: none; color: var(--navy-900); padding-right: 40px; cursor: pointer;
+  background-color: var(--surface); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A5A75' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
+select:hover { border-color: var(--slate-400); }
+.filters select:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
+/* One control + its button on a single line (e.g. language in the profile). */
+.inline-field { display: flex; gap: 8px; align-items: stretch; }
+.inline-field select, .inline-field input { flex: 1; min-width: 0; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--slate-300); border-radius: var(--r-field); font: inherit; font-size: 15px; }
+.inline-field input { padding-right: 14px; }
+.inline-field select:focus, .inline-field input:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
+.inline-field .btn { min-height: 48px; }
 .fields .help { font-size: 13px; color: var(--slate-500); margin-top: 4px; }
 .fields .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .errorlist { color: var(--red-700); font-size: 14px; padding-left: 18px; margin: 6px 0 0; }
