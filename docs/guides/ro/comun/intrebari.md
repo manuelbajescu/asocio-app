@@ -1,7 +1,7 @@
 ## Întrebări frecvente
 
 **Mi-am uitat parola. Ce fac?**
-Aplicația nu are încă resetare automată a parolei. Anunță președintele asociației, care cere resetarea de la echipa Asocio.
+Pe pagina de autentificare apasă **Ai uitat parola?** și scrie e-mailul sau telefonul cu care intri în cont. Primești acolo un link valabil 24 de ore. Dacă nu vine, cere președintelui să ți-l trimită.
 
 **Nu mi-a venit codul.**
 Așteaptă un minut, verifică dosarul de spam la e-mail, apoi alege celălalt canal cu **Nu a venit codul? Alege alt canal**.

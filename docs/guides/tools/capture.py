@@ -9,6 +9,10 @@ Run against a local instance freshly populated with the fictional demo data:
 Images are written to docs/guides/img/. Some steps change the demo data
 (a vote is started to show the code screen), so reset the demo before
 running the script again.
+
+Not covered yet: comun-parola-uitata, comun-parola-noua and
+presedinte-resetare-parola (password reset) were taken by hand; the new
+password page needs a reset link from a real request.
 """
 import argparse
 import io

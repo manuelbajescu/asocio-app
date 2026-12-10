@@ -17,6 +17,25 @@ Intră pe adresa asociației tale (de forma `numele-asociatiei.asocio.ro`) și a
 
 ![Ecranul de autentificare, pe telefon](img/comun-autentificare.jpg){.mobil}
 
+### Ai uitat parola?
+
+1. Pe pagina de autentificare, apasă **Ai uitat parola?**.
+2. Scrie e-mailul sau numărul de telefon cu care intri în cont și apasă **Trimite linkul**. Linkul vine pe același contact: pe e-mail dacă ai scris e-mailul, prin SMS dacă ai scris telefonul.
+3. Deschide linkul, alege o parolă nouă de cel puțin 10 caractere și apasă **Salvează parola**. Ești autentificat direct.
+
+<div class="pereche" markdown>
+
+![Cererea linkului de resetare](img/comun-parola-uitata.jpg){.mobil}
+
+![Alegerea parolei noi](img/comun-parola-noua.jpg){.mobil}
+
+</div>
+
+Linkul e valabil **24 de ore** și se folosește o singură dată. Până îl folosești, parola veche rămâne valabilă. Poți cere cel mult 3 linkuri în 24 de ore. Dacă nu primești nimic, verifică dosarul de spam, încearcă celălalt contact (e-mail sau telefon), apoi cere președintelui să îți trimită el linkul.
+
+!!! nota "Contul nu e încă activat?"
+    Resetarea funcționează doar pentru conturile activate. Dacă nu ți-ai activat contul, îți trebuie un link de înrolare nou de la președinte.
+
 ### Cum te orientezi
 
 - **Pe telefon**, meniul e jos, pe cinci butoane: Acasă, Ședințe, Documente, Registre și Profil.

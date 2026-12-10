@@ -91,6 +91,14 @@ Pe pagina unei persoane vezi și editezi contactul, starea contului, mesajele tr
 
 ![Pagina unui proprietar](img/presedinte-persoana.jpg)
 
+### Când un proprietar și-a uitat parola
+
+Proprietarii își resetează singuri parola, din pagina de autentificare (**Ai uitat parola?**). Dacă nu reușesc, deschide persoana din **Apartamente și proprietari** și, la **Cont Asocio**, deschide **A uitat parola?**. Apasă **Trimite link pe e-mail** sau **Trimite link pe SMS**: linkul pleacă pe contactul cu care intră în cont și e valabil 24 de ore. Mesajul apare în **Mesaje trimise** ca „Link de resetare a parolei” și se socotește ca orice alt mesaj.
+
+Pentru un cont care nu a fost încă activat nu există resetare: retrimite **invitația de înrolare**.
+
+![Resetarea parolei din pagina proprietarului](img/presedinte-resetare-parola.jpg)
+
 ## Acordurile de comunicare electronică
 
 Convocările și hotărârile pleacă pe e-mail sau SMS **doar** către cei care și-au dat acordul scris pentru acel canal. Ceilalți sunt convocați prin afiș la avizier și tabel nominal convocator.
