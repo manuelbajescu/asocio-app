@@ -195,6 +195,17 @@ Dacă adaugi proprietari după convocare, butonul **Trimite pe e-mail / SMS celo
 
 ![Check-in și cvorum în timp real](img/presedinte-checkin.jpg)
 
+#### Lista de prezență semnată pe ecran
+
+Cei prezenți fizic sau online pot semna **lista de prezență** direct în aplicație, cu semnătura lor olografă:
+
+- **Pe dispozitivul conducerii**: în coloana **Semnătura**, apasă **Semnează** în dreptul persoanei și dă-i tableta sau telefonul. Semnează în chenar cu degetul, primește codul pe telefonul sau e-mailul său și îl scrie.
+- **Pe telefonul propriu**: proprietarul bifat ca prezent vede pe pagina ședinței butonul **Semnează lista de prezență**.
+
+După semnare, prezența acelei persoane nu se mai poate schimba. Semnăturile apar tipărite în **Anexa: lista de prezență** a procesului-verbal. Reprezentanții și cei fără telefon sau e-mail în evidență semnează în continuare pe hârtie.
+
+![Semnarea listei de prezență pe dispozitivul conducerii](img/presedinte-prezenta-semnatura.jpg)
+
 ### 6. Votul pe puncte
 
 În tabul **Vot**, apasă **Deschide votul** când ajungeți la un punct și închide-l după ce au votat toți.
@@ -219,7 +230,13 @@ Apasă **Încheie ședința**. Asocio generează **proiectul de proces-verbal** 
 2. La **Hotărâri** (adunarea generală) sau **Decizii** (comitetul), apasă **Adaugă** pentru fiecare hotărâre, cu textul și votul consemnat.
 3. Membrii comitetului pot lucra la proiect, iar cenzorul își poate adăuga **observațiile**.
 4. Bifează **Am verificat textul și hotărârile cu secretarul ședinței** și apasă **Publică și înregistrează în registru**.
-5. Tipărește procesul-verbal (**Tipărește / PDF**), semnează-l și apasă **Încarcă exemplarul semnat**.
+5. Semnează procesul-verbal: fie în aplicație, cu **Semnează procesul-verbal** (semnătură pe ecran plus cod), fie tipărindu-l (**Tipărește / PDF**), semnându-l pe hârtie și apăsând **Încarcă exemplarul semnat**.
+
+#### Semnăturile procesului-verbal
+
+După publicare, fiecare membru al conducerii (președintele, membrii comitetului executiv, cenzorul) poate semna procesul-verbal în aplicație: deschide tabul **Proces-verbal**, apasă **Semnează procesul-verbal**, citește textul, semnează în chenar și confirmă cu codul primit. Semnătura se leagă de amprenta textului publicat, a hotărârilor și a observațiilor cenzorului. Lista **Semnăturile procesului-verbal** arată cine a semnat, când și în ce calitate; dacă textul ar fi modificat în baza de date, semnătura apare ca nepotrivită. Pe exemplarul tipărit apare secțiunea **Semnături**, cu imaginile și codurile dovezilor.
+
+![Semnăturile procesului-verbal](img/presedinte-pv-semnaturi.jpg)
 
 După publicare, procesul-verbal primește număr în **registrul unic de procese-verbale**, hotărârile primesc numere, iar textul nu se mai poate modifica. O greșeală se corectează doar printr-o **mențiune de corectură** în registru.
 
@@ -238,7 +255,7 @@ Pașii sunt aceiași, cu două diferențe: sunt convocați doar membrii conducer
 ### Creează și publică un document
 
 1. Apasă **Document nou**. Completează titlul, categoria, cine l-a emis (președintele, comitetul, adunarea generală sau cenzorul) și **pentru cine** e: toți proprietarii sau doar conducerea.
-2. Scrie un rezumat pentru proprietari și, dacă vrei confirmarea lor, bifează **Cere „Am luat la cunoștință”**, cu un termen.
+2. Scrie un rezumat pentru proprietari și, dacă vrei confirmarea lor, bifează **Cere „Am luat la cunoștință”**, cu un termen. Dacă ai nevoie și de semnătura fiecăruia (de exemplu un acord pentru lucrări), bifează în plus **Cere și semnătura olografă**: proprietarul semnează cu degetul sau cu creionul pe ecran, apoi confirmă cu codul primit.
 3. Leagă-l, opțional, de o ședință și de un punct de pe ordinea de zi.
 4. Pune textul direct în pagină (ușor de citit pe telefon), un fișier PDF sau imagine de cel mult 10 MB, sau amândouă. Apasă **Salvează ciorna**.
 5. Din ciornă, apasă **Publică**. Vezi câte persoane vor fi informate și câte primesc mesaj; bifează trimiterea pe e-mail/SMS și apasă **Publică**.
@@ -256,9 +273,14 @@ Pe pagina documentului vezi, pentru fiecare proprietar, canalul și **nivelul de
 
 - **Trimite reamintire** celor care n-au confirmat (pe canalele cu acord).
 - Pentru cei fără cont, apasă **Generează borderou pe hârtie**, tipărește-l, adună semnăturile și apasă **Semnat pe hârtie** pe fiecare rând, sau încarcă borderoul semnat.
-- **Dovada** de lângă fiecare confirmare arată detaliile verificării: când, pe ce canal, cu ce cod.
+- **Dovada** de lângă fiecare confirmare arată detaliile verificării: când, pe ce canal, cu ce cod și, la documentele care cer semnătură, **semnătura olografă** a proprietarului.
 
 ![Dovada informării pe fiecare proprietar](img/presedinte-dovada.jpg)
+
+!!! nota "Semnătura olografă din aplicație"
+    La documentele cu semnătură, nivelul de dovadă devine **Semnat**. Pe pagina **Dovada** vezi imaginea semnăturii și verificarea ei: amprenta imaginii face parte din ce s-a confirmat cu codul, deci o semnătură înlocuită ulterior se vede imediat. Pe **borderoul pe hârtie**, semnăturile date în aplicație apar tipărite în coloana **Semnătura**, alături de cele de pe hârtie. Juridic, e o semnătură electronică simplă (eIDAS), nu una calificată; pentru acte care cer semnătură calificată sau olografă pe hârtie, folosește în continuare borderoul.
+
+![Dovada unei semnături olografe](img/presedinte-dovada-semnatura.jpg)
 
 ## Registrele
 

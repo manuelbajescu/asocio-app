@@ -1,8 +1,9 @@
-{% load i18n %}{# Code verification step. Variables: vp, actiune (URL), bifa (text), buton (text), stil_buton, campuri (template included in the choice form, e.g. the vote options), nota (text under the button) #}
+{% load i18n %}{# Code verification step. Variables: vp, actiune (URL), bifa (text), buton (text), stil_buton, campuri (template included in the choice form, e.g. the vote options), nota; vp.cere_semnatura adds the signature pad (text under the button) #}
 {% if vp.stare == "cod" %}
 <form method="post" action="{{ actiune }}" class="stack verificare-pas" style="gap:10px">{% csrf_token %}
   <input type="hidden" name="pas" value="cod">
   <p class="small" style="margin:0">{% blocktranslate trimmed with canal=vp.verificare.get_canal_display contact_afisat=vp.contact_afisat valabil_minute=vp.valabil_minute %}<b>Verificăm că ești chiar tu.</b> Ți-am trimis un cod de 6 cifre pe {{ canal }}, la <b>{{ contact_afisat }}</b>. E valabil {{ valabil_minute }} minute.{% endblocktranslate %}</p>
+  {% if vp.semnatura_url %}<div class="stack" style="gap:4px"><span class="caption muted">{% translate "Semnătura pe care o confirmi cu acest cod:" %}</span><img class="semnatura-img" src="{{ vp.semnatura_url }}" alt="{% translate "Semnătura ta" %}"></div>{% endif %}
   {% if vp.cod_demo %}<p class="info-box" style="margin:0">{% blocktranslate trimmed with cod_demo=vp.cod_demo %}Instanță demo: nu trimitem nimic real. Codul tău este <b>{{ cod_demo }}</b>.{% endblocktranslate %}</p>{% endif %}
   {% if vp.eroare %}<p class="error" style="margin:0">{{ vp.eroare }}</p>{% endif %}
   <label for="id_cod_verificare" class="sr-only">{% translate "Codul primit" %}</label>
@@ -16,6 +17,7 @@
   {% if vp.eroare %}<p class="error" style="margin:0">{{ vp.eroare }}</p>{% endif %}
   {% if campuri %}{% include campuri %}{% endif %}
   {% if bifa %}<label class="row-flex small" style="font-weight:500;align-items:flex-start;flex-wrap:nowrap;gap:10px;margin:0"><input type="checkbox" name="bifa" value="1" required style="width:22px;height:22px;flex:none;accent-color:var(--green-600, #158A62)"> {{ bifa }}</label>{% endif %}
+  {% if vp.cere_semnatura and vp.canale %}{% include "verificare/_semnatura.html" %}{% endif %}
   {% if vp.canale %}
     {% if vp.canale|length > 1 %}
     <fieldset class="choice-list" style="border:0;padding:0;margin:0"><legend class="caption muted" style="margin-bottom:6px">{% translate "Unde primești codul de confirmare?" %}</legend>

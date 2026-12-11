@@ -155,9 +155,10 @@ class DemoRegistre:
             plecare = None
             if self.d.sansa(0.12):
                 plecare = mutare + timedelta(days=self.d.intre(400, 3000))
-            if plecare and plecare >= self.d.azi:
-                plecare = None
-            self._inscrie(ap, familie, prenume, mutare + timedelta(days=self.d.intre(0, 900)), plecare=plecare)
+            sosire = mutare + timedelta(days=self.d.intre(0, 900))
+            if plecare and (plecare >= self.d.azi or plecare <= sosire):
+                plecare = None  # never leave before moving in
+            self._inscrie(ap, familie, prenume, sosire, plecare=plecare)
 
     def _resedinta(self, ap):
         zi = self.d.azi - timedelta(days=self.d.intre(30, 400))

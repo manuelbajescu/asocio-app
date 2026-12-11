@@ -25,6 +25,8 @@ def obiect_verificare(v: Versiune) -> str:
 
 
 def descriere_confirmare(v: Versiune) -> str:
+    if v.document.cere_semnatura:
+        return f"Semnez și am luat la cunoștință „{v.document.titlu}”, versiunea {v.numar}"
     return f"Am luat la cunoștință „{v.document.titlu}”, versiunea {v.numar}"
 
 
@@ -208,13 +210,17 @@ def marcheaza_deschis(inf: Informare, notif: Notificare | None = None):
         inf.save(update_fields=["deschis_la"])
 
 
-def confirma(request, inf: Informare, v_verificare, prin_link=False):
-    """"I acknowledge", after code verification. Ties the acknowledgement to the verification (once)."""
+def confirma(request, inf: Informare, v_verificare, prin_link=False, semnatura_png=None):
+    """"I acknowledge", after code verification. Ties the acknowledgement to the verification (once).
+
+    `semnatura_png` is the handwritten signature the code was bound to (documents with `cere_semnatura`)."""
     with transaction.atomic():
         inf = Informare.objects.select_for_update().get(pk=inf.pk)
         if inf.confirmat_la:
             return inf
         verificare.foloseste(v_verificare)
+        if semnatura_png is not None:
+            verificare.salveaza_semnatura(v_verificare, semnatura_png)
         inf.confirmat_la = v_verificare.verificata_la
         inf.mod = Informare.Mod.APLICATIE
         inf.verificare = v_verificare
@@ -224,7 +230,8 @@ def confirma(request, inf: Informare, v_verificare, prin_link=False):
         inf.save()
         v = inf.versiune
         jurnal(request, "document_confirmat",
-               f"„Am luat la cunoștință”: „{v.document.titlu}” v{v.numar}, verificat cu cod pe "
+               f"„Am luat la cunoștință”{' și semnat olograf' if semnatura_png is not None else ''}: "
+               f"„{v.document.titlu}” v{v.numar}, verificat cu cod pe "
                f"{v_verificare.get_canal_display()} · dovada nr. {v_verificare.nr_lant}",
                persoana=inf.persoana)
     return inf
@@ -252,7 +259,8 @@ def confirma_pe_hartie(request, inf: Informare, data_semnarii, anuleaza=False):
 
 
 def statistici(v: Versiune) -> dict:
-    informari = list(v.informari.select_related("persoana").prefetch_related("notificari__mesaj", "apartamente"))
+    informari = list(v.informari.select_related("persoana", "verificare__semnatura")
+                     .defer("verificare__semnatura__imagine").prefetch_related("notificari__mesaj", "apartamente"))
     st = {"total": len(informari), "trimis": 0, "livrat": 0, "deschis": 0, "confirmat": 0, "hartie": 0,
           "nedeschis": 0, "deschis_neconfirmat": 0}
     for inf in informari:

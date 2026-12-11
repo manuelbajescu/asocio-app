@@ -8,10 +8,14 @@
 {% if hotarari %}<h2 style="font-size:17px;margin-top:24px">{% if s.este_ag %}Hotărâri adoptate{% else %}Decizii{% endif %}</h2>
 {% for h in hotarari %}<p style="margin:0 0 10px"><b>{{ h.denumire }}</b>{% if h.punct %} (punctul „{{ h.punct.titlu }}”){% endif %}<br>{{ h.text|linebreaksbr }}{% if h.rezultat_vot %}<br><i>Vot consemnat: {{ h.rezultat_vot }}</i>{% endif %}</p>{% endfor %}{% endif %}
 {% if pv.observatii_cenzor %}<h2 style="font-size:17px">Observațiile cenzorului</h2><p>{{ pv.observatii_cenzor|linebreaksbr }}</p>{% endif %}
+{% if semnaturi %}<h2 style="font-size:17px;margin-top:24px">Semnături</h2>
+<table><thead><tr><th>Numele</th><th>Calitatea</th><th>Data</th><th class="sign">Semnătura</th></tr></thead>
+<tbody>{% for x in semnaturi %}<tr><td>{{ x.persoana.nume|upper }} {{ x.persoana.prenume }}</td><td>{{ x.calitate }}</td><td>{{ x.semnat_la|date:"d.m.Y H:i" }}<br><small>cod {{ x.verificare.cod_dovada }}</small></td><td class="sign">{% if x.semnatura %}<img src="{{ x.semnatura.data_url }}" alt="semnătura" style="display:block;max-height:44px;max-width:100%;margin:auto">{% endif %}</td></tr>{% endfor %}</tbody></table>
+<p style="font-size:12px">Semnături electronice simple, desenate pe ecran și confirmate cu cod de unică folosință; amprenta SHA-256 a textului semnat: {{ pv.amprenta }}.</p>{% endif %}
 {% if prezenti %}
 <h2 style="font-size:17px;margin-top:28px;page-break-before:always">Anexă: lista de prezență</h2>
 <p style="font-size:13px">{{ c.prezenti }} din {{ c.total }} {% if s.este_ag %}apartamente, {{ c.procent_cota }}% din cotele-părți indivize{% else %}membri{% endif %}.</p>
 <table><thead><tr><th>Nr.</th><th>Ap.</th><th>Numele</th><th>Prezență</th><th class="sign">Semnătura</th></tr></thead>
-<tbody>{% for r in prezenti %}<tr><td>{{ forloop.counter }}</td><td>{% for x in r.aps %}{{ x.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ r.p.persoana.nume|upper }} {{ r.p.persoana.prenume }}{% if r.p.reprezentant %}<br><small>prin {{ r.p.reprezentant }}</small>{% endif %}</td><td>{{ r.p.get_prezenta_display }}</td><td class="sign"></td></tr>{% endfor %}</tbody></table>
+<tbody>{% for r in prezenti %}<tr><td>{{ forloop.counter }}</td><td>{% for x in r.aps %}{{ x.numar }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td>{{ r.p.persoana.nume|upper }} {{ r.p.persoana.prenume }}{% if r.p.reprezentant %}<br><small>prin {{ r.p.reprezentant }}</small>{% endif %}</td><td>{{ r.p.get_prezenta_display }}</td><td class="sign">{% if r.p.semnatura %}<img src="{{ r.p.semnatura.data_url }}" alt="semnătura" style="display:block;max-height:40px;max-width:100%;margin:auto"><small>cod {{ r.p.semnatura_prezenta.cod_dovada }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table>
 {% endif %}
 {% endblock %}

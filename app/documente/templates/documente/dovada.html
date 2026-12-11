@@ -22,6 +22,7 @@
       <span>{% translate "Consemnat de" %}</span><b>{{ inf.hartie_inregistrata_de|default:"–" }}</b>
       {% endif %}
     </div>
+    {% if sem %}<div class="stack" style="gap:6px"><span class="small" style="font-weight:600">{% translate "Semnătura olografă" %}</span><img class="semnatura-img" src="{{ sem.data_url }}" alt="{% blocktranslate trimmed with persoana=inf.persoana %}Semnătura lui {{ persoana }}{% endblocktranslate %}"><span class="caption muted">{% translate "Desenată pe ecran și confirmată cu codul de mai sus. Semnătură electronică simplă (eIDAS), nu calificată." %}</span></div>{% endif %}
     {% if vf %}<p class="caption muted" style="margin:0;word-break:break-all">{% blocktranslate trimmed with user_agent=vf.user_agent|default:"–" %}Dispozitiv: {{ user_agent }}{% endblocktranslate %}</p>{% endif %}
     {% else %}<p class="muted">{% translate "Nu a confirmat încă." %}</p>{% endif %}
   </section>
@@ -33,6 +34,8 @@
       <span>{% translate "Codul dovezii" %}</span><b>{{ vf.cod_dovada }}</b>
     </div>
     <p class="caption muted mono" style="margin:0;word-break:break-all">{% blocktranslate trimmed with hash_continut=vf.hash_continut hash_dovada=vf.hash_dovada hash_anterior=vf.hash_anterior %}Amprenta documentului confirmat: {{ hash_continut }}<br>Hash-ul dovezii: {{ hash_dovada }}<br>Hash-ul dovezii anterioare: {{ hash_anterior }}{% endblocktranslate %}</p>
+    {% if sem %}<p class="caption muted mono" style="margin:0;word-break:break-all">{% blocktranslate trimmed with amprenta=v.amprenta sha=sem.sha256 %}Amprenta versiunii: {{ amprenta }}<br>Amprenta imaginii semnăturii: {{ sha }}<br>Codul a fost legat de amândouă: SHA-256(versiune:semnatura:imagine).{% endblocktranslate %}</p>
+    {% if sem_integra %}<p class="ok" style="margin:0">{% translate "Imaginea semnăturii e cea confirmată cu codul." %}</p>{% else %}<p class="error" style="margin:0">{% translate "Imaginea semnăturii a fost modificată după confirmare." %}</p>{% endif %}{% endif %}
     {% if potrivire %}<p class="ok" style="margin:0">{% blocktranslate trimmed with numar=v.numar %}Amprenta confirmată e identică cu versiunea {{ numar }} a documentului.{% endblocktranslate %}</p>{% else %}<p class="error" style="margin:0">{% translate "Amprenta confirmată NU se potrivește cu versiunea documentului." %}</p>{% endif %}
     {% if integru %}<p class="ok" style="margin:0">{% translate "Înregistrarea nu a fost modificată după confirmare (hash-ul se recalculează la fel)." %}</p>{% else %}<p class="error" style="margin:0">{% translate "Hash-ul nu se mai potrivește: înregistrarea a fost modificată după confirmare." %}</p>{% endif %}
     <p class="caption muted" style="margin:0">{% translate "Fiecare confirmare verificată include hash-ul celei dinainte, ca un lanț: dacă cineva ar modifica o confirmare în baza de date, lanțul se rupe și se vede la verificare." %}</p>

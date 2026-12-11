@@ -154,6 +154,19 @@ Three separate flows, linked by the same meeting / decision / document, all endi
 ### 5.C Information and acknowledgement
 Proof levels: **sent → delivered → opened → "I acknowledge" (*Am luat la cunoștință*) → signed**.
 For people without the app: a **paper acknowledgement sheet** with signatures, scanned back into the system.
+
+**Handwritten signature on screen.** Per document, the board can also ask for a signature (*cere semnătura olografă*):
+the owner draws it with a finger, stylus or mouse in a box on the page, then confirms with the one-time code.
+The PNG's SHA-256 is folded into the hash the code is bound to (`SHA-256(version fingerprint:semnatura:image hash)`),
+so the signature is covered by the verification hash chain and any later replacement shows up in `verifica_dovezi`
+and on the proof page. Signatures given in the app are printed in the signature column of the paper sheet.
+Only the image is kept (no stroke timing or pressure, so no biometric data). Legally it is a **simple electronic
+signature** under eIDAS (Reg. (EU) 910/2014, art. 3(10) and 25(1)): admissible as evidence, but not equivalent to a
+handwritten signature the way a qualified one is (see L8). Acts that need a qualified or wet signature keep the paper sheet.
+The same signature (pad + one-time code) is used for the **attendance list** (present in person or online, signed on
+the board's device at check-in or on the owner's own phone; representatives sign on paper; attendance is locked once
+signed) and for the **minutes**: after publication, each board member (president, executive committee, auditor) can
+sign the minutes; the code is bound to the fingerprint of the published text, decisions and auditor's notes plus the image.
 Applies to notices, pre-meeting documents, minutes, decisions, regulations and important announcements.
 
 ---
@@ -287,7 +300,7 @@ Reference: **Law no. 196/2018** on homeowners' associations and the management o
 | L5 | Absentees | Written agreement / vote after the meeting, deadline, counting |
 | L6 | Representation | Form of the proxy, limits, who cannot be a representative |
 | L7 | Communicating decisions | Method and deadline; challenge period |
-| L8 | Electronic signature | Level required (eIDAS) for votes, proxies, minutes, registers |
+| L8 | Electronic signature | Level required (eIDAS) for votes, proxies, minutes, registers; whether the simple signature drawn on screen (5.C) is enough for owners' agreements (e.g. for works) |
 | L9 | Statute | Whether the statute must change for electronic communication and voting |
 | L10 | GDPR | Legal basis, retention, who sees which data |
 | L11 | Registers | Which registers are mandatory, their form, whether they can be kept only electronically, who keeps and signs them |

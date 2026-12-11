@@ -3,7 +3,7 @@
     <span class="caption muted">{% if s.stare == "in_desfasurare" %}{% translate "Bifează pe măsură ce sosesc; cvorumul se actualizează imediat." %}{% else %}{% blocktranslate trimmed with incheiata_la=s.incheiata_la|date:"j M, H:i"|lower_ro %}Înghețată la încheierea ședinței, {{ incheiata_la }}.{% endblocktranslate %}{% endif %}</span></div>
   <div class="table-wrap">
   <table class="table responsive">
-    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Nume" %}</th><th>{% translate "Răspuns anunțat" %}</th><th>{% translate "Prezență" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Ap." %}</th><th>{% translate "Nume" %}</th><th>{% translate "Răspuns anunțat" %}</th><th>{% translate "Prezență" %}</th><th>{% translate "Semnătura" %}</th></tr></thead>
     <tbody>
     {% for r in randuri %}
       <tr id="p{{ r.p.pk }}">
@@ -20,6 +20,9 @@
           </form>
         {% elif r.p.prezenta %}<span class="chip good">{{ r.p.get_prezenta_display }}</span>{% else %}<span class="chip">{% translate "Absent" %}</span>{% endif %}
         </td>
+        <td data-label="{% translate "Semnătura" %}">{% if r.p.semnatura %}<img class="semnatura-mini" src="{{ r.p.semnatura.data_url }}" alt="{% blocktranslate trimmed with persoana=r.p.persoana %}Semnătura lui {{ persoana }}{% endblocktranslate %}">
+          {% elif s.stare == "in_desfasurare" and poate_conduce and r.p.prezenta == "fizic" or s.stare == "in_desfasurare" and poate_conduce and r.p.prezenta == "online" %}<a class="btn btn-outline btn-sm" href="{% url 'prezenta_semneaza' s.pk r.p.pk %}">{% translate "Semnează" %}</a>
+          {% elif r.p.prezenta %}<span class="caption muted">{% translate "pe hârtie" %}</span>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>

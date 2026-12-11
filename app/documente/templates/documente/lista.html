@@ -13,7 +13,7 @@
   <a class="meeting-row" href="{% url 'document' r.d.pk %}?vezi=cititor">
     <span class="date-tile" aria-hidden="true">{% include "core/_icon.html" with i="documente" size=22 %}</span>
     <span class="grow"><h3>{{ r.d.titlu }}</h3><span class="small muted">{% blocktranslate trimmed with numar=r.v.numar emitent=r.d.get_emitent_display %}Versiunea {{ numar }} · {{ emitent }}{% endblocktranslate %}{% if r.d.termen_confirmare %} · {% blocktranslate trimmed with termen_confirmare=r.d.termen_confirmare|date:"j F"|lower_ro %}termen {{ termen_confirmare }}{% endblocktranslate %}{% endif %}</span></span>
-    <span class="btn btn-primary btn-sm">{% translate "Citește și confirmă" %}</span>
+    <span class="btn btn-primary btn-sm">{% if r.d.cere_semnatura %}{% translate "Citește și semnează" %}{% else %}{% translate "Citește și confirmă" %}{% endif %}</span>
   </a>
   {% endfor %}
 </section>
@@ -30,6 +30,7 @@
     </span>
     {% if r.st and r.d.cere_confirmare %}<span class="small nowrap"><b>{{ r.st.confirmat_total }}</b><span class="muted">{% blocktranslate trimmed with total=r.st.total %}/{{ total }} confirmări{% endblocktranslate %}</span></span>
     {% elif r.inf.confirmat_la %}<span class="chip good">{% translate "Confirmat" %}</span>
+    {% elif r.inf and r.d.cere_semnatura %}<span class="chip warn">{% translate "De semnat" %}</span>
     {% elif r.inf and r.d.cere_confirmare %}<span class="chip warn">{% translate "De confirmat" %}</span>
     {% elif not r.d.cere_confirmare %}<span class="chip">{% translate "Informare" %}</span>{% endif %}
   </a>

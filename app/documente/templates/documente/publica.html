@@ -8,6 +8,7 @@
     <span>{% translate "Persoane de informat" %}</span><b>{{ n }}</b>
     <span>{% translate "Cu acord pentru e-mail / SMS" %}</span><b>{{ cu_acord }}</b>
     <span>{% translate "Cer „Am luat la cunoștință”" %}</span><b>{{ doc.cere_confirmare|yesno:"da,nu" }}</b>
+    <span>{% translate "Cer semnătura olografă" %}</span><b>{{ doc.cere_semnatura|yesno:"da,nu" }}</b>
   </div>
   <p class="caption muted" style="margin:0">{% blocktranslate trimmed with numar=v.numar amprenta=v.amprenta %}Amprenta SHA-256 a versiunii {{ numar }}: <code>{{ amprenta }}</code>. Confirmările se leagă de această amprentă; după publicare, documentul nu se mai modifică, doar se publică o versiune nouă.{% endblocktranslate %}</p>
   {% if n != cu_acord %}<p class="info-box" style="margin:0">{% blocktranslate trimmed with n=n|add:0 cu_acord=cu_acord %}{{ n }} persoane, dintre care {{ cu_acord }} primesc mesaj. Ceilalți văd documentul în aplicație; pentru cei fără cont tipărește borderoul pe hârtie.{% endblocktranslate %}</p>{% endif %}

@@ -56,6 +56,14 @@
     </section>
     {% if s.online and s.link_online and p.rsvp == "online" %}<section class="card"><h2>{% translate "Link online" %}</h2><a class="btn btn-primary btn-block" href="{{ s.link_online }}" target="_blank" rel="noopener">{% translate "Intră în ședința online" %}</a></section>{% endif %}
   {% endif %}
+  {% if p and s.stare == "in_desfasurare" and p.prezenta == "fizic" or p and s.stare == "in_desfasurare" and p.prezenta == "online" %}
+    <section class="card stack" style="gap:10px">
+      <h2 style="margin:0">{% translate "Lista de prezență" %}</h2>
+      {% if p.semnatura %}<p class="ok" style="margin:0">{% translate "Ai semnat lista de prezență." %}</p><img class="semnatura-img" src="{{ p.semnatura.data_url }}" alt="{% translate "Semnătura ta" %}">
+      {% else %}<p class="small" style="margin:0">{% blocktranslate trimmed with prezenta=p.get_prezenta_display|lower %}Ești înregistrat(ă): {{ prezenta }}. Semnează lista de prezență de pe telefon, cu degetul, și confirmă cu codul primit.{% endblocktranslate %}</p>
+      <a class="btn btn-green btn-block" href="{% url 'prezenta_semneaza' s.pk p.pk %}">{% translate "Semnează lista de prezență" %}</a>{% endif %}
+    </section>
+  {% endif %}
   {% if cvorum_rsvp.total and s.activa %}
     <section class="card stack" style="gap:8px">
       <p class="eyebrow">{% translate "Confirmări până acum" %}</p>

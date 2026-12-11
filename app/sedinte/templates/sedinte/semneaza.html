@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{{ titlu }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ inapoi }}">← {{ s }}</a>
+<header class="stack" style="gap:6px;margin-top:-12px">
+  <h1 style="margin:0">{{ titlu }}</h1>
+  {% if p %}<p class="muted small" style="margin:0">{{ p.persoana }}{% if p.lista_apartamente %}{% blocktranslate trimmed with ap=p.lista_apartamente %}, ap. {{ ap }}{% endblocktranslate %}{% endif %} · {{ p.get_prezenta_display }}</p>
+  {% else %}<p class="muted small" style="margin:0">{% blocktranslate trimmed with numar=pv.inregistrare.numar calitate=calitate %}Procesul-verbal nr. {{ numar }} din registrul unic · semnezi în calitate de {{ calitate }}{% endblocktranslate %}</p>{% endif %}
+</header>
+<div class="grid-2 doc-grid">
+  <section class="card stack" style="gap:12px">
+    {% if p %}
+      {% if not al_meu %}<p class="info-box" style="margin:0">{% blocktranslate trimmed with persoana=p.persoana %}Dă dispozitivul lui {{ persoana }}: semnează în chenar, apoi primește codul pe telefonul sau e-mailul său și îl scrie aici.{% endblocktranslate %}</p>{% endif %}
+      <p class="small" style="margin:0">{% blocktranslate trimmed with sedinta=s.get_tip_display|lower data=s.data_ora|date:"j F Y, H:i"|lower_ro %}Semnătura confirmă prezența la {{ sedinta }}, {{ data }}. Apare pe lista de prezență anexată la procesul-verbal.{% endblocktranslate %}</p>
+    {% else %}
+      <p class="small" style="margin:0">{% translate "Semnătura se pune pe textul publicat al procesului-verbal, cu hotărârile și observațiile cenzorului. Apare pe exemplarul tipărit." %}</p>
+      <a class="btn btn-outline btn-block" href="{% url 'pv_tipar' s.pk %}" target="_blank" rel="noopener">{% translate "Citește procesul-verbal" %}</a>
+    {% endif %}
+  </section>
+  <section class="card stack" id="dovada" style="gap:14px">
+    <h2 style="margin:0">{% translate "Semnătura" %}</h2>
+    {% include "verificare/_pas.html" with stil_buton="btn-green" %}
+  </section>
+</div>
+{% endblock %}

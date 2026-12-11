@@ -14,8 +14,10 @@ from django.utils import timezone
 from accounts.notify import simulat
 from asociatie.models import Asociatie, Eveniment
 from sedinte.models import PunctOrdineZi, Sedinta
-from verificare.models import Verificare
-from verificare.servicii import _adauga_in_lant, jurnal_cod_demo
+from verificare import exemplu_semnatura
+from verificare.models import Verificare, sha256
+from verificare.semnatura import hash_cu_semnatura
+from verificare.servicii import _adauga_in_lant, jurnal_cod_demo, salveaza_semnatura
 
 from . import servicii
 from .models import Document, Informare, Notificare, Versiune
@@ -107,9 +109,11 @@ class DemoDocumente:
         canal = "sms" if p.telefon and (not p.email or self.d.sansa(0.5)) else "email"
         contact = p.telefon if canal == "sms" else p.email
         v_doc = inf.versiune
+        png = exemplu_semnatura.genereaza(seed=inf.pk) if v_doc.document.cere_semnatura else None
+        h = hash_cu_semnatura(v_doc.amprenta, sha256(png)) if png else v_doc.amprenta
         v, cod = Verificare.genereaza(persoana=p, utilizator=p.utilizator, scop=servicii.SCOP_CONFIRMARE,
                                       obiect=servicii.obiect_verificare(v_doc),
-                                      descriere=servicii.descriere_confirmare(v_doc), hash_continut=v_doc.amprenta,
+                                      descriere=servicii.descriere_confirmare(v_doc), hash_continut=h,
                                       canal=canal, contact=contact, ip_cerere=None)
         ip = f"{self.d.alege(['192.0.2', '198.51.100'])}.{self.d.intre(2, 250)}"
         trimis = cand - timedelta(seconds=self.d.intre(30, 140))
@@ -120,6 +124,8 @@ class DemoDocumente:
         v.user_agent = self.d.alege(AGENTI)
         _adauga_in_lant(v)
         Verificare.objects.filter(pk=v.pk).update(folosita_la=cand)
+        if png:
+            salveaza_semnatura(v, png)
         inf.confirmat_la, inf.mod, inf.verificare = cand, Informare.Mod.APLICATIE, v
         inf.deschis_la = inf.deschis_la or cand - timedelta(minutes=self.d.intre(2, 20))
         inf.save()
@@ -200,4 +206,17 @@ class DemoDocumente:
                         descriere="Ascensoarele nu funcționează joi, între 9:00 și 13:00.", cere_confirmare=False)
         self._versiune(doc, "Joi, între orele 9:00 și 13:00, firma de întreținere face revizia anuală a "
                             "ascensoarelor de la ambele scări. Vă mulțumim pentru înțelegere.")
+
+        # 5. An owners' agreement that asks for a handwritten signature drawn on screen; "proprietar@" can try it.
+        doc = self._doc("Acordul proprietarilor pentru reabilitarea termică", 3, categorie="hotarare",
+                        emitent="adunare", cere_semnatura=True,
+                        descriere="Acordul fiecărui proprietar pentru lucrările de anvelopare, cerut de primărie la dosar.",
+                        termen_confirmare=(timezone.now() + timedelta(days=14)).date())
+        self._versiune(doc, "Subsemnatul, proprietar în blocul de mai sus, îmi dau acordul pentru executarea lucrărilor "
+                            "de reabilitare termică a blocului (anvelopare, înlocuirea tâmplăriei de pe casa scării, "
+                            "izolarea terasei), în condițiile aprobate de adunarea generală.\n\nAm luat la cunoștință "
+                            "că lucrările se finanțează conform hotărârii adunării generale și că accesul în apartament "
+                            "poate fi necesar pentru montarea glafurilor.")
+        v, m = self._publica(doc, 2)
+        self._dovezi(v, m, 0.7, 0.6, 0.25, exclusi=[self.demo["proprietar"]])
         return Document.objects.count()

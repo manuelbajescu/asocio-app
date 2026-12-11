@@ -124,3 +124,30 @@ class Verificare(models.Model):
         """Short displayable form of the hash (e.g. on the owner's receipt)."""
         h = self.hash_dovada
         return f"{h[:4]}-{h[4:8]}-{h[8:12]}".upper() if h else ""
+
+
+class Semnatura(models.Model):
+    """Handwritten signature drawn on screen, attached to a code verification (see `semnatura.py`).
+
+    Its SHA-256 is part of the verification's `hash_continut`, so the hash chain covers it."""
+
+    verificare = models.OneToOneField(Verificare, on_delete=models.PROTECT, related_name="semnatura")
+    imagine = models.BinaryField(gettext_lazy("imaginea semnăturii (PNG)"))
+    sha256 = models.CharField(gettext_lazy("amprenta SHA-256 a imaginii"), max_length=64)
+    creata_la = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = gettext_lazy("semnătură olografă")
+        verbose_name_plural = gettext_lazy("semnături olografe")
+
+    def __str__(self):
+        return _("Semnătura · {verificare}").format(verificare=self.verificare)
+
+    @property
+    def data_url(self):
+        from .semnatura import data_url
+        return data_url(bytes(self.imagine))
+
+    @property
+    def integra(self):
+        return sha256(bytes(self.imagine)) == self.sha256

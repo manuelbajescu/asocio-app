@@ -25,6 +25,13 @@
   {% empty %}<p class="small muted">{% translate "Nicio" %} {% if s.este_ag %}{% translate "hotărâre" %}{% else %}{% translate "decizie" %}{% endif %} {% translate "consemnată." %}</p>{% endfor %}
   </div>
 </section>
+{% if pv.publicat %}
+<section class="card stack" style="gap:12px" id="semnaturi">
+  <div class="card-head" style="margin:0"><h2>{% translate "Semnăturile procesului-verbal" %}</h2>{% if pot_semna_pv %}<a class="btn btn-primary btn-sm" href="{% url 'pv_semneaza' s.pk %}">{% translate "Semnează procesul-verbal" %}</a>{% endif %}</div>
+  {% if semnaturi %}<div class="list">{% for x in semnaturi %}<div class="list-row" style="align-items:center"><span class="grow"><b class="small">{{ x.persoana }}</b><span class="caption muted">{{ x.calitate }} · {{ x.semnat_la|date:"j M Y, H:i"|lower_ro }} · {% blocktranslate trimmed with cod=x.verificare.cod_dovada %}cod dovadă {{ cod }}{% endblocktranslate %}</span>{% if not x.valida %}<span class="error caption" style="margin:4px 0 0">{% translate "Semnătura nu se mai potrivește cu textul sau imaginea a fost modificată." %}</span>{% endif %}</span>{% if x.semnatura %}<img class="semnatura-mini" src="{{ x.semnatura.data_url }}" alt="{% blocktranslate trimmed with persoana=x.persoana %}Semnătura lui {{ persoana }}{% endblocktranslate %}">{% endif %}</div>{% endfor %}</div>
+  {% else %}<p class="small muted" style="margin:0">{% translate "Nicio semnătură în aplicație încă. Membrii conducerii pot semna aici, pe ecran, cu cod; altfel se semnează exemplarul tipărit." %}</p>{% endif %}
+</section>
+{% endif %}
 <section class="card stack" style="gap:12px">
   {% if pv.publicat %}
     <p class="ok" style="margin:0">{% blocktranslate trimmed with publicat_la=pv.publicat_la|date:"j F Y, H:i"|lower_ro publicat_de=pv.publicat_de %}Publicat pe {{ publicat_la }} de {{ publicat_de }}. Înregistrat în{% endblocktranslate %} <a href="{% url 'registre' %}">{% translate "registrul unic de procese-verbale" %}</a> {% blocktranslate trimmed with numar=pv.inregistrare.numar %}cu nr. {{ numar }}. Textul nu se mai modifică.{% endblocktranslate %}</p>

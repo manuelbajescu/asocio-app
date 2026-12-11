@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:43+0200\n"
+"POT-Creation-Date: 2026-12-11 12:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -100,7 +100,7 @@ msgstr "Empty: the association's default language."
 #: asociatie/templates/asociatie/persoana.html:18
 #: asociatie/templates/asociatie/persoana.html:61
 #: asociatie/templates/asociatie/profil.html:44 asociatie/views.py:29
-#: consultari/models.py:229 documente/models.py:235 sedinte/models.py:267
+#: consultari/models.py:229 documente/models.py:247 sedinte/models.py:282
 #: sedinte/templates/sedinte/_tab_convocare.html:48
 #: sedinte/templates/sedinte/_tab_convocare.html:54 verificare/models.py:37
 #: verificare/servicii.py:50
@@ -108,7 +108,7 @@ msgid "E-mail"
 msgstr "Email"
 
 #: accounts/models.py:55 asociatie/models.py:218 consultari/models.py:229
-#: documente/models.py:235 sedinte/models.py:267 verificare/models.py:38
+#: documente/models.py:247 sedinte/models.py:282 verificare/models.py:38
 msgid "SMS"
 msgstr "SMS"
 
@@ -187,7 +187,7 @@ msgstr "Other"
 
 #: accounts/models.py:189
 #: documente/templates/documente/document_conducere.html:30
-#: documente/views.py:210
+#: documente/views.py:212
 msgid "Trimis"
 msgstr "Sent"
 
@@ -219,8 +219,8 @@ msgstr "sent message"
 msgid "mesaje trimise"
 msgstr "sent messages"
 
-#: accounts/models.py:215 consultari/models.py:243 documente/models.py:250
-#: sedinte/models.py:284
+#: accounts/models.py:215 consultari/models.py:243 documente/models.py:262
+#: sedinte/models.py:299
 #, python-brace-format
 msgid "{canal} către {contact}"
 msgstr "{canal} to {contact}"
@@ -381,7 +381,7 @@ msgstr "Password"
 #: consultari/templates/consultari/link_invalid.html:7
 #: consultari/templates/consultari/raspuns.html:63
 #: core/templates/core/home.html:9
-#: documente/templates/documente/document_cititor.html:54
+#: documente/templates/documente/document_cititor.html:57
 #: documente/templates/documente/link_invalid.html:7
 #: sedinte/templates/sedinte/convocare_invalida.html:4
 #: sedinte/templates/sedinte/convocare_publica.html:10
@@ -587,7 +587,7 @@ msgstr ""
 msgid "canalul"
 msgstr "channel"
 
-#: asociatie/forms.py:163 asociatie/models.py:235 documente/forms.py:68
+#: asociatie/forms.py:163 asociatie/models.py:235 documente/forms.py:70
 msgid "data semnării"
 msgstr "date signed"
 
@@ -612,7 +612,7 @@ msgid "Persoana nu are contact definit pe acest canal. Adaugă-l întâi."
 msgstr "This person has no contact on this channel. Add it first."
 
 #: asociatie/forms.py:194 asociatie/templates/asociatie/profil_cod.html:9
-#: verificare/templates/verificare/_pas.html:8
+#: verificare/templates/verificare/_pas.html:9
 msgid "Codul primit"
 msgstr "Code received"
 
@@ -757,7 +757,7 @@ msgstr "staircases"
 msgid "Scara {denumire}"
 msgstr "Staircase {denumire}"
 
-#: asociatie/models.py:69 sedinte/models.py:362
+#: asociatie/models.py:69 sedinte/models.py:411
 msgid "număr"
 msgstr "number"
 
@@ -790,7 +790,7 @@ msgid "apartament"
 msgstr "apartment"
 
 #: asociatie/models.py:83 sedinte/templates/sedinte/_cvorum.html:14
-#: sedinte/templates/sedinte/sedinta_proprietar.html:62 vot/numarare.py:95
+#: sedinte/templates/sedinte/sedinta_proprietar.html:70 vot/numarare.py:95
 #: vot/templates/vot/punct.html:52
 msgid "apartamente"
 msgstr "apartments"
@@ -936,7 +936,7 @@ msgstr ""
 "Your Asocio code for the communication consent: {cod}. Valid for {minute} "
 "minutes."
 
-#: asociatie/servicii.py:86 consultari/servicii.py:99 documente/servicii.py:108
+#: asociatie/servicii.py:86 consultari/servicii.py:99 documente/servicii.py:110
 #: sedinte/servicii.py:132 verificare/servicii.py:65
 #, python-brace-format
 msgid "Bună ziua, {prenume},"
@@ -1821,7 +1821,7 @@ msgid "Mesaje trimise · %(nume_luna)s"
 msgstr "Sent messages · %(nume_luna)s"
 
 #: asociatie/templates/asociatie/mesaje.html:5 core/templates/core/base.html:31
-#: documente/templates/documente/dovada.html:44
+#: documente/templates/documente/dovada.html:47
 msgid "Mesaje trimise"
 msgstr "Sent messages"
 
@@ -2197,6 +2197,7 @@ msgid "nu e definit"
 msgstr "not defined"
 
 #: asociatie/templates/asociatie/profil.html:28
+#: sedinte/templates/sedinte/_tab_prezenta.html:25
 msgid "pe hârtie"
 msgstr "on paper"
 
@@ -2381,7 +2382,7 @@ msgstr ""
 "15 minutes."
 
 #: asociatie/templates/asociatie/profil_cod.html:7
-#: verificare/templates/verificare/_pas.html:6
+#: verificare/templates/verificare/_pas.html:7
 #, python-format
 msgid ""
 "Instanță demo: nu trimitem nimic real. Codul tău este <b>%(cod_demo)s</b>."
@@ -2826,11 +2827,11 @@ msgstr "At most {n} options."
 msgid "Răspunde la cel puțin o întrebare."
 msgstr "Answer at least one question."
 
-#: consultari/models.py:35 documente/models.py:45
+#: consultari/models.py:35 documente/models.py:46
 msgid "Toți proprietarii"
 msgstr "All owners"
 
-#: consultari/models.py:36 documente/models.py:46
+#: consultari/models.py:36 documente/models.py:47
 msgid "Doar conducerea (președinte, comitet, cenzor)"
 msgstr "Management only (president, committee, auditor)"
 
@@ -2847,9 +2848,9 @@ msgid "Doar conducerea vede rezultatele"
 msgstr "Only the board sees the results"
 
 #: consultari/models.py:44 consultari/templates/consultari/_rand.html:12
-#: consultari/templates/consultari/_stare.html:1 documente/models.py:49
+#: consultari/templates/consultari/_stare.html:1 documente/models.py:50
 #: documente/templates/documente/document_cititor.html:7
-#: documente/templates/documente/lista.html:46 sedinte/models.py:32
+#: documente/templates/documente/lista.html:47 sedinte/models.py:32
 #: sedinte/templates/sedinte/_stare.html:1
 msgid "Ciornă"
 msgstr "Draft"
@@ -2959,7 +2960,7 @@ msgstr "person consulted"
 msgid "persoane consultate"
 msgstr "people consulted"
 
-#: consultari/models.py:187 documente/models.py:213 documente/models.py:215
+#: consultari/models.py:187 documente/models.py:225 documente/models.py:227
 #: vot/templates/vot/punct.html:80
 msgid "Aplicație"
 msgstr "App"
@@ -2976,7 +2977,7 @@ msgstr "answers"
 msgid "Deschidere"
 msgstr "Opening"
 
-#: consultari/models.py:225 documente/models.py:231
+#: consultari/models.py:225 documente/models.py:243
 msgid "Reamintire"
 msgstr "Reminder"
 
@@ -3036,7 +3037,7 @@ msgstr ""
 "This is a consultation with no legal effect: it does not replace the vote in "
 "the general meeting."
 
-#: consultari/servicii.py:106 documente/servicii.py:117
+#: consultari/servicii.py:106 documente/servicii.py:119
 msgid ""
 "Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru "
 "acest canal. Îl poți retrage oricând din profilul tău Asocio."
@@ -3054,7 +3055,7 @@ msgstr "{asociatie}: Reminder, consultation \"{titlu}\". Answer here: {link}"
 msgid "{asociatie}: Consultare \"{titlu}\". Spune-ne parerea ta: {link}"
 msgstr "{asociatie}: Consultation \"{titlu}\". Tell us what you think: {link}"
 
-#: consultari/servicii.py:149 documente/servicii.py:166
+#: consultari/servicii.py:149 documente/servicii.py:168
 #, python-brace-format
 msgid "Reamintire: {titlu}"
 msgstr "Reminder: {titlu}"
@@ -3470,13 +3471,13 @@ msgstr ""
 "consultation in the app."
 
 #: consultari/templates/consultari/deschide.html:21
-#: documente/templates/documente/publica.html:15
+#: documente/templates/documente/publica.html:16
 #, python-format
 msgid "Trimite acum pe e-mail / SMS celor %(cu_acord)s cu acord"
 msgstr "Send now by email / SMS to the %(cu_acord)s with consent"
 
 #: consultari/templates/consultari/deschide.html:21
-#: documente/templates/documente/publica.html:15
+#: documente/templates/documente/publica.html:16
 #: documente/templates/documente/versiune_noua.html:10
 #: sedinte/templates/sedinte/convoaca.html:19
 msgid "(simulat în demo)"
@@ -3550,12 +3551,12 @@ msgid "Pornește una"
 msgstr "Start one"
 
 #: consultari/templates/consultari/lista.html:30
-#: documente/templates/documente/lista.html:41
+#: documente/templates/documente/lista.html:42
 msgid "Ciorne"
 msgstr "Drafts"
 
 #: consultari/templates/consultari/lista.html:30
-#: documente/templates/documente/lista.html:41
+#: documente/templates/documente/lista.html:42
 msgid "Vizibile doar conducerii"
 msgstr "Visible to the management only"
 
@@ -3651,7 +3652,7 @@ msgstr ""
 msgid "Pagina consultării pentru conducere"
 msgstr "Board page of the consultation"
 
-#: consultari/views.py:30 documente/views.py:32
+#: consultari/views.py:30 documente/views.py:33
 msgid "Toți"
 msgstr "Everyone"
 
@@ -3671,7 +3672,7 @@ msgstr "Changes saved."
 msgid "Editează consultarea"
 msgstr "Edit the consultation"
 
-#: consultari/views.py:150 documente/views.py:368
+#: consultari/views.py:150 documente/views.py:374
 msgid "Ciorna a fost ștearsă."
 msgstr "The draft has been deleted."
 
@@ -4051,11 +4052,18 @@ msgstr "{tip} {data} · item {nr}. {titlu}"
 msgid "Punctul ales nu e din ședința aleasă."
 msgstr "The chosen item isn't from the chosen meeting."
 
-#: documente/forms.py:42 documente/models.py:105
+#: documente/forms.py:37
+msgid ""
+"Semnătura se dă odată cu „Am luat la cunoștință”: bifează și confirmarea."
+msgstr ""
+"The signature is given together with \"I acknowledge\": tick the "
+"acknowledgement too."
+
+#: documente/forms.py:44 documente/models.py:109
 msgid "textul documentului"
 msgstr "document text"
 
-#: documente/forms.py:43
+#: documente/forms.py:45
 msgid ""
 "Se afișează direct în pagină, ușor de citit pe telefon. Poți pune textul, "
 "fișierul sau amândouă."
@@ -4063,252 +4071,270 @@ msgstr ""
 "Shown right on the page, easy to read on a phone. You can add the text, the "
 "file or both."
 
-#: documente/forms.py:45
+#: documente/forms.py:47
 msgid "fișierul (PDF sau imagine, max. 10 MB)"
 msgstr "the file (PDF or image, max. 10 MB)"
 
-#: documente/forms.py:46
+#: documente/forms.py:48
 msgid "ce s-a schimbat față de versiunea anterioară"
 msgstr "what changed since the previous version"
 
-#: documente/forms.py:54
+#: documente/forms.py:56
 msgid "șterge fișierul existent"
 msgstr "delete the existing file"
 
-#: documente/forms.py:63
+#: documente/forms.py:65
 msgid "Pune textul documentului sau încarcă fișierul."
 msgstr "Add the document's text or upload the file."
 
-#: documente/forms.py:72
+#: documente/forms.py:74
 msgid "borderoul semnat (PDF sau poze)"
 msgstr "the signed acknowledgement sheet (PDF or photos)"
 
-#: documente/forms.py:79
+#: documente/forms.py:81
 msgid "motivul retragerii"
 msgstr "reason for withdrawal"
 
-#: documente/forms.py:80
+#: documente/forms.py:82
 msgid "Ex.: înlocuit de hotărârea AG din 18.12.2026"
 msgstr "E.g.: replaced by the GM resolution of 18.12.2026"
 
-#: documente/models.py:29
+#: documente/models.py:30
 msgid "Regulamentul condominiului"
 msgstr "Condominium rules"
 
-#: documente/models.py:30
+#: documente/models.py:31
 msgid "Statut și acord de asociere"
 msgstr "Statutes and articles of association"
 
-#: documente/models.py:31
+#: documente/models.py:32
 msgid "Hotărâre sau decizie"
 msgstr "Resolution or decision"
 
-#: documente/models.py:32
+#: documente/models.py:33
 msgid "Contract"
 msgstr "Contract"
 
-#: documente/models.py:33
+#: documente/models.py:34
 msgid "Raportul cenzorului"
 msgstr "Auditor's report"
 
-#: documente/models.py:34
+#: documente/models.py:35
 msgid "Buget și situații supuse aprobării"
 msgstr "Budget and statements for approval"
 
-#: documente/models.py:35
+#: documente/models.py:36
 msgid "Anunț important"
 msgstr "Important notice"
 
-#: documente/models.py:36
+#: documente/models.py:37
 msgid "Alt document"
 msgstr "Other document"
 
-#: documente/models.py:39
+#: documente/models.py:40
 msgid "președintele asociației"
 msgstr "the association's president"
 
-#: documente/models.py:40
+#: documente/models.py:41
 msgid "comitetul executiv"
 msgstr "the executive committee"
 
-#: documente/models.py:41
+#: documente/models.py:42
 msgid "adunarea generală"
 msgstr "the general meeting"
 
-#: documente/models.py:42
+#: documente/models.py:43
 msgid "cenzorul"
 msgstr "the auditor"
 
-#: documente/models.py:50 registre/templates/registre/registre.html:33
-#: sedinte/models.py:319
+#: documente/models.py:51 registre/templates/registre/registre.html:33
+#: sedinte/models.py:334
 msgid "Publicat"
 msgstr "Published"
 
-#: documente/models.py:51 documente/templates/documente/document_cititor.html:7
-#: documente/templates/documente/lista.html:58
+#: documente/models.py:52 documente/templates/documente/document_cititor.html:7
+#: documente/templates/documente/lista.html:59
 msgid "Retras"
 msgstr "Withdrawn"
 
-#: documente/models.py:53 sedinte/models.py:149 sedinte/models.py:179
+#: documente/models.py:54 sedinte/models.py:149 sedinte/models.py:179
 msgid "titlu"
 msgstr "title"
 
-#: documente/models.py:54
+#: documente/models.py:55
 msgid "categorie"
 msgstr "category"
 
-#: documente/models.py:55
+#: documente/models.py:56
 msgid "emis de"
 msgstr "issued by"
 
-#: documente/models.py:56
+#: documente/models.py:57
 msgid "pe scurt, pentru proprietari"
 msgstr "in short, for owners"
 
-#: documente/models.py:57
+#: documente/models.py:58
 msgid "pentru cine"
 msgstr "for whom"
 
-#: documente/models.py:59
+#: documente/models.py:60
 msgid "cere „Am luat la cunoștință”"
 msgstr "asks for “I acknowledge”"
 
-#: documente/models.py:60
+#: documente/models.py:62
+msgid "cere și semnătura olografă"
+msgstr "also asks for a handwritten signature"
+
+#: documente/models.py:63
+msgid ""
+"Proprietarul semnează cu degetul sau cu creionul pe ecran, apoi confirmă cu "
+"codul primit."
+msgstr ""
+"The owner signs on screen with a finger or stylus, then confirms with the "
+"code they receive."
+
+#: documente/models.py:64
 msgid "termen pentru confirmare"
 msgstr "deadline for acknowledgement"
 
-#: documente/models.py:62
+#: documente/models.py:66
 msgid "legat de ședința"
 msgstr "linked to the meeting"
 
-#: documente/models.py:64 sedinte/models.py:178 sedinte/models.py:360
+#: documente/models.py:68 sedinte/models.py:178 sedinte/models.py:409
 msgid "punctul de pe ordinea de zi"
 msgstr "the agenda item"
 
-#: documente/models.py:76
+#: documente/models.py:80
 msgid "document"
 msgstr "document"
 
-#: documente/models.py:77
+#: documente/models.py:81
 msgid "documente"
 msgstr "documents"
 
-#: documente/models.py:106
+#: documente/models.py:110
 msgid "Opțional. Se afișează direct în pagină, ușor de citit pe telefon."
 msgstr "Optional. Shown right on the page, easy to read on a phone."
 
-#: documente/models.py:107
+#: documente/models.py:111
 msgid "fișierul (PDF sau imagine)"
 msgstr "the file (PDF or image)"
 
-#: documente/models.py:110
+#: documente/models.py:114
 msgid "ce s-a schimbat"
 msgstr "what changed"
 
-#: documente/models.py:111
+#: documente/models.py:115
 msgid "amprenta SHA-256"
 msgstr "SHA-256 fingerprint"
 
-#: documente/models.py:116
+#: documente/models.py:120
 msgid "borderoul semnat (scanat)"
 msgstr "the signed acknowledgement sheet (scanned)"
 
-#: documente/models.py:120
+#: documente/models.py:124
 msgid "versiune a documentului"
 msgstr "document version"
 
-#: documente/models.py:121
+#: documente/models.py:125
 msgid "versiuni ale documentelor"
 msgstr "document versions"
 
-#: documente/models.py:156
+#: documente/models.py:160
 msgid "În aplicație, verificat cu cod"
 msgstr "In the app, verified with a code"
 
-#: documente/models.py:157
+#: documente/models.py:161
 msgid "Borderou semnat pe hârtie"
 msgstr "Acknowledgement sheet signed on paper"
 
-#: documente/models.py:163
+#: documente/models.py:167
 msgid "a deschis documentul"
 msgstr "opened the document"
 
-#: documente/models.py:164 sedinte/models.py:237
+#: documente/models.py:168 sedinte/models.py:237
 #: sedinte/templates/sedinte/sedinta.html:78
 msgid "„Am luat la cunoștință”"
 msgstr "“I acknowledge”"
 
-#: documente/models.py:168
+#: documente/models.py:172
 msgid "confirmat din linkul primit, fără autentificare"
 msgstr "confirmed from the link received, without logging in"
 
-#: documente/models.py:171
+#: documente/models.py:175
 msgid "data semnării pe borderou"
 msgstr "date signed on the acknowledgement sheet"
 
-#: documente/models.py:174
+#: documente/models.py:178
 msgid "informare"
 msgstr "notification of information"
 
-#: documente/models.py:175
+#: documente/models.py:179
 msgid "informări"
 msgstr "notifications of information"
 
-#: documente/models.py:193
+#: documente/models.py:197
 msgid "Borderou semnat"
 msgstr "Signed acknowledgement sheet"
 
-#: documente/models.py:194
+#: documente/models.py:199 documente/views.py:226
+#: registre/templates/registre/registre.html:33
+#: sedinte/templates/sedinte/_tab_convocare.html:57
+msgid "Semnat"
+msgstr "Signed"
+
+#: documente/models.py:200
 #: documente/templates/documente/document_conducere.html:33
-#: sedinte/models.py:305 sedinte/templates/sedinte/_tab_convocare.html:56
+#: sedinte/models.py:320 sedinte/templates/sedinte/_tab_convocare.html:56
 msgid "Luat la cunoștință"
 msgstr "Acknowledged"
 
-#: documente/models.py:197
+#: documente/models.py:203
 #: documente/templates/documente/document_conducere.html:32
-#: documente/views.py:215 registre/models.py:282
+#: documente/views.py:217 registre/models.py:282
 #: registre/templates/registre/eveniment.html:12
 #: registre/templates/registre/registre.html:78
 msgid "Deschis"
 msgstr "Opened"
 
-#: documente/models.py:199
+#: documente/models.py:205
 msgid "Livrat, nedeschis"
 msgstr "Delivered, not opened"
 
-#: documente/models.py:201
+#: documente/models.py:207
 msgid "Trimis, nedeschis"
 msgstr "Sent, not opened"
 
-#: documente/models.py:203 sedinte/models.py:303
+#: documente/models.py:209 sedinte/models.py:318
 msgid "Eroare la trimitere"
 msgstr "Sending error"
 
-#: documente/models.py:205
+#: documente/models.py:211
 msgid "Doar în aplicație"
 msgstr "In the app only"
 
-#: documente/models.py:206
+#: documente/models.py:212
 msgid "Fără cont, de dat pe borderou"
 msgstr "No account, to sign the paper sheet"
 
-#: documente/models.py:211
+#: documente/models.py:223
 msgid "Hârtie"
 msgstr "Paper"
 
-#: documente/models.py:230 sedinte/templates/sedinte/_tab_pv.html:32
+#: documente/models.py:242 sedinte/templates/sedinte/_tab_pv.html:39
 msgid "Publicare"
 msgstr "Publication"
 
-#: documente/models.py:245
+#: documente/models.py:257
 msgid "notificare despre document"
 msgstr "document notification"
 
-#: documente/models.py:246
+#: documente/models.py:258
 msgid "notificări despre documente"
 msgstr "document notifications"
 
-#: documente/servicii.py:104
+#: documente/servicii.py:106
 #, python-brace-format
 msgid ""
 "Îți reamintim de documentul „{titlu}” (versiunea {versiune}) al {asociatie}."
@@ -4316,7 +4342,7 @@ msgstr ""
 "This is a reminder about the document “{titlu}” (version {versiune}) of "
 "{asociatie}."
 
-#: documente/servicii.py:106
+#: documente/servicii.py:108
 #, python-brace-format
 msgid ""
 "{emitent} a publicat documentul „{titlu}” (versiunea {versiune}) al "
@@ -4325,16 +4351,16 @@ msgstr ""
 "{emitent} has published the document “{titlu}” (version {versiune}) of "
 "{asociatie}."
 
-#: documente/servicii.py:111
+#: documente/servicii.py:113
 #, python-brace-format
 msgid "Ce s-a schimbat: {nota}"
 msgstr "What changed: {nota}"
 
-#: documente/servicii.py:112
+#: documente/servicii.py:114
 msgid "Citește-l aici:"
 msgstr "Read it here:"
 
-#: documente/servicii.py:113
+#: documente/servicii.py:115
 msgid ""
 "După ce îl citești, apasă „Am luat la cunoștință”. Pentru siguranță, "
 "confirmarea se face cu un cod de unică folosință trimis pe telefonul sau e-"
@@ -4343,12 +4369,12 @@ msgstr ""
 "Once you have read it, press “I acknowledge”. For security, the confirmation "
 "is made with a one-time code sent to your phone or email."
 
-#: documente/servicii.py:115
+#: documente/servicii.py:117
 #, python-brace-format
 msgid "Termen: {data}."
 msgstr "Deadline: {data}."
 
-#: documente/servicii.py:126
+#: documente/servicii.py:128
 #, python-brace-format
 msgid ""
 "{asociatie}: Reamintire: document \"{titlu}\" (v{versiune}). Citeste si "
@@ -4357,7 +4383,7 @@ msgstr ""
 "{asociatie}: Reminder: document \"{titlu}\" (v{versiune}). Read and confirm: "
 "{link}"
 
-#: documente/servicii.py:128
+#: documente/servicii.py:130
 #, python-brace-format
 msgid ""
 "{asociatie}: Document nou \"{titlu}\" (v{versiune}). Citeste si confirma: "
@@ -4365,19 +4391,19 @@ msgid ""
 msgstr ""
 "{asociatie}: New document \"{titlu}\" (v{versiune}). Read and confirm: {link}"
 
-#: documente/servicii.py:130
+#: documente/servicii.py:132
 #, python-brace-format
 msgid ""
 "{asociatie}: Reamintire: document \"{titlu}\" (v{versiune}). Citeste: {link}"
 msgstr ""
 "{asociatie}: Reminder: document \"{titlu}\" (v{versiune}). Read it: {link}"
 
-#: documente/servicii.py:131
+#: documente/servicii.py:133
 #, python-brace-format
 msgid "{asociatie}: Document nou \"{titlu}\" (v{versiune}). Citeste: {link}"
 msgstr "{asociatie}: New document \"{titlu}\" (v{versiune}). Read it: {link}"
 
-#: documente/servicii.py:166
+#: documente/servicii.py:168
 #, python-brace-format
 msgid "Document nou: {titlu}"
 msgstr "New document: {titlu}"
@@ -4469,6 +4495,10 @@ msgid "Ai semnat borderoul pe hârtie"
 msgstr "You signed the paper acknowledgement sheet"
 
 #: documente/templates/documente/document_cititor.html:38
+msgid "Ai semnat și ai luat la cunoștință"
+msgstr "You signed and acknowledged"
+
+#: documente/templates/documente/document_cititor.html:38
 msgid "Ai luat la cunoștință"
 msgstr "You have acknowledged"
 
@@ -4491,7 +4521,26 @@ msgstr "Proof code: <b>%(cod_dovada)s</b>"
 msgid "detalii"
 msgstr "details"
 
-#: documente/templates/documente/document_cititor.html:43
+#: documente/templates/documente/document_cititor.html:41
+#: sedinte/templates/sedinte/sedinta_proprietar.html:62
+#: verificare/templates/verificare/_pas.html:6
+#: verificare/templates/verificare/_semnatura.html:3
+msgid "Semnătura ta"
+msgstr "Your signature"
+
+#: documente/templates/documente/document_cititor.html:44
+msgid ""
+"Am citit documentul și înțeleg că semnătura și confirmarea se păstrează în "
+"jurnalul asociației."
+msgstr ""
+"I have read the document and understand that my signature and this "
+"confirmation are kept in the association's log."
+
+#: documente/templates/documente/document_cititor.html:44
+msgid "Semnez și iau la cunoștință"
+msgstr "Sign and acknowledge"
+
+#: documente/templates/documente/document_cititor.html:46
 msgid ""
 "Am citit documentul și înțeleg că această confirmare se păstrează în "
 "jurnalul asociației."
@@ -4499,21 +4548,21 @@ msgstr ""
 "I have read the document and understand that this confirmation is kept in "
 "the association's log."
 
-#: documente/templates/documente/document_cititor.html:43
-#: documente/views.py:219 sedinte/templates/sedinte/_confirmare.html:10
+#: documente/templates/documente/document_cititor.html:46
+#: documente/views.py:221 sedinte/templates/sedinte/_confirmare.html:10
 #: sedinte/templates/sedinte/sedinta_proprietar.html:35
 msgid "Am luat la cunoștință"
 msgstr "I acknowledge"
 
-#: documente/templates/documente/document_cititor.html:45
+#: documente/templates/documente/document_cititor.html:48
 msgid "Documentul e doar de informare: nu ți se cere confirmarea."
 msgstr "This document is for information only: you're not asked to confirm it."
 
-#: documente/templates/documente/document_cititor.html:49
+#: documente/templates/documente/document_cititor.html:52
 msgid "Nu ești în lista celor care trebuie să confirme acest document."
 msgstr "You're not on the list of people who must confirm this document."
 
-#: documente/templates/documente/document_cititor.html:53
+#: documente/templates/documente/document_cititor.html:56
 msgid "Toate documentele asociației sunt în contul tău."
 msgstr "All the association's documents are in your account."
 
@@ -4537,6 +4586,10 @@ msgstr "all owners"
 #: documente/templates/documente/document_conducere.html:10
 msgid "conducere"
 msgstr "management"
+
+#: documente/templates/documente/document_conducere.html:10
+msgid "cere semnătură olografă"
+msgstr "asks for a handwritten signature"
 
 #: documente/templates/documente/document_conducere.html:10
 msgid "cere luare la cunoștință"
@@ -4563,7 +4616,7 @@ msgid "termen %(termen_confirmare)s"
 msgstr "deadline %(termen_confirmare)s"
 
 #: documente/templates/documente/document_conducere.html:18
-#: documente/templates/documente/publica.html:16
+#: documente/templates/documente/publica.html:17
 msgid "Publică"
 msgstr "Publish"
 
@@ -4581,7 +4634,7 @@ msgid "pe e-mail sau SMS, cu acord"
 msgstr "by email or SMS, with consent"
 
 #: documente/templates/documente/document_conducere.html:31
-#: documente/views.py:212
+#: documente/views.py:214
 msgid "Livrat"
 msgstr "Delivered"
 
@@ -4594,7 +4647,7 @@ msgid "raport de la furnizor"
 msgstr "provider's report"
 
 #: documente/templates/documente/document_conducere.html:33
-#: documente/views.py:220
+#: documente/views.py:222
 msgid "verificat cu cod"
 msgstr "verified with a code"
 
@@ -4620,6 +4673,11 @@ msgstr "Last action"
 #, python-format
 msgid "cod pe %(canal)s"
 msgstr "code by %(canal)s"
+
+#: documente/templates/documente/document_conducere.html:50
+#: verificare/models.py:140
+msgid "semnătură olografă"
+msgstr "handwritten signature"
 
 #: documente/templates/documente/document_conducere.html:51
 #, python-format
@@ -4819,27 +4877,46 @@ msgid "Consemnat de"
 msgstr "Recorded by"
 
 #: documente/templates/documente/dovada.html:25
+msgid "Semnătura olografă"
+msgstr "Handwritten signature"
+
+#: documente/templates/documente/dovada.html:25
+#: sedinte/templates/sedinte/_tab_prezenta.html:23
+#: sedinte/templates/sedinte/_tab_pv.html:31
+#, python-format
+msgid "Semnătura lui %(persoana)s"
+msgstr "%(persoana)s's signature"
+
+#: documente/templates/documente/dovada.html:25
+msgid ""
+"Desenată pe ecran și confirmată cu codul de mai sus. Semnătură electronică "
+"simplă (eIDAS), nu calificată."
+msgstr ""
+"Drawn on screen and confirmed with the code above. A simple electronic "
+"signature (eIDAS), not a qualified one."
+
+#: documente/templates/documente/dovada.html:26
 #, python-format
 msgid "Dispozitiv: %(user_agent)s"
 msgstr "Device: %(user_agent)s"
 
-#: documente/templates/documente/dovada.html:26
+#: documente/templates/documente/dovada.html:27
 msgid "Nu a confirmat încă."
 msgstr "Hasn't confirmed yet."
 
-#: documente/templates/documente/dovada.html:29
+#: documente/templates/documente/dovada.html:30
 msgid "Integritate"
 msgstr "Integrity"
 
-#: documente/templates/documente/dovada.html:32
+#: documente/templates/documente/dovada.html:33
 msgid "Dovada nr. (în lanț)"
 msgstr "Proof no. (in the chain)"
 
-#: documente/templates/documente/dovada.html:33
+#: documente/templates/documente/dovada.html:34
 msgid "Codul dovezii"
 msgstr "Proof code"
 
-#: documente/templates/documente/dovada.html:35
+#: documente/templates/documente/dovada.html:36
 #, python-format
 msgid ""
 "Amprenta documentului confirmat: %(hash_continut)s<br>Hash-ul dovezii: "
@@ -4848,16 +4925,34 @@ msgstr ""
 "Fingerprint of the confirmed document: %(hash_continut)s<br>Proof hash: "
 "%(hash_dovada)s<br>Previous proof's hash: %(hash_anterior)s"
 
-#: documente/templates/documente/dovada.html:36
+#: documente/templates/documente/dovada.html:37
+#, python-format
+msgid ""
+"Amprenta versiunii: %(amprenta)s<br>Amprenta imaginii semnăturii: "
+"%(sha)s<br>Codul a fost legat de amândouă: SHA-256(versiune:semnatura:"
+"imagine)."
+msgstr ""
+"Version fingerprint: %(amprenta)s<br>Signature image fingerprint: "
+"%(sha)s<br>The code was bound to both: SHA-256(version:signature:image)."
+
+#: documente/templates/documente/dovada.html:38
+msgid "Imaginea semnăturii e cea confirmată cu codul."
+msgstr "The signature image is the one confirmed with the code."
+
+#: documente/templates/documente/dovada.html:38
+msgid "Imaginea semnăturii a fost modificată după confirmare."
+msgstr "The signature image was changed after the confirmation."
+
+#: documente/templates/documente/dovada.html:39
 #, python-format
 msgid "Amprenta confirmată e identică cu versiunea %(numar)s a documentului."
 msgstr "The confirmed fingerprint matches version %(numar)s of the document."
 
-#: documente/templates/documente/dovada.html:36
+#: documente/templates/documente/dovada.html:39
 msgid "Amprenta confirmată NU se potrivește cu versiunea documentului."
 msgstr "The confirmed fingerprint does NOT match the document version."
 
-#: documente/templates/documente/dovada.html:37
+#: documente/templates/documente/dovada.html:40
 msgid ""
 "Înregistrarea nu a fost modificată după confirmare (hash-ul se recalculează "
 "la fel)."
@@ -4865,14 +4960,14 @@ msgstr ""
 "The record hasn't been changed since the confirmation (the hash recomputes "
 "the same)."
 
-#: documente/templates/documente/dovada.html:37
+#: documente/templates/documente/dovada.html:40
 msgid ""
 "Hash-ul nu se mai potrivește: înregistrarea a fost modificată după "
 "confirmare."
 msgstr ""
 "The hash no longer matches: the record was changed after the confirmation."
 
-#: documente/templates/documente/dovada.html:38
+#: documente/templates/documente/dovada.html:41
 msgid ""
 "Fiecare confirmare verificată include hash-ul celei dinainte, ca un lanț: "
 "dacă cineva ar modifica o confirmare în baza de date, lanțul se rupe și se "
@@ -4882,31 +4977,31 @@ msgstr ""
 "chain: if someone changed a confirmation in the database, the chain would "
 "break and it would show up when checked."
 
-#: documente/templates/documente/dovada.html:39
+#: documente/templates/documente/dovada.html:42
 msgid "Se aplică doar confirmărilor din aplicație, verificate cu cod."
 msgstr "Applies only to confirmations in the app, verified with a code."
 
-#: documente/templates/documente/dovada.html:45
+#: documente/templates/documente/dovada.html:48
 #, python-format
 msgid "<b class=\"small\">%(tip)s pe %(canal)s</b>"
 msgstr "<b class=\"small\">%(tip)s by %(canal)s</b>"
 
-#: documente/templates/documente/dovada.html:45
+#: documente/templates/documente/dovada.html:48
 #, python-format
 msgid "trimis %(trimis_la)s"
 msgstr "sent %(trimis_la)s"
 
-#: documente/templates/documente/dovada.html:45
+#: documente/templates/documente/dovada.html:48
 #, python-format
 msgid "livrat %(livrat_la)s"
 msgstr "delivered %(livrat_la)s"
 
-#: documente/templates/documente/dovada.html:45
+#: documente/templates/documente/dovada.html:48
 #, python-format
 msgid "deschis %(deschis_la)s"
 msgstr "opened %(deschis_la)s"
 
-#: documente/templates/documente/dovada.html:45
+#: documente/templates/documente/dovada.html:48
 #, python-format
 msgid "eroare: %(eroare)s"
 msgstr "error: %(eroare)s"
@@ -4938,7 +5033,7 @@ msgid "Documentele asociației. Unde ți se cere, confirmă că le-ai citit."
 msgstr ""
 "The association's documents. Where asked, confirm that you've read them."
 
-#: documente/templates/documente/lista.html:6 documente/views.py:132
+#: documente/templates/documente/lista.html:6 documente/views.py:133
 msgid "Document nou"
 msgstr "New document"
 
@@ -4950,6 +5045,10 @@ msgstr "For you to confirm"
 #, python-format
 msgid "Versiunea %(numar)s · %(emitent)s"
 msgstr "Version %(numar)s · %(emitent)s"
+
+#: documente/templates/documente/lista.html:16
+msgid "Citește și semnează"
+msgstr "Read and sign"
 
 #: documente/templates/documente/lista.html:16
 msgid "Citește și confirmă"
@@ -4969,35 +5068,39 @@ msgstr "%(categorie)s · version %(numar)s · %(emitent)s"
 msgid "/%(total)s confirmări"
 msgstr "/%(total)s confirmations"
 
-#: documente/templates/documente/lista.html:32 documente/views.py:35
+#: documente/templates/documente/lista.html:32 documente/views.py:36
 #: sedinte/templates/sedinte/_tab_convocare.html:48
 msgid "Confirmat"
 msgstr "Confirmed"
 
 #: documente/templates/documente/lista.html:33
+msgid "De semnat"
+msgstr "To sign"
+
+#: documente/templates/documente/lista.html:34
 msgid "De confirmat"
 msgstr "To confirm"
 
-#: documente/templates/documente/lista.html:34
+#: documente/templates/documente/lista.html:35
 #: sedinte/templates/sedinte/_convocare_doc.html:18
-#: sedinte/templates/sedinte/sedinta_proprietar.html:84
+#: sedinte/templates/sedinte/sedinta_proprietar.html:92
 msgid "Informare"
 msgstr "For information"
 
-#: documente/templates/documente/lista.html:36
+#: documente/templates/documente/lista.html:37
 msgid "Nu e niciun document publicat încă."
 msgstr "No documents published yet."
 
-#: documente/templates/documente/lista.html:36
+#: documente/templates/documente/lista.html:37
 msgid "Adaugă primul document"
 msgstr "Add the first document"
 
-#: documente/templates/documente/lista.html:45
+#: documente/templates/documente/lista.html:46
 #, python-format
 msgid "%(categorie)s · creat de %(creat_de)s"
 msgstr "%(categorie)s · created by %(creat_de)s"
 
-#: documente/templates/documente/lista.html:53
+#: documente/templates/documente/lista.html:54
 msgid "Retrase"
 msgstr "Withdrawn"
 
@@ -5023,7 +5126,11 @@ msgstr "People to inform"
 msgid "Cer „Am luat la cunoștință”"
 msgstr "Ask for “I acknowledge”"
 
-#: documente/templates/documente/publica.html:12
+#: documente/templates/documente/publica.html:11
+msgid "Cer semnătura olografă"
+msgstr "Ask for a handwritten signature"
+
+#: documente/templates/documente/publica.html:13
 #, python-format
 msgid ""
 "Amprenta SHA-256 a versiunii %(numar)s: <code>%(amprenta)s</code>. "
@@ -5034,7 +5141,7 @@ msgstr ""
 "Confirmations are tied to this fingerprint; once published, the document is "
 "never changed, only a new version is published."
 
-#: documente/templates/documente/publica.html:13
+#: documente/templates/documente/publica.html:14
 #, python-format
 msgid ""
 "%(n)s persoane, dintre care %(cu_acord)s primesc mesaj. Ceilalți văd "
@@ -5082,33 +5189,33 @@ msgstr "Notify those with written consent by email / SMS"
 msgid "Publică versiunea nouă"
 msgstr "Publish the new version"
 
-#: documente/views.py:33
+#: documente/views.py:34
 msgid "Nedeschis"
 msgstr "Not opened"
 
-#: documente/views.py:34
+#: documente/views.py:35
 msgid "Deschis, fără confirmare"
 msgstr "Opened, not confirmed"
 
-#: documente/views.py:129
+#: documente/views.py:130
 msgid "Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l."
 msgstr "The document has been saved as a draft. Check it, then publish it."
 
-#: documente/views.py:133
+#: documente/views.py:134
 msgid "Documentul rămâne ciornă, vizibil doar conducerii, până îl publici."
 msgstr ""
 "The document stays a draft, visible to the management only, until you "
 "publish it."
 
-#: documente/views.py:150
+#: documente/views.py:151
 msgid "Modificările au fost salvate."
 msgstr "The changes have been saved."
 
-#: documente/views.py:153
+#: documente/views.py:154
 msgid "Editează ciorna"
 msgstr "Edit the draft"
 
-#: documente/views.py:172
+#: documente/views.py:173
 msgid ""
 "Conținutul e identic cu versiunea publicată. Schimbă textul sau încarcă alt "
 "fișier."
@@ -5116,7 +5223,7 @@ msgstr ""
 "The content is identical to the published version. Change the text or upload "
 "another file."
 
-#: documente/views.py:175
+#: documente/views.py:176
 #, python-brace-format
 msgid ""
 "Versiunea {numar} a fost publicată. Confirmările versiunii anterioare rămân "
@@ -5125,82 +5232,81 @@ msgstr ""
 "Version {numar} has been published. The previous version's confirmations "
 "stay in the history; {n} people need to confirm again."
 
-#: documente/views.py:206 documente/views.py:305
+#: documente/views.py:208 documente/views.py:311
 msgid " și "
 msgstr " and "
 
-#: documente/views.py:211 documente/views.py:213
+#: documente/views.py:213 documente/views.py:215
 msgid "în aplicație"
 msgstr "in the app"
 
-#: documente/views.py:213
+#: documente/views.py:215
 msgid "raport de livrare în așteptare"
 msgstr "delivery report pending"
 
-#: documente/views.py:215
+#: documente/views.py:217
 msgid "încă nu"
 msgstr "not yet"
 
-#: documente/views.py:220
+#: documente/views.py:222 documente/views.py:227
 msgid "pe borderou, pe hârtie"
 msgstr "on the paper sheet"
 
-#: documente/views.py:221
+#: documente/views.py:223
 msgid "Așteaptă confirmarea ta"
 msgstr "Waiting for your confirmation"
 
-#: documente/views.py:222 registre/templates/registre/registre.html:33
-#: sedinte/templates/sedinte/_tab_convocare.html:57
-msgid "Semnat"
-msgstr "Signed"
+#: documente/views.py:228
+msgid "semnătură olografă pe ecran"
+msgstr "handwritten signature on screen"
 
-#: documente/views.py:222
-msgid "Doar pentru documentele care cer semnătură"
-msgstr "Only for documents that require a signature"
+#: documente/views.py:229
+msgid "Semnezi odată cu confirmarea"
+msgstr "You sign when you acknowledge"
 
-#: documente/views.py:274
+#: documente/views.py:280
 msgid "Gata. Confirmarea ta e înregistrată în jurnalul asociației."
 msgstr "Done. Your confirmation is recorded in the association's log."
 
-#: documente/views.py:301
+#: documente/views.py:307
 #, python-brace-format
 msgid "{n} e-mail"
 msgid_plural "{n} e-mailuri"
 msgstr[0] "{n} email"
 msgstr[1] "{n} emails"
 
-#: documente/views.py:303
+#: documente/views.py:309
 #, python-brace-format
 msgid "{n} SMS"
 msgid_plural "{n} SMS-uri"
 msgstr[0] "{n} SMS"
 msgstr[1] "{n} SMS"
 
-#: documente/views.py:305
+#: documente/views.py:311
 #, python-brace-format
 msgid "Trimise: {lista}."
 msgstr "Sent: {lista}."
 
-#: documente/views.py:307
+#: documente/views.py:313
 msgid "Nu s-a trimis nimic electronic."
 msgstr "Nothing was sent electronically."
 
-#: documente/views.py:309
+#: documente/views.py:315
 #, python-brace-format
 msgid "{erori} trimiteri au eșuat."
 msgstr "{erori} sends failed."
 
-#: documente/views.py:324
+#: documente/views.py:330
 #, python-brace-format
 msgid "Documentul a fost publicat pentru {n} persoane."
 msgstr "The document has been published for {n} people."
 
-#: documente/views.py:336
+#: documente/views.py:342
 #, python-brace-format
 msgid "Reamintire trimisă către {persoane} persoane."
 msgstr "Reminder sent to {persoane} people."
 
-#: documente/views.py:339
+#: documente/views.py:345
 msgid ""
 "Nu am avut cui trimite: cei neconfirmați fie nu au acord pentru e-mail / "
 "SMS, fie au primit un mesaj în ultimele 12 ore. Pentru ei folosește "
@@ -5210,13 +5316,13 @@ msgstr ""
 "email / SMS consent or received a message in the last 12 hours. Use the "
 "paper acknowledgement sheet for them."
 
-#: documente/views.py:351
+#: documente/views.py:357
 msgid "Documentul a fost retras. Rămâne în istoric, cu toate confirmările."
 msgstr ""
 "The document has been withdrawn. It stays in the history, with all its "
 "confirmations."
 
-#: documente/views.py:355
+#: documente/views.py:361
 msgid ""
 "Documentul nu mai apare proprietarilor ca valabil, dar nu se șterge: "
 "confirmările rămân ca dovadă."
@@ -5224,25 +5330,25 @@ msgstr ""
 "Owners no longer see the document as valid, but it isn't deleted: the "
 "confirmations remain as proof."
 
-#: documente/views.py:397
+#: documente/views.py:403
 #, python-brace-format
 msgid "Am anulat semnătura pe borderou pentru {persoana}."
 msgstr "Cancelled the paper signature for {persoana}."
 
-#: documente/views.py:402
+#: documente/views.py:408
 #, python-brace-format
 msgid "Consemnat: {persoana} a semnat borderoul."
 msgstr "Recorded: {persoana} signed the acknowledgement sheet."
 
-#: documente/views.py:424
+#: documente/views.py:430
 msgid "Borderoul semnat a fost încărcat."
 msgstr "The signed sheet has been uploaded."
 
-#: documente/views.py:426
+#: documente/views.py:432
 msgid "Fișier invalid."
 msgstr "Invalid file."
 
-#: documente/views.py:482
+#: documente/views.py:493
 msgid "Mulțumim! Confirmarea ta e înregistrată în jurnalul asociației."
 msgstr "Thank you! Your confirmation is recorded in the association's log."
 
@@ -6841,7 +6947,7 @@ msgstr "in person"
 
 #: sedinte/models.py:133 sedinte/templates/sedinte/_convocare_doc.html:18
 #: sedinte/templates/sedinte/_tab_ordine.html:10
-#: sedinte/templates/sedinte/sedinta_proprietar.html:84
+#: sedinte/templates/sedinte/sedinta_proprietar.html:92
 msgid "Supus votului"
 msgstr "Put to a vote"
 
@@ -6964,103 +7070,125 @@ msgid "a deschis convocarea în aplicație"
 msgstr "opened the notice in the app"
 
 #: sedinte/models.py:240
+msgid "semnătura pe lista de prezență"
+msgstr "signature on the attendance list"
+
+#: sedinte/models.py:241
+msgid "Semnătură olografă pe ecran, confirmată cu cod (verificare.Semnatura)."
+msgstr ""
+"Handwritten signature on screen, confirmed with a code (verificare."
+"Semnatura)."
+
+#: sedinte/models.py:244
 msgid "participant"
 msgstr "participant"
 
-#: sedinte/models.py:241
+#: sedinte/models.py:245
 msgid "participanți"
 msgstr "participants"
 
-#: sedinte/models.py:272
+#: sedinte/models.py:287
 msgid "reamintire (nu prima convocare)"
 msgstr "reminder (not the first notice)"
 
-#: sedinte/models.py:279
+#: sedinte/models.py:294
 msgid "convocare electronică"
 msgstr "electronic notice"
 
-#: sedinte/models.py:280
+#: sedinte/models.py:295
 msgid "convocări electronice"
 msgstr "electronic notices"
 
-#: sedinte/models.py:318 sedinte/templates/sedinte/_tab_pv.html:3
+#: sedinte/models.py:333 sedinte/templates/sedinte/_tab_pv.html:3
 msgid "Proiect"
 msgstr "Draft"
 
-#: sedinte/models.py:322
+#: sedinte/models.py:337
 msgid "conținutul procesului-verbal"
 msgstr "content of the minutes"
 
-#: sedinte/models.py:323
+#: sedinte/models.py:338
 msgid "observațiile cenzorului"
 msgstr "the auditor's remarks"
 
-#: sedinte/models.py:331
+#: sedinte/models.py:346
 msgid "procesul-verbal semnat (scanat)"
 msgstr "the signed minutes (scanned)"
 
-#: sedinte/models.py:334
+#: sedinte/models.py:349
 msgid "proces-verbal"
 msgstr "minutes"
 
-#: sedinte/models.py:335
+#: sedinte/models.py:350
 msgid "procese-verbale"
 msgstr "minutes"
 
-#: sedinte/models.py:349
+#: sedinte/models.py:376
+msgid "în calitate de"
+msgstr "as"
+
+#: sedinte/models.py:381
+msgid "semnătură pe procesul-verbal"
+msgstr "signature on the minutes"
+
+#: sedinte/models.py:382
+msgid "semnături pe procesele-verbale"
+msgstr "signatures on the minutes"
+
+#: sedinte/models.py:398
 msgid "Hotărâre AG"
 msgstr "GM resolution"
 
-#: sedinte/models.py:350 sedinte/views.py:764
+#: sedinte/models.py:399 sedinte/views.py:809
 msgid "Decizie a comitetului"
 msgstr "Committee decision"
 
-#: sedinte/models.py:353
+#: sedinte/models.py:402
 msgid "În vigoare"
 msgstr "In force"
 
-#: sedinte/models.py:354
+#: sedinte/models.py:403
 msgid "Modificată"
 msgstr "Amended"
 
-#: sedinte/models.py:355
+#: sedinte/models.py:404
 msgid "Abrogată"
 msgstr "Repealed"
 
-#: sedinte/models.py:356
+#: sedinte/models.py:405
 msgid "Contestată"
 msgstr "Challenged"
 
-#: sedinte/models.py:362
+#: sedinte/models.py:411
 msgid "Se atribuie la publicare."
 msgstr "Assigned on publication."
 
-#: sedinte/models.py:363
+#: sedinte/models.py:412
 msgid "textul hotărârii"
 msgstr "text of the resolution"
 
-#: sedinte/models.py:364
+#: sedinte/models.py:413
 msgid "rezultatul votului, cum a fost consemnat"
 msgstr "vote result, as recorded"
 
-#: sedinte/models.py:365
+#: sedinte/models.py:414
 msgid "Ex.: 31 pentru, 4 împotrivă, 2 abțineri"
 msgstr "E.g.: 31 for, 4 against, 2 abstentions"
 
-#: sedinte/models.py:369
+#: sedinte/models.py:418
 msgid "hotărâre / decizie"
 msgstr "resolution / decision"
 
-#: sedinte/models.py:370
+#: sedinte/models.py:419
 msgid "hotărâri și decizii"
 msgstr "resolutions and decisions"
 
-#: sedinte/models.py:380
+#: sedinte/models.py:429
 #, python-brace-format
 msgid "Hotărârea AG nr. {numar} din {data}"
 msgstr "GM resolution no. {numar} of {data}"
 
-#: sedinte/models.py:381
+#: sedinte/models.py:430
 #, python-brace-format
 msgid "Decizia comitetului nr. {numar} din {data}"
 msgstr "Committee decision no. {numar} of {data}"
@@ -7343,7 +7471,7 @@ msgstr "You'll find the link in the app, once you log in"
 #: sedinte/templates/sedinte/_convocare_doc.html:13
 #: sedinte/templates/sedinte/_tab_ordine.html:2
 #: sedinte/templates/sedinte/sedinta.html:28
-#: sedinte/templates/sedinte/sedinta_proprietar.html:79
+#: sedinte/templates/sedinte/sedinta_proprietar.html:87
 msgid "Ordinea de zi"
 msgstr "Agenda"
 
@@ -7425,13 +7553,13 @@ msgid "în timp real"
 msgstr "in real time"
 
 #: sedinte/templates/sedinte/_cvorum.html:14
-#: sedinte/templates/sedinte/sedinta_proprietar.html:62
+#: sedinte/templates/sedinte/sedinta_proprietar.html:70
 #, python-format
 msgid "din %(total)s"
 msgstr "of %(total)s"
 
 #: sedinte/templates/sedinte/_cvorum.html:14
-#: sedinte/templates/sedinte/sedinta_proprietar.html:62 vot/numarare.py:95
+#: sedinte/templates/sedinte/sedinta_proprietar.html:70 vot/numarare.py:95
 #: vot/templates/vot/punct.html:52
 msgid "membri"
 msgstr "members"
@@ -7770,6 +7898,7 @@ msgid "Check-in"
 msgstr "Check-in"
 
 #: sedinte/templates/sedinte/_tab_prezenta.html:2
+#: sedinte/templates/sedinte/sedinta_proprietar.html:61
 msgid "Lista de prezență"
 msgstr "Attendance list"
 
@@ -7791,6 +7920,12 @@ msgstr "Announced reply"
 #: sedinte/templates/sedinte/sedinta.html:32 vot/templates/vot/punct.html:61
 msgid "Prezență"
 msgstr "Attendance"
+
+#: sedinte/templates/sedinte/_tab_prezenta.html:6
+#: sedinte/templates/sedinte/_tab_prezenta.html:23
+#: sedinte/templates/sedinte/semneaza.html:21
+msgid "Semnătura"
+msgstr "Signature"
 
 #: sedinte/templates/sedinte/_tab_prezenta.html:11
 msgid "fără vot"
@@ -7819,27 +7954,31 @@ msgstr "Representative name"
 msgid "Absent"
 msgstr "Absent"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:31
+#: sedinte/templates/sedinte/_tab_prezenta.html:24
+msgid "Semnează"
+msgstr "Sign"
+
+#: sedinte/templates/sedinte/_tab_prezenta.html:34
 msgid "Notițele secretarului, pe puncte"
 msgstr "Secretary's notes, by item"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:31
+#: sedinte/templates/sedinte/_tab_prezenta.html:34
 msgid "Intră în proiectul de proces-verbal"
 msgstr "Goes into the draft minutes"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:37
+#: sedinte/templates/sedinte/_tab_prezenta.html:40
 msgid "Notițele secretarului"
 msgstr "Secretary's notes"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:37
+#: sedinte/templates/sedinte/_tab_prezenta.html:40
 msgid "Discuții, propuneri, cum s-a votat…"
 msgstr "Discussion, proposals, how people voted…"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:38
+#: sedinte/templates/sedinte/_tab_prezenta.html:41
 msgid "Salvează notițele"
 msgstr "Save notes"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:43
+#: sedinte/templates/sedinte/_tab_prezenta.html:46
 msgid ""
 "Votul pe puncte, cu numărare automată pe apartamente și cote-părți, îl "
 "deschizi din tabul"
@@ -7847,7 +7986,7 @@ msgstr ""
 "Voting on each item, with automatic counting by apartments and undivided "
 "shares, is opened from the tab"
 
-#: sedinte/templates/sedinte/_tab_prezenta.html:43
+#: sedinte/templates/sedinte/_tab_prezenta.html:46
 #: sedinte/templates/sedinte/sedinta.html:34 vot/apps.py:8
 #: vot/templates/vot/punct.html:61 vot/templates/vot/punct.html:68
 msgid "Vot"
@@ -7875,7 +8014,7 @@ msgstr "Print / PDF"
 msgid "Editează textul"
 msgstr "Edit the text"
 
-#: sedinte/templates/sedinte/_tab_pv.html:7 sedinte/views.py:747
+#: sedinte/templates/sedinte/_tab_pv.html:7 sedinte/views.py:792
 msgid "Observațiile cenzorului"
 msgstr "Auditor's remarks"
 
@@ -7914,20 +8053,46 @@ msgid "consemnată."
 msgstr "recorded."
 
 #: sedinte/templates/sedinte/_tab_pv.html:30
+msgid "Semnăturile procesului-verbal"
+msgstr "Signatures on the minutes"
+
+#: sedinte/templates/sedinte/_tab_pv.html:30 sedinte/views.py:865
+msgid "Semnează procesul-verbal"
+msgstr "Sign the minutes"
+
+#: sedinte/templates/sedinte/_tab_pv.html:31
+#, python-format
+msgid "cod dovadă %(cod)s"
+msgstr "proof code %(cod)s"
+
+#: sedinte/templates/sedinte/_tab_pv.html:31
+msgid ""
+"Semnătura nu se mai potrivește cu textul sau imaginea a fost modificată."
+msgstr "The signature no longer matches the text, or the image was changed."
+
+#: sedinte/templates/sedinte/_tab_pv.html:32
+msgid ""
+"Nicio semnătură în aplicație încă. Membrii conducerii pot semna aici, pe "
+"ecran, cu cod; altfel se semnează exemplarul tipărit."
+msgstr ""
+"No signatures in the app yet. Board members can sign here, on screen, with a "
+"code; otherwise the printed copy is signed."
+
+#: sedinte/templates/sedinte/_tab_pv.html:37
 #, python-format
 msgid "Publicat pe %(publicat_la)s de %(publicat_de)s. Înregistrat în"
 msgstr "Published on %(publicat_la)s by %(publicat_de)s. Entered in the"
 
-#: sedinte/templates/sedinte/_tab_pv.html:30
+#: sedinte/templates/sedinte/_tab_pv.html:37
 msgid "registrul unic de procese-verbale"
 msgstr "single register of minutes"
 
-#: sedinte/templates/sedinte/_tab_pv.html:30
+#: sedinte/templates/sedinte/_tab_pv.html:37
 #, python-format
 msgid "cu nr. %(numar)s. Textul nu se mai modifică."
 msgstr "as no. %(numar)s. The text can no longer be changed."
 
-#: sedinte/templates/sedinte/_tab_pv.html:33
+#: sedinte/templates/sedinte/_tab_pv.html:40
 msgid ""
 "După publicare, procesul-verbal primește număr în registrul unic, hotărârile "
 "primesc numere, iar textul nu se mai poate modifica."
@@ -7935,44 +8100,44 @@ msgstr ""
 "Once published, the minutes get a number in the single register, the "
 "resolutions get numbers, and the text can no longer be changed."
 
-#: sedinte/templates/sedinte/_tab_pv.html:33
+#: sedinte/templates/sedinte/_tab_pv.html:40
 msgid "Proprietarii îl văd în aplicație."
 msgstr "Owners see them in the app."
 
-#: sedinte/templates/sedinte/_tab_pv.html:33
+#: sedinte/templates/sedinte/_tab_pv.html:40
 msgid "Îl văd membrii conducerii."
 msgstr "The management members see them."
 
-#: sedinte/templates/sedinte/_tab_pv.html:35
+#: sedinte/templates/sedinte/_tab_pv.html:42
 msgid "Am verificat textul și hotărârile cu secretarul ședinței."
 msgstr ""
 "I have checked the text and the resolutions with the meeting's secretary."
 
-#: sedinte/templates/sedinte/_tab_pv.html:36
+#: sedinte/templates/sedinte/_tab_pv.html:43
 msgid "Publică și înregistrează în registru"
 msgstr "Publish and enter in the register"
 
-#: sedinte/templates/sedinte/_tab_pv.html:38
+#: sedinte/templates/sedinte/_tab_pv.html:45
 msgid "Proiectul îl publică președintele."
 msgstr "The draft is published by the president."
 
-#: sedinte/templates/sedinte/_tab_pv.html:40
+#: sedinte/templates/sedinte/_tab_pv.html:47
 msgid "Exemplarul semnat (scanat)"
 msgstr "The signed copy (scanned)"
 
-#: sedinte/templates/sedinte/_tab_pv.html:41
+#: sedinte/templates/sedinte/_tab_pv.html:48
 msgid "Exemplarul semnat"
 msgstr "The signed copy"
 
-#: sedinte/templates/sedinte/_tab_pv.html:41
+#: sedinte/templates/sedinte/_tab_pv.html:48
 msgid "Înlocuiește"
 msgstr "Replace"
 
-#: sedinte/templates/sedinte/_tab_pv.html:41
+#: sedinte/templates/sedinte/_tab_pv.html:48
 msgid "Încarcă"
 msgstr "Upload"
 
-#: sedinte/templates/sedinte/_tab_pv.html:41
+#: sedinte/templates/sedinte/_tab_pv.html:48
 msgid "exemplarul semnat"
 msgstr "the signed copy"
 
@@ -8200,7 +8365,7 @@ msgstr ""
 "General meetings and executive committee meetings: notice, agenda, "
 "attendance and minutes."
 
-#: sedinte/templates/sedinte/lista.html:6 sedinte/views.py:127
+#: sedinte/templates/sedinte/lista.html:6 sedinte/views.py:129
 msgid "Ședință nouă"
 msgstr "New meeting"
 
@@ -8402,7 +8567,7 @@ msgstr "“Delivered” comes from the email and SMS providers' reports"
 msgid ", încă neconectate: deocamdată se consemnează „trimis”"
 msgstr ", not connected yet: for now “sent” is recorded"
 
-#: sedinte/templates/sedinte/sedinta.html:84 sedinte/views.py:703
+#: sedinte/templates/sedinte/sedinta.html:84 sedinte/views.py:748
 msgid "Anulează ședința"
 msgstr "Cancel the meeting"
 
@@ -8444,7 +8609,7 @@ msgid "Votează din aplicație, cu cod de verificare."
 msgstr "Vote in the app, with a verification code."
 
 #: sedinte/templates/sedinte/sedinta_proprietar.html:17
-#: sedinte/templates/sedinte/sedinta_proprietar.html:88
+#: sedinte/templates/sedinte/sedinta_proprietar.html:96
 msgid "Votează"
 msgstr "Vote"
 
@@ -8543,20 +8708,37 @@ msgstr "Online link"
 msgid "Intră în ședința online"
 msgstr "Join the online meeting"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:61
+#: sedinte/templates/sedinte/sedinta_proprietar.html:62
+msgid "Ai semnat lista de prezență."
+msgstr "You signed the attendance list."
+
+#: sedinte/templates/sedinte/sedinta_proprietar.html:63
+#, python-format
+msgid ""
+"Ești înregistrat(ă): %(prezenta)s. Semnează lista de prezență de pe telefon, "
+"cu degetul, și confirmă cu codul primit."
+msgstr ""
+"You are recorded as: %(prezenta)s. Sign the attendance list on your phone "
+"with your finger and confirm with the code you receive."
+
+#: sedinte/templates/sedinte/sedinta_proprietar.html:64 sedinte/views.py:723
+msgid "Semnează lista de prezență"
+msgstr "Sign the attendance list"
+
+#: sedinte/templates/sedinte/sedinta_proprietar.html:69
 msgid "Confirmări până acum"
 msgstr "Confirmations so far"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:64
+#: sedinte/templates/sedinte/sedinta_proprietar.html:72
 #, python-format
 msgid "Cvorum orientativ: %(descriere_regula)s"
 msgstr "Indicative quorum: %(descriere_regula)s"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:69
+#: sedinte/templates/sedinte/sedinta_proprietar.html:77
 msgid "Procesul-verbal"
 msgstr "The minutes"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:70
+#: sedinte/templates/sedinte/sedinta_proprietar.html:78
 #, python-format
 msgid ""
 "Publicat pe %(publicat_la)s · nr. %(numar)s în registrul unic de procese-"
@@ -8565,78 +8747,119 @@ msgstr ""
 "Published on %(publicat_la)s · no. %(numar)s in the single register of "
 "minutes."
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:72
+#: sedinte/templates/sedinte/sedinta_proprietar.html:80
+#: sedinte/templates/sedinte/semneaza.html:17
 msgid "Citește procesul-verbal"
 msgstr "Read the minutes"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:84
+#: sedinte/templates/sedinte/sedinta_proprietar.html:92
 #, python-format
 msgid "%(n)s document"
 msgid_plural "%(n)s documente"
 msgstr[0] "%(n)s document"
 msgstr[1] "%(n)s documents"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:87
+#: sedinte/templates/sedinte/sedinta_proprietar.html:95
 #: vot/templates/vot/punct.html:25
 msgid "Votul nu s-a deschis"
 msgstr "The vote didn't open"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:88
+#: sedinte/templates/sedinte/sedinta_proprietar.html:96
 #, python-format
 msgid "Ai votat: %(optiune)s"
 msgstr "You voted: %(optiune)s"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:88
+#: sedinte/templates/sedinte/sedinta_proprietar.html:96
 msgid "Vezi votul"
 msgstr "See the vote"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:89
+#: sedinte/templates/sedinte/sedinta_proprietar.html:97
 msgid "Adoptat"
 msgstr "Adopted"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:89
+#: sedinte/templates/sedinte/sedinta_proprietar.html:97
 msgid "Neadoptat"
 msgstr "Not adopted"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:89
+#: sedinte/templates/sedinte/sedinta_proprietar.html:97
 #, python-format
 msgid "%(pentru)s pentru, %(impotriva)s împotrivă, %(abtinere)s abțineri"
 msgstr "%(pentru)s for, %(impotriva)s against, %(abtinere)s abstentions"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:89
+#: sedinte/templates/sedinte/sedinta_proprietar.html:97
 msgid "Detalii"
 msgstr "Details"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:91
+#: sedinte/templates/sedinte/sedinta_proprietar.html:99
 msgid "Ordinea de zi nu e publicată încă."
 msgstr "The agenda hasn't been published yet."
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:97
+#: sedinte/templates/sedinte/sedinta_proprietar.html:105
 msgid "Propunerea ta"
 msgstr "Your proposal"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:98
+#: sedinte/templates/sedinte/sedinta_proprietar.html:106
 msgid "În analiză la conducere"
 msgstr "Under review by the management"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:98
+#: sedinte/templates/sedinte/sedinta_proprietar.html:106
 msgid "Nepreluată"
 msgstr "Not taken up"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:98
+#: sedinte/templates/sedinte/sedinta_proprietar.html:106
 #, python-format
 msgid "Răspuns: %(raspuns)s"
 msgstr "Reply: %(raspuns)s"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:102
+#: sedinte/templates/sedinte/sedinta_proprietar.html:110
 msgid "+ Propune un punct pe ordinea de zi"
 msgstr "+ Propose an agenda item"
 
-#: sedinte/templates/sedinte/sedinta_proprietar.html:105
+#: sedinte/templates/sedinte/sedinta_proprietar.html:113
 msgid "Trimite propunerea"
 msgstr "Send the proposal"
 
-#: sedinte/views.py:125
+#: sedinte/templates/sedinte/semneaza.html:7
+#, python-format
+msgid ", ap. %(ap)s"
+msgstr ", apt. %(ap)s"
+
+#: sedinte/templates/sedinte/semneaza.html:8
+#, python-format
+msgid ""
+"Procesul-verbal nr. %(numar)s din registrul unic · semnezi în calitate de "
+"%(calitate)s"
+msgstr ""
+"Minutes no. %(numar)s in the single register of minutes · you sign as "
+"%(calitate)s"
+
+#: sedinte/templates/sedinte/semneaza.html:13
+#, python-format
+msgid ""
+"Dă dispozitivul lui %(persoana)s: semnează în chenar, apoi primește codul pe "
+"telefonul sau e-mailul său și îl scrie aici."
+msgstr ""
+"Hand the device to %(persoana)s: they sign in the box, then get the code on "
+"their phone or email and type it here."
+
+#: sedinte/templates/sedinte/semneaza.html:14
+#, python-format
+msgid ""
+"Semnătura confirmă prezența la %(sedinta)s, %(data)s. Apare pe lista de "
+"prezență anexată la procesul-verbal."
+msgstr ""
+"The signature confirms attendance at %(sedinta)s, %(data)s. It appears on "
+"the attendance list attached to the minutes."
+
+#: sedinte/templates/sedinte/semneaza.html:16
+msgid ""
+"Semnătura se pune pe textul publicat al procesului-verbal, cu hotărârile și "
+"observațiile cenzorului. Apare pe exemplarul tipărit."
+msgstr ""
+"The signature covers the published text of the minutes, with the decisions "
+"and the auditor's notes. It appears on the printed copy."
+
+#: sedinte/views.py:127
 msgid ""
 "Ședința a fost creată ca ciornă. Adaugă ordinea de zi și documentele, apoi "
 "convoac-o."
@@ -8644,13 +8867,13 @@ msgstr ""
 "The meeting has been created as a draft. Add the agenda and the documents, "
 "then convene it."
 
-#: sedinte/views.py:128
+#: sedinte/views.py:130
 msgid "Ședința rămâne ciornă, vizibilă doar conducerii, până la convocare."
 msgstr ""
 "The meeting stays a draft, visible to the management only, until it is "
 "convened."
 
-#: sedinte/views.py:141
+#: sedinte/views.py:143
 msgid ""
 "Ședința era deja convocată. Dacă s-au schimbat data, ora sau locul, refă "
 "afișul și anunță proprietarii."
@@ -8658,19 +8881,19 @@ msgstr ""
 "The meeting had already been convened. If the date, time or place changed, "
 "redo the notice and let the owners know."
 
-#: sedinte/views.py:143
+#: sedinte/views.py:145
 msgid "Datele ședinței au fost salvate."
 msgstr "The meeting details have been saved."
 
-#: sedinte/views.py:145
+#: sedinte/views.py:147
 msgid "Editează ședința"
 msgstr "Edit the meeting"
 
-#: sedinte/views.py:281
+#: sedinte/views.py:288
 msgid "Ordinea de zi a fost actualizată."
 msgstr "The agenda has been updated."
 
-#: sedinte/views.py:285
+#: sedinte/views.py:292
 msgid ""
 "Ședința e deja convocată: o schimbare a ordinii de zi trebuie adusă la "
 "cunoștința proprietarilor."
@@ -8678,107 +8901,107 @@ msgstr ""
 "The meeting has already been convened: a change to the agenda must be "
 "brought to the owners' attention."
 
-#: sedinte/views.py:286
+#: sedinte/views.py:293
 msgid "Punct pe ordinea de zi"
 msgstr "Agenda item"
 
-#: sedinte/views.py:294
+#: sedinte/views.py:301
 msgid "Punctul are documente atașate sau ședința nu mai poate fi modificată."
 msgstr ""
 "The item has documents attached or the meeting can no longer be changed."
 
-#: sedinte/views.py:337
+#: sedinte/views.py:344
 msgid "Propunerea a fost adăugată pe ordinea de zi."
 msgstr "The proposal has been added to the agenda."
 
-#: sedinte/views.py:341
+#: sedinte/views.py:348
 msgid "Propunerea a fost marcată ca nepreluată. Proprietarul vede răspunsul."
 msgstr ""
 "The proposal has been marked as not taken up. The owner sees the reply."
 
-#: sedinte/views.py:356
+#: sedinte/views.py:363
 #, python-brace-format
 msgid "Notițele la punctul „{titlu}” au fost salvate."
 msgstr "The notes on item “{titlu}” have been saved."
 
-#: sedinte/views.py:373
+#: sedinte/views.py:380
 msgid "Propunerea ta a fost trimisă conducerii. Vei vedea aici răspunsul."
 msgstr ""
 "Your proposal has been sent to the management. You'll see the reply here."
 
-#: sedinte/views.py:375
+#: sedinte/views.py:382
 msgid "Scrie pe scurt ce propui."
 msgstr "Write briefly what you propose."
 
-#: sedinte/views.py:393
+#: sedinte/views.py:400
 msgid "Documentul a fost atașat."
 msgstr "The document has been attached."
 
-#: sedinte/views.py:395
+#: sedinte/views.py:402
 msgid "Atașează un document"
 msgstr "Attach a document"
 
-#: sedinte/views.py:396
+#: sedinte/views.py:403
 msgid "Documentele sunt vizibile tuturor celor convocați, după convocare."
 msgstr ""
 "Documents are visible to everyone convened, once the meeting is convened."
 
-#: sedinte/views.py:411
+#: sedinte/views.py:418
 msgid ""
 "După convocare, documentele nu se mai șterg (rămân ca dovadă a informării)."
 msgstr ""
 "After the notice, documents can no longer be deleted (they remain as proof "
 "of information)."
 
-#: sedinte/views.py:429
+#: sedinte/views.py:436
 #, python-brace-format
 msgid ""
 "Ședința a fost convocată. {n} persoane sunt în tabelul nominal convocator."
 msgstr ""
 "The meeting has been convened. {n} people are on the signed notice list."
 
-#: sedinte/views.py:431
+#: sedinte/views.py:438
 #, python-brace-format
 msgid "Convocări trimise: {email} pe e-mail, {sms} pe SMS."
 msgstr "Notices sent: {email} by email, {sms} by SMS."
 
-#: sedinte/views.py:433
+#: sedinte/views.py:440
 #, python-brace-format
 msgid ""
 "{erori} mesaje nu au putut fi trimise. Le poți retrimite din tabul Convocare."
 msgstr ""
 "{erori} messages could not be sent. You can resend them from the Notice tab."
 
-#: sedinte/views.py:455
+#: sedinte/views.py:462
 #, python-brace-format
 msgid "Trimise acum: {email} pe e-mail, {sms} pe SMS."
 msgstr "Sent now: {email} by email, {sms} by SMS."
 
-#: sedinte/views.py:457 sedinte/views.py:462
+#: sedinte/views.py:464 sedinte/views.py:469
 #, python-brace-format
 msgid "{n} proprietari noi au fost adăugați în tabel."
 msgstr "{n} new owners have been added to the list."
 
-#: sedinte/views.py:460
+#: sedinte/views.py:467
 msgid "Nu era nimic de trimis: toți cei cu acord au primit deja convocarea."
 msgstr ""
 "There was nothing to send: everyone with consent has already received the "
 "notice."
 
-#: sedinte/views.py:465 sedinte/views.py:621
+#: sedinte/views.py:472 sedinte/views.py:628
 #, python-brace-format
 msgid "{erori} mesaje nu au putut fi trimise."
 msgstr "{erori} messages could not be sent."
 
-#: sedinte/views.py:495
+#: sedinte/views.py:502
 msgid "Afișarea la avizier a fost consemnată."
 msgstr "The notice-board posting has been recorded."
 
-#: sedinte/views.py:497
+#: sedinte/views.py:504
 msgid "Afișul la avizier"
 msgstr "The notice-board notice"
 
-#: sedinte/views.py:498
+#: sedinte/views.py:505
 msgid ""
 "Tipărește afișul, pune-l la avizier, apoi consemnează aici data și o "
 "fotografie."
@@ -8786,36 +9009,36 @@ msgstr ""
 "Print the notice, post it on the notice board, then record the date and a "
 "photo here."
 
-#: sedinte/views.py:527
+#: sedinte/views.py:534
 msgid "Tabelul semnat a fost încărcat."
 msgstr "The signed list has been uploaded."
 
-#: sedinte/views.py:529 sedinte/views.py:816
+#: sedinte/views.py:536 sedinte/views.py:894
 msgid "Alege un fișier."
 msgstr "Choose a file."
 
-#: sedinte/views.py:557
+#: sedinte/views.py:564
 msgid "Mulțumim! Te așteptăm la ședință."
 msgstr "Thank you! See you at the meeting."
 
-#: sedinte/views.py:558
+#: sedinte/views.py:565
 msgid "Mulțumim! Linkul de participare îl găsești pe această pagină."
 msgstr "Thank you! You'll find the attendance link on this page."
 
-#: sedinte/views.py:559
+#: sedinte/views.py:566
 msgid "Am notat reprezentantul și împuternicirea."
 msgstr "We've noted the representative and the proxy."
 
-#: sedinte/views.py:560
+#: sedinte/views.py:567
 msgid "Am notat că nu participi."
 msgstr "We've noted that you won't attend."
 
-#: sedinte/views.py:576
+#: sedinte/views.py:583
 #, python-brace-format
 msgid "Răspunsul lui {nume_complet} a fost înregistrat."
 msgstr "{nume_complet}'s reply has been recorded."
 
-#: sedinte/views.py:579
+#: sedinte/views.py:586
 msgid ""
 "Folosește formularul când proprietarul îți răspunde pe hârtie, la telefon "
 "sau la ușă. Răspunsul rămâne în jurnal cu numele tău."
@@ -8823,30 +9046,30 @@ msgstr ""
 "Use the form when the owner replies to you on paper, by phone or at the "
 "door. The reply stays in the log under your name."
 
-#: sedinte/views.py:602 sedinte/views.py:638
+#: sedinte/views.py:609 sedinte/views.py:645
 msgid "Mulțumim! Am consemnat că ai luat la cunoștință convocarea."
 msgstr "Thank you! We've recorded that you acknowledged the notice."
 
-#: sedinte/views.py:604 sedinte/views.py:640
+#: sedinte/views.py:611 sedinte/views.py:647
 msgid "Confirmarea s-a închis: ședința a început sau nu mai e convocată."
 msgstr ""
 "Confirmation is closed: the meeting has started or is no longer convened."
 
-#: sedinte/views.py:614
+#: sedinte/views.py:621
 msgid ""
 "Reamintirea se poate trimite doar până la începerea ședinței, cel mult o "
 "dată pe zi."
 msgstr ""
 "The reminder can only be sent until the meeting starts, at most once a day."
 
-#: sedinte/views.py:617
+#: sedinte/views.py:624
 #, python-brace-format
 msgid ""
 "Reamintire trimisă către {persoane} persoane ({email} pe e-mail, {sms} pe "
 "SMS)."
 msgstr "Reminder sent to {persoane} people ({email} by email, {sms} by SMS)."
 
-#: sedinte/views.py:619
+#: sedinte/views.py:626
 #, python-brace-format
 msgid ""
 "{fara_acord} persoane fără acord pentru e-mail sau SMS n-au confirmat și "
@@ -8857,19 +9080,52 @@ msgstr ""
 "signed the notice list: for them, the signature on the list at their door "
 "remains."
 
-#: sedinte/views.py:658
+#: sedinte/views.py:665
 msgid "Check-in deschis. Bifează prezența pe măsură ce sosesc proprietarii."
 msgstr "Check-in is open. Tick off attendance as the owners arrive."
 
-#: sedinte/views.py:666
+#: sedinte/views.py:673
 msgid "Prezența se înregistrează doar în timpul ședinței."
 msgstr "Attendance can only be recorded during the meeting."
 
-#: sedinte/views.py:675
+#: sedinte/views.py:682
 msgid "Scrie numele reprezentantului (și cere împuternicirea semnată)."
 msgstr "Write the representative's name (and ask for the signed proxy)."
 
-#: sedinte/views.py:689
+#: sedinte/views.py:687
+#, python-brace-format
+msgid ""
+"{persoana} a semnat deja lista de prezență; prezența nu se mai poate schimba."
+msgstr ""
+"{persoana} has already signed the attendance list; attendance can no longer "
+"be changed."
+
+#: sedinte/views.py:708
+msgid "Lista de prezență e deja semnată."
+msgstr "The attendance list is already signed."
+
+#: sedinte/views.py:711
+msgid ""
+"Lista de prezență se semnează în timpul ședinței, după ce prezența e bifată "
+"(fizic sau online). Reprezentanții semnează pe hârtie."
+msgstr ""
+"The attendance list is signed during the meeting, once attendance is marked "
+"(in person or online). Representatives sign on paper."
+
+#: sedinte/views.py:717
+#, python-brace-format
+msgid "{persoana} a semnat lista de prezență."
+msgstr "{persoana} signed the attendance list."
+
+#: sedinte/views.py:724
+msgid "Confirm că sunt prezent(ă) la ședință și semnez lista de prezență."
+msgstr "I confirm I am attending the meeting and I sign the attendance list."
+
+#: sedinte/views.py:725
+msgid "Semnez lista de prezență"
+msgstr "Sign the attendance list"
+
+#: sedinte/views.py:734
 msgid ""
 "Ședința s-a încheiat. Proiectul de proces-verbal a fost generat din datele "
 "ședinței."
@@ -8877,7 +9133,7 @@ msgstr ""
 "The meeting has ended. The draft minutes have been generated from the "
 "meeting's data."
 
-#: sedinte/views.py:701
+#: sedinte/views.py:746
 msgid ""
 "Ședința a fost anulată. Dacă fusese convocată, anunță proprietarii la "
 "avizier."
@@ -8885,31 +9141,31 @@ msgstr ""
 "The meeting has been cancelled. If it had been convened, let the owners know "
 "on the notice board."
 
-#: sedinte/views.py:704
+#: sedinte/views.py:749
 msgid "Ședința rămâne în istoric, marcată ca anulată."
 msgstr "The meeting stays in the history, marked as cancelled."
 
-#: sedinte/views.py:731
+#: sedinte/views.py:776
 msgid "Proiectul de proces-verbal a fost salvat."
 msgstr "The draft minutes have been saved."
 
-#: sedinte/views.py:745
+#: sedinte/views.py:790
 msgid "Observațiile au fost salvate."
 msgstr "The remarks have been saved."
 
-#: sedinte/views.py:764
+#: sedinte/views.py:809
 msgid "Hotărâre a adunării generale"
 msgstr "General meeting resolution"
 
-#: sedinte/views.py:766
+#: sedinte/views.py:811
 msgid "Numărul se atribuie automat la publicarea procesului-verbal."
 msgstr "The number is assigned automatically when the minutes are published."
 
-#: sedinte/views.py:784
+#: sedinte/views.py:829
 msgid "Bifează confirmarea înainte de publicare."
 msgstr "Tick the confirmation before publishing."
 
-#: sedinte/views.py:787
+#: sedinte/views.py:832
 #, python-brace-format
 msgid ""
 "Procesul-verbal a fost publicat și înregistrat în registrul unic cu nr. "
@@ -8918,7 +9174,23 @@ msgstr ""
 "The minutes have been published and entered in the single register as no. "
 "{numar}."
 
-#: sedinte/views.py:814
+#: sedinte/views.py:854
+msgid "Ai semnat deja procesul-verbal."
+msgstr "You have already signed the minutes."
+
+#: sedinte/views.py:859
+msgid "Ai semnat procesul-verbal."
+msgstr "You signed the minutes."
+
+#: sedinte/views.py:866
+msgid "Am citit procesul-verbal publicat și îl semnez."
+msgstr "I have read the published minutes and I sign them."
+
+#: sedinte/views.py:866
+msgid "Semnez procesul-verbal"
+msgstr "Sign the minutes"
+
+#: sedinte/views.py:892
 msgid "Exemplarul semnat a fost încărcat."
 msgstr "The signed copy has been uploaded."
 
@@ -8926,11 +9198,16 @@ msgstr "The signed copy has been uploaded."
 msgid "Verificarea identității la confirmări și voturi"
 msgstr "Identity verification for confirmations and votes"
 
-#: verificare/flux.py:76
+#: verificare/flux.py:102
 msgid "Bifează întâi că ai citit documentul."
 msgstr "First tick that you have read the document."
 
-#: verificare/flux.py:103
+#: verificare/flux.py:123
+msgid "Semnătura s-a pierdut între timp. Semnează din nou și cere un cod nou."
+msgstr ""
+"Your signature was lost in the meantime. Sign again and ask for a new code."
+
+#: verificare/flux.py:139
 msgid "Codul a expirat. Cere unul nou."
 msgstr "The code has expired. Ask for a new one."
 
@@ -8974,6 +9251,43 @@ msgstr "verified"
 #: verificare/models.py:73
 msgid "în așteptare"
 msgstr "pending"
+
+#: verificare/models.py:135
+msgid "imaginea semnăturii (PNG)"
+msgstr "signature image (PNG)"
+
+#: verificare/models.py:136
+msgid "amprenta SHA-256 a imaginii"
+msgstr "image's SHA-256 fingerprint"
+
+#: verificare/models.py:141
+msgid "semnături olografe"
+msgstr "handwritten signatures"
+
+#: verificare/models.py:144
+#, python-brace-format
+msgid "Semnătura · {verificare}"
+msgstr "Signature · {verificare}"
+
+#: verificare/semnatura.py:55 verificare/semnatura.py:57
+#: verificare/semnatura.py:80
+msgid "Imaginea semnăturii e deteriorată."
+msgstr "The signature image is damaged."
+
+#: verificare/semnatura.py:92
+#: verificare/templates/verificare/_semnatura.html:10
+msgid "Semnează în chenar înainte de a cere codul."
+msgstr "Sign in the box before asking for the code."
+
+#: verificare/semnatura.py:94 verificare/semnatura.py:98
+#: verificare/semnatura.py:100 verificare/semnatura.py:104
+msgid "Semnătura nu a putut fi citită. Încearcă din nou."
+msgstr "The signature could not be read. Please try again."
+
+#: verificare/semnatura.py:106
+msgid "Semnătura e prea scurtă. Semnează ca pe hârtie, în tot chenarul."
+msgstr ""
+"The signature is too short. Sign as you would on paper, across the box."
 
 #: verificare/servicii.py:47
 msgid "SMS pe telefon"
@@ -9060,20 +9374,25 @@ msgstr ""
 msgid "Confirmarea a fost deja folosită."
 msgstr "The confirmation has already been used."
 
-#: verificare/servicii.py:180
+#: verificare/servicii.py:185
 #, python-brace-format
 msgid "Lipsește dovada nr. {nr} (urmează nr. {urmator})."
 msgstr "Proof no. {nr} is missing (next is no. {urmator})."
 
-#: verificare/servicii.py:183
+#: verificare/servicii.py:188
 #, python-brace-format
 msgid "Dovada nr. {nr}: legătura cu dovada anterioară nu se potrivește."
 msgstr "Proof no. {nr}: the link to the previous proof doesn't match."
 
-#: verificare/servicii.py:185
+#: verificare/servicii.py:190
 #, python-brace-format
 msgid "Dovada nr. {nr}: conținutul a fost modificat după înregistrare."
 msgstr "Proof no. {nr}: the content was changed after it was recorded."
+
+#: verificare/servicii.py:194
+#, python-brace-format
+msgid "Dovada nr. {nr}: imaginea semnăturii a fost modificată."
+msgstr "Proof no. {nr}: the signature image was changed."
 
 #: verificare/templates/verificare/_pas.html:5
 #, python-format
@@ -9084,20 +9403,24 @@ msgstr ""
 "<b>Let's check it's really you.</b> We sent you a 6-digit code by %(canal)s, "
 "to <b>%(contact_afisat)s</b>. It is valid for %(valabil_minute)s minutes."
 
-#: verificare/templates/verificare/_pas.html:12
+#: verificare/templates/verificare/_pas.html:6
+msgid "Semnătura pe care o confirmi cu acest cod:"
+msgstr "The signature you confirm with this code:"
+
+#: verificare/templates/verificare/_pas.html:13
 msgid "Nu a venit codul? Alege alt canal"
 msgstr "Didn't get the code? Choose another channel"
 
-#: verificare/templates/verificare/_pas.html:21
+#: verificare/templates/verificare/_pas.html:23
 msgid "Unde primești codul de confirmare?"
 msgstr "Where should we send the confirmation code?"
 
-#: verificare/templates/verificare/_pas.html:24
+#: verificare/templates/verificare/_pas.html:26
 #, python-format
 msgid "Primești un cod de confirmare pe %(eticheta)s, la %(afisat)s."
 msgstr "You'll receive a confirmation code by %(eticheta)s, to %(afisat)s."
 
-#: verificare/templates/verificare/_pas.html:26
+#: verificare/templates/verificare/_pas.html:28
 msgid ""
 "Pentru siguranță, parola nu ajunge: confirmi cu un cod de unică folosință, "
 "trimis acum pe telefonul sau e-mailul tău."
@@ -9105,7 +9428,7 @@ msgstr ""
 "For security, your password isn't enough: you confirm with a one-time code, "
 "sent now to your phone or email."
 
-#: verificare/templates/verificare/_pas.html:28
+#: verificare/templates/verificare/_pas.html:30
 msgid ""
 "Nu ai niciun telefon sau e-mail în evidența asociației, deci nu putem "
 "verifica confirmarea în aplicație. Cere președintelui să-ți adauge contactul "
@@ -9114,6 +9437,32 @@ msgstr ""
 "You have no phone or email in the association's records, so we can't verify "
 "the confirmation in the app. Ask the president to add your contact, or sign "
 "the paper acknowledgement sheet."
+
+#: verificare/templates/verificare/_semnatura.html:3
+msgid "Șterge și semnează din nou"
+msgstr "Clear and sign again"
+
+#: verificare/templates/verificare/_semnatura.html:5
+msgid ""
+"Chenar pentru semnătură: semnează cu degetul, cu un creion pentru ecran sau "
+"cu mouse-ul"
+msgstr "Signature box: sign with your finger, a stylus or the mouse"
+
+#: verificare/templates/verificare/_semnatura.html:7
+msgid "Semnează aici cu degetul sau cu creionul"
+msgstr "Sign here with your finger or a stylus"
+
+#: verificare/templates/verificare/_semnatura.html:11
+msgid "Pentru semnătură, browserul trebuie să aibă JavaScript activat."
+msgstr "To sign, your browser needs JavaScript turned on."
+
+#: verificare/templates/verificare/_semnatura.html:12
+msgid ""
+"Semnătura se păstrează ca imagine în dovada confirmării, alături de codul "
+"primit. Este o semnătură electronică simplă."
+msgstr ""
+"The signature is kept as an image in the proof of acknowledgement, together "
+"with the code you received. It is a simple electronic signature."
 
 #: vot/models.py:29
 msgid "Vot deschis"

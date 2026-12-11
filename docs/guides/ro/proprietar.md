@@ -65,6 +65,10 @@ La **Cum participi?** alege una dintre variante și apasă **Trimite răspunsul*
 
 ![Alegerea modului de participare](img/proprietar-participare.jpg){.mobil}
 
+### Semnează lista de prezență
+
+În timpul adunării, după ce conducerea te-a bifat ca prezent (fizic sau online), pe pagina ședinței apare **Semnează lista de prezență**. Semnezi cu degetul în chenar și confirmi cu codul primit, la fel ca la documente. Poți semna și pe tableta conducerii, dacă secretarul ți-o dă: codul vine tot pe telefonul sau pe e-mailul tău. Semnătura ta apare pe lista de prezență anexată la procesul-verbal.
+
 ### Propune un punct pe ordinea de zi
 
 La o adunare convocată, sub ordinea de zi, apasă **+ Propune un punct pe ordinea de zi**, scrie titlul și o scurtă explicație. Propunerea ajunge la conducere, care o poate prelua pe ordinea de zi.
@@ -133,6 +137,25 @@ După închidere, vezi **rezultatul final**: câte voturi Pentru, Împotrivă ș
 ![Confirmarea cu codul de unică folosință](img/proprietar-document-cod.jpg){.mobil}
 
 </div>
+
+### Semnează un document cu semnătura ta
+
+Unele documente, de exemplu un acord al proprietarilor pentru lucrări, cer și **semnătura ta olografă**. Le recunoști în listă după butonul **Citește și semnează** (sau eticheta **De semnat**).
+
+1. Citește documentul și bifează căsuța de la **Dovada informării**.
+2. În chenarul **Semnătura ta**, semnează cu degetul, cu un creion pentru ecran (stylus) sau, pe calculator, cu mouse-ul, la fel ca pe hârtie. Dacă nu-ți place cum a ieșit, apasă **Șterge și semnează din nou**.
+3. Alege unde primești codul și apasă **Semnez și iau la cunoștință**.
+4. Pe ecranul următor vezi semnătura pe care o confirmi. Scrie codul primit și confirmă.
+
+<div class="pereche" markdown>
+
+![Chenarul pentru semnătură](img/proprietar-document-semnatura.jpg){.mobil}
+
+![Documentul semnat, cu semnătura ta](img/proprietar-document-semnat.jpg){.mobil}
+
+</div>
+
+Semnătura se păstrează ca imagine în dovada confirmării, legată de codul primit și de versiunea exactă a documentului: dacă cineva ar înlocui-o ulterior, verificarea ar arăta. Este o **semnătură electronică simplă**, nu una calificată (ca cea cu certificat digital).
 
 **Dovada informării** arată pașii prin care a trecut documentul pentru tine: Trimis, Livrat, Deschis, Am luat la cunoștință și, unde e cazul, Semnat. Confirmarea ta se leagă de versiunea exactă a documentului. Dacă se publică o versiune nouă, ți se cere o confirmare nouă.
 

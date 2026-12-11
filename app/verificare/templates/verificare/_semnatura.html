@@ -1,0 +1,14 @@
+{% load i18n static %}{# Signature pad, included inside the code-request form of verificare/_pas.html #}
+<div class="semnatura" data-semnatura>
+  <div class="semnatura-head"><span class="small" style="font-weight:600">{% translate "Semnătura ta" %}</span><button type="button" class="btn btn-ghost btn-sm" data-sterge>{% translate "Șterge și semnează din nou" %}</button></div>
+  <div class="semnatura-pad">
+    <canvas role="img" aria-label="{% translate "Chenar pentru semnătură: semnează cu degetul, cu un creion pentru ecran sau cu mouse-ul" %}"></canvas>
+    <span class="linie" aria-hidden="true"></span>
+    <span class="indiciu" aria-hidden="true">{% translate "Semnează aici cu degetul sau cu creionul" %}</span>
+  </div>
+  <input type="hidden" name="semnatura" value="">
+  <p class="error" data-mesaj hidden style="margin:0">{% translate "Semnează în chenar înainte de a cere codul." %}</p>
+  <noscript><p class="warn-box" style="margin:0">{% translate "Pentru semnătură, browserul trebuie să aibă JavaScript activat." %}</p></noscript>
+  <p class="caption muted" style="margin:0">{% translate "Semnătura se păstrează ca imagine în dovada confirmării, alături de codul primit. Este o semnătură electronică simplă." %}</p>
+</div>
+<script src="{% static 'verificare/semnatura.js' %}" defer></script>

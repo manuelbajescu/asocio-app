@@ -35,10 +35,13 @@
       </ol>
       {% if inf.confirmat_la %}
         <div class="ok stack" style="gap:4px;margin:0">
-          <b>{% if inf.mod == "hartie" %}{% translate "Ai semnat borderoul pe hârtie" %}{% else %}{% translate "Ai luat la cunoștință" %}{% endif %}</b>
+          <b>{% if inf.mod == "hartie" %}{% translate "Ai semnat borderoul pe hârtie" %}{% elif inf.semnatura %}{% translate "Ai semnat și ai luat la cunoștință" %}{% else %}{% translate "Ai luat la cunoștință" %}{% endif %}</b>
           <span class="small">{% blocktranslate trimmed with confirmat_la=inf.confirmat_la|date:"j F Y, H:i"|lower_ro %}{{ confirmat_la }} · înregistrat în jurnal{% endblocktranslate %}{% if inf.verificare %} · {% blocktranslate trimmed with canal=inf.verificare.get_canal_display %}verificat cu cod pe {{ canal }}{% endblocktranslate %}{% endif %}</span>
           {% if inf.verificare %}<span class="caption">{% blocktranslate trimmed with cod_dovada=inf.verificare.cod_dovada %}Codul dovezii: <b>{{ cod_dovada }}</b>{% endblocktranslate %}{% if not public %} · <a href="{% url 'document_dovada' doc.pk inf.pk %}">{% translate "detalii" %}</a>{% endif %}</span>{% endif %}
+          {% if inf.semnatura %}<img class="semnatura-img" style="margin-top:6px" src="{{ inf.semnatura.data_url }}" alt="{% translate "Semnătura ta" %}">{% endif %}
         </div>
+      {% elif vp and doc.cere_semnatura %}
+        {% include "verificare/_pas.html" with bifa=_("Am citit documentul și înțeleg că semnătura și confirmarea se păstrează în jurnalul asociației.") buton=_("Semnez și iau la cunoștință") stil_buton="btn-green" %}
       {% elif vp and doc.cere_confirmare %}
         {% include "verificare/_pas.html" with bifa=_("Am citit documentul și înțeleg că această confirmare se păstrează în jurnalul asociației.") buton=_("Am luat la cunoștință") stil_buton="btn-green" %}
       {% elif not doc.cere_confirmare %}
