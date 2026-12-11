@@ -45,7 +45,7 @@
   {% else %}<p class="small muted" style="margin:0">{% translate "Proiectul îl publică președintele." %}</p>{% endif %}
   <div class="row-flex" style="border-top:1px solid var(--slate-100);padding-top:12px">
     {% if pv.fisier_semnat %}<a class="small" href="{% url 'pv_semnat' s.pk %}" target="_blank" rel="noopener">{% translate "Exemplarul semnat (scanat)" %}</a>{% endif %}
-    {% if poate.redacteaza_pv %}<form method="post" action="{% url 'pv_semnat' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="fisier" aria-label="{% translate "Exemplarul semnat" %}" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">{% if pv.fisier_semnat %}{% translate "Înlocuiește" %}{% else %}{% translate "Încarcă" %}{% endif %} {% translate "exemplarul semnat" %}</button></form>{% endif %}
+    {% if poate.redacteaza_pv %}<form method="post" action="{% url 'pv_semnat' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="fisier" aria-label="{% translate "Exemplarul semnat" %}" accept=".pdf,image/*" required><button class="btn btn-outline btn-sm">{% if pv.fisier_semnat %}{% translate "Înlocuiește" %}{% else %}{% translate "Încarcă" %}{% endif %} {% translate "exemplarul semnat" %}</button></form>{% endif %}
   </div>
 </section>
 {% endif %}

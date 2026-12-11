@@ -36,6 +36,16 @@ class PaginiPubliceTests(TestCase):
         r = self.client.get("/autentificare/")
         self.assertContains(r, 'name="language" value="en"')
 
+    def test_textele_campului_de_fisier_in_limba_interfetei(self):
+        r = self.client.get("/autentificare/")
+        self.assertContains(r, "core/js/fisier.js")
+        self.assertContains(r, 'data-fisier-alege="Alege fișierul"')
+        self.assertContains(r, 'data-fisier-niciunul="Niciun fișier ales"')
+        r = self.client.get("/autentificare/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(r, 'data-fisier-alege="Choose file"')
+        self.assertContains(r, 'data-fisier-schimba="Change file"')
+        self.assertContains(r, 'data-fisier-multe="{n} files chosen"')
+
 
 class LimbaUtilizatoruluiTests(Baza):
     def test_profilul_castiga_peste_browser(self):

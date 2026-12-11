@@ -18,7 +18,7 @@
     </div>
     {% if poate_edita %}
     <form method="post" action="{% url 'sedinta_tabel_scan' s.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}
-      <input type="file" name="scan" aria-label="{% translate "Tabelul semnat" %}" accept=".pdf,image/*" required style="font-size:13px;max-width:100%">
+      <input type="file" name="scan" aria-label="{% translate "Tabelul semnat" %}" accept=".pdf,image/*" required>
       <button class="btn btn-outline btn-sm">{% translate "Încarcă tabelul semnat" %}</button>
     </form>
     {% endif %}
