@@ -34,7 +34,7 @@ p { margin: 0 0 12px; }
 .muted { color: var(--slate-600); } .small { font-size: 14px; } .caption { font-size: 13px; }
 .nowrap { white-space: nowrap; } .right { text-align: right; } .num { font-variant-numeric: tabular-nums; }
 .stack { display: flex; flex-direction: column; gap: 16px; } .stack-lg { display: flex; flex-direction: column; gap: 24px; }
-.row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 .spacer { flex: 1; }
 
 /* --- Public pages (login, enrollment) --- */
@@ -353,3 +353,30 @@ form:has(input[name=rsvp][value=reprezentant]:not(:checked)) #repr { display: no
 .semnatura-img { display: block; width: 100%; min-width: 0; height: 120px; object-fit: contain; background: var(--surface); border: 1px solid var(--slate-200); border-radius: 8px; }
 @media (min-width: 900px) { .semnatura-pad { height: 200px; } }
 .semnatura-mini { display: block; width: 180px; height: 60px; object-fit: contain; background: var(--surface); border: 1px solid var(--slate-200); border-radius: 6px; flex: none; }
+
+/* File inputs. Without JavaScript: the native control, with its button drawn like .btn-outline.
+   With core/js/fisier.js: the input is wrapped in label.file-pick (outline button + chosen file name),
+   in the interface language; the input itself stays focusable but is visually hidden. */
+input[type=file] { font: inherit; font-size: 14px; color: var(--slate-600); max-width: 100%; }
+input[type=file]::file-selector-button { min-height: 40px; margin-right: 12px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--slate-300);
+  background: var(--surface); color: var(--navy-900); font: 600 13px var(--font-body); cursor: pointer; }
+input[type=file]::file-selector-button:hover { border-color: var(--slate-500); }
+.fields input[type=file], .form input[type=file] { padding: 4px; min-height: 48px; }
+.file-pick { position: relative; display: inline-flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; cursor: pointer; vertical-align: middle; }
+.form label.file-pick, .fields label.file-pick { display: flex; margin: 0; font-weight: 400; font-size: 14px; }
+.file-pick input[type=file] { position: absolute; left: 0; top: 0; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; overflow: hidden; }
+.file-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 44px; padding: 0 18px; border-radius: var(--r-button);
+  border: 1.5px solid var(--slate-300); background: var(--surface); color: var(--navy-900); font: 600 14px var(--font-body); white-space: nowrap; }
+.file-btn svg { color: var(--cyan-700); }
+.file-pick:hover .file-btn { border-color: var(--slate-500); }
+.file-pick:focus-within .file-btn { outline: 2px solid var(--cyan-500); outline-offset: 2px; }
+.file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--slate-500); }
+.file-pick.has-file .file-name { color: var(--navy-900); font-weight: 500; }
+.file-pick-sm .file-btn { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+/* Inside a form: a full-width field, the same height and border as the text inputs around it. */
+.file-pick-field { display: flex; width: 100%; min-height: 48px; padding: 5px 12px 5px 5px; border: 1px solid var(--slate-300); border-radius: var(--r-field); background: var(--surface); }
+.file-pick-field .file-btn { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 6px; background: var(--slate-100); border-color: transparent; }
+.file-pick-field:hover { border-color: var(--slate-400); }
+.file-pick-field:hover .file-btn { border-color: transparent; background: var(--slate-200); }
+.file-pick-field:focus-within { outline: 2px solid var(--cyan-500); border-color: transparent; }
+.file-pick-field:focus-within .file-btn { outline: 0; }

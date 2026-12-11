@@ -83,7 +83,7 @@
       <p class="small muted" style="margin:0">{% translate "Pentru cei fără aplicație: tipărește borderoul, strânge semnăturile, apoi bifează „Semnat pe hârtie” în tabel și încarcă scanul." %}</p>
       {% if v.borderou_scan %}<p class="ok" style="margin:0">{% blocktranslate trimmed with borderou_scan_la=v.borderou_scan_la|date:"j M Y"|lower_ro %}Borderou semnat încărcat {{ borderou_scan_la }}{% endblocktranslate %} · <a href="{% url 'document_borderou_scan' doc.pk %}" target="_blank" rel="noopener">{% translate "deschide" %}</a></p>{% endif %}
       <div class="row-flex"><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}" target="_blank" rel="noopener">{% translate "Borderou complet" %}</a><a class="btn btn-outline btn-sm" href="{% url 'document_borderou' doc.pk %}?doar=neconfirmati" target="_blank" rel="noopener">{% translate "Doar neconfirmații" %}</a></div>
-      {% if poate_borderou %}<form method="post" action="{% url 'document_borderou_scan' doc.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="scan" aria-label="{% translate "Borderoul semnat" %}" accept=".pdf,image/*" required style="font-size:13px;max-width:100%"><button class="btn btn-outline btn-sm">{% translate "Încarcă borderoul semnat" %}</button></form>{% endif %}
+      {% if poate_borderou %}<form method="post" action="{% url 'document_borderou_scan' doc.pk %}" enctype="multipart/form-data" class="row-flex">{% csrf_token %}<input type="file" name="scan" aria-label="{% translate "Borderoul semnat" %}" accept=".pdf,image/*" required><button class="btn btn-outline btn-sm">{% translate "Încarcă borderoul semnat" %}</button></form>{% endif %}
     </section>
     {% endif %}
   </div>

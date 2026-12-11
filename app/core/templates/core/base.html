@@ -10,8 +10,9 @@
   <link rel="preload" href="{% static 'core/fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#101E35">
   <link rel="stylesheet" href="{% static 'core/css/asocio.css' %}">
+  <script src="{% static 'core/js/fisier.js' %}" defer></script>
 </head>
-<body>
+<body data-fisier-alege="{% translate "Alege fișierul" %}" data-fisier-schimba="{% translate "Schimbă fișierul" %}" data-fisier-niciunul="{% translate "Niciun fișier ales" %}" data-fisier-multe="{% translate "{n} fișiere alese" %}">
   {% if ASOCIO_DEMO %}<div class="demo-banner">{% translate "Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-mailuri sau SMS-uri reale" %}</div>{% endif %}
   {% if user.is_authenticated %}
   <div class="shell">

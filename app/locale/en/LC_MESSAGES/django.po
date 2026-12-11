@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:58+0200\n"
+"POT-Creation-Date: 2026-12-11 14:40+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -225,7 +225,7 @@ msgstr "sent messages"
 msgid "{canal} către {contact}"
 msgstr "{canal} to {contact}"
 
-#: accounts/notify.py:21 core/templates/core/base.html:84
+#: accounts/notify.py:21 core/templates/core/base.html:85
 msgid "Asocio · Asociația ta. Vocea fiecăruia."
 msgstr "Asocio · Your association. Everyone's voice."
 
@@ -365,7 +365,7 @@ msgid "Mergi la autentificare"
 msgstr "Go to login"
 
 #: accounts/templates/accounts/login.html:3
-#: accounts/templates/accounts/login.html:6 core/templates/core/base.html:61
+#: accounts/templates/accounts/login.html:6 core/templates/core/base.html:62
 msgid "Autentificare"
 msgstr "Log in"
 
@@ -1106,7 +1106,7 @@ msgid "(opțional)"
 msgstr "(optional)"
 
 #: asociatie/templates/asociatie/_limba.html:3
-#: asociatie/templates/asociatie/_limba.html:6 core/templates/core/base.html:57
+#: asociatie/templates/asociatie/_limba.html:6 core/templates/core/base.html:58
 msgid "Limba"
 msgstr "Language"
 
@@ -1232,7 +1232,7 @@ msgstr ""
 "The consent you give, and the one that is kept, is the Romanian text above."
 
 #: asociatie/templates/asociatie/acorduri.html:2
-#: core/templates/core/base.html:28
+#: core/templates/core/base.html:29
 msgid "Acorduri de comunicare"
 msgstr "Communication consents"
 
@@ -1435,7 +1435,7 @@ msgstr "Notes"
 
 #: asociatie/templates/asociatie/apartamente.html:2
 #: asociatie/templates/asociatie/apartamente.html:5
-#: core/templates/core/base.html:27
+#: core/templates/core/base.html:28
 #: registre/templates/registre/registre.html:100
 msgid "Apartamente și proprietari"
 msgstr "Apartments and owners"
@@ -1529,7 +1529,7 @@ msgstr "Share"
 
 #: asociatie/templates/asociatie/apartamente.html:36
 #: asociatie/templates/asociatie/apartamente.html:44
-#: core/templates/core/base.html:61
+#: core/templates/core/base.html:62
 msgid "Cont"
 msgstr "Account"
 
@@ -1600,7 +1600,7 @@ msgid "Invită toți neînrolații (%(n_de_invitat)s)"
 msgstr "Invite everyone not enrolled (%(n_de_invitat)s)"
 
 #: asociatie/templates/asociatie/asociatie.html:2
-#: core/templates/core/base.html:30
+#: core/templates/core/base.html:31
 msgid "Asociația"
 msgstr "The association"
 
@@ -1614,7 +1614,7 @@ msgstr "Edit details"
 
 #: asociatie/templates/asociatie/asociatie.html:9
 #: asociatie/templates/asociatie/persoana.html:69
-#: core/templates/core/base.html:75 core/templates/core/home.html:27
+#: core/templates/core/base.html:76 core/templates/core/home.html:27
 msgid "Apartamente"
 msgstr "Apartments"
 
@@ -1788,7 +1788,7 @@ msgstr ""
 "or phone) are not duplicated."
 
 #: asociatie/templates/asociatie/jurnal.html:2
-#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:32
+#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:33
 msgid "Jurnal de audit"
 msgstr "Audit log"
 
@@ -1820,7 +1820,7 @@ msgstr "No entries yet."
 msgid "Mesaje trimise · %(nume_luna)s"
 msgstr "Sent messages · %(nume_luna)s"
 
-#: asociatie/templates/asociatie/mesaje.html:5 core/templates/core/base.html:31
+#: asociatie/templates/asociatie/mesaje.html:5 core/templates/core/base.html:32
 #: documente/templates/documente/dovada.html:47
 msgid "Mesaje trimise"
 msgstr "Sent messages"
@@ -2303,7 +2303,7 @@ msgid "Te autentifici cu e-mailul sau cu numărul de telefon și parola ta."
 msgstr "You log in with your email or phone number and your password."
 
 #: asociatie/templates/asociatie/profil.html:58
-#: core/templates/core/base.html:33 core/templates/core/ghid.html:2
+#: core/templates/core/base.html:34 core/templates/core/ghid.html:2
 #: core/templates/core/ghid.html:4
 msgid "Ghid de utilizare"
 msgstr "User guide"
@@ -2431,7 +2431,7 @@ msgid "Proprietatea"
 msgstr "Ownership"
 
 #: asociatie/templates/asociatie/roluri.html:2
-#: asociatie/templates/asociatie/roluri.html:4 core/templates/core/base.html:29
+#: asociatie/templates/asociatie/roluri.html:4 core/templates/core/base.html:30
 #: registre/templates/registre/registre.html:110
 msgid "Conducere și roluri"
 msgstr "Management and roles"
@@ -2770,7 +2770,7 @@ msgstr ""
 #: consultari/apps.py:8 consultari/templates/consultari/form.html:4
 #: consultari/templates/consultari/lista.html:2
 #: consultari/templates/consultari/lista.html:5
-#: core/templates/core/base.html:25
+#: core/templates/core/base.html:26
 msgid "Consultări"
 msgstr "Consultations"
 
@@ -3803,70 +3803,87 @@ msgid "Deschide ghidul (PDF)"
 msgstr "Open the guide (PDF)"
 
 #: core/templates/core/base.html:15
+msgid "Alege fișierul"
+msgstr "Choose file"
+
+#: core/templates/core/base.html:15
+msgid "Schimbă fișierul"
+msgstr "Change file"
+
+#: core/templates/core/base.html:15
+msgid "Niciun fișier ales"
+msgstr "No file chosen"
+
+#: core/templates/core/base.html:15
+#, python-brace-format
+msgid "{n} fișiere alese"
+msgstr "{n} files chosen"
+
+#: core/templates/core/base.html:16
 msgid ""
 "Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-"
 "mailuri sau SMS-uri reale"
 msgstr ""
 "Demo instance · data is reset every night · no real emails or SMS are sent"
 
-#: core/templates/core/base.html:18 core/templates/core/base.html:71
+#: core/templates/core/base.html:19 core/templates/core/base.html:72
 msgid "Navigare principală"
 msgstr "Main navigation"
 
-#: core/templates/core/base.html:20
+#: core/templates/core/base.html:21
 #, python-format
 msgid "%(apartamente)s apartamente"
 msgstr "%(apartamente)s apartments"
 
-#: core/templates/core/base.html:20
+#: core/templates/core/base.html:21
 #, python-format
 msgid "%(n)s scară"
 msgid_plural "%(n)s scări"
 msgstr[0] "%(n)s staircase"
 msgstr[1] "%(n)s staircases"
 
-#: core/templates/core/base.html:21
+#: core/templates/core/base.html:22
 msgid "Module"
 msgstr "Modules"
 
-#: core/templates/core/base.html:22
+#: core/templates/core/base.html:23
 msgid "Tablou de bord"
 msgstr "Dashboard"
 
-#: core/templates/core/base.html:23 core/templates/core/base.html:73
+#: core/templates/core/base.html:24 core/templates/core/base.html:74
 #: sedinte/apps.py:7 sedinte/templates/sedinte/lista.html:2
 #: sedinte/templates/sedinte/lista.html:5
 msgid "Ședințe"
 msgstr "Meetings"
 
-#: core/templates/core/base.html:24 core/templates/core/base.html:77
+#: core/templates/core/base.html:25 core/templates/core/base.html:78
 #: documente/templates/documente/form.html:4
 #: documente/templates/documente/lista.html:2
 #: documente/templates/documente/lista.html:5
 msgid "Documente"
 msgstr "Documents"
 
-#: core/templates/core/base.html:26 core/templates/core/base.html:78
+#: core/templates/core/base.html:27 core/templates/core/base.html:79
 #: registre/apps.py:7 registre/templates/registre/registre.html:2
 #: registre/templates/registre/registre.html:10
 msgid "Registre"
 msgstr "Registers"
 
-#: core/templates/core/base.html:38
+#: core/templates/core/base.html:39
 #: registre/templates/registre/registre.html:77
 #, python-format
 msgid "ap. %(numar)s"
 msgstr "apt. %(numar)s"
 
-#: core/templates/core/base.html:40 registre/models.py:414
+#: core/templates/core/base.html:41 registre/models.py:414
 msgid "Ieșire"
 msgstr "Log out"
 
-#: core/templates/core/base.html:72
+#: core/templates/core/base.html:73
 msgid "Acasă"
 msgstr "Home"
 
-#: core/templates/core/base.html:79
+#: core/templates/core/base.html:80
 msgid "Profil"
 msgstr "Profile"
 
