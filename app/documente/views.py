@@ -20,6 +20,7 @@ from asociatie.audit import jurnal
 from asociatie.models import Asociatie
 from asociatie.permisiuni import cere, poate
 from verificare import flux
+from verificare.semnatura import hash_cu_semnatura
 from verificare.servicii import afisare_contact
 
 from . import servicii
@@ -195,7 +196,8 @@ def _context_cititor(request, doc, v, inf, vp=None):
 
 def _args_verificare(v):
     return {"scop": servicii.SCOP_CONFIRMARE, "obiect": servicii.obiect_verificare(v),
-            "descriere": servicii.descriere_confirmare(v), "hash_continut": v.amprenta, "bifa_obligatorie": True}
+            "descriere": servicii.descriere_confirmare(v), "hash_continut": v.amprenta, "bifa_obligatorie": True,
+            "semnatura": v.document.cere_semnatura}
 
 
 def _pasi(inf, doc):
@@ -219,8 +221,12 @@ def _pasi(inf, doc):
         pasi.append({"eticheta": _("Am luat la cunoștință"), "cand": conf,
                      "detaliu": (_("pe borderou, pe hârtie") if inf.mod == Informare.Mod.HARTIE else _("verificat cu cod"))
                      if conf else _("Așteaptă confirmarea ta"), "gata": bool(conf), "curent": not conf})
-    pasi.append({"eticheta": _("Semnat"), "cand": None, "detaliu": _("Doar pentru documentele care cer semnătură"),
-                 "gata": False})
+    if doc.cere_semnatura:
+        semnat = inf.confirmat_la if (inf.semnatura is not None or inf.mod == Informare.Mod.HARTIE) else None
+        pasi.append({"eticheta": _("Semnat"), "cand": semnat,
+                     "detaliu": (_("pe borderou, pe hârtie") if inf.mod == Informare.Mod.HARTIE
+                                 else _("semnătură olografă pe ecran")) if semnat
+                     else _("Semnezi odată cu confirmarea"), "gata": bool(semnat)})
     return pasi
 
 
@@ -270,7 +276,7 @@ def confirma(request, pk):
         return redirect(reverse("document", args=[doc.pk]) + "?vezi=cititor")
     vp = flux.pas(request, inf.persoana, **_args_verificare(v))
     if vp.verificat:
-        servicii.confirma(request, inf, vp.verificare)
+        servicii.confirma(request, inf, vp.verificare, semnatura_png=vp.semnatura_png)
         messages.success(request, _("Gata. Confirmarea ta e înregistrată în jurnalul asociației."))
         return redirect(reverse("document", args=[doc.pk]) + "?vezi=cititor#dovada")
     if vp.redirect:
@@ -439,12 +445,17 @@ def dovada(request, pk, inf_pk):
     if not poate(request.user, "vede_documente_toate") and (p is None or inf.persoana_id != p.pk):
         raise PermissionDenied
     vf = inf.verificare
-    return render(request, "documente/dovada.html", {
+    sem = inf.semnatura
+    asteptat = inf.versiune.amprenta
+    if sem is not None:
+        asteptat = hash_cu_semnatura(asteptat, sem.sha256)
+    return render(request, "documente/dovada.html", {"sem": sem,
+                                                     "sem_integra": sem.integra if sem else None,
         "doc": doc, "inf": inf, "v": inf.versiune, "vf": vf, "nav": "documente",
         "contact": afisare_contact(vf.canal, vf.contact) if vf else "",
         "notificari": inf.notificari.select_related("mesaj").order_by("trimis_la"),
         "integru": vf.calculeaza_hash_dovada() == vf.hash_dovada if vf else None,
-        "potrivire": vf.hash_continut == inf.versiune.amprenta if vf else None,
+        "potrivire": vf.hash_continut == asteptat if vf else None,
     })
 
 
@@ -478,7 +489,7 @@ def link(request, token):
         if vp is None:
             return redirect("document_link", token=token)
         if vp.verificat:
-            servicii.confirma(request, inf, vp.verificare, prin_link=True)
+            servicii.confirma(request, inf, vp.verificare, prin_link=True, semnatura_png=vp.semnatura_png)
             messages.success(request, _("Mulțumim! Confirmarea ta e înregistrată în jurnalul asociației."))
             return redirect(reverse("document_link", args=[token]) + "#dovada")
         if vp.redirect:

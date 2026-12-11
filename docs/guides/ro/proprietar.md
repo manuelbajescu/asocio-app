@@ -134,6 +134,25 @@ După închidere, vezi **rezultatul final**: câte voturi Pentru, Împotrivă ș
 
 </div>
 
+### Semnează un document cu semnătura ta
+
+Unele documente, de exemplu un acord al proprietarilor pentru lucrări, cer și **semnătura ta olografă**. Le recunoști în listă după butonul **Citește și semnează** (sau eticheta **De semnat**).
+
+1. Citește documentul și bifează căsuța de la **Dovada informării**.
+2. În chenarul **Semnătura ta**, semnează cu degetul, cu un creion pentru ecran (stylus) sau, pe calculator, cu mouse-ul, la fel ca pe hârtie. Dacă nu-ți place cum a ieșit, apasă **Șterge și semnează din nou**.
+3. Alege unde primești codul și apasă **Semnez și iau la cunoștință**.
+4. Pe ecranul următor vezi semnătura pe care o confirmi. Scrie codul primit și confirmă.
+
+<div class="pereche" markdown>
+
+![Chenarul pentru semnătură](img/proprietar-document-semnatura.jpg){.mobil}
+
+![Documentul semnat, cu semnătura ta](img/proprietar-document-semnat.jpg){.mobil}
+
+</div>
+
+Semnătura se păstrează ca imagine în dovada confirmării, legată de codul primit și de versiunea exactă a documentului: dacă cineva ar înlocui-o ulterior, verificarea ar arăta. Este o **semnătură electronică simplă**, nu una calificată (ca cea cu certificat digital).
+
 **Dovada informării** arată pașii prin care a trecut documentul pentru tine: Trimis, Livrat, Deschis, Am luat la cunoștință și, unde e cazul, Semnat. Confirmarea ta se leagă de versiunea exactă a documentului. Dacă se publică o versiune nouă, ți se cere o confirmare nouă.
 
 !!! sfat "Fără cont sau fără telefon?"

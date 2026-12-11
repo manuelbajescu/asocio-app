@@ -31,6 +31,7 @@ AG_CONVOCATA = "/sedinte/4/"    # ordinary general meeting, convened
 AG_IN_CURS = "/sedinte/6/"      # extraordinary general meeting, in progress, point 2 open for voting
 CE_INCHEIATA = "/sedinte/3/"    # committee meeting, closed, minutes in draft
 REGULAMENT = "/documente/1/"    # document that asks for acknowledgement
+ACORD = "/documente/6/"         # document that asks for a handwritten signature
 PROFIL = "/profil/"
 REGISTRE = "/registre/"
 JURNAL = "/jurnal/"
@@ -44,9 +45,9 @@ ASCUNDE = ".demo-banner{display:none!important}"
 
 def _cod_completat(p):
     """Type the demo code into the field and hide the demo hint, as a real user would see it."""
-    cod = p.locator(".info-box b").first.inner_text()
+    cod = p.locator(".verificare-pas .info-box b").first.inner_text()
     p.fill("#id_cod_verificare", cod)
-    p.evaluate("document.querySelectorAll('.info-box').forEach(e => e.remove())")
+    p.evaluate("document.querySelectorAll('.verificare-pas .info-box').forEach(e => e.remove())")
 
 
 def _vot_cod(p):
@@ -67,6 +68,42 @@ def _document_cod(p):
     _cod_completat(p)
 
 
+def _semneaza(p):
+    """Draw a made-up signature in the signature box with the mouse (as a finger would)."""
+    import math
+    p.check("#dovada input[type=checkbox]")
+    c = p.locator(".semnatura-pad canvas")
+    c.scroll_into_view_if_needed()
+    b = c.bounding_box()
+    x0, y0, w, h = b["x"], b["y"], b["width"], b["height"]
+    p.mouse.move(x0 + 30, y0 + h * 0.6)
+    p.mouse.down()
+    for i in range(160):
+        t = i / 160
+        unda = math.sin(t * 6 * 2 * math.pi)
+        p.mouse.move(x0 + 30 + t * (w - 80) + 14 * unda, y0 + h * 0.55 - 28 * unda * (1 - t * 0.5) - 25 * t)
+    p.mouse.up()
+    p.mouse.move(x0 + w * 0.25, y0 + h * 0.72)
+    p.mouse.down()
+    p.mouse.move(x0 + w * 0.8, y0 + h * 0.66, steps=15)
+    p.mouse.up()
+
+
+def _semnat(p):
+    _semneaza(p)
+    p.click('#dovada button:has-text("Semnez")')
+    p.wait_for_load_state()
+    _cod_completat(p)
+    p.click('#dovada button:has-text("Semnez")')
+    p.wait_for_load_state()
+
+
+def _dovada_semnatura(p):
+    p.locator("a[href*='/dovada/']").first.click()
+    p.wait_for_load_state()
+    p.add_style_tag(content=ASCUNDE)
+
+
 CADRE = [
     # Shared screens
     ("comun-autentificare", None, "/autentificare/", MOBIL, {}),
@@ -84,6 +121,8 @@ CADRE = [
     ("proprietar-document", PROP, REGULAMENT, MOBIL, {}),
     ("proprietar-document-confirma", PROP, REGULAMENT, MOBIL, {"scroll": "Dovada informării"}),
     ("proprietar-document-cod", PROP, REGULAMENT, MOBIL, {"action": _document_cod, "scroll": "Dovada informării"}),
+    ("proprietar-document-semnatura", PROP, ACORD, MOBIL, {"action": _semneaza, "scroll": "Semnătura ta"}),
+    ("proprietar-document-semnat", PROP, ACORD, MOBIL, {"action": _semnat, "scroll": "Dovada informării"}),
     ("proprietar-sedinta-vot", PROP, AG_IN_CURS, MOBIL, {}),
     ("proprietar-vot", PROP, AG_IN_CURS + "vot/16/buletin/", MOBIL, {}),
     ("proprietar-vot-cod", PROP, AG_IN_CURS + "vot/16/buletin/", MOBIL, {"action": _vot_cod, "scroll": "Votul ales"}),
@@ -110,6 +149,7 @@ CADRE = [
     ("presedinte-document-nou", PRES, "/documente/nou/", DESKTOP, {}),
     ("presedinte-publica", PRES, "/documente/5/publica/", DESKTOP, {}),
     ("presedinte-dovada", PRES, REGULAMENT, DESKTOP, {}),
+    ("presedinte-dovada-semnatura", PRES, ACORD + "?f=confirmat", DESKTOP, {"action": _dovada_semnatura}),
     ("presedinte-registre", PRES, REGISTRE, DESKTOP, {}),
     ("presedinte-carte-imobil", PRES, "/registre/cartea-de-imobil/", DESKTOP, {}),
     ("presedinte-mesaje", PRES, "/mesaje/", DESKTOP, {}),

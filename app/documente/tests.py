@@ -228,3 +228,125 @@ class LantSiHartieTest(Baza):
         self.assertNotContains(r, "Ofertă interne")
         self.assertEqual(self.client.get(f"/documente/{intern.pk}/").status_code, 403)
         self.assertEqual(self.client.get(f"/documente/{public.pk}/").status_code, 200)
+
+
+class SemnaturaOlografaTest(Baza):
+    """Documents that ask for a handwritten signature drawn on screen, on top of the one-time code."""
+
+    def setUp(self):
+        super().setUp()
+        from verificare import exemplu_semnatura
+        from verificare.semnatura import data_url
+        self.png = exemplu_semnatura.genereaza(seed=7)
+        self.semnatura = data_url(self.png)
+        self.gol = data_url(exemplu_semnatura.genereaza(gol=True))
+
+    def semneaza(self, doc, semnatura):
+        self.client.force_login(self.u_prop)
+        mail.outbox.clear()
+        return self.client.post(f"/documente/{doc.pk}/confirma/",
+                                {"pas": "trimite", "canal": "email", "bifa": "1", "semnatura": semnatura})
+
+    def test_semnatura_ceruta_doar_cu_confirmare(self):
+        self.client.force_login(self.u_pres)
+        r = self.client.post("/documente/nou/", {"titlu": "Acord", "categorie": "hotarare", "emitent": "adunare",
+                                                 "destinatari": "proprietari", "cere_semnatura": "on", "text": "x"})
+        self.assertContains(r, "bifează și confirmarea")
+        self.assertFalse(Document.objects.exists())
+
+    def test_fara_semnatura_sau_cu_chenar_gol_nu_se_trimite_codul(self):
+        doc = self.document_publicat(cere_semnatura="on")
+        for valoare, mesaj in (("", "Semnează în chenar"), (self.gol, "prea scurtă"),
+                               ("data:image/png;base64,AAAA", "nu a putut fi citită"),
+                               ("data:image/jpeg;base64,/9j/", "nu a putut fi citită")):
+            r = self.semneaza(doc, valoare)
+            self.assertContains(r, mesaj)
+        self.assertFalse(Verificare.objects.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_flux_complet_semnatura_legata_de_cod_si_de_lant(self):
+        from verificare.models import Semnatura, sha256
+        from verificare.semnatura import hash_cu_semnatura
+        doc = self.document_publicat(cere_semnatura="on")
+        self.client.force_login(self.u_prop)
+        r = self.client.get(f"/documente/{doc.pk}/")
+        self.assertContains(r, "data-semnatura")
+        self.assertContains(r, "Semnez și iau la cunoștință")
+        r = self.semneaza(doc, self.semnatura)
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("Semnez și am luat la cunoștință", mail.outbox[0].body)
+        # the code page shows the signature being confirmed
+        r = self.client.get(f"/documente/{doc.pk}/?vezi=cititor")
+        self.assertContains(r, "Semnătura pe care o confirmi")
+        self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "cod", "cod": ultimul_cod()})
+        inf = self.informarea(doc, self.prop)
+        self.assertIsNotNone(inf.confirmat_la)
+        s = Semnatura.objects.get()
+        self.assertEqual(bytes(s.imagine), self.png)
+        self.assertEqual(s.verificare, inf.verificare)
+        amprenta = doc.versiune_publicata().amprenta
+        self.assertEqual(inf.verificare.hash_continut, hash_cu_semnatura(amprenta, sha256(self.png)))
+        self.assertEqual(inf.nivel, ("confirmat", "Semnat"))
+        self.assertEqual(verifica_lant(), (1, []))
+        # the owner sees it, the president sees it in the proof and on the paper sheet
+        r = self.client.get(f"/documente/{doc.pk}/?vezi=cititor")
+        self.assertContains(r, "Ai semnat și ai luat la cunoștință")
+        self.assertContains(r, 'class="semnatura-img"')
+        self.client.force_login(self.u_pres)
+        r = self.client.get(f"/documente/{doc.pk}/informari/{inf.pk}/dovada/")
+        self.assertContains(r, "Semnătura olografă")
+        self.assertTrue(r.context["potrivire"])
+        self.assertTrue(r.context["sem_integra"])
+        r = self.client.get(f"/documente/{doc.pk}/borderou/")
+        self.assertContains(r, "semnat olograf în aplicație")
+        self.assertContains(r, "data:image/png;base64,")
+        self.assertEqual(Eveniment.objects.filter(actiune="document_confirmat").last().descriere.count("semnat olograf"), 1)
+
+    def test_imaginea_inlocuita_se_vede(self):
+        from verificare.models import Semnatura
+        from verificare import exemplu_semnatura
+        doc = self.document_publicat(cere_semnatura="on")
+        self.semneaza(doc, self.semnatura)
+        self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "cod", "cod": ultimul_cod()})
+        Semnatura.objects.update(imagine=exemplu_semnatura.genereaza(seed=99))
+        n, probleme = verifica_lant()
+        self.assertEqual(len(probleme), 1)
+        self.assertIn("imaginea semnăturii", probleme[0])
+        inf = self.informarea(doc, self.prop)
+        self.client.force_login(self.u_pres)
+        r = self.client.get(f"/documente/{doc.pk}/informari/{inf.pk}/dovada/")
+        self.assertFalse(r.context["sem_integra"])
+
+    def test_semnatura_pierduta_din_sesiune_cere_reluarea(self):
+        doc = self.document_publicat(cere_semnatura="on")
+        self.semneaza(doc, self.semnatura)
+        cod = ultimul_cod()
+        s = self.client.session
+        for k in [k for k in s.keys() if k.endswith(":semnatura")]:
+            del s[k]
+        s.save()
+        self.client.post(f"/documente/{doc.pk}/confirma/", {"pas": "cod", "cod": cod})
+        self.assertIsNone(self.informarea(doc, self.prop).confirmat_la)
+        self.assertFalse(Verificare.objects.get().in_asteptare)
+
+    def test_prin_linkul_primit(self):
+        from verificare.models import Semnatura
+        doc = self.document_publicat(cere_semnatura="on")
+        notif = Notificare.objects.filter(informare__persoana=self.prop, canal="email").first()
+        token = re.search(r"/d/([^/\s]+)/", mail.outbox[0].body).group(1)
+        self.assertEqual(Notificare.din_token(token), notif)
+        mail.outbox.clear()
+        r = self.client.post(f"/d/{token}/", {"pas": "trimite", "canal": "email", "bifa": "1",
+                                              "semnatura": self.semnatura})
+        self.assertEqual(r.status_code, 302)
+        self.client.post(f"/d/{token}/", {"pas": "cod", "cod": ultimul_cod()})
+        inf = self.informarea(doc, self.prop)
+        self.assertTrue(inf.prin_link)
+        self.assertEqual(Semnatura.objects.get().verificare, inf.verificare)
+
+    def test_document_fara_semnatura_nu_arata_chenarul(self):
+        doc = self.document_publicat()
+        self.client.force_login(self.u_prop)
+        r = self.client.get(f"/documente/{doc.pk}/")
+        self.assertNotContains(r, "data-semnatura")
+        self.assertNotContains(r, "Doar pentru documentele care cer semnătură")

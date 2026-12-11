@@ -15,7 +15,7 @@ from accounts.notify import SEMNATURA, trimite
 from accounts.telefon import mascat
 from asociatie.audit import ip_client, jurnal
 
-from .models import Verificare
+from .models import Semnatura, Verificare, sha256
 from django.utils.translation import gettext as _, ngettext
 from core import limba
 
@@ -170,6 +170,11 @@ def foloseste(v: Verificare):
         raise EroareVerificare(_("Confirmarea a fost deja folosită."))
 
 
+def salveaza_semnatura(v: Verificare, png: bytes) -> Semnatura:
+    """Store the drawn signature of a verified code. The caller has already bound its hash into the code."""
+    return Semnatura.objects.create(verificare=v, imagine=png, sha256=sha256(png))
+
+
 def verifica_lant():
     """Recompute the whole chain. Returns (number_checked, list_of_problems)."""
     probleme, anterior, n = [], "0" * 64, 0
@@ -184,4 +189,7 @@ def verifica_lant():
         if v.calculeaza_hash_dovada() != v.hash_dovada:
             probleme.append(_("Dovada nr. {nr}: conținutul a fost modificat după înregistrare.").format(nr=v.nr_lant))
         anterior = v.hash_dovada
+    for s in Semnatura.objects.select_related("verificare").iterator():
+        if not s.integra:
+            probleme.append(_("Dovada nr. {nr}: imaginea semnăturii a fost modificată.").format(nr=s.verificare.nr_lant))
     return n, probleme

@@ -4,7 +4,8 @@ A `Document` has versions (`Versiune`). When a version is published, the list of
 is fixed (`Informare`, one per person and version), and notifications go out on channels with
 written consent (`Notificare`, with a personal link). Proof levels, per information record:
 sent → delivered → opened → "I acknowledge" (code-verified, see the `verificare` app)
-or a signed paper sheet.
+or a signed paper sheet. If the document asks for it (`cere_semnatura`), the acknowledgement also
+carries a handwritten signature drawn on screen (`verificare.Semnatura`), bound into the code's hash.
 
 A new version requires a new acknowledgement: old acknowledgements stay in the history, tied to
 the SHA-256 fingerprint of the version they acknowledged.
@@ -57,6 +58,9 @@ class Document(models.Model):
     destinatari = models.CharField(gettext_lazy("pentru cine"), max_length=20, choices=Destinatari.choices,
                                    default=Destinatari.PROPRIETARI)
     cere_confirmare = models.BooleanField(gettext_lazy("cere „Am luat la cunoștință”"), default=True)
+    cere_semnatura = models.BooleanField(
+        gettext_lazy("cere și semnătura olografă"), default=False,
+        help_text=gettext_lazy("Proprietarul semnează cu degetul sau cu creionul pe ecran, apoi confirmă cu codul primit."))
     termen_confirmare = models.DateField(gettext_lazy("termen pentru confirmare"), null=True, blank=True)
     sedinta = models.ForeignKey("sedinte.Sedinta", null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="documente_publicate", verbose_name=gettext_lazy("legat de ședința"))
@@ -191,6 +195,8 @@ class Informare(models.Model):
         if self.confirmat_la:
             if self.mod == self.Mod.HARTIE:
                 return "hartie", _("Borderou semnat")
+            if self.semnatura is not None:
+                return "confirmat", _("Semnat")
             return "confirmat", _("Luat la cunoștință")
         notif = self.notificari_bune()
         if self.deschis_la or any(n.deschis_la for n in notif):
@@ -204,6 +210,12 @@ class Informare(models.Model):
         if self.persoana.utilizator_id:
             return "nenotificat", _("Doar în aplicație")
         return "nenotificat", _("Fără cont, de dat pe borderou")
+
+    @property
+    def semnatura(self):
+        """The handwritten signature drawn in the app, if any."""
+        vf = self.verificare if self.verificare_id else None
+        return getattr(vf, "semnatura", None) if vf is not None else None
 
     @property
     def canal(self):

@@ -238,7 +238,7 @@ Pașii sunt aceiași, cu două diferențe: sunt convocați doar membrii conducer
 ### Creează și publică un document
 
 1. Apasă **Document nou**. Completează titlul, categoria, cine l-a emis (președintele, comitetul, adunarea generală sau cenzorul) și **pentru cine** e: toți proprietarii sau doar conducerea.
-2. Scrie un rezumat pentru proprietari și, dacă vrei confirmarea lor, bifează **Cere „Am luat la cunoștință”**, cu un termen.
+2. Scrie un rezumat pentru proprietari și, dacă vrei confirmarea lor, bifează **Cere „Am luat la cunoștință”**, cu un termen. Dacă ai nevoie și de semnătura fiecăruia (de exemplu un acord pentru lucrări), bifează în plus **Cere și semnătura olografă**: proprietarul semnează cu degetul sau cu creionul pe ecran, apoi confirmă cu codul primit.
 3. Leagă-l, opțional, de o ședință și de un punct de pe ordinea de zi.
 4. Pune textul direct în pagină (ușor de citit pe telefon), un fișier PDF sau imagine de cel mult 10 MB, sau amândouă. Apasă **Salvează ciorna**.
 5. Din ciornă, apasă **Publică**. Vezi câte persoane vor fi informate și câte primesc mesaj; bifează trimiterea pe e-mail/SMS și apasă **Publică**.
@@ -256,9 +256,14 @@ Pe pagina documentului vezi, pentru fiecare proprietar, canalul și **nivelul de
 
 - **Trimite reamintire** celor care n-au confirmat (pe canalele cu acord).
 - Pentru cei fără cont, apasă **Generează borderou pe hârtie**, tipărește-l, adună semnăturile și apasă **Semnat pe hârtie** pe fiecare rând, sau încarcă borderoul semnat.
-- **Dovada** de lângă fiecare confirmare arată detaliile verificării: când, pe ce canal, cu ce cod.
+- **Dovada** de lângă fiecare confirmare arată detaliile verificării: când, pe ce canal, cu ce cod și, la documentele care cer semnătură, **semnătura olografă** a proprietarului.
 
 ![Dovada informării pe fiecare proprietar](img/presedinte-dovada.jpg)
+
+!!! nota "Semnătura olografă din aplicație"
+    La documentele cu semnătură, nivelul de dovadă devine **Semnat**. Pe pagina **Dovada** vezi imaginea semnăturii și verificarea ei: amprenta imaginii face parte din ce s-a confirmat cu codul, deci o semnătură înlocuită ulterior se vede imediat. Pe **borderoul pe hârtie**, semnăturile date în aplicație apar tipărite în coloana **Semnătura**, alături de cele de pe hârtie. Juridic, e o semnătură electronică simplă (eIDAS), nu una calificată; pentru acte care cer semnătură calificată sau olografă pe hârtie, folosește în continuare borderoul.
+
+![Dovada unei semnături olografe](img/presedinte-dovada-semnatura.jpg)
 
 ## Registrele
 

@@ -53,7 +53,7 @@ Voturile individuale le văd doar conducerea și cenzorul.
 
 ## Documentele
 
-Vezi toate documentele, inclusiv ciornele și pe cele destinate doar conducerii, cu **dovada informării** pe fiecare proprietar: trimis, livrat, deschis, luat la cunoștință (verificat cu cod) sau semnat pe hârtie.
+Vezi toate documentele, inclusiv ciornele și pe cele destinate doar conducerii, cu **dovada informării** pe fiecare proprietar: trimis, livrat, deschis, luat la cunoștință (verificat cu cod), semnat în aplicație (semnătură olografă pe ecran, plus cod) sau semnat pe hârtie.
 
 !!! sfat "Raportul cenzorului"
     Raportul tău anual se publică în **Documente**, la categoria **Raportul cenzorului**, cu emitent **cenzorul**. Trimite-l președintelui sau unui membru al comitetului, care îl publică și îl atașează la punctul de pe ordinea de zi al adunării generale.

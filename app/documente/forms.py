@@ -14,7 +14,7 @@ EXTENSII_DOCUMENT = {"pdf", "jpg", "jpeg", "png"}
 class DocumentForm(forms.ModelForm):
     class Meta:
         model = Document
-        fields = ["titlu", "categorie", "emitent", "destinatari", "descriere", "cere_confirmare",
+        fields = ["titlu", "categorie", "emitent", "destinatari", "descriere", "cere_confirmare", "cere_semnatura",
                   "termen_confirmare", "sedinta", "punct"]
         widgets = {"descriere": forms.Textarea(attrs={"rows": 2}), "termen_confirmare": DATE}
         help_texts = {"destinatari": gettext_lazy("Documentele pentru conducere nu se arată proprietarilor."),
@@ -33,6 +33,8 @@ class DocumentForm(forms.ModelForm):
         d = super().clean()
         if d.get("punct") and d.get("sedinta") and d["punct"].sedinta_id != d["sedinta"].pk:
             self.add_error("punct", _("Punctul ales nu e din ședința aleasă."))
+        if d.get("cere_semnatura") and not d.get("cere_confirmare"):
+            self.add_error("cere_semnatura", _("Semnătura se dă odată cu „Am luat la cunoștință”: bifează și confirmarea."))
         if d.get("punct") and not d.get("sedinta"):
             d["sedinta"] = d["punct"].sedinta
         return d
