@@ -63,7 +63,9 @@ Ca membru în comitet poți ține rolul de secretar al ședinței:
 - **Deschide check-in** și bifează prezența fiecăruia: **Fizic**, **Online** sau **Prin reprezentant**. Cvorumul se actualizează imediat.
 - Scrie **notițele secretarului** pe fiecare punct.
 - În tabul **Vot**, **Deschide votul** la fiecare punct, **consemnează votul** celor din sală sau prin reprezentant, apoi **Închide votul**. Voturile date din aplicație, cu cod, nu se pot schimba.
+- Cei prezenți pot **semna lista de prezență** pe ecran: apasă **Semnează** în dreptul lor și dă-le dispozitivul (semnătură cu degetul, apoi codul primit pe telefonul lor).
 - La final, **Încheie ședința** și completează proiectul de proces-verbal și hotărârile.
+- După publicare, semnează și tu procesul-verbal, din tabul **Proces-verbal**, cu **Semnează procesul-verbal**.
 
 Toate acestea sunt descrise pe larg, cu imagini, în **Ghidul președintelui**, la capitolul „Ședințele”.
 

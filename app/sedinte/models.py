@@ -235,6 +235,10 @@ class Participant(models.Model):
     tabel_semnat_la = models.DateTimeField(gettext_lazy("semnat în tabelul nominal convocator"), null=True, blank=True)
     vazut_la = models.DateTimeField(gettext_lazy("a deschis convocarea în aplicație"), null=True, blank=True)
     luat_la_cunostinta_la = models.DateTimeField(gettext_lazy("„Am luat la cunoștință”"), null=True, blank=True)
+    semnatura_prezenta = models.OneToOneField(
+        "verificare.Verificare", null=True, blank=True, on_delete=models.PROTECT, related_name="prezenta_semnata",
+        verbose_name=gettext_lazy("semnătura pe lista de prezență"),
+        help_text=gettext_lazy("Semnătură olografă pe ecran, confirmată cu cod (verificare.Semnatura)."))
 
     class Meta:
         verbose_name = gettext_lazy("participant")
@@ -254,6 +258,17 @@ class Participant(models.Model):
 
     def cota(self):
         return sum((a.cota_parte or Decimal(0) for a in self.apartamente.all()), Decimal(0))
+
+    def continut_prezenta(self) -> str:
+        """What a signature on the attendance list confirms; its SHA-256 is what the code is bound to."""
+        return (f"prezenta|sedinta:{self.sedinta_id}|participant:{self.pk}|persoana:{self.persoana_id}|"
+                f"{self.persoana.nume_complet}|ap:{self.lista_apartamente()}|{self.prezenta}")
+
+    @property
+    def semnatura(self):
+        """The handwritten signature on the attendance list, if signed in the app."""
+        vf = self.semnatura_prezenta if self.semnatura_prezenta_id else None
+        return getattr(vf, "semnatura", None) if vf is not None else None
 
 
 class ConvocareElectronica(models.Model):
@@ -340,6 +355,40 @@ class ProcesVerbal(models.Model):
     @property
     def publicat(self):
         return self.stare == self.Stare.PUBLICAT
+
+    def amprenta(self) -> str:
+        """SHA-256 of what the signatories sign: the text, the auditor's notes and the decisions."""
+        h = hashlib.sha256()
+        h.update(f"pv:{self.pk}\ncontinut:{self.continut.replace(chr(13), '')}\n"
+                 f"observatii:{self.observatii_cenzor.replace(chr(13), '')}\n".encode())
+        for x in self.hotarari.order_by("pk"):
+            h.update(f"hotarare:{x.tip}:{x.numar}:{x.text.replace(chr(13), '')}:{x.rezultat_vot}\n".encode())
+        return h.hexdigest()
+
+
+class SemnaturaPV(models.Model):
+    """A board member's handwritten signature on the published minutes, confirmed with a one-time code.
+
+    The code is bound to the minutes' fingerprint plus the signature image (see `verificare.semnatura`)."""
+
+    proces_verbal = models.ForeignKey(ProcesVerbal, on_delete=models.PROTECT, related_name="semnaturi")
+    persoana = models.ForeignKey(Persoana, on_delete=models.PROTECT, related_name="+")
+    calitate = models.CharField(gettext_lazy("în calitate de"), max_length=80)
+    verificare = models.OneToOneField("verificare.Verificare", on_delete=models.PROTECT, related_name="semnatura_pv")
+    semnat_la = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = gettext_lazy("semnătură pe procesul-verbal")
+        verbose_name_plural = gettext_lazy("semnături pe procesele-verbale")
+        ordering = ["semnat_la"]
+        constraints = [models.UniqueConstraint(fields=["proces_verbal", "persoana"], name="semnatura_pv_unica")]
+
+    def __str__(self):
+        return f"{self.persoana} · {self.proces_verbal}"
+
+    @property
+    def semnatura(self):
+        return getattr(self.verificare, "semnatura", None)
 
 
 class Hotarare(models.Model):

@@ -163,6 +163,10 @@ and on the proof page. Signatures given in the app are printed in the signature 
 Only the image is kept (no stroke timing or pressure, so no biometric data). Legally it is a **simple electronic
 signature** under eIDAS (Reg. (EU) 910/2014, art. 3(10) and 25(1)): admissible as evidence, but not equivalent to a
 handwritten signature the way a qualified one is (see L8). Acts that need a qualified or wet signature keep the paper sheet.
+The same signature (pad + one-time code) is used for the **attendance list** (present in person or online, signed on
+the board's device at check-in or on the owner's own phone; representatives sign on paper; attendance is locked once
+signed) and for the **minutes**: after publication, each board member (president, executive committee, auditor) can
+sign the minutes; the code is bound to the fingerprint of the published text, decisions and auditor's notes plus the image.
 Applies to notices, pre-meeting documents, minutes, decisions, regulations and important announcements.
 
 ---

@@ -29,7 +29,8 @@ MOBIL = {"width": 390, "height": 760}
 PROP, PRES, COM, CENZ = "proprietar", "presedinte", "comitet", "cenzor"
 AG_CONVOCATA = "/sedinte/4/"    # ordinary general meeting, convened
 AG_IN_CURS = "/sedinte/6/"      # extraordinary general meeting, in progress, point 2 open for voting
-CE_INCHEIATA = "/sedinte/3/"    # committee meeting, closed, minutes in draft
+CE_INCHEIATA = "/sedinte/3/"
+AG_INCHEIATA = "/sedinte/1/"    # ordinary general meeting, closed, minutes published    # committee meeting, closed, minutes in draft
 REGULAMENT = "/documente/1/"    # document that asks for acknowledgement
 ACORD = "/documente/6/"         # document that asks for a handwritten signature
 PROFIL = "/profil/"
@@ -71,7 +72,7 @@ def _document_cod(p):
 def _semneaza(p):
     """Draw a made-up signature in the signature box with the mouse (as a finger would)."""
     import math
-    p.check("#dovada input[type=checkbox]")
+    p.locator("#dovada input[type=checkbox]").check()
     c = p.locator(".semnatura-pad canvas")
     c.scroll_into_view_if_needed()
     b = c.bounding_box()
@@ -96,6 +97,26 @@ def _semnat(p):
     _cod_completat(p)
     p.click('#dovada button:has-text("Semnez")')
     p.wait_for_load_state()
+
+
+def _prezenta_semneaza(p):
+    """Open the signature page for the first present participant and draw a signature."""
+    p.locator("main a:has-text('Semnează')").first.click()
+    p.wait_for_load_state()
+    p.add_style_tag(content=ASCUNDE)
+    _semneaza(p)
+
+
+def _pv_semneaza(p):
+    p.click("a:has-text('Semnează procesul-verbal')")
+    p.wait_for_load_state()
+    _semneaza(p)
+    p.click('#dovada button:has-text("Semnez")')
+    p.wait_for_load_state()
+    _cod_completat(p)
+    p.click('#dovada button:has-text("Semnez")')
+    p.wait_for_load_state()
+    p.add_style_tag(content=ASCUNDE)
 
 
 def _dovada_semnatura(p):
@@ -149,6 +170,9 @@ CADRE = [
     ("presedinte-document-nou", PRES, "/documente/nou/", DESKTOP, {}),
     ("presedinte-publica", PRES, "/documente/5/publica/", DESKTOP, {}),
     ("presedinte-dovada", PRES, REGULAMENT, DESKTOP, {}),
+    ("presedinte-prezenta-semnatura", PRES, AG_IN_CURS + "?tab=prezenta", DESKTOP, {"action": _prezenta_semneaza}),
+    ("presedinte-pv-semnaturi", PRES, AG_INCHEIATA + "?tab=pv", DESKTOP,
+     {"action": _pv_semneaza, "scroll": "Semnăturile procesului-verbal"}),
     ("presedinte-dovada-semnatura", PRES, ACORD + "?f=confirmat", DESKTOP, {"action": _dovada_semnatura}),
     ("presedinte-registre", PRES, REGISTRE, DESKTOP, {}),
     ("presedinte-carte-imobil", PRES, "/registre/cartea-de-imobil/", DESKTOP, {}),

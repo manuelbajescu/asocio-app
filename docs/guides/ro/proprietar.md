@@ -65,6 +65,10 @@ La **Cum participi?** alege una dintre variante și apasă **Trimite răspunsul*
 
 ![Alegerea modului de participare](img/proprietar-participare.jpg){.mobil}
 
+### Semnează lista de prezență
+
+În timpul adunării, după ce conducerea te-a bifat ca prezent (fizic sau online), pe pagina ședinței apare **Semnează lista de prezență**. Semnezi cu degetul în chenar și confirmi cu codul primit, la fel ca la documente. Poți semna și pe tableta conducerii, dacă secretarul ți-o dă: codul vine tot pe telefonul sau pe e-mailul tău. Semnătura ta apare pe lista de prezență anexată la procesul-verbal.
+
 ### Propune un punct pe ordinea de zi
 
 La o adunare convocată, sub ordinea de zi, apasă **+ Propune un punct pe ordinea de zi**, scrie titlul și o scurtă explicație. Propunerea ajunge la conducere, care o poate prelua pe ordinea de zi.

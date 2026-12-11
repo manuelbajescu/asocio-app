@@ -288,3 +288,105 @@ class CvorumSiPVTests(Baza):
         for url in ["/", "/sedinte/", f"/sedinte/{s.pk}/", "/registre/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.client.get(f"/sedinte/{s.pk}/tabel/").status_code, 403)
+
+
+class SemnaturaOlografaSedintaTests(Baza):
+    """Handwritten signatures on the attendance list and on the minutes, with a one-time code."""
+
+    def setUp(self):
+        super().setUp()
+        from verificare import exemplu_semnatura
+        from verificare.semnatura import data_url
+        self.png = exemplu_semnatura.genereaza(seed=3)
+        self.semnatura = data_url(self.png)
+
+    def cod(self):
+        import re
+        from django.core import mail
+        return re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+
+    def semneaza(self, url, canal="email"):
+        from django.core import mail
+        mail.outbox.clear()
+        r = self.client.post(url, {"pas": "trimite", "canal": canal, "bifa": "1", "semnatura": self.semnatura})
+        self.assertEqual(r.status_code, 302)
+        return self.client.post(url, {"pas": "cod", "cod": self.cod()})
+
+    def sedinta_in_curs(self):
+        s = self.ag()
+        self.convoaca(s)
+        self.client.post(f"/sedinte/{s.pk}/incepe/")
+        p = s.participanti.get(persoana=self.prop)
+        self.client.post(f"/sedinte/{s.pk}/participanti/{p.pk}/prezenta/", {"prezenta": "fizic"})
+        return s, s.participanti.get(pk=p.pk)
+
+    def test_lista_de_prezenta_semnata_pe_dispozitivul_conducerii(self):
+        from verificare.models import Semnatura
+        from verificare.servicii import verifica_lant
+        s, p = self.sedinta_in_curs()
+        url = f"/sedinte/{s.pk}/participanti/{p.pk}/semneaza/"
+        r = self.client.get(f"/sedinte/{s.pk}/?tab=prezenta")
+        self.assertContains(r, url)
+        r = self.client.get(url)
+        self.assertContains(r, "Dă dispozitivul lui")
+        self.semneaza(url)
+        p.refresh_from_db()
+        self.assertIsNotNone(p.semnatura)
+        self.assertEqual(p.semnatura_prezenta.persoana, self.prop)  # the code went to the participant
+        self.assertEqual(bytes(Semnatura.objects.get().imagine), self.png)
+        self.assertEqual(verifica_lant(), (1, []))
+        # attendance can no longer change once signed
+        self.client.post(f"/sedinte/{s.pk}/participanti/{p.pk}/prezenta/", {"prezenta": ""})
+        p.refresh_from_db()
+        self.assertEqual(p.prezenta, "fizic")
+        # the signature is printed on the attendance annex of the minutes
+        self.client.post(f"/sedinte/{s.pk}/incheie/")
+        r = self.client.get(f"/sedinte/{s.pk}/pv/tipar/")
+        self.assertContains(r, "data:image/png;base64,")
+
+    def test_proprietarul_semneaza_de_pe_telefonul_lui(self):
+        s, p = self.sedinta_in_curs()
+        self.client.force_login(self.u_prop)
+        r = self.client.get(f"/sedinte/{s.pk}/")
+        self.assertContains(r, "Semnează lista de prezență")
+        self.semneaza(f"/sedinte/{s.pk}/participanti/{p.pk}/semneaza/")
+        p.refresh_from_db()
+        self.assertIsNotNone(p.semnatura)
+        self.assertContains(self.client.get(f"/sedinte/{s.pk}/"), "Ai semnat lista de prezență")
+
+    def test_fara_prezenta_sau_alt_proprietar_nu_poate_semna(self):
+        s, p = self.sedinta_in_curs()
+        altul = s.participanti.get(persoana=self.fara)
+        self.client.force_login(self.u_prop)
+        self.assertEqual(self.client.get(f"/sedinte/{s.pk}/participanti/{altul.pk}/semneaza/").status_code, 403)
+        self.client.force_login(self.u_pres)
+        self.client.get(f"/sedinte/{s.pk}/participanti/{altul.pk}/semneaza/")  # absent: redirected
+        self.assertFalse(Participant.objects.filter(semnatura_prezenta__isnull=False).exists())
+
+    def test_procesul_verbal_semnat_de_conducere(self):
+        from .models import SemnaturaPV
+        s, p = self.sedinta_in_curs()
+        self.client.post(f"/sedinte/{s.pk}/incheie/")
+        pv = ProcesVerbal.objects.get(sedinta=s)
+        url = f"/sedinte/{s.pk}/pv/semneaza/"
+        self.assertEqual(self.client.get(url).status_code, 403)  # not before publication
+        self.client.post(f"/sedinte/{s.pk}/pv/publica/", {"confirm": "1"})
+        self.assertContains(self.client.get(f"/sedinte/{s.pk}/?tab=pv"), "Semnează procesul-verbal")
+        self.semneaza(url)
+        sem = SemnaturaPV.objects.get()
+        self.assertEqual((sem.persoana, sem.calitate), (self.pres, "președintele asociației"))
+        r = self.client.get(f"/sedinte/{s.pk}/pv/tipar/")
+        self.assertContains(r, "președintele asociației")
+        self.assertContains(r, pv.amprenta())
+        self.assertTrue(r.context["semnaturi"][0].valida)
+        # the auditor signs too; an owner cannot
+        self.client.force_login(self.u_cenz)
+        self.semneaza(url)
+        self.assertEqual(SemnaturaPV.objects.get(persoana=self.cenz).calitate, "cenzor")
+        self.client.force_login(self.u_prop)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        # a change to the text breaks the signature check
+        ProcesVerbal.objects.filter(pk=pv.pk).update(continut="alt text")
+        self.client.force_login(self.u_pres)
+        r = self.client.get(f"/sedinte/{s.pk}/?tab=pv")
+        self.assertContains(r, "nu se mai potrivește")

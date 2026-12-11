@@ -352,3 +352,4 @@ form:has(input[name=rsvp][value=reprezentant]:not(:checked)) #repr { display: no
 .semnatura-pad.are-cerneala .indiciu { visibility: hidden; }
 .semnatura-img { display: block; width: 100%; min-width: 0; height: 120px; object-fit: contain; background: var(--surface); border: 1px solid var(--slate-200); border-radius: 8px; }
 @media (min-width: 900px) { .semnatura-pad { height: 200px; } }
+.semnatura-mini { display: block; width: 180px; height: 60px; object-fit: contain; background: var(--surface); border: 1px solid var(--slate-200); border-radius: 6px; flex: none; }

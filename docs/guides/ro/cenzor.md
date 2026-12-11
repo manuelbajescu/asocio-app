@@ -39,7 +39,7 @@ După încheierea unei ședințe, conducerea redactează proiectul de proces-ver
 2. Apasă **Observațiile cenzorului**.
 3. Scrie observațiile și apasă **Salvează**.
 
-Observațiile apar în procesul-verbal. Publicarea o face președintele; după publicare, textul nu se mai modifică.
+Observațiile apar în procesul-verbal. Publicarea o face președintele; după publicare, textul nu se mai modifică. Apoi îl poți **semna** și tu în aplicație, din același tab, cu **Semnează procesul-verbal**: semnătură pe ecran plus codul primit. Semnătura apare pe exemplarul tipărit, în calitate de cenzor.
 
 ![Procesul-verbal, cu butonul pentru observațiile cenzorului](img/cenzor-pv.jpg)
 

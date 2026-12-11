@@ -16,6 +16,8 @@ from asociatie.audit import jurnal
 from asociatie.models import Asociatie
 from asociatie.permisiuni import cere, poate
 
+from verificare import flux
+
 from . import cvorum, reguli, servicii
 from .forms import (AfisForm, AnulareForm, DocumentForm, HotarareForm, NoteForm, ObservatiiCenzorForm, PropunereForm,
                     PunctForm, PVForm, PVSemnatForm, RsvpForm, SedintaForm, TabelScanForm)
@@ -195,7 +197,12 @@ def sedinta(request, pk):
             ctx["randuri"] = [r for r in ctx["randuri"] if not r["p"].luat_la_cunostinta_la]
         ctx["poate_reaminti"] = servicii.poate_reaminti(s)
     if tab == "pv":
-        ctx["pv"] = ProcesVerbal.objects.filter(sedinta=s).first()
+        ctx["pv"] = pv = ProcesVerbal.objects.filter(sedinta=s).first()
+        if pv and pv.publicat:
+            ctx["semnaturi"] = _semnaturi_pv(pv)
+            eu = permisiuni.persoana(request.user)
+            ctx["pot_semna_pv"] = (eu is not None and bool(servicii.calitate_pv(eu))
+                                   and not any(x.persoana_id == eu.pk for x in ctx["semnaturi"]))
     if tab == "vot":
         from vot.servicii import puncte_cu_vot
 
@@ -676,8 +683,46 @@ def prezenta(request, pk, part_pk):
             return redirect(f"/sedinte/{s.pk}/?tab=prezenta#p{p.pk}")
         p.reprezentant = reprezentant
         p.save(update_fields=["reprezentant"])
+    if p.semnatura_prezenta_id and valoare != p.prezenta:
+        messages.error(request, _("{persoana} a semnat deja lista de prezență; prezența nu se mai poate schimba.").format(
+            persoana=p.persoana))
+        return redirect(f"/sedinte/{s.pk}/?tab=prezenta#p{p.pk}")
     servicii.inregistreaza_prezenta(request, p, valoare)
     return redirect(f"/sedinte/{s.pk}/?tab=prezenta#p{p.pk}")
+
+
+SEMNEAZA_PREZENTA = (Participant.Prezenta.FIZIC, Participant.Prezenta.ONLINE)
+
+
+@require_http_methods(["GET", "POST"])
+def prezenta_semneaza(request, pk, part_pk):
+    """The participant signs the attendance list: on the board's device at check-in, or on their own phone."""
+    s = _sedinta(request, pk)
+    p = get_object_or_404(Participant.objects.select_related("persoana"), pk=part_pk, sedinta=s)
+    eu = permisiuni.persoana(request.user)
+    al_meu = eu is not None and p.persoana_id == eu.pk
+    if not (al_meu or poate_conduce(request.user, s)):
+        raise PermissionDenied
+    inapoi = f"/sedinte/{s.pk}/?tab=prezenta#p{p.pk}" if not al_meu else f"/sedinte/{s.pk}/"
+    if p.semnatura_prezenta_id:
+        messages.info(request, _("Lista de prezență e deja semnată."))
+        return redirect(inapoi)
+    if s.stare != Sedinta.Stare.IN_DESFASURARE or p.prezenta not in SEMNEAZA_PREZENTA:
+        messages.error(request, _("Lista de prezență se semnează în timpul ședinței, după ce prezența e bifată "
+                                  "(fizic sau online). Reprezentanții semnează pe hârtie."))
+        return redirect(inapoi)
+    vp = flux.pas(request, p.persoana, **servicii.args_prezenta(p))
+    if vp.verificat:
+        servicii.semneaza_prezenta(request, p, vp.verificare, vp.semnatura_png)
+        messages.success(request, _("{persoana} a semnat lista de prezență.").format(persoana=p.persoana))
+        return redirect(inapoi)
+    if vp.redirect:
+        return redirect(request.path)
+    return render(request, "sedinte/semneaza.html", {
+        "s": s, "nav": "sedinte", "vp": vp, "actiune": request.path, "inapoi": inapoi, "p": p, "al_meu": al_meu,
+        "titlu": _("Semnează lista de prezență"),
+        "bifa": _("Confirm că sunt prezent(ă) la ședință și semnez lista de prezență."),
+        "buton": _("Semnez lista de prezență")})
 
 
 @require_POST
@@ -788,6 +833,39 @@ def pv_publica(request, pk):
     return redirect(f"/sedinte/{s.pk}/?tab=pv")
 
 
+def _semnaturi_pv(pv):
+    amprenta = pv.amprenta()
+    rez = []
+    for sem in pv.semnaturi.select_related("persoana", "verificare__semnatura"):
+        sem.valida = servicii.semnatura_valida(sem.verificare, amprenta)
+        rez.append(sem)
+    return rez
+
+
+@require_http_methods(["GET", "POST"])
+def pv_semneaza(request, pk):
+    """A board member signs the published minutes by hand, on screen, with a one-time code."""
+    s, pv = _pv(request, pk)
+    eu = permisiuni.persoana(request.user)
+    if not pv.publicat or eu is None or not servicii.calitate_pv(eu):
+        raise PermissionDenied
+    inapoi = f"/sedinte/{s.pk}/?tab=pv"
+    if pv.semnaturi.filter(persoana=eu).exists():
+        messages.info(request, _("Ai semnat deja procesul-verbal."))
+        return redirect(inapoi)
+    vp = flux.pas(request, eu, **servicii.args_pv(pv))
+    if vp.verificat:
+        servicii.semneaza_pv(request, pv, eu, vp.verificare, vp.semnatura_png)
+        messages.success(request, _("Ai semnat procesul-verbal."))
+        return redirect(inapoi)
+    if vp.redirect:
+        return redirect(request.path)
+    return render(request, "sedinte/semneaza.html", {
+        "s": s, "nav": "sedinte", "vp": vp, "actiune": request.path, "inapoi": inapoi, "pv": pv, "p": None,
+        "calitate": servicii.calitate_pv(eu), "titlu": _("Semnează procesul-verbal"),
+        "bifa": _("Am citit procesul-verbal publicat și îl semnez."), "buton": _("Semnez procesul-verbal")})
+
+
 @require_GET
 @limba.romana  # official document: always in Romanian
 def pv_tipar(request, pk):
@@ -795,7 +873,7 @@ def pv_tipar(request, pk):
     return render(request, "sedinte/pv_tipar.html", {
         "s": s, "pv": pv, "a": Asociatie.curenta(), "hotarari": pv.hotarari.select_related("punct"),
         "prezenti": [r for r in _randuri_participanti(s) if r["p"].prezenta],
-        "c": cvorum.calculeaza(s),
+        "c": cvorum.calculeaza(s), "semnaturi": _semnaturi_pv(pv) if pv.publicat else [],
     })
 
 

@@ -31,6 +31,7 @@ urlpatterns = [
     path("sedinte/<int:pk>/participanti/<int:part_pk>/raspuns/", views.participant_rsvp, name="participant_rsvp"),
     path("sedinte/<int:pk>/participanti/<int:part_pk>/imputernicire/", views.imputernicire, name="imputernicire"),
     path("sedinte/<int:pk>/participanti/<int:part_pk>/prezenta/", views.prezenta, name="participant_prezenta"),
+    path("sedinte/<int:pk>/participanti/<int:part_pk>/semneaza/", views.prezenta_semneaza, name="prezenta_semneaza"),
     path("sedinte/<int:pk>/raspuns/", views.rsvp, name="sedinta_rsvp"),
     path("sedinte/<int:pk>/la-cunostinta/", views.la_cunostinta, name="sedinta_la_cunostinta"),
     path("sedinte/<int:pk>/incepe/", views.incepe, name="sedinta_incepe"),
@@ -43,5 +44,6 @@ urlpatterns = [
     path("sedinte/<int:pk>/pv/publica/", views.pv_publica, name="pv_publica"),
     path("sedinte/<int:pk>/pv/tipar/", views.pv_tipar, name="pv_tipar"),
     path("sedinte/<int:pk>/pv/semnat/", views.pv_semnat, name="pv_semnat"),
+    path("sedinte/<int:pk>/pv/semneaza/", views.pv_semneaza, name="pv_semneaza"),
     path("c/<str:token>/", views.convocare_token, name="convocare_token"),
 ]

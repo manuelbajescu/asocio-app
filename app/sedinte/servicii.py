@@ -470,3 +470,78 @@ def persoane_neconvocate(s: Sedinta):
     if not s.este_ag:
         return Persoana.objects.none()
     return Persoana.proprietari_actuali().exclude(pk__in=s.participanti.values("persoana"))
+
+
+# --- Handwritten signatures (attendance list, minutes) --------------------------------
+
+SCOP_PREZENTA = "prezenta_semnatura"
+SCOP_PV = "pv_semnatura"
+CALITATI_PV = [("presedinte", "președintele asociației"), ("comitet", "membru în comitetul executiv"),
+               ("cenzor", "cenzor")]
+
+
+def args_prezenta(p: Participant) -> dict:
+    """Arguments for verificare.flux.pas when a participant signs the attendance list."""
+    from verificare.models import sha256
+
+    s = p.sedinta
+    data = timezone.localtime(s.data_ora)
+    ap = f", ap. {p.lista_apartamente()}" if p.lista_apartamente() else ""
+    return {"scop": SCOP_PREZENTA, "obiect": f"prezenta:{p.pk}",
+            "descriere": f"Semnez lista de prezență: {s.tip_scurt} din {data:%d.%m.%Y}{ap}",
+            "hash_continut": sha256(p.continut_prezenta()), "bifa_obligatorie": True, "semnatura": True}
+
+
+def semneaza_prezenta(request, p: Participant, vf, png):
+    from verificare import servicii as verificare
+
+    with transaction.atomic():
+        p = Participant.objects.select_for_update().get(pk=p.pk)
+        if p.semnatura_prezenta_id:
+            return p
+        verificare.foloseste(vf)
+        verificare.salveaza_semnatura(vf, png)
+        p.semnatura_prezenta = vf
+        p.save(update_fields=["semnatura_prezenta"])
+        jurnal(request, "prezenta",
+               f"{p.persoana.nume_complet} a semnat olograf lista de prezență la {p.sedinta}, verificat cu cod pe "
+               f"{vf.get_canal_display()} · dovada nr. {vf.nr_lant}", persoana=p.persoana)
+    return p
+
+
+def calitate_pv(persoana) -> str:
+    """The signatory's role on the minutes, in Romanian (official document), or "" if they can't sign."""
+    roluri = set(persoana.mandate_active().values_list("rol", flat=True)) if persoana else set()
+    return next((eticheta for rol, eticheta in CALITATI_PV if rol in roluri), "")
+
+
+def args_pv(pv: ProcesVerbal) -> dict:
+    s = pv.sedinta
+    return {"scop": SCOP_PV, "obiect": f"pv:{pv.pk}",
+            "descriere": f"Semnez procesul-verbal: {s.tip_scurt} din {timezone.localtime(s.data_ora):%d.%m.%Y}",
+            "hash_continut": pv.amprenta(), "bifa_obligatorie": True, "semnatura": True}
+
+
+def semneaza_pv(request, pv: ProcesVerbal, persoana, vf, png):
+    from verificare import servicii as verificare
+    from .models import SemnaturaPV
+
+    with transaction.atomic():
+        existenta = SemnaturaPV.objects.select_for_update().filter(proces_verbal=pv, persoana=persoana).first()
+        if existenta:
+            return existenta
+        verificare.foloseste(vf)
+        verificare.salveaza_semnatura(vf, png)
+        sem = SemnaturaPV.objects.create(proces_verbal=pv, persoana=persoana, calitate=calitate_pv(persoana),
+                                         verificare=vf, semnat_la=vf.verificata_la)
+        jurnal(request, "pv", f"{persoana.nume_complet} ({sem.calitate}) a semnat olograf procesul-verbal "
+                              f"al ședinței {pv.sedinta}, verificat cu cod · dovada nr. {vf.nr_lant}", persoana=persoana)
+    return sem
+
+
+def semnatura_valida(vf, hash_continut) -> bool:
+    """The signature image is intact and is the one the code was bound to, for this exact content."""
+    from verificare.semnatura import hash_cu_semnatura
+
+    sem = getattr(vf, "semnatura", None) if vf else None
+    return bool(sem and sem.integra and vf.hash_continut == hash_cu_semnatura(hash_continut, sem.sha256))

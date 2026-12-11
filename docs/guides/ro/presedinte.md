@@ -195,6 +195,17 @@ Dacă adaugi proprietari după convocare, butonul **Trimite pe e-mail / SMS celo
 
 ![Check-in și cvorum în timp real](img/presedinte-checkin.jpg)
 
+#### Lista de prezență semnată pe ecran
+
+Cei prezenți fizic sau online pot semna **lista de prezență** direct în aplicație, cu semnătura lor olografă:
+
+- **Pe dispozitivul conducerii**: în coloana **Semnătura**, apasă **Semnează** în dreptul persoanei și dă-i tableta sau telefonul. Semnează în chenar cu degetul, primește codul pe telefonul sau e-mailul său și îl scrie.
+- **Pe telefonul propriu**: proprietarul bifat ca prezent vede pe pagina ședinței butonul **Semnează lista de prezență**.
+
+După semnare, prezența acelei persoane nu se mai poate schimba. Semnăturile apar tipărite în **Anexa: lista de prezență** a procesului-verbal. Reprezentanții și cei fără telefon sau e-mail în evidență semnează în continuare pe hârtie.
+
+![Semnarea listei de prezență pe dispozitivul conducerii](img/presedinte-prezenta-semnatura.jpg)
+
 ### 6. Votul pe puncte
 
 În tabul **Vot**, apasă **Deschide votul** când ajungeți la un punct și închide-l după ce au votat toți.
@@ -219,7 +230,13 @@ Apasă **Încheie ședința**. Asocio generează **proiectul de proces-verbal** 
 2. La **Hotărâri** (adunarea generală) sau **Decizii** (comitetul), apasă **Adaugă** pentru fiecare hotărâre, cu textul și votul consemnat.
 3. Membrii comitetului pot lucra la proiect, iar cenzorul își poate adăuga **observațiile**.
 4. Bifează **Am verificat textul și hotărârile cu secretarul ședinței** și apasă **Publică și înregistrează în registru**.
-5. Tipărește procesul-verbal (**Tipărește / PDF**), semnează-l și apasă **Încarcă exemplarul semnat**.
+5. Semnează procesul-verbal: fie în aplicație, cu **Semnează procesul-verbal** (semnătură pe ecran plus cod), fie tipărindu-l (**Tipărește / PDF**), semnându-l pe hârtie și apăsând **Încarcă exemplarul semnat**.
+
+#### Semnăturile procesului-verbal
+
+După publicare, fiecare membru al conducerii (președintele, membrii comitetului executiv, cenzorul) poate semna procesul-verbal în aplicație: deschide tabul **Proces-verbal**, apasă **Semnează procesul-verbal**, citește textul, semnează în chenar și confirmă cu codul primit. Semnătura se leagă de amprenta textului publicat, a hotărârilor și a observațiilor cenzorului. Lista **Semnăturile procesului-verbal** arată cine a semnat, când și în ce calitate; dacă textul ar fi modificat în baza de date, semnătura apare ca nepotrivită. Pe exemplarul tipărit apare secțiunea **Semnături**, cu imaginile și codurile dovezilor.
+
+![Semnăturile procesului-verbal](img/presedinte-pv-semnaturi.jpg)
 
 După publicare, procesul-verbal primește număr în **registrul unic de procese-verbale**, hotărârile primesc numere, iar textul nu se mai poate modifica. O greșeală se corectează doar printr-o **mențiune de corectură** în registru.
 
