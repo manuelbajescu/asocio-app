@@ -27,7 +27,7 @@
       </div>
       <span class="caption muted">{% if c.acord %}{% translate "Acord dat" %} {% if c.acord.mod == "hartie" %}{% translate "pe hârtie" %}{% else %}{% translate "în aplicație, cu cod de confirmare" %}{% endif %}{% blocktranslate trimmed with acordat_la=c.acord.acordat_la|date:"j F Y, H:i"|lower_ro %}, pe {{ acordat_la }}.{% endblocktranslate %}{% elif c.contact %}{% translate "Nu primești convocări pe acest canal." %}{% else %}{% translate "Cere președintelui să adauge" %} {% if c.canal == "email" %}{% translate "adresa ta de e-mail" %}{% else %}{% translate "numărul tău de telefon" %}{% endif %}.{% endif %}</span>
       {% if c.acord %}
-        <form method="post" action="{% url 'profil_acord_retrage' c.canal %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed with fraza=c.fraza %}Retragi acordul pentru {{ fraza }}?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-danger btn-lg btn-block">{% translate "Retrage acordul" %}</button></form>
+        <form method="post" action="{% url 'profil_acord_retrage' c.canal %}" data-confirm="{% blocktranslate trimmed with fraza=c.fraza %}Retragi acordul pentru {{ fraza }}?{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-danger btn-lg btn-block">{% translate "Retrage acordul" %}</button></form>
       {% elif c.contact %}
         <a class="btn btn-primary btn-lg btn-block" href="{% url 'profil_acord' c.canal %}">{% blocktranslate trimmed with fraza=c.fraza %}Dau acordul scris pentru {{ fraza }}{% endblocktranslate %}</a>
       {% endif %}

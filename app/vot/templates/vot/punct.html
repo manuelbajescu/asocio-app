@@ -14,7 +14,7 @@
       {% if not vp and s.stare == "in_desfasurare" %}
         <form method="post" action="{% url 'vot_deschide' s.pk pt.pk %}" class="inline">{% csrf_token %}<button class="btn btn-primary">{% translate "Deschide votul" %}</button></form>
       {% elif vp.deschis %}
-        <form method="post" action="{% url 'vot_inchide' s.pk pt.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Închizi votul? Rezultatul se îngheață și nu se mai poate vota pe acest punct.{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-lead">{% translate "Închide votul" %}</button></form>
+        <form method="post" action="{% url 'vot_inchide' s.pk pt.pk %}" class="inline" data-confirm="{% blocktranslate trimmed %}Închizi votul? Rezultatul se îngheață și nu se mai poate vota pe acest punct.{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-lead">{% translate "Închide votul" %}</button></form>
       {% endif %}
     {% endif %}
   </div>

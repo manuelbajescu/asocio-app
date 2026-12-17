@@ -168,6 +168,7 @@ SCOPURI = {
     "reamintire_consultare": gettext_lazy("Reamintire consultare"),
     "inrolare": gettext_lazy("Invitație de activare a contului"),
     "resetare_parola": gettext_lazy("Link de resetare a parolei"),
+    "contact_schimbat": gettext_lazy("Anunț: contact schimbat"),
     "cod_acord": gettext_lazy("Cod: acord de comunicare"),
     "cod_vot": gettext_lazy("Cod: vot"),
     "cod_document_confirmare": gettext_lazy("Cod: confirmare document"),
@@ -224,3 +225,15 @@ class Mesaj(models.Model):
 
         self.caractere = len(text)
         self.segmente = lungime_sms(text)[2] if self.canal == "sms" else 1
+
+
+class IncercareLogin(models.Model):
+    """A failed login, kept for a day: the basis of the login throttling (accounts.limitare)."""
+
+    identificator = models.CharField(max_length=254, db_index=True, help_text=gettext_lazy("E-mailul sau telefonul tastat, normalizat."))
+    ip = models.GenericIPAddressField(null=True, blank=True, db_index=True)
+    cand = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("autentificare eșuată")
+        verbose_name_plural = gettext_lazy("autentificări eșuate")

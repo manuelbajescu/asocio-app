@@ -20,7 +20,7 @@
       {% if h.rezultat_vot %}<span class="caption muted">{% blocktranslate trimmed with rezultat_vot=h.rezultat_vot %}Vot consemnat: {{ rezultat_vot }}{% endblocktranslate %}</span>{% endif %}
     </span>
     {% if not pv.publicat and poate.redacteaza_pv %}<a class="icon-btn" href="{% url 'hotarare_editeaza' s.pk h.pk %}">{% translate "Editează" %}</a>
-      <form method="post" action="{% url 'hotarare_sterge' s.pk h.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Ștergi din proiect?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>
+      <form method="post" action="{% url 'hotarare_sterge' s.pk h.pk %}" data-confirm="{% blocktranslate trimmed %}Ștergi din proiect?{% endblocktranslate %}">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>
     {% else %}<span class="chip">{{ h.get_stare_display }}</span>{% endif %}</div>
   {% empty %}<p class="small muted">{% translate "Nicio" %} {% if s.este_ag %}{% translate "hotărâre" %}{% else %}{% translate "decizie" %}{% endif %} {% translate "consemnată." %}</p>{% endfor %}
   </div>

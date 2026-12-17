@@ -48,6 +48,27 @@ SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
+# HSTS: browsers stay on HTTPS for a year. Off locally (DEBUG) so http://*.localhost keeps working.
+SECURE_HSTS_SECONDS = int(env("SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000"))
+# Content-Security-Policy (core.middleware.AntetSecuritate). Templates have no inline scripts or event
+# handlers (core/js/actiuni.js handles data-confirm, data-print, ...); inline styles are still allowed.
+CONTENT_SECURITY_POLICY = env("CONTENT_SECURITY_POLICY", "; ".join([
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+    "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+    "frame-ancestors 'none'",
+]))
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+# Sessions last 3 days (phones get lent and shared); every login starts a new one.
+SESSION_COOKIE_AGE = int(env("SESSION_COOKIE_AGE", str(3 * 24 * 3600)))
+# Login throttling (accounts.limitare): failed attempts per account / per IP in the window, then a pause.
+LOGIN_MAX_FAILURES_PER_ACCOUNT = int(env("LOGIN_MAX_FAILURES_PER_ACCOUNT", "5"))
+LOGIN_MAX_FAILURES_PER_IP = int(env("LOGIN_MAX_FAILURES_PER_IP", "20"))
+LOGIN_FAILURE_WINDOW_MINUTES = int(env("LOGIN_FAILURE_WINDOW_MINUTES", "15"))
+# After someone else changes a person's email / phone, the new contact can't receive one-time codes or
+# password reset links for this many hours, and the old contact is told about the change.
+CONTACT_CHANGE_QUARANTINE_HOURS = int(env("CONTACT_CHANGE_QUARANTINE_HOURS", "72"))
+# The Django admin is off unless enabled (nothing in the app needs it).
+DJANGO_ADMIN_ENABLED = env_bool("DJANGO_ADMIN_ENABLED")
 
 # --- Apps --------------------------------------------------------------------
 INSTALLED_APPS = [
@@ -70,6 +91,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.AntetSecuritate",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",

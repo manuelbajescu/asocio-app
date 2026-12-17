@@ -22,7 +22,7 @@
       <span class="avatar">{{ pr.persoana.initiale }}</span>
       <span class="grow"><a href="{% url 'persoana' pr.persoana.pk %}"><b>{{ pr.persoana }}</b></a>
         <span class="caption muted">{{ pr.get_tip_display }}{% if pr.cota_detinere %} · {% blocktranslate trimmed with cota_detinere=pr.cota_detinere %}cota {{ cota_detinere }}{% endblocktranslate %}{% endif %} · {% blocktranslate trimmed with data_inceput=pr.data_inceput|date:"j M Y" %}din {{ data_inceput }}{% endblocktranslate %}{% if pr.contact_principal %} · {% translate "contact principal" %}{% endif %}{% if pr.act_proprietate %} · {{ pr.act_proprietate }}{% endif %}</span></span>
-      {% if poate.gestioneaza_proprietari %}<form method="post" action="{% url 'proprietate_incheie' pr.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed with persoana=pr.persoana %}Trec {{ persoana }} în istoricul apartamentului (a vândut / nu mai e proprietar)?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Nu mai e proprietar" %}</button></form>{% endif %}
+      {% if poate.gestioneaza_proprietari %}<form method="post" action="{% url 'proprietate_incheie' pr.pk %}" data-confirm="{% blocktranslate trimmed with persoana=pr.persoana %}Trec {{ persoana }} în istoricul apartamentului (a vândut / nu mai e proprietar)?{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Nu mai e proprietar" %}</button></form>{% endif %}
     </div>
   {% empty %}<p class="muted">{% translate "Niciun proprietar în evidență." %}</p>{% endfor %}
   </div>

@@ -16,9 +16,9 @@
     {% elif s.stare == "convocata" %}
       {% if poate_edita %}<a class="btn btn-ghost" href="{% url 'sedinta_editeaza' s.pk %}">{% translate "Editează" %}</a>{% endif %}
       {% if poate_convoca %}<form method="post" action="{% url 'sedinta_trimite' s.pk %}" class="inline">{% csrf_token %}<button class="btn btn-outline">{% translate "Trimite pe e-mail / SMS celor noi" %}</button></form>{% endif %}
-      {% if poate_conduce %}<form method="post" action="{% url 'sedinta_incepe' s.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Deschizi check-in-ul? Ședința trece în desfășurare.{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-lead">{% translate "Deschide check-in" %}</button></form>{% endif %}
+      {% if poate_conduce %}<form method="post" action="{% url 'sedinta_incepe' s.pk %}" class="inline" data-confirm="{% blocktranslate trimmed %}Deschizi check-in-ul? Ședința trece în desfășurare.{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-lead">{% translate "Deschide check-in" %}</button></form>{% endif %}
     {% elif s.stare == "in_desfasurare" and poate_conduce %}
-      <form method="post" action="{% url 'sedinta_incheie' s.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Închei ședința? Prezența se îngheață și se generează proiectul de proces-verbal.{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-lead">{% translate "Încheie ședința" %}</button></form>
+      <form method="post" action="{% url 'sedinta_incheie' s.pk %}" class="inline" data-confirm="{% blocktranslate trimmed %}Închei ședința? Prezența se îngheață și se generează proiectul de proces-verbal.{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-lead">{% translate "Încheie ședința" %}</button></form>
     {% endif %}
   </div>
 </header>

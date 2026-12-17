@@ -36,6 +36,14 @@ def poate_reseta(user) -> bool:
     return user is not None and user.is_active and user.has_usable_password()
 
 
+def in_carantina(user) -> bool:
+    """Someone else changed the account's contact recently: no reset links to the new contact yet."""
+    from asociatie.models import Persoana
+
+    p = Persoana.objects.filter(utilizator=user).first()
+    return p is not None and p.contact_in_carantina
+
+
 def canale_cont(user):
     """Channels a reset link can go out on: the contacts the account logs in with."""
     return [c for c, contact in (("email", user.email), ("sms", user.telefon)) if contact]
@@ -47,6 +55,10 @@ def cere(request, identificator: str):
 
     user = gaseste_cont(identificator)
     if not poate_reseta(user):
+        return None
+    if in_carantina(user):
+        jurnal(request, "resetare_parola", f"Cerere de resetare a parolei refuzată pentru {user}: contactul a fost "
+               "schimbat recent de altcineva (carantină)", utilizator=user)
         return None
     canal = "email" if "@" in identificator else "sms"
     o_zi = timezone.now() - timedelta(days=1)
@@ -68,6 +80,8 @@ def trimite_de_presedinte(request, user, canal):
 
     if canal not in canale_cont(user):
         raise ValueError("canal")
+    if in_carantina(user):
+        raise PermissionError("carantina")
     r, token = ResetareParola.creeaza(user, canal, creata_de=request.user)
     m = trimite_resetare(r, token)
     jurnal(request, "resetare_parola", f"Link de resetare a parolei trimis pe {r.get_canal_display()} către "

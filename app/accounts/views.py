@@ -2,6 +2,7 @@ import uuid
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.views import LoginView
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -9,10 +10,37 @@ from django.utils import timezone
 from django.conf import settings
 from django.views.decorators.http import require_GET, require_http_methods
 
-from . import resetare
+from . import limitare, resetare
 from .forms import ParolaUitataForm, SetareParolaForm
 from .models import Invitatie, ResetareParola
 from django.utils.translation import gettext as _
+
+
+class Autentificare(LoginView):
+    """The login page, with throttling of failed attempts (accounts.limitare)."""
+
+    template_name = "accounts/login.html"
+
+    def post(self, request, *args, **kwargs):
+        from asociatie.audit import ip_client
+
+        ident = request.POST.get("username", "")
+        if limitare.blocat(ident, ip_client(request)):
+            form = self.get_form()
+            return self.render_to_response(self.get_context_data(form=form, blocat=True,
+                                                                  minute=settings.LOGIN_FAILURE_WINDOW_MINUTES),
+                                           status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        limitare.succes(self.request.POST.get("username", ""))
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        from asociatie.audit import ip_client
+
+        limitare.esec(self.request.POST.get("username", ""), ip_client(self.request))
+        return super().form_invalid(form)
 
 
 def inrolare(request, token):

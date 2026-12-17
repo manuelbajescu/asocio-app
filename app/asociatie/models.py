@@ -109,6 +109,9 @@ class Persoana(models.Model):
                                       related_name="persoana")
     observatii = models.TextField(gettext_lazy("observații"), blank=True)
     creata_la = models.DateTimeField(auto_now_add=True)
+    contact_schimbat_la = models.DateTimeField(
+        null=True, blank=True, help_text=gettext_lazy("Când altcineva (președintele) a schimbat ultima dată e-mailul sau "
+                                                      "telefonul unui cont activ. Începe perioada de carantină."))
 
     class Meta:
         verbose_name = gettext_lazy("persoană")
@@ -122,6 +125,15 @@ class Persoana(models.Model):
     def proprietari_actuali(cls):
         """People with at least one active ownership (no proxies or former owners)."""
         return cls.objects.filter(pk__in=Proprietate.objects.filter(Proprietate.Q_ACTIVA).values("persoana"))
+
+    @property
+    def contact_in_carantina(self) -> bool:
+        """True for a while after someone else changed the contact of an active account: the new contact
+        can't receive one-time codes or password reset links yet (see actualizeaza_contact)."""
+        if not self.contact_schimbat_la:
+            return False
+        ore = settings.CONTACT_CHANGE_QUARANTINE_HOURS
+        return self.contact_schimbat_la + timedelta(hours=ore) > timezone.now()
 
     @property
     def nume_complet(self):

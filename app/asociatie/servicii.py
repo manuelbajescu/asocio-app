@@ -3,6 +3,7 @@ import csv
 import io
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -46,11 +47,27 @@ def invita(request, p: Persoana, canal=None):
 # --- Contacts ------------------------------------------------------------------
 
 def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
-    """Change the contact. Consent on a channel whose contact changes is withdrawn (6.2 point 6)."""
+    """Change the contact. Consent on a channel whose contact changes is withdrawn (6.2 point 6).
+
+    The contact is also the account's login and the place where one-time codes and reset links go. So when
+    someone else (the president) changes the contact of an active account, the old contacts are told, and
+    the new contact is quarantined for CONTACT_CHANGE_QUARANTINE_HOURS: no codes for votes or
+    acknowledgements and no password reset links there. Without this, whoever edits the records could take
+    over the account and produce "verified" evidence in the owner's name.
+    """
     vechi = {"email": p.email, "sms": p.telefon}
     nou = {"email": email.strip().lower(), "sms": normalizeaza(telefon)}
+    schimbate = [c for c in ("email", "sms") if vechi[c] != nou[c]]
+    de_altcineva = bool(schimbate) and p.utilizator_id is not None and not (
+        request is not None and request.user.is_authenticated and request.user.pk == p.utilizator_id)
     p.email, p.telefon = nou["email"], nou["sms"]
-    p.save(update_fields=["email", "telefon"])
+    campuri = ["email", "telefon"]
+    if de_altcineva:
+        p.contact_schimbat_la = timezone.now()
+        campuri.append("contact_schimbat_la")
+    p.save(update_fields=campuri)
+    if de_altcineva:
+        _anunta_schimbarea_contactului(request, p, vechi, schimbate)
     for canal in ("email", "sms"):
         if vechi[canal] != nou[canal]:
             acord = p.acord_activ(canal)
@@ -63,6 +80,29 @@ def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
         u.email, u.telefon = p.email or None, p.telefon or None
         u.first_name, u.last_name = p.prenume, p.nume
         u.save(update_fields=["email", "telefon", "first_name", "last_name"])
+
+
+def _anunta_schimbarea_contactului(request, p: Persoana, vechi: dict, schimbate: list):
+    """Tell the person, on every old contact, that someone else changed their contact."""
+    cine = str(request.user) if request is not None and request.user.is_authenticated else _("conducerea asociației")
+    nume = Asociatie.curenta().denumire
+    ore = settings.CONTACT_CHANGE_QUARANTINE_HOURS
+    with limba.pentru_persoana(p):
+        canale = ", ".join(str(_("e-mailul")) if c == "email" else str(_("telefonul")) for c in schimbate)
+        for canal, contact in (("email", vechi["email"]), ("sms", vechi["sms"])):
+            if not contact:
+                continue
+            text = (_("Bună ziua, {prenume},").format(prenume=p.prenume) + "\n\n"
+                    + _("{cine} a schimbat în Asocio ({asociatie}) {canale} cu care intri în cont și pe care "
+                        "primești codurile de confirmare.").format(cine=cine, asociatie=nume, canale=canale) + "\n\n"
+                    + _("Dacă nu tu ai cerut schimbarea, anunță imediat cenzorul sau comitetul asociației. "
+                        "Timp de {ore} de ore noul contact nu poate primi coduri pentru vot sau confirmări și nici "
+                        "linkuri de resetare a parolei.").format(ore=ore) + f"\n\n{SEMNATURA}")
+            if canal == "sms":
+                text = _("Asocio: {cine} a schimbat {canale} contului tau. Daca nu ai cerut asta, anunta "
+                         "cenzorul asociatiei.").format(cine=cine, canale=canale)
+            trimite(canal, contact, text, subiect=_("Contactul contului tău Asocio a fost schimbat"),
+                    scop="contact_schimbat", persoana=p)
 
 
 # --- Consents ------------------------------------------------------------------
