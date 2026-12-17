@@ -4,9 +4,12 @@ from .models import Eveniment
 def ip_client(request):
     if request is None:
         return None
-    # Traefik puts the real IP first in X-Forwarded-For.
+    # Traefik appends the address it received the connection from to X-Forwarded-For. Anything before it
+    # was written by the client and can be forged, so only the last entry is trusted (it goes into the
+    # evidence chain).
     fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return (fwd.split(",")[0].strip() if fwd else request.META.get("REMOTE_ADDR")) or None
+    ip = fwd.split(",")[-1].strip() if fwd else request.META.get("REMOTE_ADDR")
+    return ip or None
 
 
 def jurnal(request, actiune, descriere, persoana=None, utilizator=None):

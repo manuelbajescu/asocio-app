@@ -4,8 +4,6 @@ The board (president, committee) creates a consultation with one or more questio
 follows participation; the auditor sees everything read-only. Owners answer from the app or from
 the personal link in the email / SMS, without a verification code: it is not a vote.
 """
-import csv
-
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -20,7 +18,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from asociatie import permisiuni
 from asociatie.audit import jurnal
 from asociatie.permisiuni import cere, poate
-from core import limba
+from core import csv_sigur, limba
 
 from . import servicii
 from .forms import ConsultareForm, IntrebareForm, RaspunsForm
@@ -382,7 +380,7 @@ def export_csv(request, pk):
     r = HttpResponse(content_type="text/csv; charset=utf-8")
     r["Content-Disposition"] = f'attachment; filename="asocio-consultare-{c.pk}.csv"'
     r.write("﻿")
-    w = csv.writer(r, delimiter=";")
+    w = csv_sigur.writer(r, delimiter=";")
     intrebari = list(c.intrebari.prefetch_related("optiuni"))
     w.writerow([_("Întrebare"), _("Variantă"), _("Răspunsuri"), _("Procent")])
     for rand in servicii.rezultate(c, cu_texte=True, cu_nume=False) if c.rezultate_disponibile else []:

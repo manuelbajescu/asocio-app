@@ -67,6 +67,11 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
 | `ENROLLMENT_LINK_DAYS` | `14` | enrollment link validity |
 | `PASSWORD_RESET_LINK_HOURS`, `PASSWORD_RESET_MAX_PER_DAY` | `24`, `3` | password reset link validity; self-service resets per account per 24 hours |
+| `LOGIN_MAX_FAILURES_PER_ACCOUNT`, `LOGIN_MAX_FAILURES_PER_IP`, `LOGIN_FAILURE_WINDOW_MINUTES` | `5`, `20`, `15` | login throttling (see "Security hardening") |
+| `CONTACT_CHANGE_QUARANTINE_HOURS` | `72` | after someone else changes an active account's contact |
+| `SESSION_COOKIE_AGE` | `259200` (3 days) | session length in seconds |
+| `SECURE_HSTS_SECONDS`, `CONTENT_SECURITY_POLICY` | 1 year (0 with `DEBUG`), strict policy | security headers |
+| `DJANGO_ADMIN_ENABLED` | `0` | `/admin/` exists only when this is on |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_SSL` | without `SMTP_HOST`, emails go to the log | |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | `Asocio <noreply@<domain>>` | |
 | `SMS_PROVIDER` and the other `SMS_*` | `console` | see section 8 |
@@ -118,7 +123,15 @@ For accounts that are already active (enrolled). Same link mechanism as enrollme
 - The current password keeps working until the link is used. A new link cancels the earlier ones. Using it sets the password, logs the owner in and ends their other sessions.
 - The message goes out in the account holder's language, through `accounts.notify.trimite`, so it shows up in the sent-messages log (purpose `resetare_parola`). Every step is in the audit log.
 
-Next steps: login rate limiting, optional SMS one-time code.
+### Security hardening
+
+- **Login throttling** (`accounts.limitare`): after 5 failed logins on one account, or 20 from one IP, in 15 minutes, logins pause (HTTP 429) for that account / IP, even with the right password. A successful login clears the account's failures.
+- **Contact changes by someone else** (`asociatie.servicii.actualizeaza_contact`): the contact is the account's login and where one-time codes and reset links go, so whoever edits the records could otherwise take over an account and produce "verified" votes or acknowledgements. When the president changes the email or phone of an active account, the person is told on every old contact, and for `CONTACT_CHANGE_QUARANTINE_HOURS` (72) the new contact gets no one-time codes (`verificare.servicii.trimite_cod`) and no password reset links (`Persoana.contact_schimbat_la`).
+- **Client IP** (`asociatie.audit.ip_client`, stored in the audit log and the evidence chain): the last `X-Forwarded-For` entry, the one Traefik adds. Earlier entries come from the client.
+- **Headers** (`core.middleware.AntetSecuritate`): HSTS, a Content-Security-Policy without inline scripts (templates use `data-confirm`, `data-print`, `data-autosubmit`, `data-back`, handled by `core/js/actiuni.js`), Permissions-Policy.
+- **CSV exports** go through `core.csv_sigur`: cells starting with `=`, `+`, `-`, `@` get a leading apostrophe, so spreadsheets don't run them as formulas.
+
+Next steps: optional SMS one-time code at login.
 
 ### 6.1 "Association and apartments" module (`asociatie` app)
 

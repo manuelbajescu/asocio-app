@@ -9,7 +9,7 @@
     {% include "asociatie/_campuri.html" %}
     <div class="actions">
       <button class="btn btn-primary btn-lg">{% translate "Salvează proiectul" %}</button>
-      <button class="btn btn-ghost" name="regenereaza" value="1" onclick="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Regenerezi textul din datele ședinței? Modificările tale din text se pierd.{% endblocktranslate %}{% endfilter %}')">{% translate "Regenerează din datele ședinței" %}</button>
+      <button class="btn btn-ghost" name="regenereaza" value="1" data-confirm="{% blocktranslate trimmed %}Regenerezi textul din datele ședinței? Modificările tale din text se pierd.{% endblocktranslate %}">{% translate "Regenerează din datele ședinței" %}</button>
     </div>
   </form>
 </div>

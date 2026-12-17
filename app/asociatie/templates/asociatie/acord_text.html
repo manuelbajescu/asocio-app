@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% load i18n %}{% block title %}{% translate "Textul acordului" %}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="javascript:history.back()">{% translate "← Înapoi" %}</a><h1>{% translate "Textul acordului pentru comunicare electronică" %}</h1>
+<header class="page-head"><div><a class="crumb" href="#" data-back>{% translate "← Înapoi" %}</a><h1>{% translate "Textul acordului pentru comunicare electronică" %}</h1>
 <p>{% translate "Un text publicat nu se modifică; o schimbare înseamnă o versiune nouă. Fiecare acord păstrează textul exact din momentul în care a fost dat." %}</p></div></header>
 {% for v in versiuni %}
 <section class="card"><div class="card-head"><h2>{% blocktranslate trimmed with v=v.v %}Versiunea {{ v }}{% endblocktranslate %}</h2><span class="chip {% if forloop.first %}good{% endif %}">{% if forloop.first %}{% blocktranslate trimmed with data=v.data|date:"j F Y"|lower_ro %}în vigoare din {{ data }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with data=v.data|date:"j F Y"|lower_ro %}din {{ data }}{% endblocktranslate %}{% endif %}</span></div>

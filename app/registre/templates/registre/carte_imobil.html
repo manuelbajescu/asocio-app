@@ -14,7 +14,7 @@
 {% if aps|length > 1 %}
 <form method="get" class="filters" aria-label="{% translate "Alege apartamentul" %}">
   <label for="ap" class="small">{% blocktranslate trimmed %}<b>Apartamentul nr.</b>{% endblocktranslate %}</label>
-  <select id="ap" name="ap" onchange="this.form.submit()">{% for a in aps %}<option value="{{ a.pk }}" {% if a.pk == ap.pk %}selected{% endif %}>{{ a.numar }}{% if a.scara %} · {% blocktranslate trimmed with denumire=a.scara.denumire %}Sc. {{ denumire }}{% endblocktranslate %}{% endif %}</option>{% endfor %}</select>
+  <select id="ap" name="ap" data-autosubmit>{% for a in aps %}<option value="{{ a.pk }}" {% if a.pk == ap.pk %}selected{% endif %}>{{ a.numar }}{% if a.scara %} · {% blocktranslate trimmed with denumire=a.scara.denumire %}Sc. {{ denumire }}{% endblocktranslate %}{% endif %}</option>{% endfor %}</select>
   <noscript><button class="btn btn-outline btn-sm">{% translate "Deschide" %}</button></noscript>
 </form>
 {% endif %}

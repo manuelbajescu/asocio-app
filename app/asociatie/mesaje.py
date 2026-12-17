@@ -5,7 +5,6 @@ every message. Sent and simulated messages (demo / no provider) are counted;
 failed ones are listed separately, because they never left. For SMS the
 segments matter too: providers bill per segment.
 """
-import csv
 from datetime import date, datetime
 
 from django.core.paginator import Paginator
@@ -19,6 +18,7 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_GET
 
 from accounts.models import SCOPURI, Mesaj, eticheta_scop
+from core import csv_sigur
 
 from .permisiuni import cere
 
@@ -159,7 +159,7 @@ def mesaje_csv(request):
     r = HttpResponse(content_type="text/csv; charset=utf-8")
     r["Content-Disposition"] = f'attachment; filename="asocio-mesaje-{luna:%Y-%m}.csv"'
     r.write("﻿")
-    w = csv.writer(r, delimiter=";")
+    w = csv_sigur.writer(r, delimiter=";")
     w.writerow([gettext("Data"), gettext("Canal"), gettext("Scop"), gettext("Destinatar"), gettext("Persoana"),
                 gettext("Stare"), gettext("Caractere"), gettext("Segmente SMS"), gettext("ID furnizor"),
                 gettext("Eroare")])

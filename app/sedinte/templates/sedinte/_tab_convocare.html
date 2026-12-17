@@ -34,7 +34,7 @@
   <div class="row-flex">
     <a class="btn btn-sm {% if filtru == 'neconfirmati' %}btn-outline{% else %}btn-ghost{% endif %}" href="?tab=convocare{% if filtru != 'neconfirmati' %}&filtru=neconfirmati{% endif %}">{% if filtru == "neconfirmati" %}{% translate "Arată pe toți" %}{% else %}{% blocktranslate trimmed with neconfirmate=st.neconfirmate %}Doar cei care n-au confirmat ({{ neconfirmate }}){% endblocktranslate %}{% endif %}</a>
     {% if poate_convoca and st.neconfirmate and s.confirmare_deschisa %}
-      {% if poate_reaminti %}<form method="post" action="{% url 'sedinta_reaminteste' s.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Trimiți reamintirea celor care n-au confirmat, pe e-mail și SMS (doar unde au acord)?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="btn btn-primary btn-sm">{% translate "Trimite reamintire celor care n-au confirmat" %}</button></form>
+      {% if poate_reaminti %}<form method="post" action="{% url 'sedinta_reaminteste' s.pk %}" class="inline" data-confirm="{% blocktranslate trimmed %}Trimiți reamintirea celor care n-au confirmat, pe e-mail și SMS (doar unde au acord)?{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-primary btn-sm">{% translate "Trimite reamintire celor care n-au confirmat" %}</button></form>
       {% else %}<span class="caption muted">{% blocktranslate trimmed with reamintire_la=s.reamintire_la|date:"j M, H:i"|lower_ro %}Reamintire trimisă pe {{ reamintire_la }}. Următoarea se poate trimite după 20 de ore.{% endblocktranslate %}</span>{% endif %}
     {% endif %}
   </div>

@@ -228,7 +228,9 @@ def persoana_editeaza(request, pk):
     return render(request, TPL_FORM, {
         "form": form, "titlu": _("Editează {persoana}").format(persoana=p), "nav": "apartamente",
         "nota": _("Dacă schimbi e-mailul sau telefonul, acordul pe acel canal se retrage automat: noul contact "
-                "trebuie confirmat de proprietar. Contul se va autentifica de acum cu noile date."),
+                "trebuie confirmat de proprietar. Contul se va autentifica de acum cu noile date. Dacă persoana are "
+                "cont, o anunțăm pe vechiul contact, iar {ore} de ore noul contact nu primește coduri de confirmare "
+                "și nici linkuri de resetare a parolei.").format(ore=settings.CONTACT_CHANGE_QUARANTINE_HOURS),
     })
 
 
@@ -267,6 +269,11 @@ def persoana_reseteaza_parola(request, pk):
         r, token, m = resetare.trimite_de_presedinte(request, u, request.POST.get("canal"))
     except ValueError:
         messages.error(request, _("Contul nu are contact pe acest canal."))
+        return redirect("persoana", pk=pk)
+    except PermissionError:
+        messages.error(request, _("Contactul a fost schimbat recent. Din motive de siguranță, linkul de resetare se "
+                                  "poate trimite abia după {ore} de ore de la schimbare.").format(
+            ore=settings.CONTACT_CHANGE_QUARANTINE_HOURS))
         return redirect("persoana", pk=pk)
     if m.stare == m.Stare.EROARE:
         messages.error(request, _("Linkul de resetare nu a putut fi trimis: {eroare}").format(eroare=m.eroare))

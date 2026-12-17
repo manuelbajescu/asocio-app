@@ -8,6 +8,7 @@
 """
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -78,6 +79,10 @@ def trimite_cod(request, persoana, *, canal, scop, obiect, descriere, hash_conti
     """
     from asociatie.models import Asociatie
 
+    if persoana.contact_in_carantina:
+        raise EroareVerificare(_("Contactul tău a fost schimbat recent de altcineva. Din motive de siguranță, "
+                                 "codurile de confirmare sunt oprite {ore} de ore după schimbare.").format(
+            ore=settings.CONTACT_CHANGE_QUARANTINE_HOURS))
     alegeri = {c["canal"]: c["contact"] for c in canale(persoana)}
     if canal not in alegeri:
         raise EroareVerificare(_("Nu ai acest canal în evidența asociației."))

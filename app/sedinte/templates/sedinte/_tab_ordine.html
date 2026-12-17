@@ -15,7 +15,7 @@
           <a class="icon-btn" href="{% url 'document_nou' s.pk %}?punct={{ pt.pk }}">{% translate "Atașează document" %}</a>
           <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="sus"><button class="icon-btn" title="{% translate "Mută mai sus" %}" {% if forloop.first %}disabled{% endif %}>↑</button></form>
           <form method="post" action="{% url 'punct_muta' s.pk pt.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="dir" value="jos"><button class="icon-btn" title="{% translate "Mută mai jos" %}">↓</button></form>
-          {% if not pt.documente.all %}<form method="post" action="{% url 'punct_sterge' s.pk pt.pk %}" class="inline" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Scoți punctul de pe ordinea de zi?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Scoate" %}</button></form>{% endif %}
+          {% if not pt.documente.all %}<form method="post" action="{% url 'punct_sterge' s.pk pt.pk %}" class="inline" data-confirm="{% blocktranslate trimmed %}Scoți punctul de pe ordinea de zi?{% endblocktranslate %}">{% csrf_token %}<button class="icon-btn">{% translate "Scoate" %}</button></form>{% endif %}
         </div>
         {% endif %}
       </div>
@@ -44,7 +44,7 @@
   {% if documente_generale %}
   <div class="list">{% for d in documente_generale %}
     <div class="list-row"><span class="grow"><a href="{% url 'document_sedinta' s.pk d.pk %}" target="_blank" rel="noopener"><b class="small">{{ d.titlu }}</b></a><span class="caption muted">{{ d.extensie }} · {{ d.marime|filesizeformat }} · {{ d.incarcat_la|date:"j M Y"|lower_ro }}</span></span>
-    {% if poate_edita and s.stare == "ciorna" %}<form method="post" action="{% url 'document_sterge' s.pk d.pk %}" onsubmit="return confirm('{% filter escapejs %}{% blocktranslate trimmed %}Ștergi documentul?{% endblocktranslate %}{% endfilter %}')">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>{% endif %}</div>
+    {% if poate_edita and s.stare == "ciorna" %}<form method="post" action="{% url 'document_sterge' s.pk d.pk %}" data-confirm="{% blocktranslate trimmed %}Ștergi documentul?{% endblocktranslate %}">{% csrf_token %}<button class="icon-btn">{% translate "Șterge" %}</button></form>{% endif %}</div>
   {% endfor %}</div>
   {% else %}<p class="small muted" style="margin:0">{% translate "Niciun document general. Documentele pe puncte apar la fiecare punct." %}</p>{% endif %}
   {% if s.descriere %}<hr style="border:0;border-top:1px solid var(--slate-100);margin:16px 0"><p class="small" style="margin:0">{% blocktranslate trimmed with descriere=s.descriere|linebreaksbr %}<b>Informații pentru proprietari:</b> {{ descriere }}{% endblocktranslate %}</p>{% endif %}
