@@ -195,7 +195,7 @@ For "I acknowledge" and for votes, a password login followed by a click is not e
 - The president only reports about the app. Without `ASOCIO_SUPPORT_EMAIL`, only building reports are offered.
 - **Context added automatically**: name and contact, role, app version, browser and the page the user came from: path only, without the query string and with personal link tokens masked (`servicii.pagina_sigura`). The form lists what is sent.
 - **Screenshot**: optional, PNG / JPG / WebP up to 5 MB, checked by content. Only the reporter (and the president, for building reports) can open it. At most 10 reports per user in 24 hours.
-- **Hosting console**: reports about the app can also be collected on the server, without a URL: `manage.py statistici` has the count (`probleme_noi`), `manage.py probleme urmatoarea` prints the oldest one as JSON and `manage.py probleme preluata <cod>` marks it as taken. A failed email therefore doesn't lose a report. The demo instance hands over nothing, because its password is public.
+- **Hosting console**: reports about the app can also be collected on the server, without a URL: `manage.py statistici` has the count (`probleme_noi`), `manage.py probleme urmatoarea` prints the oldest one as JSON and `manage.py probleme preluata <cod>` marks it as taken. The status set in the console comes back the same way (`manage.py probleme stare <cod> <status>`) and shows under "My reports". A failed email therefore doesn't lose a report. The demo instance hands over nothing, because its password is public.
 
 ### 6.7 Interface language (Romanian and English)
 

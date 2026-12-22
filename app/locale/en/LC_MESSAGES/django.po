@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:12+0200\n"
+"POT-Creation-Date: 2026-12-22 14:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5711,11 +5711,23 @@ msgstr "The building or the association"
 msgid "Netrimis"
 msgstr "Not sent"
 
-#: probleme/models.py:55
+#: probleme/models.py:33 probleme/templates/probleme/_rand.html:5
+msgid "trimis"
+msgstr "sent"
+
+#: probleme/models.py:34
+msgid "în lucru"
+msgstr "in progress"
+
+#: probleme/models.py:35 probleme/templates/probleme/_rand.html:5
+msgid "rezolvată"
+msgstr "solved"
+
+#: probleme/models.py:62
 msgid "problemă raportată"
 msgstr "reported problem"
 
-#: probleme/models.py:56
+#: probleme/models.py:63
 msgid "probleme raportate"
 msgstr "reported problems"
 
@@ -5758,20 +5770,12 @@ msgid "Marchează rezolvată"
 msgstr "Mark as solved"
 
 #: probleme/templates/probleme/_rand.html:5
-msgid "rezolvată"
-msgstr "solved"
-
-#: probleme/templates/probleme/_rand.html:5
 msgid "nerezolvată"
 msgstr "open"
 
 #: probleme/templates/probleme/_rand.html:5
 msgid "netrimis pe e-mail"
 msgstr "not sent by email"
-
-#: probleme/templates/probleme/_rand.html:5
-msgid "trimis"
-msgstr "sent"
 
 #: probleme/templates/probleme/lista.html:6
 msgid ""
