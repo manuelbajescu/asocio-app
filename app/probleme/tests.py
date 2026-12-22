@@ -6,7 +6,7 @@ from unittest import mock
 
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 
 from accounts.models import Mesaj
@@ -173,6 +173,21 @@ class ConsolaTests(Baza):
         self.assertEqual((d2["text"], d2["captura"]), ("A doua", None))
         self.comanda("preluata", d2["cod"])
         self.assertEqual(self.comanda("urmatoarea"), "")
+
+    def test_starea_din_consola_se_vede_la_cel_care_a_raportat(self):
+        self.trimite(self.u_prop, destinatie="app")
+        p = Problema.objects.get()
+        self.assertContains(self.client.get("/probleme/"), '<span class="chip">trimis</span>')
+        for stare, eticheta in (("in_lucru", "în lucru"), ("rezolvata", "rezolvată"), ("noua", "trimis")):
+            self.comanda("stare", str(p.cod), stare)
+            self.assertContains(self.client.get("/probleme/"), f">{eticheta}</span>")
+        with self.assertRaises(CommandError):
+            self.comanda("stare", str(p.cod), "altceva")
+
+    def test_consola_nu_schimba_sesizarile_din_bloc(self):
+        self.trimite(self.u_prop, destinatie="bloc")
+        self.comanda("stare", str(Problema.objects.get().cod), "rezolvata")
+        self.assertEqual(Problema.objects.get().stare_suport, "noua")
 
     def test_captura_lipsa_nu_blocheaza_coada(self):
         self.trimite(self.u_prop, destinatie="app", captura=SimpleUploadedFile("x.png", PNG))

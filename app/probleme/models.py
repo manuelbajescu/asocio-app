@@ -29,6 +29,11 @@ class Problema(models.Model):
         EROARE = "eroare", gettext_lazy("Eroare")
         SIMULAT = "simulat", gettext_lazy("Simulat (demo / fără furnizor)")
 
+    class StareSuport(models.TextChoices):
+        NOUA = "noua", gettext_lazy("trimis")
+        IN_LUCRU = "in_lucru", gettext_lazy("în lucru")
+        REZOLVATA = "rezolvata", gettext_lazy("rezolvată")
+
     cod = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     destinatie = models.CharField(max_length=10, choices=Destinatie.choices)
     text = models.TextField()
@@ -46,6 +51,8 @@ class Problema(models.Model):
     # About the app: delivery to the support team
     email_stare = models.CharField(max_length=10, choices=Email.choices, blank=True, default="")
     preluata_la = models.DateTimeField(null=True, blank=True, help_text="When the hosting console took the report.")
+    stare_suport = models.CharField(max_length=10, choices=StareSuport.choices, default=StareSuport.NOUA,
+                                    help_text="Set by the support team in the hosting console.")
     # About the building: closed by the president
     rezolvata_la = models.DateTimeField(null=True, blank=True)
     rezolvata_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
