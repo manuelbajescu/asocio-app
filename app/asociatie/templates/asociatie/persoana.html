@@ -16,7 +16,7 @@
       <h2>{% translate "Contact" %}</h2>
       <dl class="facts">
         <dt>{% translate "E-mail" %}</dt><dd>{% if vede_contacte %}{{ p.email|default:"–" }}{% elif p.email %}{% translate "definit" %}{% else %}–{% endif %}</dd>
-        <dt>{% translate "Telefon" %}</dt><dd>{% if vede_contacte %}{{ p.telefon|default:"–" }}{% elif p.telefon %}{{ tel_mascat }}{% else %}–{% endif %}</dd>
+        <dt>{% translate "Telefon" %}</dt><dd>{% if vede_contacte %}{{ p.telefon|telefon|default:"–" }}{% elif p.telefon %}{{ tel_mascat }}{% else %}–{% endif %}</dd>
         {% if p.observatii and vede_contacte %}<dt>{% translate "Observații" %}</dt><dd>{{ p.observatii|linebreaksbr }}</dd>{% endif %}
       </dl>
     </div>
@@ -48,7 +48,7 @@
         {% endif %}
       {% endif %}
       {% if mesaje %}<details style="margin-top:8px"><summary class="caption" style="cursor:pointer">{% blocktranslate trimmed with mesaje=mesaje|length %}Mesaje trimise ({{ mesaje }}){% endblocktranslate %}</summary>
-        <div class="list">{% for m in mesaje %}<div class="list-row caption"><span class="muted nowrap">{{ m.creat_la|date:"j M, H:i" }}</span><span class="grow">{% blocktranslate trimmed with canal=m.get_canal_display destinatar=m.destinatar eticheta_scop=m.eticheta_scop %}{{ canal }} către {{ destinatar }} · {{ eticheta_scop }}{% endblocktranslate %}{% if m.canal == 'sms' and m.segmente > 1 %} · {% blocktranslate trimmed with segmente=m.segmente %}{{ segmente }} segmente{% endblocktranslate %}{% endif %}</span><span class="chip {% if m.stare == 'eroare' %}bad{% elif m.stare == 'trimis' %}good{% endif %}">{{ m.get_stare_display }}</span></div>{% endfor %}</div></details>{% endif %}
+        <div class="list">{% for m in mesaje %}<div class="list-row caption"><span class="muted nowrap">{{ m.creat_la|date:"j M, H:i" }}</span><span class="grow">{% blocktranslate trimmed with canal=m.get_canal_display destinatar=m.destinatar|telefon eticheta_scop=m.eticheta_scop %}{{ canal }} către {{ destinatar }} · {{ eticheta_scop }}{% endblocktranslate %}{% if m.canal == 'sms' and m.segmente > 1 %} · {% blocktranslate trimmed with segmente=m.segmente %}{{ segmente }} segmente{% endblocktranslate %}{% endif %}</span><span class="chip {% if m.stare == 'eroare' %}bad{% elif m.stare == 'trimis' %}good{% endif %}">{{ m.get_stare_display }}</span></div>{% endfor %}</div></details>{% endif %}
     </div>
 
     {% if mandate %}<div class="card"><h2>{% translate "Mandate" %}</h2><div class="list">{% for m in mandate %}<div class="list-row small"><span class="grow"><b>{{ m.get_rol_display }}</b><span class="caption muted">{{ m.data_inceput|date:"j M Y" }} – {{ m.data_sfarsit|date:"j M Y"|default:"prezent" }}{% if m.hotarare %} · {{ m.hotarare }}{% endif %}</span></span>{% if m.activ %}<span class="chip lead">{% translate "activ" %}</span>{% endif %}</div>{% endfor %}</div></div>{% endif %}
@@ -63,7 +63,7 @@
       </div>
       {% if poate.inregistreaza_acord_hartie %}<a class="btn btn-outline btn-sm" style="margin-top:8px" href="{% url 'acord_hartie' p.pk %}">{% translate "Înregistrează un acord semnat pe hârtie" %}</a>{% endif %}
       {% if istoric_acorduri|length > 0 %}<details style="margin-top:12px"><summary class="caption" style="cursor:pointer">{% blocktranslate trimmed with istoric_acorduri=istoric_acorduri|length %}Istoricul acordurilor ({{ istoric_acorduri }}){% endblocktranslate %}</summary>
-      <div class="list">{% for a in istoric_acorduri %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact }} · {{ a.get_mod_display }}<span class="muted">{% blocktranslate trimmed with acordat_la=a.acordat_la|date:"j M Y, H:i" %}dat {{ acordat_la }}{% endblocktranslate %}{% if a.retras_la %} · {% blocktranslate trimmed with retras_la=a.retras_la|date:"j M Y, H:i" motiv_retragere=a.motiv_retragere %}retras {{ retras_la }}: {{ motiv_retragere }}{% endblocktranslate %}{% endif %}</span></span><span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}{% translate "activ" %}{% else %}{% translate "retras" %}{% endif %}</span></div>{% endfor %}</div></details>{% endif %}
+      <div class="list">{% for a in istoric_acorduri %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact|telefon }} · {{ a.get_mod_display }}<span class="muted">{% blocktranslate trimmed with acordat_la=a.acordat_la|date:"j M Y, H:i" %}dat {{ acordat_la }}{% endblocktranslate %}{% if a.retras_la %} · {% blocktranslate trimmed with retras_la=a.retras_la|date:"j M Y, H:i" motiv_retragere=a.motiv_retragere %}retras {{ retras_la }}: {{ motiv_retragere }}{% endblocktranslate %}{% endif %}</span></span><span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}{% translate "activ" %}{% else %}{% translate "retras" %}{% endif %}</span></div>{% endfor %}</div></details>{% endif %}
     </div>
 
     <div class="card"><h2>{% translate "Apartamente" %}</h2>
@@ -71,7 +71,7 @@
     </div>
 
     {% if evenimente %}<div class="card"><h2>{% translate "Jurnal" %}</h2>
-      <div class="list">{% for e in evenimente %}<div class="list-row caption"><span class="muted nowrap" style="width:84px;flex:none">{{ e.cand|date:"d M, H:i" }}</span><span class="grow">{{ e.descriere }}{% if e.utilizator %} <span class="muted">· {{ e.utilizator }}</span>{% endif %}</span></div>{% endfor %}</div></div>{% endif %}
+      <div class="list">{% for e in evenimente %}<div class="list-row caption"><span class="muted nowrap" style="width:84px;flex:none">{{ e.cand|date:"d M, H:i" }}</span><span class="grow">{{ e.descriere }}{% if e.utilizator %} <span class="muted">· {{ e.utilizator|telefon }}</span>{% endif %}</span></div>{% endfor %}</div></div>{% endif %}
   </div>
 </section>
 {% endblock %}

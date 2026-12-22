@@ -37,7 +37,7 @@
       <div class="me">
         <a href="{% url 'profil' %}" style="display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;min-width:0">
           <span class="avatar">{{ persoana_mea.initiale|default:"?" }}</span>
-          <span style="min-width:0"><span class="me-name" title="{{ user }}">{{ user }}</span><small>{{ rol_principal }}{% for pr in persoana_mea.proprietati_active|slice:":1" %} · {% blocktranslate trimmed with numar=pr.apartament.numar %}ap. {{ numar }}{% endblocktranslate %}{% endfor %}</small></span>
+          <span style="min-width:0"><span class="me-name" title="{{ user|telefon }}">{{ user|telefon }}</span><small>{{ rol_principal }}{% for pr in persoana_mea.proprietati_active|slice:":1" %} · {% blocktranslate trimmed with numar=pr.apartament.numar %}ap. {{ numar }}{% endblocktranslate %}{% endfor %}</small></span>
         </a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button title="{% translate "Ieșire" %}">{% include "core/_icon.html" with i="iesire" %}<span class="sr-only">{% translate "Ieșire" %}</span></button></form>
       </div>

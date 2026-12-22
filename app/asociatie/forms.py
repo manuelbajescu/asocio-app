@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from accounts.telefon import normalizeaza, valid
+from accounts.telefon import formateaza, normalizeaza, valid
 
 from .models import Apartament, Asociatie, Canal, Mandat, Persoana, Proprietate, Scara
 from django.utils.translation import gettext as _, gettext_lazy
@@ -46,6 +46,16 @@ class ApartamentForm(forms.ModelForm):
         return data
 
 
+class TelefonInput(forms.TextInput):
+    """Shows the number grouped for reading; `clean_telefon` brings it back to the stored form."""
+
+    def __init__(self, attrs=None):
+        super().__init__({"inputmode": "tel", "placeholder": gettext_lazy("07xx xxx xxx"), **(attrs or {})})
+
+    def format_value(self, value):
+        return formateaza(super().format_value(value), " ")
+
+
 class PersoanaForm(forms.ModelForm):
     """The person's details and the contacts defined by the president."""
 
@@ -53,7 +63,7 @@ class PersoanaForm(forms.ModelForm):
         model = Persoana
         fields = ["prenume", "nume", "email", "telefon", "observatii"]
         widgets = {"observatii": forms.Textarea(attrs={"rows": 2}),
-                   "telefon": forms.TextInput(attrs={"inputmode": "tel", "placeholder": gettext_lazy("07xx xxx xxx")})}
+                   "telefon": TelefonInput()}
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -113,7 +123,7 @@ class MandatForm(forms.ModelForm):
     ext_nume = forms.CharField(label=gettext_lazy("nume"), max_length=100, required=False)
     ext_email = forms.EmailField(label=gettext_lazy("e-mail"), required=False)
     ext_telefon = forms.CharField(label=gettext_lazy("telefon"), max_length=20, required=False,
-                                  widget=forms.TextInput(attrs={"inputmode": "tel", "placeholder": gettext_lazy("07xx xxx xxx")}))
+                                  widget=TelefonInput())
 
     class Meta:
         model = Mandat

@@ -4,7 +4,7 @@
 <header class="page-head">
   <div style="display:flex;gap:14px;align-items:center">
     <span class="avatar lg">{{ p.initiale|default:"?" }}</span>
-    <div><h1 style="margin:0">{{ p.nume_complet|default:user }}</h1>
+    <div><h1 style="margin:0">{{ p.nume_complet|default:user|telefon }}</h1>
     <p>{{ rol_principal }}{% for pr in proprietati %} · {% if pr.apartament.scara %}{% blocktranslate trimmed with denumire=pr.apartament.scara.denumire %}Scara {{ denumire }}{% endblocktranslate %} · {% endif %}{% blocktranslate trimmed with numar=pr.apartament.numar %}Ap. {{ numar }}{% endblocktranslate %}{% endfor %}</p></div>
   </div>
 </header>
@@ -45,7 +45,7 @@
       <dl class="facts">
         <dt>{% translate "Nume" %}</dt><dd>{{ p.nume_complet|default:"–" }}</dd>
         <dt>{% translate "E-mail" %}</dt><dd>{{ p.email|default:"–" }}</dd>
-        <dt>{% translate "Telefon" %}</dt><dd>{{ p.telefon|default:"–" }}</dd>
+        <dt>{% translate "Telefon" %}</dt><dd>{{ p.telefon|telefon|default:"–" }}</dd>
         {% for pr in proprietati %}<dt>{% blocktranslate trimmed with numar=pr.apartament.numar %}Ap. {{ numar }}{% endblocktranslate %}</dt><dd>{{ pr.get_tip_display }}{% if pr.cota_detinere %} ({{ pr.cota_detinere }}){% endif %}{% if pr.apartament.cota_parte %} · {% blocktranslate trimmed with cota_parte=pr.apartament.cota_parte|floatformat:4 %}cota-parte indiviză {{ cota_parte }}%{% endblocktranslate %}{% endif %}</dd>{% endfor %}
         {% for m in mandate %}<dt>{% translate "Mandat" %}</dt><dd>{% blocktranslate trimmed with rol=m.get_rol_display data_inceput=m.data_inceput|date:"j M Y" %}{{ rol }} din {{ data_inceput }}{% endblocktranslate %}</dd>{% endfor %}
       </dl>
@@ -68,7 +68,7 @@
       <a class="btn btn-outline" href="{% url 'ghid' %}">{% translate "Deschide ghidurile" %}</a>
     </section>
     {% if istoric %}<section class="card"><h2>{% translate "Istoricul acordurilor mele" %}</h2>
-      <div class="list">{% for a in istoric %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact }}<span class="muted">{% blocktranslate trimmed with acordat_la=a.acordat_la|date:"j M Y, H:i" %}dat {{ acordat_la }}{% endblocktranslate %}{% if a.retras_la %} · {% blocktranslate trimmed with retras_la=a.retras_la|date:"j M Y, H:i" %}retras {{ retras_la }}{% endblocktranslate %}{% endif %}</span></span>{% if a.document %}<a href="{% url 'acord_document' a.pk %}" target="_blank" rel="noopener">{% translate "formular" %}</a>{% endif %}<span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}{% translate "activ" %}{% else %}{% translate "retras" %}{% endif %}</span></div>{% endfor %}</div></section>{% endif %}
+      <div class="list">{% for a in istoric %}<div class="list-row caption"><span class="grow"><b>{{ a.get_canal_display }}</b> · {{ a.contact|telefon }}<span class="muted">{% blocktranslate trimmed with acordat_la=a.acordat_la|date:"j M Y, H:i" %}dat {{ acordat_la }}{% endblocktranslate %}{% if a.retras_la %} · {% blocktranslate trimmed with retras_la=a.retras_la|date:"j M Y, H:i" %}retras {{ retras_la }}{% endblocktranslate %}{% endif %}</span></span>{% if a.document %}<a href="{% url 'acord_document' a.pk %}" target="_blank" rel="noopener">{% translate "formular" %}</a>{% endif %}<span class="chip {% if a.activ %}good{% endif %}">{% if a.activ %}{% translate "activ" %}{% else %}{% translate "retras" %}{% endif %}</span></div>{% endfor %}</div></section>{% endif %}
   </div>
 </section>
 {% endif %}

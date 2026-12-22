@@ -120,7 +120,7 @@ TEMPLATES = [
                 "core.context_processors.instance",
                 "asociatie.context_processors.asociatie",
             ],
-            "builtins": ["core.templatetags.limba"],
+            "builtins": ["core.templatetags.limba", "core.templatetags.telefon"],
         },
     },
 ]

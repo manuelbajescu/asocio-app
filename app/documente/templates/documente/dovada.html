@@ -15,7 +15,7 @@
       <span>{% translate "Trimis la" %}</span><b>{{ contact }}</b>
       <span>{% translate "Cod cerut la" %}</span><b>{{ vf.creata_la|date:"H:i:s" }}</b>
       <span>{% translate "Încercări" %}</span><b>{{ vf.incercari }}</b>
-      <span>{% translate "De unde" %}</span><b>{% if inf.prin_link %}{% translate "linkul primit, fără autentificare" %}{% else %}{% blocktranslate trimmed with utilizator=vf.utilizator|default:"–" %}din cont ({{ utilizator }}){% endblocktranslate %}{% endif %}</b>
+      <span>{% translate "De unde" %}</span><b>{% if inf.prin_link %}{% translate "linkul primit, fără autentificare" %}{% else %}{% blocktranslate trimmed with utilizator=vf.utilizator|telefon|default:"–" %}din cont ({{ utilizator }}){% endblocktranslate %}{% endif %}</b>
       <span>{% translate "Adresa IP" %}</span><b>{{ vf.ip|default:"–" }}</b>
       {% elif inf.mod == "hartie" %}
       <span>{% translate "Data semnării" %}</span><b>{{ inf.hartie_data|date:"d.m.Y" }}</b>
