@@ -40,6 +40,7 @@
       <div class="list-row"><span class="dot {{ nivel }}"></span><span class="grow"><b class="small">{{ titlu }}</b><span class="caption muted">{{ detaliu }}</span></span><a class="btn btn-outline btn-sm" href="{% url url %}{{ q }}">{% translate "Vezi" %}</a></div>
       {% endfor %}
     </div>
+    {% elif not n_persoane %}<p class="muted small">{% translate "Încă nu e niciun proprietar în evidență." %}</p>
     {% else %}<p class="ok">{% translate "Totul e la zi: toți proprietarii au cont și acord de comunicare." %}</p>{% endif %}
   </div>
   <div class="stack">
@@ -81,7 +82,7 @@
 <section class="card">
   <div class="card-head"><h2>{% translate "Conducerea asociației" %}</h2><a class="small" href="{% url 'roluri' %}">{% translate "Toate rolurile" %}</a></div>
   <div class="list">
-    {% for m in conducere %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{{ m.persoana }}</b><span class="caption muted">{% blocktranslate trimmed with rol=m.get_rol_display data_inceput=m.data_inceput|date:"j F Y"|lower_ro %}{{ rol }} din {{ data_inceput }}{% endblocktranslate %}</span></span></div>
+    {% for m in conducere %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{% if poate.vede_contacte %}{{ m.persoana.nume_sau_contact }}{% else %}{{ m.persoana }}{% endif %}</b><span class="caption muted">{% blocktranslate trimmed with rol=m.get_rol_display data_inceput=m.data_inceput|date:"j F Y"|lower_ro %}{{ rol }} din {{ data_inceput }}{% endblocktranslate %}</span></span></div>
     {% empty %}<p class="muted small">{% translate "Nu e înregistrat niciun mandat." %}</p>{% endfor %}
   </div>
 </section>

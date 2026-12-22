@@ -21,6 +21,20 @@ class SetareParolaForm(forms.Form):
         return data
 
 
+class InrolareForm(SetareParolaForm):
+    """Account activation. Asks for the name only when the invitation came without one."""
+
+    prenume = forms.CharField(label=gettext_lazy("Prenume"), max_length=100,
+                              widget=forms.TextInput(attrs={"autocomplete": "given-name"}))
+    nume = forms.CharField(label=gettext_lazy("Nume"), max_length=100,
+                           widget=forms.TextInput(attrs={"autocomplete": "family-name"}))
+
+    def __init__(self, *args, cere_nume=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not cere_nume:
+            del self.fields["prenume"], self.fields["nume"]
+
+
 class ParolaUitataForm(forms.Form):
     identificator = forms.CharField(label=gettext_lazy("E-mail sau telefon"), max_length=254,
                                     widget=forms.TextInput(attrs={"autocomplete": "username"}))

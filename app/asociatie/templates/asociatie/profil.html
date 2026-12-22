@@ -4,7 +4,7 @@
 <header class="page-head">
   <div style="display:flex;gap:14px;align-items:center">
     <span class="avatar lg">{{ p.initiale|default:"?" }}</span>
-    <div><h1 style="margin:0">{{ p|default:user }}</h1>
+    <div><h1 style="margin:0">{{ p.nume_complet|default:user }}</h1>
     <p>{{ rol_principal }}{% for pr in proprietati %} · {% if pr.apartament.scara %}{% blocktranslate trimmed with denumire=pr.apartament.scara.denumire %}Scara {{ denumire }}{% endblocktranslate %} · {% endif %}{% blocktranslate trimmed with numar=pr.apartament.numar %}Ap. {{ numar }}{% endblocktranslate %}{% endfor %}</p></div>
   </div>
 </header>
@@ -13,6 +13,7 @@
   <p class="warn-box">{% translate "Contul tău nu e legat de o persoană din evidența asociației. Cere președintelui să te adauge." %}</p>
 <div style="max-width:560px">{% include "asociatie/_limba.html" %}</div>
 {% else %}
+{% if poate.gestioneaza_proprietari and not p.nume_complet %}<p class="info-box">{% translate "Completează-ți numele și telefonul: numele apare în convocări, procese-verbale și registre." %} <a href="{% url 'profil_date' %}" style="font-weight:600">{% translate "Completează datele" %}</a></p>{% endif %}
 <section class="grid-2">
   <div class="stack">
     <section class="card">
@@ -25,11 +26,13 @@
         <span><b>{{ c.eticheta }}</b><br><span class="caption muted">{% if c.contact %}{{ c.afisat }}{% else %}{% translate "nu e definit" %}{% endif %}</span></span>
         <span class="chip {% if c.acord %}good{% endif %}">{% if c.acord %}{% translate "Acord dat" %}{% else %}{% translate "Fără acord" %}{% endif %}</span>
       </div>
-      <span class="caption muted">{% if c.acord %}{% translate "Acord dat" %} {% if c.acord.mod == "hartie" %}{% translate "pe hârtie" %}{% else %}{% translate "în aplicație, cu cod de confirmare" %}{% endif %}{% blocktranslate trimmed with acordat_la=c.acord.acordat_la|date:"j F Y, H:i"|lower_ro %}, pe {{ acordat_la }}.{% endblocktranslate %}{% elif c.contact %}{% translate "Nu primești convocări pe acest canal." %}{% else %}{% translate "Cere președintelui să adauge" %} {% if c.canal == "email" %}{% translate "adresa ta de e-mail" %}{% else %}{% translate "numărul tău de telefon" %}{% endif %}.{% endif %}</span>
+      <span class="caption muted">{% if c.acord %}{% translate "Acord dat" %} {% if c.acord.mod == "hartie" %}{% translate "pe hârtie" %}{% else %}{% translate "în aplicație, cu cod de confirmare" %}{% endif %}{% blocktranslate trimmed with acordat_la=c.acord.acordat_la|date:"j F Y, H:i"|lower_ro %}, pe {{ acordat_la }}.{% endblocktranslate %}{% elif c.contact %}{% translate "Nu primești convocări pe acest canal." %}{% elif poate.gestioneaza_proprietari %}{% if c.canal == "email" %}{% translate "Adaugă-ți adresa de e-mail ca să poți da acordul." %}{% else %}{% translate "Adaugă-ți numărul de telefon ca să poți da acordul." %}{% endif %}{% else %}{% translate "Cere președintelui să adauge" %} {% if c.canal == "email" %}{% translate "adresa ta de e-mail" %}{% else %}{% translate "numărul tău de telefon" %}{% endif %}.{% endif %}</span>
       {% if c.acord %}
         <form method="post" action="{% url 'profil_acord_retrage' c.canal %}" data-confirm="{% blocktranslate trimmed with fraza=c.fraza %}Retragi acordul pentru {{ fraza }}?{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-danger btn-lg btn-block">{% translate "Retrage acordul" %}</button></form>
       {% elif c.contact %}
         <a class="btn btn-primary btn-lg btn-block" href="{% url 'profil_acord' c.canal %}">{% blocktranslate trimmed with fraza=c.fraza %}Dau acordul scris pentru {{ fraza }}{% endblocktranslate %}</a>
+      {% elif poate.gestioneaza_proprietari %}
+        <a class="btn btn-outline btn-lg btn-block" href="{% url 'profil_date' %}">{% if c.canal == "email" %}{% translate "Adaugă e-mailul" %}{% else %}{% translate "Adaugă telefonul" %}{% endif %}</a>
       {% endif %}
     </section>
     {% endfor %}
@@ -40,13 +43,18 @@
     <section class="card">
       <h2>{% translate "Datele mele" %}</h2>
       <dl class="facts">
-        <dt>{% translate "Nume" %}</dt><dd>{{ p }}</dd>
+        <dt>{% translate "Nume" %}</dt><dd>{{ p.nume_complet|default:"–" }}</dd>
         <dt>{% translate "E-mail" %}</dt><dd>{{ p.email|default:"–" }}</dd>
         <dt>{% translate "Telefon" %}</dt><dd>{{ p.telefon|default:"–" }}</dd>
         {% for pr in proprietati %}<dt>{% blocktranslate trimmed with numar=pr.apartament.numar %}Ap. {{ numar }}{% endblocktranslate %}</dt><dd>{{ pr.get_tip_display }}{% if pr.cota_detinere %} ({{ pr.cota_detinere }}){% endif %}{% if pr.apartament.cota_parte %} · {% blocktranslate trimmed with cota_parte=pr.apartament.cota_parte|floatformat:4 %}cota-parte indiviză {{ cota_parte }}%{% endblocktranslate %}{% endif %}</dd>{% endfor %}
         {% for m in mandate %}<dt>{% translate "Mandat" %}</dt><dd>{% blocktranslate trimmed with rol=m.get_rol_display data_inceput=m.data_inceput|date:"j M Y" %}{{ rol }} din {{ data_inceput }}{% endblocktranslate %}</dd>{% endfor %}
       </dl>
+      {% if poate.gestioneaza_proprietari %}
+      <p class="caption muted" style="margin-top:12px">{% translate "Un e-mail sau un număr nou trebuie confirmat din nou înainte de a primi convocări pe el." %}</p>
+      <a class="btn btn-outline" href="{% url 'profil_date' %}">{% translate "Editează datele mele" %}</a>
+      {% else %}
       <p class="caption muted" style="margin-top:12px">{% translate "Datele de contact le actualizează președintele. Un e-mail sau un număr nou trebuie confirmat din nou înainte de a primi convocări pe el." %}</p>
+      {% endif %}
     </section>
     {% include "asociatie/_limba.html" %}
     <section class="card">

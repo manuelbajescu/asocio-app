@@ -82,6 +82,20 @@ class PersoanaForm(forms.ModelForm):
         return tel
 
 
+class DateleMeleForm(PersoanaForm):
+    """The president's own details, edited from the profile."""
+
+    class Meta(PersoanaForm.Meta):
+        fields = ["prenume", "nume", "email", "telefon"]
+
+    def clean(self):
+        data = super().clean()
+        # The contact is also the login: without any, the president would be locked out.
+        if not self.errors and not data.get("email") and not data.get("telefon"):
+            raise forms.ValidationError(_("Păstrează cel puțin un e-mail sau un telefon: cu ele intri în cont."))
+        return data
+
+
 class ProprietateForm(forms.ModelForm):
     class Meta:
         model = Proprietate

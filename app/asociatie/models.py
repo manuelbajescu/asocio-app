@@ -119,7 +119,9 @@ class Persoana(models.Model):
         ordering = ["nume", "prenume"]
 
     def __str__(self):
-        return self.nume_complet
+        # The first president is enrolled with only an email. The contact isn't shown instead of the name,
+        # because pages open to every owner display this.
+        return self.nume_complet or _("(fără nume)")
 
     @classmethod
     def proprietari_actuali(cls):
@@ -141,7 +143,12 @@ class Persoana(models.Model):
 
     @property
     def initiale(self):
-        return ((self.prenume[:1] + self.nume[:1]) or "?").upper()
+        return ((self.prenume[:1] + self.nume[:1]) or self.email[:1] or "?").upper()
+
+    @property
+    def nume_sau_contact(self):
+        """For the person themselves and for whoever may see contacts (vede_contacte)."""
+        return self.nume_complet or self.email or self.telefon or str(self)
 
     def proprietati_active(self):
         return self.proprietati.filter(Proprietate.Q_ACTIVA).select_related("apartament", "apartament__scara")

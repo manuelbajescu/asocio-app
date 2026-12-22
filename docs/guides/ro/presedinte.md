@@ -333,4 +333,8 @@ Tabelele arată mesajele **pe tip** (convocări, notificări de document nou, in
 
 {{> comun/profil.md}}
 
+### Datele tale, ca președinte
+
+Pentru că tu ții evidența, datele tale ți le completezi singur: în **Profil**, la **Datele mele**, apasă **Editează datele mele**. Dacă schimbi e-mailul sau telefonul, acordul pe acel canal se retrage și îl dai din nou, cu un cod.
+
 {{> comun/intrebari.md}}

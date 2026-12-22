@@ -27,7 +27,7 @@
   <div class="stack">
     <div class="card">
       <div class="card-head"><h2>{% translate "Conducerea" %}</h2><a class="small" href="{% url 'roluri' %}">{% translate "Roluri și mandate" %}</a></div>
-      <div class="list">{% for m in mandate %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{{ m.persoana }}</b><span class="caption muted">{{ m.get_rol_display }}</span></span></div>{% empty %}<p class="muted small">{% translate "Niciun mandat înregistrat." %}</p>{% endfor %}</div>
+      <div class="list">{% for m in mandate %}<div class="list-row"><span class="avatar">{{ m.persoana.initiale }}</span><span class="grow"><b class="small">{% if poate.vede_contacte %}{{ m.persoana.nume_sau_contact }}{% else %}{{ m.persoana }}{% endif %}</b><span class="caption muted">{{ m.get_rol_display }}</span></span></div>{% empty %}<p class="muted small">{% translate "Niciun mandat înregistrat." %}</p>{% endfor %}</div>
     </div>
     {% if scari %}<div class="card"><h2>{% translate "Scări" %}</h2><div class="row-flex">{% for s in scari %}<span class="chip info">{% blocktranslate trimmed with denumire=s.denumire n=s.n %}Scara {{ denumire }} · {{ n }} ap.{% endblocktranslate %}</span>{% endfor %}</div></div>{% endif %}
   </div>
