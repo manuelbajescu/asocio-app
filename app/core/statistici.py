@@ -15,6 +15,7 @@ from django.utils import timezone
 from accounts.models import Mesaj
 from asociatie.models import Apartament, Persoana, Proprietate, Scara
 from documente.models import Document
+from probleme.servicii import de_preluat
 from registre.models import Operatie
 from sedinte.models import Sedinta
 
@@ -77,5 +78,6 @@ def statistici(acum: datetime | None = None) -> dict:
         "sedinte_ag": sedinte.exclude(tip=Sedinta.Tip.COMITET).count(),
         "sedinte_incheiate": sedinte.filter(stare=Sedinta.Stare.INCHEIATA).count(),
         "ultima_sedinta": _iso(sedinte.aggregate(m=Max("data_ora"))["m"]),
+        "probleme_noi": de_preluat().count(),  # reports about the app, waiting for the console
         "mesaje_pe_luni": _mesaje_pe_luni(acum),
     }

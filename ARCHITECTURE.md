@@ -62,6 +62,8 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | `ASOCIO_DOMAIN` | `asocio.ro` | base domain |
 | `ASOCIO_BASE_URL` | `https://<slug>.<domain>` | used in links sent by email/SMS |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | – | comma-separated lists |
+| `ASOCIO_SUPPORT_EMAIL` | – | where "Report a problem" sends reports about the app; empty: users can only write to the president |
+| `ASOCIO_VERSION` | `dev`, set in the image | the build, added to problem reports |
 | `ASOCIO_DEMO` | `0` | fictional data, nothing is really sent |
 | `DEBUG`, `SECURE_COOKIES`, `LOG_LEVEL` | `0`, `1` without debug, `INFO` | |
 | `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
@@ -93,6 +95,7 @@ app/                  the Django app (one image for all instances)
   verificare/         identity verification with a one-time code for acknowledgements and votes
   vot/                voting on agenda items: code-verified votes, votes recorded in the room, counting by apartments and shares
   consultari/         consultations: non-binding polls of the owners' opinion, named or anonymous
+  probleme/           problem reports: about the app (to the support team) or the building (to the president)
   core/               home page, /healthz, demo reset, styles
   Dockerfile
 deploy/local/         database init for local docker compose
@@ -184,7 +187,17 @@ For "I acknowledge" and for votes, a password login followed by a click is not e
 - Results: per option, count and share of those who answered the question (multiple choice can add up to over 100%); free-text answers are shown to the board only. CSV export for the board (named consultations also get one row per person).
 - It closes manually or automatically at the deadline (end of the chosen day), checked whenever a consultation page or the dashboard is opened.
 
-### 6.6 Interface language (Romanian and English)
+### 6.6 Problem reports (`probleme` app)
+
+- "Report a problem" is in the menu (and in the header on phones) for every signed-in user. The reporter first chooses what it is about:
+  - **the app** → the support team: one email to `ASOCIO_SUPPORT_EMAIL`, with the screenshot attached and Reply-To set to the reporter. It is not written to the sent-messages log, which is the association's bill;
+  - **the building** → the president: an email (purpose `sesizare`) plus the "Reports received" page, where they mark it solved. The content never leaves the instance.
+- The president only reports about the app. Without `ASOCIO_SUPPORT_EMAIL`, only building reports are offered.
+- **Context added automatically**: name and contact, role, app version, browser and the page the user came from: path only, without the query string and with personal link tokens masked (`servicii.pagina_sigura`). The form lists what is sent.
+- **Screenshot**: optional, PNG / JPG / WebP up to 5 MB, checked by content. Only the reporter (and the president, for building reports) can open it. At most 10 reports per user in 24 hours.
+- **Hosting console**: reports about the app can also be collected on the server, without a URL: `manage.py statistici` has the count (`probleme_noi`), `manage.py probleme urmatoarea` prints the oldest one as JSON and `manage.py probleme preluata <cod>` marks it as taken. A failed email therefore doesn't lose a report. The demo instance hands over nothing, because its password is public.
+
+### 6.7 Interface language (Romanian and English)
 
 - Django i18n with Romanian as the source language and default (`LANGUAGE_CODE = "ro"`); English lives in `app/locale/en/` (`.po` and the compiled `.mo`, both committed).
 - **Which language a page uses**: a signed-in user's choice from their profile (`User.limba`, `POST /profil/limba/`); if they never chose, the association's default (`Asociatie.limba_implicita`, set by the president on the association page); before signing in, the language cookie set by the RO/EN switcher (`/i18n/setlang/`), otherwise the browser's `Accept-Language`, otherwise Romanian. `core.middleware.LimbaUtilizator` applies this after authentication and keeps the cookie in sync.

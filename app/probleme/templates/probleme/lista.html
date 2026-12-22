@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% if primite is not None %}{% translate "Sesizări primite" %}{% else %}{% translate "Raportările mele" %}{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{% if primite is not None %}{% translate "Sesizări primite" %}{% else %}{% translate "Raportările mele" %}{% endif %}</h1>
+  <p>{% if primite is not None %}{% translate "Problemele din bloc trimise de proprietari din aplicație. Le vezi doar tu și cel care le-a trimis." %}{% else %}{% translate "Problemele trimise de tine. Despre aplicație răspunde echipa Asocio, despre bloc președintele." %}{% endif %}</p></div>
+  {% if poate_raporta %}<a class="btn btn-primary" href="{% url 'problema_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Raportează o problemă" %}</a>{% endif %}
+</header>
+{% if primite is not None %}
+<section class="card"><div class="list">
+  {% for p in primite %}{% include "probleme/_rand.html" with primita=True %}
+  {% empty %}<p class="empty">{% translate "Nicio sesizare deocamdată." %}</p>{% endfor %}
+</div></section>
+{% endif %}
+{% if primite is None or ale_mele %}
+<section class="card">
+  {% if primite is not None %}<div class="card-head"><h2>{% translate "Raportările mele" %}</h2></div>{% endif %}
+  <div class="list">
+  {% for p in ale_mele %}{% include "probleme/_rand.html" with primita=False %}
+  {% empty %}<p class="empty">{% translate "Nu ai raportat nicio problemă." %}</p>{% endfor %}
+</div></section>
+{% endif %}
+{% endblock %}

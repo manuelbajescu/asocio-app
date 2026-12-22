@@ -61,6 +61,8 @@ MATRICE = {
     "vede_consultari": {PRESEDINTE, COMITET, CENZOR, PROPRIETAR},
     "vede_consultari_toate": {PRESEDINTE, COMITET, CENZOR},  # drafts, participation, named answers
     "gestioneaza_consultari": {PRESEDINTE, COMITET},
+    # Problem reports about the building; anyone can report, and sees their own reports
+    "rezolva_sesizari": {PRESEDINTE},
 }
 
 ETICHETE_ROL = {

@@ -26,6 +26,10 @@ ASOCIO_DOMAIN = env("ASOCIO_DOMAIN", "asocio.ro")
 ASOCIO_DEMO = env_bool("ASOCIO_DEMO")
 # The instance's public address, used in email / SMS links.
 ASOCIO_BASE_URL = env("ASOCIO_BASE_URL", f"https://{ASOCIO_SLUG}.{ASOCIO_DOMAIN}")
+# Which build is running (set in the image, e.g. sha-1a2b3c4); goes along with problem reports.
+ASOCIO_VERSION = env("ASOCIO_VERSION", "dev")
+# Where reports about the app itself go ("Report a problem"). Empty: users can only write to the president.
+ASOCIO_SUPPORT_EMAIL = env("ASOCIO_SUPPORT_EMAIL", "")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
 PASSWORD_RESET_LINK_HOURS = int(env("PASSWORD_RESET_LINK_HOURS", "24"))
 # Self-service resets per account in 24 hours (each one is a billed email/SMS).
@@ -86,6 +90,7 @@ INSTALLED_APPS = [
     "documente",
     "vot",
     "consultari",
+    "probleme",
     "core",
 ]
 
