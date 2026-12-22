@@ -16,6 +16,7 @@ x-app-env: &app-env
   ASOCIO_DOMAIN: asocio.localhost
   SECURE_COOKIES: "0"
   SMS_PROVIDER: console
+  ASOCIO_SUPPORT_EMAIL: suport@exemplu.ro
   # Without SMTP_HOST, emails show up in `docker compose logs`.
   # To test with a real SMTP server, put SMTP_HOST/SMTP_USER/... in a .env file.
   SMTP_HOST: ${SMTP_HOST:-}

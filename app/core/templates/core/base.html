@@ -33,6 +33,8 @@
         {% if poate.vede_mesaje %}<a href="{% url 'mesaje' %}" {% if nav == "mesaje" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="trimite" %}{% translate "Mesaje trimise" %}</a>{% endif %}
         {% if poate.vede_jurnal %}<a href="{% url 'jurnal' %}" {% if nav == "jurnal" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="jurnal" %}{% translate "Jurnal de audit" %}</a>{% endif %}
         <a href="{% url 'ghid' %}" {% if nav == "ghid" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="ajutor" %}{% translate "Ghid de utilizare" %}</a>
+        {% if poate.rezolva_sesizari %}<a href="{% url 'probleme' %}" {% if nav == "probleme" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="avizier" %}{% translate "Sesizări primite" %}</a>{% endif %}
+        <a href="{% url 'problema_noua' %}?de={{ request.path|urlencode }}" {% if nav == "problema_noua" %}aria-current="page"{% elif nav == "probleme" and not poate.rezolva_sesizari %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="problema" %}{% translate "Raportează o problemă" %}</a>
       </nav>
       <div class="me">
         <a href="{% url 'profil' %}" style="display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;min-width:0">
@@ -45,7 +47,8 @@
     <div>
       <header class="mobile-head">
         <a href="{% url 'home' %}"><img src="{% static 'core/brand/asocio-logo.svg' %}" alt="Asocio" height="26"></a>
-        <span class="small muted" style="text-align:right;max-width:60%;line-height:1.3">{{ asociatie.obj.denumire }}</span>
+        <span class="mobile-head-right"><span class="small muted">{{ asociatie.obj.denumire }}</span>
+        <a href="{% url 'problema_noua' %}?de={{ request.path|urlencode }}" title="{% translate "Raportează o problemă" %}">{% include "core/_icon.html" with i="problema" size=22 %}<span class="sr-only">{% translate "Raportează o problemă" %}</span></a></span>
       </header>
       <main class="main"><div class="main-inner">
         {% if messages %}<ul class="messages">{% for m in messages %}<li class="{% if m.tags == 'error' %}error{% elif m.tags == 'ok' or m.tags == 'success' %}ok{% else %}info-box{% endif %}">{{ m }}</li>{% endfor %}</ul>{% endif %}

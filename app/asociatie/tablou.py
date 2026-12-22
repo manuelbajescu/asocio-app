@@ -3,6 +3,8 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 
+from probleme.models import Problema
+
 from . import permisiuni
 from .models import AcordComunicare, Apartament, Eveniment, Mandat, Persoana
 
@@ -54,6 +56,11 @@ def context_tablou(request):
         luna = luna_curenta()
         ctx["mesaje_luna"] = {**sumar_luna(luna), "nume": nume_luna(luna)}
     atentie = _primii_pasi(p, n_ap) if p and permisiuni.poate(user, "gestioneaza_proprietari") else []
+    if permisiuni.poate(user, "rezolva_sesizari"):
+        n = Problema.objects.filter(destinatie=Problema.Destinatie.BLOC, rezolvata_la__isnull=True).count()
+        if n:
+            atentie.append(("warn", ngettext("O sesizare nerezolvată", "{n} sesizări nerezolvate", n).format(n=n),
+                            _("Trimise de proprietari din aplicație."), "probleme", ""))
     if fara_proprietar:
         atentie.append(("warn", ngettext("Un apartament fără proprietar în evidență",
                                          "{n} apartamente fără proprietar în evidență", fara_proprietar

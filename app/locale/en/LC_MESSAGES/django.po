@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:51+0200\n"
+"POT-Creation-Date: 2026-12-22 14:12+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,22 +57,22 @@ msgstr "Name"
 msgid "E-mail sau telefon"
 msgstr "Email or phone"
 
-#: accounts/models.py:22 asociatie/models.py:209 asociatie/permisiuni.py:67
+#: accounts/models.py:22 asociatie/models.py:209 asociatie/permisiuni.py:69
 #: asociatie/templates/asociatie/roluri.html:45
 msgid "Președinte"
 msgstr "President"
 
-#: accounts/models.py:23 asociatie/permisiuni.py:68
+#: accounts/models.py:23 asociatie/permisiuni.py:70
 #: asociatie/templates/asociatie/roluri.html:46
 msgid "Comitet executiv"
 msgstr "Executive committee"
 
-#: accounts/models.py:24 asociatie/models.py:211 asociatie/permisiuni.py:69
+#: accounts/models.py:24 asociatie/models.py:211 asociatie/permisiuni.py:71
 #: asociatie/templates/asociatie/roluri.html:47
 msgid "Cenzor"
 msgstr "Auditor"
 
-#: accounts/models.py:25 asociatie/models.py:182 asociatie/permisiuni.py:70
+#: accounts/models.py:25 asociatie/models.py:182 asociatie/permisiuni.py:72
 #: asociatie/templates/asociatie/acorduri.html:15
 #: asociatie/templates/asociatie/acorduri.html:19
 #: asociatie/templates/asociatie/roluri.html:48
@@ -174,56 +174,60 @@ msgid "Reamintire consultare"
 msgstr "Consultation reminder"
 
 #: accounts/models.py:169
+msgid "Sesizare către președinte"
+msgstr "Report to the president"
+
+#: accounts/models.py:170
 msgid "Invitație de activare a contului"
 msgstr "Account activation invitation"
 
-#: accounts/models.py:170
+#: accounts/models.py:171
 msgid "Link de resetare a parolei"
 msgstr "Password reset link"
 
-#: accounts/models.py:171
+#: accounts/models.py:172
 msgid "Anunț: contact schimbat"
 msgstr "Notice: contact changed"
 
-#: accounts/models.py:172
+#: accounts/models.py:173
 msgid "Cod: acord de comunicare"
 msgstr "Code: communication consent"
 
-#: accounts/models.py:173
+#: accounts/models.py:174
 msgid "Cod: vot"
 msgstr "Code: vote"
 
-#: accounts/models.py:174
+#: accounts/models.py:175
 msgid "Cod: confirmare document"
 msgstr "Code: document acknowledgement"
 
-#: accounts/models.py:182
+#: accounts/models.py:183
 msgid "Cod de verificare"
 msgstr "Verification code"
 
-#: accounts/models.py:183
+#: accounts/models.py:184
 msgid "Altele"
 msgstr "Other"
 
-#: accounts/models.py:190
+#: accounts/models.py:191
 #: documente/templates/documente/document_conducere.html:30
-#: documente/views.py:212
+#: documente/views.py:212 probleme/models.py:28
 msgid "Trimis"
 msgstr "Sent"
 
-#: accounts/models.py:191 asociatie/mesaje.py:167
+#: accounts/models.py:192 asociatie/mesaje.py:167 probleme/models.py:29
 msgid "Eroare"
 msgstr "Error"
 
-#: accounts/models.py:192
+#: accounts/models.py:193 probleme/models.py:30
 msgid "Simulat (demo / fără furnizor)"
 msgstr "Simulated (demo / no provider)"
 
-#: accounts/models.py:204
+#: accounts/models.py:205
 msgid "Lungimea textului trimis."
 msgstr "Length of the text sent."
 
-#: accounts/models.py:206
+#: accounts/models.py:207
 msgid ""
 "SMS: segmentele taxate de furnizor (160/153 caractere GSM, 70/67 cu "
 "diacritice). E-mail: 1."
@@ -231,33 +235,33 @@ msgstr ""
 "SMS: segments billed by the provider (160/153 GSM characters, 70/67 with "
 "diacritics). Email: 1."
 
-#: accounts/models.py:211
+#: accounts/models.py:212
 msgid "mesaj trimis"
 msgstr "sent message"
 
-#: accounts/models.py:212
+#: accounts/models.py:213
 msgid "mesaje trimise"
 msgstr "sent messages"
 
-#: accounts/models.py:216 consultari/models.py:243 documente/models.py:262
+#: accounts/models.py:217 consultari/models.py:243 documente/models.py:262
 #: sedinte/models.py:299
 #, python-brace-format
 msgid "{canal} către {contact}"
 msgstr "{canal} to {contact}"
 
-#: accounts/models.py:233
+#: accounts/models.py:234
 msgid "E-mailul sau telefonul tastat, normalizat."
 msgstr "The email or phone number typed, normalised."
 
-#: accounts/models.py:238
+#: accounts/models.py:239
 msgid "autentificare eșuată"
 msgstr "failed login"
 
-#: accounts/models.py:239
+#: accounts/models.py:240
 msgid "autentificări eșuate"
 msgstr "failed logins"
 
-#: accounts/notify.py:22 core/templates/core/base.html:86
+#: accounts/notify.py:22 core/templates/core/base.html:89
 msgid "Asocio · Asociația ta. Vocea fiecăruia."
 msgstr "Asocio · Your association. Everyone's voice."
 
@@ -266,12 +270,12 @@ msgstr "Asocio · Your association. Everyone's voice."
 msgid "{asociatie}: activează-ți contul Asocio aici: {link}"
 msgstr "{asociatie}: activate your Asocio account here: {link}"
 
-#: accounts/notify.py:76 accounts/notify.py:112
+#: accounts/notify.py:76 accounts/notify.py:112 probleme/servicii.py:124
 #, python-brace-format
 msgid "Bună ziua, {nume},"
 msgstr "Hello {nume},"
 
-#: accounts/notify.py:76 accounts/notify.py:112
+#: accounts/notify.py:76 accounts/notify.py:112 probleme/servicii.py:124
 msgid "Bună ziua,"
 msgstr "Hello,"
 
@@ -410,7 +414,7 @@ msgid "Mergi la autentificare"
 msgstr "Go to login"
 
 #: accounts/templates/accounts/login.html:3
-#: accounts/templates/accounts/login.html:6 core/templates/core/base.html:63
+#: accounts/templates/accounts/login.html:6 core/templates/core/base.html:66
 msgid "Autentificare"
 msgstr "Log in"
 
@@ -885,7 +889,7 @@ msgstr "person"
 msgid "persoane"
 msgstr "people"
 
-#: asociatie/models.py:124
+#: asociatie/models.py:124 probleme/templates/probleme/_rand.html:3
 msgid "(fără nume)"
 msgstr "(no name)"
 
@@ -1123,89 +1127,100 @@ msgstr "The “apartament” column is missing. Use the template file."
 msgid "Rândul {rand}: {eroare}"
 msgstr "Row {rand}: {eroare}"
 
-#: asociatie/tablou.py:12
+#: asociatie/tablou.py:14
 msgid "Bună dimineața"
 msgstr "Good morning"
 
-#: asociatie/tablou.py:13
+#: asociatie/tablou.py:15
 msgid "Bună ziua"
 msgstr "Good afternoon"
 
-#: asociatie/tablou.py:13
+#: asociatie/tablou.py:15
 msgid "Bună seara"
 msgstr "Good evening"
 
-#: asociatie/tablou.py:58
+#: asociatie/tablou.py:62
+#, python-brace-format
+msgid "O sesizare nerezolvată"
+msgid_plural "{n} sesizări nerezolvate"
+msgstr[0] "One open report"
+msgstr[1] "{n} open reports"
+
+#: asociatie/tablou.py:63
+msgid "Trimise de proprietari din aplicație."
+msgstr "Sent by owners from the app."
+
+#: asociatie/tablou.py:65
 #, python-brace-format
 msgid "Un apartament fără proprietar în evidență"
 msgid_plural "{n} apartamente fără proprietar în evidență"
 msgstr[0] "One apartment with no owner on record"
 msgstr[1] "{n} apartments with no owner on record"
 
-#: asociatie/tablou.py:61
+#: asociatie/tablou.py:68
 msgid "Adaugă proprietarii sau importă-i dintr-un fișier CSV."
 msgstr "Add the owners or import them from a CSV file."
 
-#: asociatie/tablou.py:64
+#: asociatie/tablou.py:71
 #, python-brace-format
 msgid "{fara_contact} proprietari fără e-mail sau telefon"
 msgstr "{fara_contact} owners with no email or phone"
 
-#: asociatie/tablou.py:65
+#: asociatie/tablou.py:72
 msgid "Fără contact nu pot primi invitația de înrolare."
 msgstr "Without a contact they can't receive the enrollment invitation."
 
-#: asociatie/tablou.py:67
+#: asociatie/tablou.py:74
 #, python-brace-format
 msgid "{neinvitat} proprietari încă neinvitați"
 msgstr "{neinvitat} owners not invited yet"
 
-#: asociatie/tablou.py:68
+#: asociatie/tablou.py:75
 msgid "Le poți trimite invitațiile tuturor dintr-un singur clic."
 msgstr "You can send everyone their invitations in a single click."
 
-#: asociatie/tablou.py:70
+#: asociatie/tablou.py:77
 #, python-brace-format
 msgid "{expirata} invitații expirate"
 msgstr "{expirata} expired invitations"
 
-#: asociatie/tablou.py:71
+#: asociatie/tablou.py:78
 msgid "Retrimite-le: linkul nou e valabil încă 14 zile."
 msgstr "Resend them: the new link is valid for another 14 days."
 
-#: asociatie/tablou.py:73
+#: asociatie/tablou.py:80
 #, python-brace-format
 msgid "{fara_acord} proprietari fără acord pentru comunicare electronică"
 msgstr "{fara_acord} owners without consent to electronic communication"
 
-#: asociatie/tablou.py:74
+#: asociatie/tablou.py:81
 msgid ""
 "Ei vor fi convocați doar prin afiș la avizier și tabel nominal convocator."
 msgstr ""
 "They will be convened only by the notice-board notice and the signed notice "
 "list."
 
-#: asociatie/tablou.py:84
+#: asociatie/tablou.py:91
 msgid "Completează-ți numele și telefonul"
 msgstr "Fill in your name and phone number"
 
-#: asociatie/tablou.py:85
+#: asociatie/tablou.py:92
 msgid "Numele apare în convocări, procese-verbale și registre."
 msgstr "Your name appears in notices, minutes and registers."
 
-#: asociatie/tablou.py:87
+#: asociatie/tablou.py:94
 msgid "Adaugă apartamentele și proprietarii"
 msgstr "Add the apartments and owners"
 
-#: asociatie/tablou.py:88
+#: asociatie/tablou.py:95
 msgid "Unul câte unul sau toate odată, dintr-un fișier CSV."
 msgstr "One by one, or all at once from a CSV file."
 
-#: asociatie/tablou.py:90
+#: asociatie/tablou.py:97
 msgid "Nu apari încă drept proprietar"
 msgstr "You are not listed as an owner yet"
 
-#: asociatie/tablou.py:91
+#: asociatie/tablou.py:98
 msgid ""
 "Adaugă-te la apartamentul tău: cifrele de mai sus, inclusiv acordurile, "
 "numără doar proprietarii."
@@ -1261,11 +1276,12 @@ msgstr "No consent"
 #: asociatie/templates/asociatie/roluri.html:35
 #: consultari/templates/consultari/raspuns.html:20
 #: consultari/templates/consultari/raspuns.html:24
+#: probleme/templates/probleme/noua.html:24
 msgid "(opțional)"
 msgstr "(optional)"
 
 #: asociatie/templates/asociatie/_limba.html:3
-#: asociatie/templates/asociatie/_limba.html:6 core/templates/core/base.html:59
+#: asociatie/templates/asociatie/_limba.html:6 core/templates/core/base.html:62
 msgid "Limba"
 msgstr "Language"
 
@@ -1688,7 +1704,7 @@ msgstr "Share"
 
 #: asociatie/templates/asociatie/apartamente.html:36
 #: asociatie/templates/asociatie/apartamente.html:44
-#: core/templates/core/base.html:63
+#: core/templates/core/base.html:66
 msgid "Cont"
 msgstr "Account"
 
@@ -1773,7 +1789,7 @@ msgstr "Edit details"
 
 #: asociatie/templates/asociatie/asociatie.html:9
 #: asociatie/templates/asociatie/persoana.html:69
-#: core/templates/core/base.html:77 core/templates/core/home.html:27
+#: core/templates/core/base.html:80 core/templates/core/home.html:27
 msgid "Apartamente"
 msgstr "Apartments"
 
@@ -2233,6 +2249,7 @@ msgstr "expired"
 
 #: asociatie/templates/asociatie/persoana.html:44
 #: asociatie/templates/asociatie/persoana.html:45
+#: probleme/templates/probleme/noua.html:30
 msgid "Trimite"
 msgstr "Send"
 
@@ -2278,7 +2295,7 @@ msgstr "Mandates"
 
 #: asociatie/templates/asociatie/persoana.html:54
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:71
+#: asociatie/templates/asociatie/profil.html:76
 msgid "activ"
 msgstr "active"
 
@@ -2296,7 +2313,7 @@ msgid "Istoricul acordurilor (%(istoric_acorduri)s)"
 msgstr "Consent history (%(istoric_acorduri)s)"
 
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:71
+#: asociatie/templates/asociatie/profil.html:76
 #, python-format
 msgid "dat %(acordat_la)s"
 msgstr "given %(acordat_la)s"
@@ -2307,7 +2324,7 @@ msgid "retras %(retras_la)s: %(motiv_retragere)s"
 msgstr "withdrawn %(retras_la)s: %(motiv_retragere)s"
 
 #: asociatie/templates/asociatie/persoana.html:66
-#: asociatie/templates/asociatie/profil.html:71
+#: asociatie/templates/asociatie/profil.html:76
 msgid "retras"
 msgstr "withdrawn"
 
@@ -2508,16 +2525,40 @@ msgstr "Step by step, with pictures: what you can do in Asocio in your role."
 msgid "Deschide ghidurile"
 msgstr "Open the guides"
 
-#: asociatie/templates/asociatie/profil.html:70
+#: asociatie/templates/asociatie/profil.html:71
+msgid "Ceva nu merge?"
+msgstr "Something not working?"
+
+#: asociatie/templates/asociatie/profil.html:72
+msgid "Spune-ne ce s-a întâmplat, în aplicație sau în bloc."
+msgstr "Tell us what happened, in the app or in the building."
+
+#: asociatie/templates/asociatie/profil.html:73
+#: core/templates/core/base.html:37 core/templates/core/base.html:51
+#: probleme/templates/probleme/lista.html:7
+#: probleme/templates/probleme/noua.html:2
+#: probleme/templates/probleme/noua.html:4
+msgid "Raportează o problemă"
+msgstr "Report a problem"
+
+#: asociatie/templates/asociatie/profil.html:73
+#: probleme/templates/probleme/lista.html:2
+#: probleme/templates/probleme/lista.html:5
+#: probleme/templates/probleme/lista.html:17
+#: probleme/templates/probleme/noua.html:4
+msgid "Raportările mele"
+msgstr "My reports"
+
+#: asociatie/templates/asociatie/profil.html:75
 msgid "Istoricul acordurilor mele"
 msgstr "My consent history"
 
-#: asociatie/templates/asociatie/profil.html:71
+#: asociatie/templates/asociatie/profil.html:76
 #, python-format
 msgid "retras %(retras_la)s"
 msgstr "withdrawn %(retras_la)s"
 
-#: asociatie/templates/asociatie/profil.html:71
+#: asociatie/templates/asociatie/profil.html:76
 msgid "formular"
 msgstr "form"
 
@@ -4072,7 +4113,7 @@ msgid ""
 msgstr ""
 "Demo instance · data is reset every night · no real emails or SMS are sent"
 
-#: core/templates/core/base.html:20 core/templates/core/base.html:73
+#: core/templates/core/base.html:20 core/templates/core/base.html:76
 msgid "Navigare principală"
 msgstr "Main navigation"
 
@@ -4096,40 +4137,45 @@ msgstr "Modules"
 msgid "Tablou de bord"
 msgstr "Dashboard"
 
-#: core/templates/core/base.html:25 core/templates/core/base.html:75
+#: core/templates/core/base.html:25 core/templates/core/base.html:78
 #: sedinte/apps.py:7 sedinte/templates/sedinte/lista.html:2
 #: sedinte/templates/sedinte/lista.html:5
 msgid "Ședințe"
 msgstr "Meetings"
 
-#: core/templates/core/base.html:26 core/templates/core/base.html:79
+#: core/templates/core/base.html:26 core/templates/core/base.html:82
 #: documente/templates/documente/form.html:4
 #: documente/templates/documente/lista.html:2
 #: documente/templates/documente/lista.html:5
 msgid "Documente"
 msgstr "Documents"
 
-#: core/templates/core/base.html:28 core/templates/core/base.html:80
+#: core/templates/core/base.html:28 core/templates/core/base.html:83
 #: registre/apps.py:7 registre/templates/registre/registre.html:2
 #: registre/templates/registre/registre.html:10
 msgid "Registre"
 msgstr "Registers"
 
-#: core/templates/core/base.html:40
+#: core/templates/core/base.html:36 probleme/templates/probleme/lista.html:2
+#: probleme/templates/probleme/lista.html:5
+msgid "Sesizări primite"
+msgstr "Reports received"
+
+#: core/templates/core/base.html:42
 #: registre/templates/registre/registre.html:77
 #, python-format
 msgid "ap. %(numar)s"
 msgstr "apt. %(numar)s"
 
-#: core/templates/core/base.html:42 registre/models.py:414
+#: core/templates/core/base.html:44 registre/models.py:414
 msgid "Ieșire"
 msgstr "Log out"
 
-#: core/templates/core/base.html:74
+#: core/templates/core/base.html:77
 msgid "Acasă"
 msgstr "Home"
 
-#: core/templates/core/base.html:81
+#: core/templates/core/base.html:84
 msgid "Profil"
 msgstr "Profile"
 
@@ -5627,6 +5673,223 @@ msgstr "Invalid file."
 #: documente/views.py:493
 msgid "Mulțumim! Confirmarea ta e înregistrată în jurnalul asociației."
 msgstr "Thank you! Your confirmation is recorded in the association's log."
+
+#: probleme/apps.py:8
+msgid "Probleme raportate"
+msgstr "Reported problems"
+
+#: probleme/forms.py:18
+msgid "Despre ce este vorba?"
+msgstr "What is it about?"
+
+#: probleme/forms.py:21
+msgid "Ce s-a întâmplat?"
+msgstr "What happened?"
+
+#: probleme/forms.py:24
+msgid "Captură de ecran sau poză"
+msgstr "Screenshot or photo"
+
+#: probleme/forms.py:46
+#, python-brace-format
+msgid "Imaginea are peste {n} MB."
+msgstr "The image is larger than {n} MB."
+
+#: probleme/forms.py:50
+msgid "Alege o imagine PNG, JPG sau WebP."
+msgstr "Choose a PNG, JPG or WebP image."
+
+#: probleme/models.py:23
+msgid "Aplicația Asocio"
+msgstr "The Asocio app"
+
+#: probleme/models.py:24
+msgid "Blocul sau asociația"
+msgstr "The building or the association"
+
+#: probleme/models.py:27
+msgid "Netrimis"
+msgstr "Not sent"
+
+#: probleme/models.py:55
+msgid "problemă raportată"
+msgstr "reported problem"
+
+#: probleme/models.py:56
+msgid "probleme raportate"
+msgstr "reported problems"
+
+#: probleme/servicii.py:125
+#, python-brace-format
+msgid "{autor} a trimis o sesizare în Asocio:"
+msgstr "{autor} sent a report in Asocio:"
+
+#: probleme/servicii.py:125
+msgid "Un proprietar"
+msgstr "An owner"
+
+#: probleme/servicii.py:126
+msgid "O vezi și o marchezi rezolvată aici:"
+msgstr "See it and mark it as solved here:"
+
+#: probleme/servicii.py:127
+#, python-brace-format
+msgid "Sesizare nouă: {rezumat}"
+msgstr "New report: {rezumat}"
+
+#: probleme/templates/probleme/_rand.html:3
+msgid "către echipa Asocio"
+msgstr "to the Asocio team"
+
+#: probleme/templates/probleme/_rand.html:3
+msgid "către președinte"
+msgstr "to the president"
+
+#: probleme/templates/probleme/_rand.html:3
+msgid "vezi imaginea"
+msgstr "view image"
+
+#: probleme/templates/probleme/_rand.html:4
+msgid "Redeschide"
+msgstr "Reopen"
+
+#: probleme/templates/probleme/_rand.html:4
+msgid "Marchează rezolvată"
+msgstr "Mark as solved"
+
+#: probleme/templates/probleme/_rand.html:5
+msgid "rezolvată"
+msgstr "solved"
+
+#: probleme/templates/probleme/_rand.html:5
+msgid "nerezolvată"
+msgstr "open"
+
+#: probleme/templates/probleme/_rand.html:5
+msgid "netrimis pe e-mail"
+msgstr "not sent by email"
+
+#: probleme/templates/probleme/_rand.html:5
+msgid "trimis"
+msgstr "sent"
+
+#: probleme/templates/probleme/lista.html:6
+msgid ""
+"Problemele din bloc trimise de proprietari din aplicație. Le vezi doar tu și "
+"cel care le-a trimis."
+msgstr ""
+"Building problems sent by owners from the app. Only you and the person who "
+"sent each one can see it."
+
+#: probleme/templates/probleme/lista.html:6
+msgid ""
+"Problemele trimise de tine. Despre aplicație răspunde echipa Asocio, despre "
+"bloc președintele."
+msgstr ""
+"The problems you sent. The Asocio team handles the app, the president "
+"handles the building."
+
+#: probleme/templates/probleme/lista.html:12
+msgid "Nicio sesizare deocamdată."
+msgstr "No reports yet."
+
+#: probleme/templates/probleme/lista.html:20
+msgid "Nu ai raportat nicio problemă."
+msgstr "You haven't reported any problems."
+
+#: probleme/templates/probleme/noua.html:4
+msgid "Sesizări și raportări"
+msgstr "Reports"
+
+#: probleme/templates/probleme/noua.html:9
+msgid "Raportul ajunge la echipa Asocio, care se ocupă de aplicație."
+msgstr "The report goes to the Asocio team, who look after the app."
+
+#: probleme/templates/probleme/noua.html:9
+msgid "Sesizarea ajunge la președintele asociației."
+msgstr "The report goes to the association's president."
+
+#: probleme/templates/probleme/noua.html:14
+msgid "Aplicația Asocio nu merge cum trebuie"
+msgstr "The Asocio app isn't working properly"
+
+#: probleme/templates/probleme/noua.html:14
+msgid ""
+"O eroare, o pagină care nu se deschide, ceva neclar. Ajunge la echipa Asocio."
+msgstr ""
+"An error, a page that won't open, something unclear. Goes to the Asocio team."
+
+#: probleme/templates/probleme/noua.html:15
+msgid "O problemă în bloc"
+msgstr "A problem in the building"
+
+#: probleme/templates/probleme/noua.html:15
+msgid "Lift, curățenie, reparații, plăți. Ajunge la președintele asociației."
+msgstr ""
+"Lift, cleaning, repairs, payments. Goes to the association's president."
+
+#: probleme/templates/probleme/noua.html:22
+msgid "Scrie ce încercai să faci și ce ai văzut pe ecran."
+msgstr "Write what you were trying to do and what you saw on the screen."
+
+#: probleme/templates/probleme/noua.html:26
+msgid ""
+"PNG, JPG sau WebP, cel mult 5 MB. Verifică să nu se vadă numele, telefonul "
+"sau alte date ale vecinilor."
+msgstr ""
+"PNG, JPG or WebP, 5 MB at most. Check that it doesn't show your neighbours' "
+"names, phone numbers or other details."
+
+#: probleme/templates/probleme/noua.html:28
+msgid ""
+"Despre aplicație, echipa Asocio primește, pe lângă text și imagine: numele "
+"și contactul tău, ca să-ți poată răspunde, rolul, versiunea aplicației și "
+"browserul."
+msgstr ""
+"For app problems, besides the text and image, the Asocio team receives your "
+"name and contact, so they can reply, your role, the app version and your "
+"browser."
+
+#: probleme/templates/probleme/noua.html:28
+#, python-format
+msgid "Pagina raportată: %(pagina)s"
+msgstr "Page reported: %(pagina)s"
+
+#: probleme/templates/probleme/noua.html:29
+msgid ""
+"Sesizările despre bloc le vede doar președintele: numele tău, textul și "
+"imaginea."
+msgstr ""
+"Building reports are seen only by the president: your name, the text and the "
+"image."
+
+#: probleme/views.py:44
+#, python-brace-format
+msgid ""
+"Ai trimis deja {n} raportări în ultimele 24 de ore. Încearcă din nou mâine."
+msgstr ""
+"You've already sent {n} reports in the last 24 hours. Try again tomorrow."
+
+#: probleme/views.py:50
+msgid "Mulțumim! Sesizarea a ajuns la președinte."
+msgstr "Thank you! The report has reached the president."
+
+#: probleme/views.py:52
+#, python-brace-format
+msgid ""
+"Raportul e salvat, dar e-mailul către echipa Asocio nu a plecat. Dacă e "
+"urgent, scrie la {email}."
+msgstr ""
+"The report is saved, but the email to the Asocio team wasn't sent. If it's "
+"urgent, write to {email}."
+
+#: probleme/views.py:55
+msgid "Raportul e salvat. Aici nu se trimit e-mailuri reale."
+msgstr "The report is saved. No real emails are sent here."
+
+#: probleme/views.py:57
+msgid "Mulțumim! Raportul a ajuns la echipa Asocio."
+msgstr "Thank you! The report has reached the Asocio team."
 
 #: registre/forms.py:12
 msgid "motivul corecturii"

@@ -17,6 +17,10 @@ RUN pip install -r requirements.txt
 COPY --chown=asocio . .
 RUN SECRET_KEY=build python manage.py collectstatic --noinput
 
+# Which build this is, shown in problem reports (last, so it does not invalidate the cached layers).
+ARG ASOCIO_VERSION=dev
+ENV ASOCIO_VERSION=$ASOCIO_VERSION
+
 USER asocio
 EXPOSE 8000
 ENV MEDIA_ROOT=/data/media

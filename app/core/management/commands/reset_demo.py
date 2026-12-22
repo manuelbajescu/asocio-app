@@ -24,6 +24,7 @@ from asociatie.models import (AcordComunicare, Apartament, Asociatie, Eveniment,
 from asociatie.texte import VERSIUNE_CURENTA, text_acord
 from consultari.demo import DemoConsultari
 from documente.demo import DemoDocumente
+from probleme.demo import sesizari_demo
 from registre.demo import DemoRegistre
 from sedinte.demo import DemoSedinte
 from vot.demo import DemoVot
@@ -107,7 +108,7 @@ class Command(BaseCommand):
         if not settings.ASOCIO_DEMO:
             raise CommandError("Refuz: comanda rulează doar pe o instanță cu ASOCIO_DEMO=1.")
         call_command("flush", interactive=False, verbosity=0)
-        for d in ("acorduri", "sedinte", "documente", "registre"):
+        for d in ("acorduri", "sedinte", "documente", "registre", "probleme"):
             shutil.rmtree(Path(settings.MEDIA_ROOT) / d, ignore_errors=True)
         self.d = Date()
         self.asociatie()
@@ -123,6 +124,7 @@ class Command(BaseCommand):
         n_sedinte += DemoVot(self.d, self.presedinte, demo, _pdf_demo).creeaza()
         n_locatari = DemoRegistre(self.d, self.presedinte, demo, _pdf_demo).creeaza()
         n_consultari = DemoConsultari(self.d, self.presedinte, demo).creeaza()
+        sesizari_demo(self.d, grupe["inrolat"])
         self.stdout.write(self.style.SUCCESS(
             f"Demo resetat: {Apartament.objects.count()} apartamente, {Persoana.objects.count()} persoane, "
             f"{n_sedinte} ședințe, {n_documente} documente, {n_consultari} consultări, {n_locatari} înscrieri în cartea de imobil, "

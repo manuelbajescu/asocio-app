@@ -112,6 +112,8 @@ A user can hold several roles (e.g. owner + committee member) and belong to seve
 | Send a report / proposal | ✓ | ✓ | ✓ | ✓ |
 | See the residents' book (full page, including ID documents) | ✓ | – | – | own apartment's page only |
 | See the audit log | ✓ | ✓ | ✓ | own actions only |
+| Report a problem (app or building) | app only | ✓ | ✓ | ✓ |
+| See and solve reports about the building | ✓ | – | – | own reports only |
 | Create / open / close a consultation | ✓ | ✓ | – | – |
 | Answer a consultation | as owner | as owner | if asked (board-only consultations) | ✓ |
 | See who answered what (named consultations) | ✓ | ✓ | ✓ | own answer only |
@@ -396,6 +398,7 @@ Romanian names used in the code and URLs:
 | `acord (comunicare)` | consent (to electronic communication) |
 | `verificare`, `cod` | verification, one-time code |
 | `invitatie`, `inrolare` | invitation, enrollment |
+| `problema`, `sesizare` | problem report; report about the building, sent to the president |
 | `mesaj` / `mesaje` | message(s) sent (email/SMS) |
 | `eveniment` | audit log event |
 | `servicii`, `reguli`, `permisiuni` | services (business logic), rules, permissions |
