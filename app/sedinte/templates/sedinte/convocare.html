@@ -11,7 +11,7 @@
       <h2 style="margin:0">{% translate "Cum ai primit-o" %}</h2>
       <div class="list">
         <div class="list-row"><span class="grow small">{% translate "Afiș la avizier și tabel nominal convocator" %}{% if p.tabel_semnat_la %} · {% blocktranslate trimmed with tabel_semnat_la=p.tabel_semnat_la|date:"j M"|lower_ro %}ai semnat pe {{ tabel_semnat_la }}{% endblocktranslate %}{% endif %}</span></div>
-        {% for c in primite %}<div class="list-row"><span class="grow small">{% blocktranslate trimmed with canal=c.get_canal_display contact=c.contact trimis_la=c.trimis_la|date:"j M, H:i"|lower_ro %}{{ canal }} la {{ contact }}, pe {{ trimis_la }}{% endblocktranslate %}{% if c.esuata %} · {% translate "nu a putut fi trimis" %}{% endif %}</span></div>
+        {% for c in primite %}<div class="list-row"><span class="grow small">{% blocktranslate trimmed with canal=c.get_canal_display contact=c.contact|telefon trimis_la=c.trimis_la|date:"j M, H:i"|lower_ro %}{{ canal }} la {{ contact }}, pe {{ trimis_la }}{% endblocktranslate %}{% if c.esuata %} · {% translate "nu a putut fi trimis" %}{% endif %}</span></div>
         {% empty %}<div class="list-row"><span class="grow small muted">{% translate "Nu ai acord pentru e-mail sau SMS, așa că nu ți-am trimis-o electronic. Îl poți da din profil." %}</span></div>{% endfor %}
       </div>
     </section>

@@ -4,7 +4,7 @@
 <div class="card form">
   <h1>{% translate "Activează-ți contul" %}</h1>
   <p class="muted">{{ ASOCIO_NAME }}{% if inv.apartament %} · {% blocktranslate trimmed with apartament=inv.apartament %}Apartamentul {{ apartament }}{% endblocktranslate %}{% endif %}</p>
-  <p>{% blocktranslate trimmed with email=inv.email|default:inv.telefon %}Te vei autentifica cu <strong>{{ email }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed with email=inv.email|default:inv.telefon|telefon %}Te vei autentifica cu <strong>{{ email }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
   {{ form.non_field_errors }}
   <form method="post">{% csrf_token %}
     {% if form.prenume %}<label for="id_prenume">{{ form.prenume.label }}</label>{{ form.prenume }}{{ form.prenume.errors }}

@@ -5,7 +5,7 @@
 <div class="card form">
   <h1>{% translate "Alege o parolă nouă" %}</h1>
   <p class="muted">{{ ASOCIO_NAME }}</p>
-  <p>{% blocktranslate trimmed %}Contul: <strong>{{ cont }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed with cont=cont|telefon %}Contul: <strong>{{ cont }}</strong>. Alege o parolă de cel puțin 10 caractere.{% endblocktranslate %}</p>
   {{ form.non_field_errors }}
   <form method="post">{% csrf_token %}
     <label for="id_parola1">{% translate "Parola nouă" %}</label>{{ form.parola1 }}{{ form.parola1.errors }}

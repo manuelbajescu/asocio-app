@@ -66,7 +66,7 @@
       <span class="muted nowrap caption" style="width:92px;flex:none">{{ m.creat_la|date:"d.m.Y" }}<br>{{ m.creat_la|date:"H:i" }}</span>
       <span class="grow" style="min-width:200px">
         <b class="small">{{ m.eticheta_scop }}</b>
-        <span class="caption muted" style="display:block;overflow-wrap:anywhere">{% if m.persoana %}<a href="{% url 'persoana' m.persoana.pk %}">{{ m.persoana }}</a> · {% endif %}{{ m.destinatar }}{% if m.subiect %} · {{ m.subiect|truncatechars:60 }}{% endif %}</span>
+        <span class="caption muted" style="display:block;overflow-wrap:anywhere">{% if m.persoana %}<a href="{% url 'persoana' m.persoana.pk %}">{{ m.persoana }}</a> · {% endif %}{{ m.destinatar|telefon }}{% if m.subiect %} · {{ m.subiect|truncatechars:60 }}{% endif %}</span>
       </span>
       <span class="chip {% if m.canal == 'sms' %}info{% endif %}">{{ m.get_canal_display }}{% if m.canal == "sms" %} · {% blocktranslate trimmed with segmente=m.segmente %}{{ segmente }} segm.{% endblocktranslate %}{% endif %}</span>
       <span class="chip {% if m.stare == 'eroare' %}bad{% elif m.stare == 'trimis' %}good{% endif %}" {% if m.eroare %}title="{{ m.eroare }}"{% endif %}>{% if m.stare == "simulat" %}{% translate "Simulat" %}{% else %}{{ m.get_stare_display }}{% endif %}</span>

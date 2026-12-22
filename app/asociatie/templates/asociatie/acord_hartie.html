@@ -5,7 +5,7 @@
 <p>{% blocktranslate trimmed with p=p %}Încarcă formularul semnat de {{ p }}. Se păstrează ca document al asociației.{% endblocktranslate %}</p></div></header>
 <section class="grid-2">
 <form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}
-  <dl class="facts" style="margin-bottom:8px"><dt>{% translate "E-mail în evidență" %}</dt><dd>{{ p.email|default:"–" }}</dd><dt>{% translate "Telefon în evidență" %}</dt><dd>{{ p.telefon|default:"–" }}</dd></dl>
+  <dl class="facts" style="margin-bottom:8px"><dt>{% translate "E-mail în evidență" %}</dt><dd>{{ p.email|default:"–" }}</dd><dt>{% translate "Telefon în evidență" %}</dt><dd>{{ p.telefon|telefon|default:"–" }}</dd></dl>
   {% include "asociatie/_campuri.html" %}
   <p class="caption muted" style="margin-top:12px">{% translate "Pentru ambele canale, înregistrează formularul de două ori, câte o dată pentru fiecare canal." %}</p>
   <div class="actions"><button class="btn btn-lead btn-lg">{% translate "Înregistrează acordul" %}</button></div>
