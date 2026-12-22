@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -185,6 +186,37 @@ def incheie_mandat(request, m: Mandat, data=None):
     permisiuni.sincronizeaza_rol(m.persoana.utilizator)
     jurnal(request, "mandat_incheiat", f"{m.persoana.nume_complet}: mandatul de {m.get_rol_display().lower()} "
            f"s-a încheiat la {m.data_sfarsit:%d.%m.%Y}", persoana=m.persoana)
+
+
+def corecteaza_mandat(request, m: Mandat, data_inceput, hotarare):
+    """Correct the start date and the election decision; the audit log keeps the old and the new values.
+
+    There is one president at a time, so the previous president's mandate keeps ending when this one starts.
+    """
+    with transaction.atomic():
+        m = Mandat.objects.select_for_update().get(pk=m.pk)
+        vechi, schimbari = m.data_inceput, []
+        if data_inceput != vechi:
+            schimbari.append(f"data de început din {vechi:%d.%m.%Y} în {data_inceput:%d.%m.%Y}")
+        if hotarare != m.hotarare:
+            schimbari.append(f"hotărârea de alegere din „{m.hotarare or 'necompletată'}” "
+                             f"în „{hotarare or 'necompletată'}”")
+        if not schimbari:
+            return False
+        m.data_inceput, m.hotarare = data_inceput, hotarare
+        m.save(update_fields=["data_inceput", "hotarare"])
+        rol = m.get_rol_display().lower()
+        jurnal(request, "mandat_corectat", f"{m.persoana.nume_complet}: mandatul de {rol} a fost corectat: "
+               + "; ".join(schimbari), persoana=m.persoana)
+        if data_inceput != vechi:
+            for a in m.presedinti_anteriori().filter(Q(data_sfarsit=vechi) | Q(data_sfarsit__gt=data_inceput)):
+                sfarsit = a.data_sfarsit
+                a.data_sfarsit = data_inceput
+                a.save(update_fields=["data_sfarsit"])
+                jurnal(request, "mandat_corectat", f"{a.persoana.nume_complet}: sfârșitul mandatului de {rol} a fost "
+                       f"mutat din {sfarsit:%d.%m.%Y} în {data_inceput:%d.%m.%Y}, odată cu începutul mandatului lui "
+                       f"{m.persoana.nume_complet}", persoana=a.persoana)
+    return True
 
 
 # --- CSV import ----------------------------------------------------------------

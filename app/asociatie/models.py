@@ -231,6 +231,13 @@ class Mandat(models.Model):
     def activ(self):
         return self.data_sfarsit is None
 
+    def presedinti_anteriori(self):
+        """Ended mandates of other presidents, latest first; empty unless this is a president's mandate."""
+        if self.rol != self.Rol.PRESEDINTE:
+            return Mandat.objects.none()
+        return Mandat.objects.filter(rol=self.rol, data_sfarsit__isnull=False).exclude(
+            persoana=self.persoana_id).select_related("persoana").order_by("-data_inceput")
+
 
 class Canal(models.TextChoices):
     EMAIL = "email", gettext_lazy("E-mail")

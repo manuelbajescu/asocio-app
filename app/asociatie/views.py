@@ -19,7 +19,7 @@ from core import limba
 from . import permisiuni, servicii
 from .audit import jurnal
 from .forms import (AcordAplicatieForm, AcordHartieForm, ApartamentForm, AsociatieForm, CodForm,
-                    DateleMeleForm, ImportForm, MandatForm, PersoanaForm, ProprietateForm)
+                    DateleMeleForm, ImportForm, MandatEditareForm, MandatForm, PersoanaForm, ProprietateForm)
 from .models import (AcordComunicare, Apartament, Asociatie, CodConfirmare, Eveniment, Mandat, Persoana,
                      Proprietate, Scara)
 from .permisiuni import cere, poate
@@ -434,6 +434,24 @@ def roluri(request):
         "proprietari": proprietari,
         "istoric": Mandat.objects.filter(data_sfarsit__isnull=False).select_related("persoana").order_by("-data_sfarsit"),
         "form": form, "nav": "roluri"})
+
+
+@cere("gestioneaza_roluri")
+def mandat_editeaza(request, pk):
+    m = get_object_or_404(Mandat.objects.select_related("persoana"), pk=pk, data_sfarsit__isnull=True)
+    form = MandatEditareForm(request.POST or None, instance=m)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        if servicii.corecteaza_mandat(request, m, d["data_inceput"], d["hotarare"]):
+            messages.success(request, _("Mandatul lui {persoana} a fost corectat.").format(persoana=m.persoana))
+        return redirect("roluri")
+    nota = _("Corectezi datele mandatului, fără să schimbi persoana sau rolul. Valorile vechi și cele noi rămân în "
+             "jurnalul de audit.")
+    if m.presedinti_anteriori().exists():
+        nota += " " + _("Dacă muți data de început, mandatul președintelui dinainte se încheie la noua dată.")
+    return render(request, TPL_FORM, {
+        "form": form, "nav": "roluri", "nota": nota,
+        "titlu": _("Editează mandatul: {persoana}, {rol}").format(persoana=m.persoana, rol=m.get_rol_display().lower())})
 
 
 @cere("gestioneaza_roluri")

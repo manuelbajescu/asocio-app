@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from accounts.telefon import formateaza, normalizeaza, valid
 
@@ -180,6 +181,28 @@ class MandatForm(forms.ModelForm):
         return Persoana.objects.create(prenume=d["ext_prenume"], nume=d["ext_nume"], email=d.get("ext_email") or "",
                                        telefon=d.get("ext_telefon") or "",
                                        observatii="Cenzor din afara asociației")
+
+
+class MandatEditareForm(forms.ModelForm):
+    """Correct an active mandate: only its start date and the election decision, not the person or the role."""
+
+    class Meta:
+        model = Mandat
+        fields = ["data_inceput", "hotarare"]
+        labels = {"data_inceput": gettext_lazy("data de început")}
+        widgets = {"data_inceput": DATE}
+
+    def clean_data_inceput(self):
+        data = self.cleaned_data["data_inceput"]
+        if "data_inceput" not in self.changed_data:
+            return data
+        if data > timezone.localdate():
+            raise forms.ValidationError(_("Mandatul e în vigoare, așa că nu poate începe în viitor."))
+        ulterior = self.instance.presedinti_anteriori().filter(data_inceput__gt=data).first()
+        if ulterior:
+            raise forms.ValidationError(_("{persoana} a fost președinte de la {data}. Mandatul nu poate începe mai devreme.").format(
+                persoana=ulterior.persoana, data=f"{ulterior.data_inceput:%d.%m.%Y}"))
+        return data
 
 
 class AcordHartieForm(forms.Form):
