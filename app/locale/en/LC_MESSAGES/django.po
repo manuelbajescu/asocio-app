@@ -259,7 +259,12 @@ msgstr "Hello {nume},"
 msgid "Bună ziua,"
 msgstr "Hello,"
 
-#: accounts/notify.py:74
+#: accounts/notify.py:78
+#, python-brace-format
+msgid "Contul tău de președinte pentru {asociatie} este pregătit în Asocio."
+msgstr "Your president account for {asociatie} is ready in Asocio."
+
+#: accounts/notify.py:80
 #, python-brace-format
 msgid ""
 "Președintele asociației {asociatie} te-a adăugat în Asocio pentru "
@@ -273,7 +278,15 @@ msgstr ""
 msgid "Președintele asociației {asociatie} te-a adăugat în Asocio."
 msgstr "The president of {asociatie} has added you to Asocio."
 
-#: accounts/notify.py:79
+#: accounts/notify.py:85
+msgid ""
+"Asocio este aplicația în care asociația publică ședințele, documentele și "
+"voturile."
+msgstr ""
+"Asocio is the app where the association publishes its meetings, documents and "
+"votes."
+
+#: accounts/notify.py:86
 msgid "Ca să-ți activezi contul și să-ți setezi parola, deschide linkul:"
 msgstr "To activate your account and set your password, open this link:"
 

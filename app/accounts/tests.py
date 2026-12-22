@@ -50,6 +50,16 @@ class InrolareTests(TestCase):
         call_command("invita", email="presedinte@example.com", rol="presedinte", stdout=open("/dev/null", "w"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/inrolare/", mail.outbox[0].body)
+        self.assertIn("Contul tău de președinte", mail.outbox[0].body)
+        self.assertNotIn("te-a adăugat", mail.outbox[0].body)
+
+    @override_settings(ASOCIO_DOMAIN="asocio.example")
+    def test_antetele_emailului_folosesc_domeniul_real(self):
+        call_command("invita", email="ion@example.com", apartament="12", stdout=StringIO())
+        msg = mail.outbox[0].message()
+        self.assertTrue(msg["Message-ID"].endswith("@asocio.example>"))
+        self.assertEqual(msg["Auto-Submitted"], "auto-generated")
+        self.assertIn("te-a adăugat în Asocio pentru apartamentul 12", mail.outbox[0].body)
 
     def test_comanda_invita_esueaza_daca_emailul_nu_pleaca(self):
         out = StringIO()
