@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 
-from accounts.models import Invitatie, User
+from accounts.models import Invitatie, Mesaj, User
 from accounts.notify import trimite_invitatie
 
 
@@ -39,5 +39,10 @@ class Command(BaseCommand):
         if o["fara_trimitere"]:
             self.stdout.write(inv.link(token))
             return
-        trimite_invitatie(inv, token)
+        mesaj = trimite_invitatie(inv, token)
+        if mesaj.stare == Mesaj.Stare.EROARE:
+            # `trimite` never raises; without this the provisioning script would report success.
+            raise CommandError(
+                f"Invitația pe {canal} către {inv.email or inv.telefon} NU a fost trimisă: {mesaj.eroare}"
+            )
         self.stdout.write(self.style.SUCCESS(f"Invitație trimisă pe {canal} către {inv.email or inv.telefon}."))
