@@ -126,6 +126,8 @@ Dacă un proprietar își retrage acordul în scris, înregistrează retragerea 
 
 Președintele și membrii comitetului se aleg doar dintre proprietari. Un președinte nou încheie automat mandatul celui vechi, la aceeași dată. Mandatele încheiate rămân în istoric, așa că lista conducerii e corectă pentru orice dată din trecut.
 
+Dacă data de început sau hotărârea de alegere e greșită, apasă **Editează mandatul** în dreptul persoanei și corecteaz-o. Merge și pentru mandatul tău, creat automat la înrolare cu data din acea zi. Dacă muți începutul mandatului de președinte, mandatul președintelui dinainte se încheie la noua dată. Jurnalul de audit păstrează cine a făcut corectura, când, și valorile vechi și noi.
+
 ![Conducere și roluri](img/presedinte-roluri.jpg)
 
 ## Ședințele

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 11:47+0200\n"
+"POT-Creation-Date: 2026-12-22 12:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,24 +58,24 @@ msgid "E-mail sau telefon"
 msgstr "Email or phone"
 
 #: accounts/models.py:22 asociatie/models.py:209 asociatie/permisiuni.py:67
-#: asociatie/templates/asociatie/roluri.html:44
+#: asociatie/templates/asociatie/roluri.html:45
 msgid "Președinte"
 msgstr "President"
 
 #: accounts/models.py:23 asociatie/permisiuni.py:68
-#: asociatie/templates/asociatie/roluri.html:45
+#: asociatie/templates/asociatie/roluri.html:46
 msgid "Comitet executiv"
 msgstr "Executive committee"
 
 #: accounts/models.py:24 asociatie/models.py:211 asociatie/permisiuni.py:69
-#: asociatie/templates/asociatie/roluri.html:46
+#: asociatie/templates/asociatie/roluri.html:47
 msgid "Cenzor"
 msgstr "Auditor"
 
 #: accounts/models.py:25 asociatie/models.py:182 asociatie/permisiuni.py:70
 #: asociatie/templates/asociatie/acorduri.html:15
 #: asociatie/templates/asociatie/acorduri.html:19
-#: asociatie/templates/asociatie/roluri.html:47
+#: asociatie/templates/asociatie/roluri.html:48
 #: documente/templates/documente/document_conducere.html:43
 #: registre/templates/registre/registre.html:93
 #: registre/templates/registre/registre.html:95
@@ -85,14 +85,14 @@ msgstr "Auditor"
 msgid "Proprietar"
 msgstr "Owner"
 
-#: accounts/models.py:27 asociatie/forms.py:114 asociatie/models.py:106
+#: accounts/models.py:27 asociatie/forms.py:125 asociatie/models.py:106
 #: asociatie/views.py:30 core/templates/core/home.html:31
 #: core/templates/core/home.html:74
 #: sedinte/templates/sedinte/_tab_participanti.html:20
 msgid "e-mail"
 msgstr "email"
 
-#: accounts/models.py:28 asociatie/forms.py:115 asociatie/models.py:107
+#: accounts/models.py:28 asociatie/forms.py:126 asociatie/models.py:107
 msgid "telefon"
 msgstr "phone"
 
@@ -104,7 +104,7 @@ msgstr "interface language"
 msgid "Goală: limba implicită a asociației."
 msgstr "Empty: the association's default language."
 
-#: accounts/models.py:54 asociatie/models.py:236
+#: accounts/models.py:54 asociatie/models.py:243
 #: asociatie/templates/asociatie/acorduri.html:15
 #: asociatie/templates/asociatie/acorduri.html:21
 #: asociatie/templates/asociatie/apartamente.html:45
@@ -123,7 +123,7 @@ msgstr "Empty: the association's default language."
 msgid "E-mail"
 msgstr "Email"
 
-#: accounts/models.py:55 asociatie/models.py:237 consultari/models.py:229
+#: accounts/models.py:55 asociatie/models.py:244 consultari/models.py:229
 #: documente/models.py:247 sedinte/models.py:282 verificare/models.py:38
 msgid "SMS"
 msgstr "SMS"
@@ -557,47 +557,47 @@ msgstr ""
 msgid "Asociația, apartamentele și proprietarii"
 msgstr "The association, apartments and owners"
 
-#: asociatie/forms.py:21
+#: asociatie/forms.py:22
 msgid "sau o scară nouă"
 msgstr "or a new staircase"
 
-#: asociatie/forms.py:45
+#: asociatie/forms.py:46
 msgid "Există deja un apartament cu acest număr pe scara aleasă."
 msgstr "An apartment with this number already exists on the chosen staircase."
 
-#: asociatie/forms.py:56 asociatie/forms.py:116
+#: asociatie/forms.py:54
 msgid "07xx xxx xxx"
 msgstr "07xx xxx xxx"
 
-#: asociatie/forms.py:62
+#: asociatie/forms.py:73
 msgid "Adresa e deja folosită de altă persoană din asociație."
 msgstr "This address is already used by another person in the association."
 
-#: asociatie/forms.py:67
+#: asociatie/forms.py:78
 msgid "Adresa e deja folosită pentru autentificare de alt cont."
 msgstr "This address is already used to log in by another account."
 
-#: asociatie/forms.py:74
+#: asociatie/forms.py:85
 msgid "Numărul nu pare valid (ex.: 0722 123 456 sau +40 722 123 456)."
 msgstr "The number doesn't look valid (e.g. 0722 123 456 or +40 722 123 456)."
 
-#: asociatie/forms.py:76
+#: asociatie/forms.py:87
 msgid "Numărul e deja folosit de altă persoană din asociație."
 msgstr "This number is already used by another person in the association."
 
-#: asociatie/forms.py:81
+#: asociatie/forms.py:92
 msgid "Numărul e deja folosit pentru autentificare de alt cont."
 msgstr "This number is already used to log in by another account."
 
-#: asociatie/forms.py:95
+#: asociatie/forms.py:106
 msgid "Păstrează cel puțin un e-mail sau un telefon: cu ele intri în cont."
 msgstr "Keep at least an email or a phone number: you sign in with them."
 
-#: asociatie/forms.py:110
+#: asociatie/forms.py:121
 msgid "persoana"
 msgstr "person"
 
-#: asociatie/forms.py:111
+#: asociatie/forms.py:122
 msgid ""
 "Președintele și comitetul: doar proprietari. Cenzorul: orice persoană din "
 "listă sau una nouă, mai jos."
@@ -605,23 +605,23 @@ msgstr ""
 "President and committee: owners only. Auditor: anyone on the list, or a new "
 "person below."
 
-#: asociatie/forms.py:112 asociatie/models.py:104
+#: asociatie/forms.py:123 asociatie/models.py:104
 msgid "prenume"
 msgstr "first name"
 
-#: asociatie/forms.py:113 asociatie/models.py:105
+#: asociatie/forms.py:124 asociatie/models.py:105
 msgid "nume"
 msgstr "last name"
 
-#: asociatie/forms.py:139
+#: asociatie/forms.py:150
 msgid "Alege o persoană din listă sau completează una nouă, nu amândouă."
 msgstr "Pick a person from the list or fill in a new one, not both."
 
-#: asociatie/forms.py:141
+#: asociatie/forms.py:152
 msgid "Alege persoana."
 msgstr "Pick the person."
 
-#: asociatie/forms.py:144
+#: asociatie/forms.py:155
 msgid ""
 "Doar cenzorul poate fi din afara asociației. Președintele și membrii "
 "comitetului se aleg dintre proprietari."
@@ -629,11 +629,11 @@ msgstr ""
 "Only the auditor can be from outside the association. The president and the "
 "committee members are elected from among the owners."
 
-#: asociatie/forms.py:147
+#: asociatie/forms.py:158
 msgid "Completează prenumele și numele cenzorului."
 msgstr "Fill in the auditor's first and last name."
 
-#: asociatie/forms.py:150
+#: asociatie/forms.py:161
 #, python-brace-format
 msgid ""
 "{p} nu e proprietar în asociație. Președintele și membrii comitetului se "
@@ -642,44 +642,59 @@ msgstr ""
 "{p} is not an owner in the association. The president and the committee "
 "members are elected from among the owners."
 
-#: asociatie/forms.py:176
+#: asociatie/forms.py:192
+msgid "data de început"
+msgstr "start date"
+
+#: asociatie/forms.py:200
+msgid "Mandatul e în vigoare, așa că nu poate începe în viitor."
+msgstr "The mandate is in force, so it can't start in the future."
+
+#: asociatie/forms.py:203
+#, python-brace-format
+msgid ""
+"{persoana} a fost președinte de la {data}. Mandatul nu poate începe mai "
+"devreme."
+msgstr "{persoana} was president from {data}. The mandate can't start earlier."
+
+#: asociatie/forms.py:209
 msgid "canalul"
 msgstr "channel"
 
-#: asociatie/forms.py:177 asociatie/models.py:254 documente/forms.py:70
+#: asociatie/forms.py:210 asociatie/models.py:261 documente/forms.py:70
 msgid "data semnării"
 msgstr "date signed"
 
-#: asociatie/forms.py:178
+#: asociatie/forms.py:211
 msgid "formularul semnat, scanat (PDF, JPG sau PNG, max. 5 MB)"
 msgstr "the signed form, scanned (PDF, JPG or PNG, max. 5 MB)"
 
-#: asociatie/forms.py:187
+#: asociatie/forms.py:220
 msgid "Fișierul depășește 5 MB."
 msgstr "The file is larger than 5 MB."
 
-#: asociatie/forms.py:190
+#: asociatie/forms.py:223
 msgid "Sunt acceptate doar fișiere PDF, JPG sau PNG."
 msgstr "Only PDF, JPG or PNG files are accepted."
 
-#: asociatie/forms.py:194
+#: asociatie/forms.py:227
 msgid "Fișierul nu pare a fi un PDF sau o imagine."
 msgstr "The file doesn't look like a PDF or an image."
 
-#: asociatie/forms.py:203
+#: asociatie/forms.py:236
 msgid "Persoana nu are contact definit pe acest canal. Adaugă-l întâi."
 msgstr "This person has no contact on this channel. Add it first."
 
-#: asociatie/forms.py:208 asociatie/templates/asociatie/profil_cod.html:9
+#: asociatie/forms.py:241 asociatie/templates/asociatie/profil_cod.html:9
 #: verificare/templates/verificare/_pas.html:9
 msgid "Codul primit"
 msgstr "Code received"
 
-#: asociatie/forms.py:214
+#: asociatie/forms.py:247
 msgid "Am citit textul și îmi dau acordul scris pentru acest canal."
 msgstr "I have read the text and give my written consent for this channel."
 
-#: asociatie/forms.py:218
+#: asociatie/forms.py:251
 msgid "Fișier CSV"
 msgstr "CSV file"
 
@@ -958,65 +973,65 @@ msgstr "mandate"
 msgid "mandate"
 msgstr "mandates"
 
-#: asociatie/models.py:244
+#: asociatie/models.py:251
 msgid "În aplicație, cu cod de confirmare"
 msgstr "In the app, with a confirmation code"
 
-#: asociatie/models.py:245
+#: asociatie/models.py:252
 msgid "Pe hârtie, scanat de președinte"
 msgstr "On paper, scanned by the president"
 
-#: asociatie/models.py:249
+#: asociatie/models.py:256
 msgid "adresa sau numărul confirmat"
 msgstr "confirmed address or number"
 
-#: asociatie/models.py:251
+#: asociatie/models.py:258
 msgid "textul acordului, la data acordării"
 msgstr "consent text, as of the date given"
 
-#: asociatie/models.py:255
+#: asociatie/models.py:262
 msgid "formularul scanat"
 msgstr "scanned form"
 
-#: asociatie/models.py:265
+#: asociatie/models.py:272
 msgid "acord de comunicare electronică"
 msgstr "electronic communication consent"
 
-#: asociatie/models.py:266
+#: asociatie/models.py:273
 msgid "acorduri de comunicare electronică"
 msgstr "electronic communication consents"
 
-#: asociatie/models.py:335
+#: asociatie/models.py:342
 msgid "eveniment din jurnal"
 msgstr "audit log entry"
 
-#: asociatie/models.py:336
+#: asociatie/models.py:343
 msgid "jurnal de audit"
 msgstr "audit log"
 
-#: asociatie/servicii.py:32
+#: asociatie/servicii.py:33
 msgid "Persoana nu are contact pe acest canal."
 msgstr "This person has no contact on this channel."
 
-#: asociatie/servicii.py:87
+#: asociatie/servicii.py:88
 msgid "conducerea asociației"
 msgstr "the association's management"
 
-#: asociatie/servicii.py:91
+#: asociatie/servicii.py:92
 msgid "e-mailul"
 msgstr "email address"
 
-#: asociatie/servicii.py:91
+#: asociatie/servicii.py:92
 msgid "telefonul"
 msgstr "phone number"
 
-#: asociatie/servicii.py:95 asociatie/servicii.py:126 consultari/servicii.py:99
+#: asociatie/servicii.py:96 asociatie/servicii.py:127 consultari/servicii.py:99
 #: documente/servicii.py:110 sedinte/servicii.py:132 verificare/servicii.py:66
 #, python-brace-format
 msgid "Bună ziua, {prenume},"
 msgstr "Hello {prenume},"
 
-#: asociatie/servicii.py:96
+#: asociatie/servicii.py:97
 #, python-brace-format
 msgid ""
 "{cine} a schimbat în Asocio ({asociatie}) {canale} cu care intri în cont și "
@@ -1025,7 +1040,7 @@ msgstr ""
 "{cine} changed, in Asocio ({asociatie}), the {canale} you log in with and "
 "receive confirmation codes on."
 
-#: asociatie/servicii.py:98
+#: asociatie/servicii.py:99
 #, python-brace-format
 msgid ""
 "Dacă nu tu ai cerut schimbarea, anunță imediat cenzorul sau comitetul "
@@ -1036,7 +1051,7 @@ msgstr ""
 "committee right away. For {ore} hours the new contact can't receive codes "
 "for votes or confirmations, nor password reset links."
 
-#: asociatie/servicii.py:102
+#: asociatie/servicii.py:103
 #, python-brace-format
 msgid ""
 "Asocio: {cine} a schimbat {canale} contului tau. Daca nu ai cerut asta, "
@@ -1045,11 +1060,11 @@ msgstr ""
 "Asocio: {cine} changed the {canale} of your account. If you did not ask for "
 "this, tell the association's auditor."
 
-#: asociatie/servicii.py:104
+#: asociatie/servicii.py:105
 msgid "Contactul contului tău Asocio a fost schimbat"
 msgstr "The contact details of your Asocio account were changed"
 
-#: asociatie/servicii.py:121
+#: asociatie/servicii.py:122
 #, python-brace-format
 msgid ""
 "Codul tău Asocio pentru acordul de comunicare: {cod}. Valabil {minute} "
@@ -1058,7 +1073,7 @@ msgstr ""
 "Your Asocio code for the communication consent: {cod}. Valid for {minute} "
 "minutes."
 
-#: asociatie/servicii.py:127
+#: asociatie/servicii.py:128
 #, python-brace-format
 msgid ""
 "Codul pentru confirmarea acordului de comunicare pe e-mail cu {asociatie} "
@@ -1066,7 +1081,7 @@ msgid ""
 msgstr ""
 "The code to confirm your consent to email communication with {asociatie} is:"
 
-#: asociatie/servicii.py:129
+#: asociatie/servicii.py:130
 #, python-brace-format
 msgid ""
 "Codul e valabil {minute} minute. Dacă nu tu ai cerut codul, ignoră acest "
@@ -1075,35 +1090,35 @@ msgstr ""
 "The code is valid for {minute} minutes. If you didn't ask for it, ignore "
 "this message."
 
-#: asociatie/servicii.py:131
+#: asociatie/servicii.py:132
 #, python-brace-format
 msgid "Codul de confirmare: {cod}"
 msgstr "Confirmation code: {cod}"
 
-#: asociatie/servicii.py:171
+#: asociatie/servicii.py:172
 msgid "Președintele și membrii comitetului se aleg dintre proprietari."
 msgstr ""
 "The president and the committee members are elected from among the owners."
 
-#: asociatie/servicii.py:203
+#: asociatie/servicii.py:235
 #, python-brace-format
 msgid "„{valoare}” nu e un număr"
 msgstr "“{valoare}” is not a number"
 
-#: asociatie/servicii.py:208
+#: asociatie/servicii.py:240
 msgid "lipsește numărul apartamentului"
 msgstr "the apartment number is missing"
 
-#: asociatie/servicii.py:227
+#: asociatie/servicii.py:259
 #, python-brace-format
 msgid "telefonul „{telefon}” nu e valid"
 msgstr "the phone number “{telefon}” is not valid"
 
-#: asociatie/servicii.py:258
+#: asociatie/servicii.py:290
 msgid "Lipsește coloana „apartament”. Folosește modelul de fișier."
 msgstr "The “apartament” column is missing. Use the template file."
 
-#: asociatie/servicii.py:268
+#: asociatie/servicii.py:300
 #, python-brace-format
 msgid "Rândul {rand}: {eroare}"
 msgstr "Row {rand}: {eroare}"
@@ -1242,8 +1257,8 @@ msgid "Fără acord"
 msgstr "No consent"
 
 #: asociatie/templates/asociatie/_campuri.html:6
-#: asociatie/templates/asociatie/roluri.html:27
-#: asociatie/templates/asociatie/roluri.html:34
+#: asociatie/templates/asociatie/roluri.html:28
+#: asociatie/templates/asociatie/roluri.html:35
 #: consultari/templates/consultari/raspuns.html:20
 #: consultari/templates/consultari/raspuns.html:24
 msgid "(opțional)"
@@ -2459,7 +2474,7 @@ msgstr ""
 "A new email or number must be confirmed again before you receive notices on "
 "it."
 
-#: asociatie/templates/asociatie/profil.html:54 asociatie/views.py:505
+#: asociatie/templates/asociatie/profil.html:54 asociatie/views.py:523
 msgid "Editează datele mele"
 msgstr "Edit my details"
 
@@ -2637,34 +2652,38 @@ msgid "Nu apare ca proprietar: adaugă-l la apartamentul lui"
 msgstr "Not listed as an owner: add them to their apartment"
 
 #: asociatie/templates/asociatie/roluri.html:16
+msgid "Editează mandatul"
+msgstr "Edit mandate"
+
+#: asociatie/templates/asociatie/roluri.html:17
 #, python-format
 msgid "Închei azi mandatul lui %(persoana)s?"
 msgstr "End %(persoana)s's mandate today?"
 
-#: asociatie/templates/asociatie/roluri.html:16
+#: asociatie/templates/asociatie/roluri.html:17
 msgid "Încheie"
 msgstr "End"
 
-#: asociatie/templates/asociatie/roluri.html:18
+#: asociatie/templates/asociatie/roluri.html:19
 msgid "Niciun mandat în vigoare."
 msgstr "No current mandates."
 
-#: asociatie/templates/asociatie/roluri.html:23
+#: asociatie/templates/asociatie/roluri.html:24
 msgid "Mandat nou"
 msgstr "New mandate"
 
-#: asociatie/templates/asociatie/roluri.html:24
+#: asociatie/templates/asociatie/roluri.html:25
 msgid ""
 "Un președinte nou încheie automat mandatul celui vechi, la aceeași dată."
 msgstr ""
 "A new president automatically ends the previous president's mandate, on the "
 "same date."
 
-#: asociatie/templates/asociatie/roluri.html:31
+#: asociatie/templates/asociatie/roluri.html:32
 msgid "Cenzor din afara asociației (ex. expert contabil)"
 msgstr "Auditor from outside the association (e.g. a chartered accountant)"
 
-#: asociatie/templates/asociatie/roluri.html:32
+#: asociatie/templates/asociatie/roluri.html:33
 msgid ""
 "Lasă „Persoana” goală și completează datele. Va putea primi invitație de "
 "înrolare și va avea acces de cenzor, fără drepturi de proprietar."
@@ -2672,15 +2691,15 @@ msgstr ""
 "Leave “Person” empty and fill in the details. They can receive an enrollment "
 "invitation and will have auditor access, without owner rights."
 
-#: asociatie/templates/asociatie/roluri.html:38
+#: asociatie/templates/asociatie/roluri.html:39
 msgid "Adaugă mandatul"
 msgstr "Add the mandate"
 
-#: asociatie/templates/asociatie/roluri.html:42
+#: asociatie/templates/asociatie/roluri.html:43
 msgid "Ce poate face fiecare rol"
 msgstr "What each role can do"
 
-#: asociatie/templates/asociatie/roluri.html:44
+#: asociatie/templates/asociatie/roluri.html:45
 msgid ""
 "Gestionează proprietarii, rolurile și acordurile pe hârtie; convoacă și "
 "conduce adunarea."
@@ -2688,14 +2707,14 @@ msgstr ""
 "Manages owners, roles and paper consents; convenes and chairs the general "
 "meeting."
 
-#: asociatie/templates/asociatie/roluri.html:45
+#: asociatie/templates/asociatie/roluri.html:46
 msgid ""
 "Vede evidența și starea acordurilor; pregătește documentele pentru adunare."
 msgstr ""
 "Sees the records and the consent status; prepares the documents for the "
 "general meeting."
 
-#: asociatie/templates/asociatie/roluri.html:46
+#: asociatie/templates/asociatie/roluri.html:47
 msgid ""
 "Vede evidența, acordurile și jurnalul de audit, ca să verifice conducerea. "
 "Poate fi și din afara asociației."
@@ -2703,11 +2722,11 @@ msgstr ""
 "Sees the records, the consents and the audit log, to check on the "
 "management. Can also be from outside the association."
 
-#: asociatie/templates/asociatie/roluri.html:47
+#: asociatie/templates/asociatie/roluri.html:48
 msgid "Își vede apartamentul și își dă sau retrage acordul pentru comunicare."
 msgstr "Sees their apartment and gives or withdraws consent to communication."
 
-#: asociatie/templates/asociatie/roluri.html:53
+#: asociatie/templates/asociatie/roluri.html:54
 msgid "Mandate încheiate"
 msgstr "Ended mandates"
 
@@ -2748,7 +2767,7 @@ msgstr ""
 "Import successful: {apartamente} new apartments, {persoane} new people, "
 "{proprietati} new ownerships."
 
-#: asociatie/views.py:233 asociatie/views.py:502
+#: asociatie/views.py:233 asociatie/views.py:520
 msgid "Datele au fost salvate."
 msgstr "The details have been saved."
 
@@ -2884,7 +2903,33 @@ msgid "{p} nu are încă cont. Îi poți trimite invitația din pagina lui."
 msgstr ""
 "{p} has no account yet. You can send them the invitation from their page."
 
-#: asociatie/views.py:444
+#: asociatie/views.py:446
+#, python-brace-format
+msgid "Mandatul lui {persoana} a fost corectat."
+msgstr "{persoana}'s mandate has been corrected."
+
+#: asociatie/views.py:448
+msgid ""
+"Corectezi datele mandatului, fără să schimbi persoana sau rolul. Valorile "
+"vechi și cele noi rămân în jurnalul de audit."
+msgstr ""
+"You are correcting the mandate's details, not the person or the role. The "
+"old and new values stay in the audit log."
+
+#: asociatie/views.py:451
+msgid ""
+"Dacă muți data de început, mandatul președintelui dinainte se încheie la "
+"noua dată."
+msgstr ""
+"If you move the start date, the previous president's mandate ends on the new "
+"date."
+
+#: asociatie/views.py:454
+#, python-brace-format
+msgid "Editează mandatul: {persoana}, {rol}"
+msgstr "Edit mandate: {persoana}, {rol}"
+
+#: asociatie/views.py:462
 msgid ""
 "Nu-ți poți încheia propriul mandat de președinte. Adaugă întâi noul "
 "președinte: mandatul tău se încheie automat."
@@ -2892,12 +2937,12 @@ msgstr ""
 "You can't end your own mandate as president. Add the new president first: "
 "your mandate ends automatically."
 
-#: asociatie/views.py:448
+#: asociatie/views.py:466
 #, python-brace-format
 msgid "Mandatul lui {persoana} s-a încheiat."
 msgstr "{persoana}'s mandate has ended."
 
-#: asociatie/views.py:506
+#: asociatie/views.py:524
 msgid ""
 "Te autentifici cu e-mailul sau telefonul de aici. Dacă schimbi unul dintre "
 "ele, acordul pe acel canal se retrage automat și îl poți da din nou din "
@@ -2907,11 +2952,11 @@ msgstr ""
 "of them, consent on that channel is withdrawn automatically and you can give "
 "it again from your profile."
 
-#: asociatie/views.py:522
+#: asociatie/views.py:540
 msgid "Limba a fost schimbată."
 msgstr "The language has been changed."
 
-#: asociatie/views.py:537
+#: asociatie/views.py:555
 msgid ""
 "Nu ai o adresă de e-mail în evidența asociației. Cere președintelui să o "
 "adauge."
@@ -2919,7 +2964,7 @@ msgstr ""
 "You have no email address in the association's records. Ask the president to "
 "add one."
 
-#: asociatie/views.py:539
+#: asociatie/views.py:557
 msgid ""
 "Nu ai un număr de telefon în evidența asociației. Cere președintelui să îl "
 "adauge."
@@ -2927,40 +2972,40 @@ msgstr ""
 "You have no phone number in the association's records. Ask the president to "
 "add one."
 
-#: asociatie/views.py:545
+#: asociatie/views.py:563
 msgid "Codul nu a putut fi trimis. Încearcă din nou peste câteva minute."
 msgstr "The code could not be sent. Try again in a few minutes."
 
-#: asociatie/views.py:562 verificare/servicii.py:157
+#: asociatie/views.py:580 verificare/servicii.py:157
 #, python-brace-format
 msgid "Mai ai {n} încercare."
 msgid_plural "Mai ai {n} încercări."
 msgstr[0] "You have {n} attempt left."
 msgstr[1] "You have {n} attempts left."
 
-#: asociatie/views.py:563 verificare/servicii.py:158
+#: asociatie/views.py:581 verificare/servicii.py:158
 msgid "Ai epuizat încercările; cere un cod nou."
 msgstr "You have used up your attempts; ask for a new code."
 
-#: asociatie/views.py:564 verificare/servicii.py:159
+#: asociatie/views.py:582 verificare/servicii.py:159
 msgid "Codul nu e corect."
 msgstr "The code is incorrect."
 
-#: asociatie/views.py:567
+#: asociatie/views.py:585
 msgid "Contactul s-a schimbat între timp. Reia confirmarea."
 msgstr "The contact has changed in the meantime. Start the confirmation again."
 
-#: asociatie/views.py:572
+#: asociatie/views.py:590
 #, python-brace-format
 msgid "Gata. De acum primești convocările și hotărârile și pe {canal}."
 msgstr ""
 "Done. From now on you also receive meeting notices and decisions by {canal}."
 
-#: asociatie/views.py:581
+#: asociatie/views.py:599
 msgid "Codul a expirat sau a fost folosit. Cere unul nou."
 msgstr "The code has expired or has been used. Ask for a new one."
 
-#: asociatie/views.py:601
+#: asociatie/views.py:619
 #, python-brace-format
 msgid ""
 "Ai retras acordul pentru {CANALE}. Se aplică de la următoarea comunicare."

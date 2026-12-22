@@ -25,6 +25,7 @@ urlpatterns = [
     path("acorduri/<int:pk>/document/", views.acord_document, name="acord_document"),
     path("acorduri/<int:pk>/retrage/", views.acord_retrage_scris, name="acord_retrage_scris"),
     path("roluri/", views.roluri, name="roluri"),
+    path("roluri/<int:pk>/editeaza/", views.mandat_editeaza, name="mandat_editeaza"),
     path("roluri/<int:pk>/incheie/", views.mandat_incheie, name="mandat_incheie"),
     path("jurnal/", views.jurnal_audit, name="jurnal"),
     path("mesaje/", mesaje.mesaje, name="mesaje"),
