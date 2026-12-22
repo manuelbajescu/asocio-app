@@ -11,7 +11,7 @@ from django.conf import settings
 from django.views.decorators.http import require_GET, require_http_methods
 
 from . import limitare, resetare
-from .forms import ParolaUitataForm, SetareParolaForm
+from .forms import InrolareForm, ParolaUitataForm, SetareParolaForm
 from .models import Invitatie, ResetareParola
 from django.utils.translation import gettext as _
 
@@ -49,7 +49,8 @@ def inrolare(request, token):
         return render(request, "accounts/inrolare_invalida.html", status=410)
 
     user_model = get_user_model()
-    form = SetareParolaForm(request.POST or None)
+    cere_nume = not (inv.persoana.nume_complet if inv.persoana_id else inv.nume.strip())
+    form = InrolareForm(request.POST or None, cere_nume=cere_nume)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             inv = Invitatie.objects.select_for_update().get(pk=inv.pk)
@@ -62,6 +63,8 @@ def inrolare(request, token):
                     return render(request, "accounts/inrolare.html", {"inv": inv, "form": form})
             else:
                 user = inv.utilizator or _gaseste_sau_creeaza(user_model, inv)
+            if cere_nume:
+                user.first_name, user.last_name = form.cleaned_data["prenume"], form.cleaned_data["nume"]
             user.set_password(form.cleaned_data["parola1"])
             user.is_active = True
             user.save()
@@ -130,6 +133,9 @@ def _leaga_persoana(user, inv, request):
                                         telefon=user.telefon or "", utilizator=user)
         if inv.rol == "presedinte" and not Mandat.objects.filter(rol="presedinte", data_sfarsit__isnull=True).exists():
             Mandat.objects.create(persoana=p, rol="presedinte", hotarare="Înrolat la crearea instanței")
+    if not p.nume_complet and user.get_full_name():
+        p.prenume, p.nume = user.first_name, user.last_name
+        p.save(update_fields=["prenume", "nume"])
     if p.utilizator_id != user.pk:
         p.utilizator = user
         p.save(update_fields=["utilizator"])

@@ -18,8 +18,8 @@ from core import limba
 
 from . import permisiuni, servicii
 from .audit import jurnal
-from .forms import (AcordAplicatieForm, AcordHartieForm, ApartamentForm, AsociatieForm, CodForm, ImportForm,
-                    MandatForm, PersoanaForm, ProprietateForm)
+from .forms import (AcordAplicatieForm, AcordHartieForm, ApartamentForm, AsociatieForm, CodForm,
+                    DateleMeleForm, ImportForm, MandatForm, PersoanaForm, ProprietateForm)
 from .models import (AcordComunicare, Apartament, Asociatie, CodConfirmare, Eveniment, Mandat, Persoana,
                      Proprietate, Scara)
 from .permisiuni import cere, poate
@@ -212,17 +212,24 @@ def persoana(request, pk):
     })
 
 
+def _salveaza_persoana(request, form, vechi):
+    """Save the details; the contact goes through the service, which handles consents, account and audit."""
+    email, telefon = form.cleaned_data["email"], form.cleaned_data["telefon"]
+    p = form.save(commit=False)
+    p.email, p.telefon = vechi
+    p.save()
+    servicii.actualizeaza_contact(request, p, email, telefon)
+
+
 @cere("gestioneaza_proprietari")
 def persoana_editeaza(request, pk):
     p = get_object_or_404(Persoana, pk=pk)
+    if p.utilizator_id == request.user.pk:
+        return redirect("profil_date")
     vechi = (p.email, p.telefon)
     form = PersoanaForm(request.POST or None, instance=p)
     if request.method == "POST" and form.is_valid():
-        email, telefon = form.cleaned_data["email"], form.cleaned_data["telefon"]
-        p = form.save(commit=False)
-        p.email, p.telefon = vechi
-        p.save()
-        servicii.actualizeaza_contact(request, p, email, telefon)
+        _salveaza_persoana(request, form, vechi)
         messages.success(request, _("Datele au fost salvate."))
         return redirect("persoana", pk=p.pk)
     return render(request, TPL_FORM, {
@@ -482,6 +489,23 @@ def profil(request):
     ctx.update(limbi=settings.LANGUAGES, limba_aleasa=request.user.limba,
                limba_asociatiei=dict(settings.LANGUAGES).get(limba.implicita()))
     return render(request, "asociatie/profil.html", ctx)
+
+
+@cere("gestioneaza_proprietari")
+def profil_date(request):
+    """The president keeps the records, so they also edit their own details; everyone else asks the president."""
+    p = _persoana_mea(request)
+    vechi = (p.email, p.telefon)
+    form = DateleMeleForm(request.POST or None, instance=p)
+    if request.method == "POST" and form.is_valid():
+        _salveaza_persoana(request, form, vechi)
+        messages.success(request, _("Datele au fost salvate."))
+        return redirect("profil")
+    return render(request, TPL_FORM, {
+        "form": form, "titlu": _("Editează datele mele"), "nav": "profil",
+        "nota": _("Te autentifici cu e-mailul sau telefonul de aici. Dacă schimbi unul dintre ele, acordul pe acel "
+                  "canal se retrage automat și îl poți da din nou din profil."),
+    })
 
 
 @login_required

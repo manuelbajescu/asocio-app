@@ -10,7 +10,7 @@
     {% for m in active %}
       <div class="list-row">
         <span class="avatar">{{ m.persoana.initiale }}</span>
-        <span class="grow">{% if poate.vede_apartamente %}<a href="{% url 'persoana' m.persoana.pk %}"><b>{{ m.persoana }}</b></a>{% else %}<b>{{ m.persoana }}</b>{% endif %}
+        <span class="grow">{% if poate.vede_apartamente %}<a href="{% url 'persoana' m.persoana.pk %}"><b>{% if poate.vede_contacte %}{{ m.persoana.nume_sau_contact }}{% else %}{{ m.persoana }}{% endif %}</b></a>{% else %}<b>{{ m.persoana }}</b>{% endif %}
           <span class="caption muted">{% blocktranslate trimmed with rol=m.get_rol_display data_inceput=m.data_inceput|date:"j F Y"|lower_ro %}{{ rol }} din {{ data_inceput }}{% endblocktranslate %}{% if m.hotarare %} · {{ m.hotarare }}{% endif %}</span>
           {% if m.persoana.pk not in proprietari %}{% if m.rol == "cenzor" %}<span class="chip info" style="align-self:flex-start">{% translate "Din afara asociației" %}</span>{% elif poate.gestioneaza_roluri %}<span class="chip warn" style="align-self:flex-start;white-space:normal">{% translate "Nu apare ca proprietar: adaugă-l la apartamentul lui" %}</span>{% endif %}{% endif %}</span>
         {% if poate.gestioneaza_roluri %}<form method="post" action="{% url 'mandat_incheie' m.pk %}" data-confirm="{% blocktranslate trimmed with persoana=m.persoana %}Închei azi mandatul lui {{ persoana }}?{% endblocktranslate %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Încheie" %}</button></form>{% endif %}

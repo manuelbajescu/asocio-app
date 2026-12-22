@@ -53,7 +53,7 @@ def context_tablou(request):
 
         luna = luna_curenta()
         ctx["mesaje_luna"] = {**sumar_luna(luna), "nume": nume_luna(luna)}
-    atentie = []
+    atentie = _primii_pasi(p, n_ap) if p and permisiuni.poate(user, "gestioneaza_proprietari") else []
     if fara_proprietar:
         atentie.append(("warn", ngettext("Un apartament fără proprietar în evidență",
                                          "{n} apartamente fără proprietar în evidență", fara_proprietar
@@ -76,6 +76,21 @@ def context_tablou(request):
     return ctx
 
 
+
+def _primii_pasi(p, n_ap):
+    """What the president of a new instance still has to fill in, before the numbers mean anything."""
+    pasi = []
+    if not p.nume_complet:
+        pasi.append(("warn", _("Completează-ți numele și telefonul"),
+                     _("Numele apare în convocări, procese-verbale și registre."), "profil_date", ""))
+    if not n_ap:
+        pasi.append(("info", _("Adaugă apartamentele și proprietarii"),
+                     _("Unul câte unul sau toate odată, dintr-un fișier CSV."), "apartamente", ""))
+    if not p.proprietati_active().exists():
+        pasi.append(("info", _("Nu apari încă drept proprietar"),
+                     _("Adaugă-te la apartamentul tău: cifrele de mai sus, inclusiv acordurile, numără doar "
+                       "proprietarii."), "apartamente", ""))
+    return pasi
 
 
 def _sedinte(user, p):
