@@ -68,6 +68,8 @@ def _totaluri(qs) -> dict:
         segmente=Sum("segmente", filter=PLECATE & Q(canal="sms"), default=0),
         simulate=Count("pk", filter=Q(stare=Mesaj.Stare.SIMULAT)),
         erori=Count("pk", filter=Q(stare=Mesaj.Stare.EROARE)),
+        erori_email=Count("pk", filter=Q(stare=Mesaj.Stare.EROARE, canal="email")),
+        erori_sms=Count("pk", filter=Q(stare=Mesaj.Stare.EROARE, canal="sms")),
     )
 
 
