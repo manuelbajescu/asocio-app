@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 11:35+0200\n"
+"POT-Creation-Date: 2026-12-22 11:47+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -211,7 +211,7 @@ msgstr "Other"
 msgid "Trimis"
 msgstr "Sent"
 
-#: accounts/models.py:191 asociatie/mesaje.py:165
+#: accounts/models.py:191 asociatie/mesaje.py:167
 msgid "Eroare"
 msgstr "Error"
 
@@ -683,7 +683,7 @@ msgstr "I have read the text and give my written consent for this channel."
 msgid "Fișier CSV"
 msgstr "CSV file"
 
-#: asociatie/mesaje.py:163 registre/templates/registre/eveniment.html:10
+#: asociatie/mesaje.py:165 registre/templates/registre/eveniment.html:10
 #: registre/templates/registre/registre.html:26
 #: registre/templates/registre/registre.html:28
 #: registre/templates/registre/registre.html:40
@@ -695,7 +695,7 @@ msgstr "CSV file"
 msgid "Data"
 msgstr "Date"
 
-#: asociatie/mesaje.py:163 asociatie/templates/asociatie/mesaje.html:57
+#: asociatie/mesaje.py:165 asociatie/templates/asociatie/mesaje.html:57
 #: consultari/templates/consultari/consultare.html:84
 #: consultari/templates/consultari/consultare.html:90
 #: documente/templates/documente/document_conducere.html:43
@@ -703,22 +703,22 @@ msgstr "Date"
 msgid "Canal"
 msgstr "Channel"
 
-#: asociatie/mesaje.py:163
+#: asociatie/mesaje.py:165
 msgid "Scop"
 msgstr "Purpose"
 
-#: asociatie/mesaje.py:163
+#: asociatie/mesaje.py:165
 msgid "Destinatar"
 msgstr "Recipient"
 
-#: asociatie/mesaje.py:163
+#: asociatie/mesaje.py:165
 #: asociatie/templates/asociatie/proprietar_adauga.html:13
 #: registre/templates/registre/registre.html:104
 #: registre/templates/registre/registre.html:105
 msgid "Persoana"
 msgstr "Person"
 
-#: asociatie/mesaje.py:164 registre/templates/registre/eveniment.html:12
+#: asociatie/mesaje.py:166 registre/templates/registre/eveniment.html:12
 #: registre/templates/registre/registre.html:26
 #: registre/templates/registre/registre.html:33
 #: registre/templates/registre/registre.html:40
@@ -730,15 +730,15 @@ msgstr "Person"
 msgid "Stare"
 msgstr "Status"
 
-#: asociatie/mesaje.py:164
+#: asociatie/mesaje.py:166
 msgid "Caractere"
 msgstr "Characters"
 
-#: asociatie/mesaje.py:164 asociatie/templates/asociatie/mesaje.html:17
+#: asociatie/mesaje.py:166 asociatie/templates/asociatie/mesaje.html:17
 msgid "Segmente SMS"
 msgstr "SMS segments"
 
-#: asociatie/mesaje.py:164
+#: asociatie/mesaje.py:166
 msgid "ID furnizor"
 msgstr "Provider ID"
 
@@ -2012,6 +2012,11 @@ msgstr "the unit billed by the SMS provider"
 #: asociatie/templates/asociatie/mesaje.html:18
 msgid "Eșuate"
 msgstr "Failed"
+
+#: asociatie/templates/asociatie/mesaje.html:18
+#, python-format
+msgid "%(email)s e-mail · %(sms)s SMS"
+msgstr "%(email)s email · %(sms)s SMS"
 
 #: asociatie/templates/asociatie/mesaje.html:18
 msgid "nu au plecat, nu se numără"
@@ -4171,8 +4176,17 @@ msgstr "%(segmente)s SMS segments"
 
 #: core/templates/core/home.html:31
 #, python-format
-msgid "%(erori)s eșuate"
-msgstr "%(erori)s failed"
+msgid "%(n)s e-mail eșuat"
+msgid_plural "%(n)s e-mailuri eșuate"
+msgstr[0] "%(n)s failed email"
+msgstr[1] "%(n)s failed emails"
+
+#: core/templates/core/home.html:31
+#, python-format
+msgid "%(n)s SMS eșuat"
+msgid_plural "%(n)s SMS-uri eșuate"
+msgstr[0] "%(n)s failed SMS"
+msgstr[1] "%(n)s failed SMS"
 
 #: core/templates/core/home.html:36
 msgid "Necesită atenția ta"

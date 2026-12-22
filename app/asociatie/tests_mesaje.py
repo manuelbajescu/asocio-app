@@ -53,6 +53,7 @@ class EvidentaTests(Baza):
     def test_sumar_pe_luna_fara_erori(self):
         s = sumar_luna(date(2026, 11, 1))
         self.assertEqual((s["email"], s["sms"], s["segmente"], s["erori"], s["simulate"]), (2, 2, 3, 1, 1))
+        self.assertEqual((s["erori_email"], s["erori_sms"]), (0, 1))
         pe_scop = {r["scop"]: r for r in s["scopuri"]}
         self.assertEqual(pe_scop["convocare"]["segmente"], 2)
         self.assertNotIn("reamintire_convocare", pe_scop)
@@ -95,3 +96,17 @@ class CodAscunsTests(Baza):
         self.assertNotIn("123456", m.subiect)
         self.client.force_login(self.u_pres)
         self.assertNotContains(self.client.get("/mesaje/"), "123456")
+
+
+class FailedByChannelTests(Baza):
+    def test_dashboard_card_names_the_failed_channel(self):
+        """Failed emails must not read as failed SMS on the dashboard card, nor count as sent."""
+        for _ in range(2):
+            Mesaj.objects.create(canal="email", destinatar="x@exemplu.ro", scop="inrolare", stare="eroare")
+        self.client.force_login(self.u_pres)
+        r = self.client.get("/")
+        self.assertContains(r, "2 e-mailuri eșuate")
+        self.assertNotContains(r, "SMS eșuat")
+        self.assertEqual(r.context["mesaje_luna"]["email"], 0)
+        r = self.client.get("/mesaje/")
+        self.assertContains(r, "2 e-mail · 0 SMS")
