@@ -8,13 +8,14 @@ The demo instance never sends anything real: settings force the console backends
 and messages are recorded with the "simulated" status.
 """
 import logging
+from email.utils import make_msgid
 
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.utils import translation
 from django.utils.translation import gettext as _, gettext_lazy
 
-from .models import Mesaj
+from .models import Mesaj, User
 from .sms import fara_diacritice, send_sms
 
 log = logging.getLogger(__name__)
@@ -48,7 +49,10 @@ def trimite(canal, destinatar, text, subiect="", scop="", persoana=None) -> Mesa
             m.id_furnizor = send_sms(destinatar, text) or ""
         else:
             reply_to = [settings.EMAIL_REPLY_TO] if settings.EMAIL_REPLY_TO else None
-            EmailMessage(subject=subiect, body=text, to=[destinatar], reply_to=reply_to).send()
+            # Django would build the Message-ID from the container's hostname (a random id with no DNS),
+            # which spam filters distrust: use the real domain instead.
+            headers = {"Message-ID": make_msgid(domain=settings.ASOCIO_DOMAIN), "Auto-Submitted": "auto-generated"}
+            EmailMessage(subject=subiect, body=text, to=[destinatar], reply_to=reply_to, headers=headers).send()
         m.stare = Mesaj.Stare.SIMULAT if _simulat(canal) else Mesaj.Stare.TRIMIS
     except Exception as exc:  # noqa: BLE001 - any provider error is shown to the president
         log.exception("Trimiterea %s către %s a eșuat", canal, destinatar)
@@ -70,12 +74,15 @@ def mesaj_invitatie(inv, token) -> dict:
             return {"canal": "sms", "destinatar": inv.telefon,
                     "text": _("{asociatie}: activează-ți contul Asocio aici: {link}").format(asociatie=nume_asoc, link=link)}
         salut = _("Bună ziua, {nume},").format(nume=inv.nume) if inv.nume else _("Bună ziua,")
-        if inv.apartament:
+        if inv.rol == User.Rol.PRESEDINTE:  # invited when the instance is created, not by a president
+            intro = _("Contul tău de președinte pentru {asociatie} este pregătit în Asocio.").format(asociatie=nume_asoc)
+        elif inv.apartament:
             intro = _("Președintele asociației {asociatie} te-a adăugat în Asocio pentru apartamentul {apartament}.").format(asociatie=nume_asoc, apartament=inv.apartament)
         else:
             intro = _("Președintele asociației {asociatie} te-a adăugat în Asocio.").format(asociatie=nume_asoc)
         text = (
-            f"{salut}\n\n{intro}\n\n"
+            f"{salut}\n\n{intro} "
+            + _("Asocio este aplicația în care asociația publică ședințele, documentele și voturile.") + "\n\n"
             + _("Ca să-ți activezi contul și să-ți setezi parola, deschide linkul:") + f"\n{link}\n\n"
             + _("Linkul e valabil {zile} zile și poate fi folosit o singură dată.").format(zile=settings.ENROLLMENT_LINK_DAYS)
             + f"\n\n{SEMNATURA}"
