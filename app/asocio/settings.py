@@ -30,10 +30,14 @@ ASOCIO_BASE_URL = env("ASOCIO_BASE_URL", f"https://{ASOCIO_SLUG}.{ASOCIO_DOMAIN}
 ASOCIO_VERSION = env("ASOCIO_VERSION", "dev")
 # Where reports about the app itself go ("Report a problem"). Empty: users can only write to the president.
 ASOCIO_SUPPORT_EMAIL = env("ASOCIO_SUPPORT_EMAIL", "")
-# The president's assistant (asistent app). It still starts off: the president turns it on and gives their own API key.
+# The president's assistant (asistent app). It still starts off until the president turns it on.
 ASSISTANT_ENABLED = env_bool("ASSISTANT_ENABLED", True)
-# Encrypts that key in the database. Empty: derived from SECRET_KEY. Changing it means entering the key again.
+# Encrypts the president's key in the database. Empty: derived from SECRET_KEY. Changing it means entering the key again.
 ASSISTANT_ENCRYPTION_KEY = env("ASSISTANT_ENCRYPTION_KEY", "")
+# A service of the server that holds the provider's key and counts each instance's use (it speaks the provider's API).
+# With both set, presidents need no key; empty, the president gives one from the association's account.
+ASSISTANT_GATEWAY_URL = env("ASSISTANT_GATEWAY_URL", "").rstrip("/")
+ASSISTANT_GATEWAY_TOKEN = env("ASSISTANT_GATEWAY_TOKEN", "")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
 PASSWORD_RESET_LINK_HOURS = int(env("PASSWORD_RESET_LINK_HOURS", "24"))
 # Self-service resets per account in 24 hours (each one is a billed email/SMS).

@@ -93,7 +93,7 @@ class Baza(BazaAsociatie):
 class SetariTests(Baza):
     def adauga(self, eroare="", **date):
         with mock.patch("asistent.views.servicii.verifica_cheia", return_value=eroare) as v:
-            r = self.client.post("/asistent/setari/cheie/", {"cheie": CHEIE, "parola": PAROLA, "acord": "on", **date})
+            r = self.client.post("/asistent/setari/cheie/", {"cheie": CHEIE, "parola": PAROLA, **date})
         return r, v
 
     def test_oprit_la_inceput_si_doar_pentru_presedinte(self):
@@ -132,13 +132,12 @@ class SetariTests(Baza):
         with override_settings(ASSISTANT_ENCRYPTION_KEY="separat"):
             self.assertIsNone(servicii.cheia(s))
 
-    def test_cheia_cere_parola_acord_si_verificare(self):
+    def test_cheia_cere_parola_si_verificare(self):
         r, v = self.adauga(parola="gresita-de-tot")
         self.assertContains(r, "Parola nu e corectă.")
         self.assertNotContains(r, CHEIE)
         v.assert_not_called()
-        for date in ({"acord": ""}, {"cheie": "sk-altceva"}):
-            self.adauga(**date)[1].assert_not_called()
+        self.adauga(cheie="sk-altceva")[1].assert_not_called()
         r, _ = self.adauga(eroare="cheie_invalida")
         self.assertContains(r, "nu acceptă cheia")
         self.assertEqual(SetariAsistent.curente().cheie_criptata, "")
@@ -154,7 +153,11 @@ class SetariTests(Baza):
         self.client.post("/asistent/setari/stare/", {"activ": "1"})
         self.assertFalse(servicii.activ())
         self.porneste(activ=False)
-        self.client.post("/asistent/setari/stare/", {"activ": "1"})
+        r = self.client.post("/asistent/setari/stare/", {"activ": "1"})
+        self.assertContains(r, 'name="date"')  # the data note has to be accepted
+        self.assertNotContains(r, 'name="cost"')
+        self.assertFalse(servicii.activ())
+        self.client.post("/asistent/setari/stare/", {"activ": "1", "date": "on"})
         self.assertTrue(servicii.activ())
         self.client.post("/asistent/setari/stare/", {"activ": "0"})
         s = SetariAsistent.curente()
@@ -233,7 +236,7 @@ class CitireTests(Baza):
         self.assertEqual(self.client.get(f"/asistent/poze/{c.poze.first().pk}/").status_code, 404)  # not cleaned yet
 
         furnizor = self.lucreaza(raspuns(rand(scara="", telefon="0722 000 010")))
-        furnizor.assert_called_once_with(CHEIE, "claude-opus-5-6")
+        furnizor.assert_called_once_with(CHEIE, "claude-opus-5-6", "")
         poze = furnizor.return_value.citeste.call_args.args[2]
         self.assertEqual(len(poze), 2)
         self.assertNotIn(b"Telefonul", poze[0])
@@ -440,6 +443,8 @@ class DemoTests(Baza):
 class FurnizorTests(SimpleTestCase):
     """The real SDK against a fake transport: what leaves and how each answer is read."""
 
+    unelte = None
+
     def citeste(self, *evenimente, status=200, corp=None):
         self.cereri = []
         http = anthropic.DefaultHttpxClient.__mro__[1].__module__  # httpx2, whatever the SDK is built on
@@ -456,6 +461,9 @@ class FurnizorTests(SimpleTestCase):
         f.client = anthropic.Anthropic(api_key=CHEIE, max_retries=0, http_client=anthropic.DefaultHttpxClient(
             transport=httpx.MockTransport(raspunde)))
         self.furnizor = f
+        if self.unelte:
+            f.prin_serviciu = True
+            return f.discuta("sistem", self.unelte, [{"role": "user", "content": "x"}], lista.SCHEMA, 7000)
         return f.citeste("sistem", "cerere", [b"poza"], lista.SCHEMA, 7000)
 
     def evenimente(self, text, stop="end_turn", **usage):
@@ -503,3 +511,29 @@ class FurnizorTests(SimpleTestCase):
                 r = self.citeste(status=status, corp={"type": "error", "error": {"type": "e", "message": mesaj}})
             self.assertEqual((r[0], r[1].intrare, r[2]), (None, 0, cod))
             self.assertNotIn(CHEIE, "".join(jurnal.output))
+
+    def test_un_pas_de_discutie(self):
+        self.unelte = [{"name": "vezi_situatia", "description": "x", "input_schema": {"type": "object"}}]
+        ev = self.evenimente("{}", "tool_use", cache_read_input_tokens=20_000)
+        ev[1:4] = [
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "semn"}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "content_block_start", "index": 1, "content_block": {
+                "type": "tool_use", "id": "toolu_1", "name": "vezi_situatia", "input": {}}},
+            {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": '{"a": 1}'}},
+            {"type": "content_block_stop", "index": 1}]
+        continut, date, folosire, eroare = self.citeste(*ev)
+        self.assertEqual((date, eroare), (None, ""))
+        self.assertEqual((continut[0]["signature"], continut[1]["input"]), ("semn", {"a": 1}))
+        self.assertEqual(folosire.cost, Decimal("0.018"))  # the cached part at a twentieth of the price
+        corp = json.loads(self.cereri[0].content)
+        self.assertEqual(corp["tools"], self.unelte)
+        self.assertEqual(corp["cache_control"], {"type": "ephemeral"})
+        self.assertNotIn("tool_choice", corp)
+        date = self.citeste(*self.evenimente('{"text": "Da."}'))[1]
+        self.assertEqual(date, {"text": "Da."})
+        for status, mesaj, cod in ((402, "asocio_limita", "limita_asocio"), (401, "x", "serviciu"), (429, "x", "aglomerat")):
+            with self.assertLogs("asistent.furnizori", "WARNING"):
+                r = self.citeste(status=status, corp={"type": "error", "error": {"type": "e", "message": mesaj}})
+            self.assertEqual(r[3], cod)

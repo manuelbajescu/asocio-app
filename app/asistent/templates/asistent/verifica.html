@@ -6,7 +6,7 @@
 {% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
 <section class="as-verifica">
   {% include "asistent/_sursa.html" %}
-  <form method="post" class="card as-lista" data-asistent-verifica>{% csrf_token %}
+  <form method="post" class="card as-lista" data-asistent-verifica data-cod="{{ c.cod }}">{% csrf_token %}<input type="hidden" name="versiune" value="{{ c.versiune }}">
     <div class="card-head as-pad"><h2>{% blocktranslate trimmed count n=randuri|length %}{{ n }} rând{% plural %}{{ n }} rânduri{% endblocktranslate %}, {% blocktranslate trimmed count n=n_apartamente %}{{ n }} apartament{% plural %}{{ n }} apartamente{% endblocktranslate %}</h2>
       <span class="chip {% if de_verificat %}warn{% else %}good{% endif %}" data-stare role="status" data-ramase="{% translate "{n} de verificat" %}" data-gata="{% translate "Totul e verificat" %}">{% if de_verificat %}{% blocktranslate trimmed with n=de_verificat %}{{ n }} de verificat{% endblocktranslate %}{% else %}{% translate "Totul e verificat" %}{% endif %}</span></div>
     {% for v in randuri %}

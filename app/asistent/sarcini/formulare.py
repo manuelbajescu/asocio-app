@@ -1,7 +1,10 @@
 """Tasks whose draft is one of the app's own forms, filled in: the president reviews that form and saves it through
 the same validation and the same operation as when writing it by hand."""
+from datetime import date
+
 from django.core.files.base import ContentFile
 from django.urls import reverse
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy
 
 from consultari import servicii as consultari
@@ -59,6 +62,24 @@ class SarcinaFormular(Sarcina):
 
     def de_verificat(self, c):
         return len(c.date.get("lipsa", [])) + len(c.date.get("neclar", []))
+
+    def rezumat(self, c):
+        """The main fields, then the repeated part. A required field that is empty shows as missing."""
+        forme, randuri = self.deschide(c)
+        campuri, rez = c.date.get("campuri", {}), []
+        for n in self.CAMPURI:
+            f = next((f for f in forme if n in f.fields), None)
+            if f is None or not (campuri.get(n) or n in c.date.get("lipsa", [])) or campuri.get(n) is True:
+                continue
+            alegeri = dict(getattr(f.fields[n], "choices", None) or [])
+            v = str(campuri[n])
+            if isinstance(self.CAMPURI[n], Data) and v:
+                v = date_format(date.fromisoformat(v), "l, j F Y").lower()
+            rez.append((str(f[n].label), str(alegeri.get(v, v))))
+        randuri = [next(iter(r.values())) for r in c.randuri if r["inclus"]]
+        if randuri:
+            rez.insert(4, (str(self.titlu_randuri), "\n".join(f"{i}. {x}" for i, x in enumerate(randuri, 1))))
+        return rez[:6]
 
     # --- the review form
 

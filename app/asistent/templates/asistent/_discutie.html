@@ -1,0 +1,28 @@
+{% load i18n %}<div class="ch-mesaje" data-ch-stare="{% if d.in_curs %}lucru{% else %}liber{% endif %}" data-ch-ultimul="{{ ultimul.pk|default:0 }}">
+{% if not mesaje %}
+  <div class="ch-m as"><p>{% if persoana_mea.prenume %}{% blocktranslate trimmed with nume=persoana_mea.prenume %}Bună, {{ nume }}. Spune-mi ce ai de făcut, cum i-ai spune unui secretar, sau adaugă o poză. Pregătesc eu ciorna și te întreb ce lipsește.{% endblocktranslate %}{% else %}{% translate "Bună. Spune-mi ce ai de făcut, cum i-ai spune unui secretar, sau adaugă o poză. Pregătesc eu ciorna și te întreb ce lipsește." %}{% endif %}</p>
+    {% if semnale %}<p>{% translate "Din ce văd acum în aplicație:" %}</p>
+    {% for r in semnale %}<div class="ch-rec"><div><b>{{ r.titlu }}</b> {{ r.motiv }}</div><div class="ch-act">{% if not ASOCIO_DEMO %}<button type="button" class="btn btn-outline btn-sm" data-ch-spune="{{ r.cerere }}">{% translate "Ajută-mă" %}</button>{% endif %}<a class="btn btn-ghost btn-sm" href="{{ r.url }}">{% translate "Deschide" %}</a></div></div>{% endfor %}{% endif %}
+  </div>
+{% endif %}
+{% for m in mesaje %}
+  {% if m.rol == "presedinte" %}<div class="ch-m eu"><span class="sr-only">{% translate "Tu:" %}</span>{% if m.text %}<p>{{ m.text|linebreaksbr }}</p>{% endif %}
+    {% if m.poze.all %}<div class="ch-thumb">{% for p in m.poze.all %}{% if p.pregatita %}<a href="{% url 'asistent_poza' p.pk %}" target="_blank" rel="noopener"><img src="{% url 'asistent_poza' p.pk %}" alt="{% blocktranslate trimmed with n=forloop.counter %}Poza {{ n }}. Deschide mărit{% endblocktranslate %}" loading="lazy"></a>{% else %}<span class="caption">{% translate "Poză" %}</span>{% endif %}{% endfor %}</div>{% endif %}</div>
+  {% elif m.rol == "fapt" %}<p class="ch-fapt">{% if m.date.url %}<a href="{{ m.date.url }}">{{ m.text }}</a>{% else %}{{ m.text }}{% endif %}</p>
+  {% else %}<div class="ch-m as"><span class="sr-only">{% translate "Asistentul:" %}</span>{{ m.text|linebreaks }}
+    {% for r in m.recomandari %}<div class="ch-rec"><div><b>{{ r.titlu }}</b> {{ r.motiv }}{% if r.din %} <span class="caption muted">{% translate "Din:" %} {{ r.din }}</span>{% endif %}</div>
+      <div class="ch-act">{% if r.cerere and m == ultimul %}<button type="button" class="btn btn-outline btn-sm" data-ch-adauga="{{ r.cerere }}" aria-pressed="false" data-ales="{% translate "Ales" %}">{% translate "Alege" %}</button>{% endif %}{% if r.url %}<a class="btn btn-ghost btn-sm" href="{{ r.url }}">{% translate "Deschide" %}</a>{% endif %}</div></div>{% endfor %}
+    {% for x in m.ciorne_aratate %}<article class="ch-ciorna" data-ch-ciorna="{{ x.c.cod }}">
+      <h3>{% include "core/_icon.html" with i=x.c.icon size=18 %}{{ x.c.titlu }} <span class="chip{% if x.de_verificat %} warn{% endif %}">{% translate "Ciornă, nesalvată" %}</span></h3>
+      <dl>{% for eticheta, valoare in x.rezumat %}<dt>{{ eticheta }}</dt><dd>{% if valoare %}{{ valoare|truncatechars:240|linebreaksbr }}{% else %}<span class="ch-lipsa">{% translate "de completat" %}</span>{% endif %}</dd>{% endfor %}</dl>
+      <a class="btn btn-lead btn-sm" href="{% url 'asistent_ciorna' x.c.cod %}">{% translate "Verifică și salvează" %}</a>
+    </article>{% endfor %}
+    {% if m.linkuri %}<div class="row-flex">{% for url, eticheta in m.linkuri %}<a class="btn btn-outline btn-sm" href="{{ url }}">{{ eticheta }}</a>{% endfor %}</div>{% endif %}
+  </div>{% endif %}
+{% endfor %}
+{% if d.in_curs %}<div class="ch-m as ch-lucru" role="status"><span class="as-rotita" aria-hidden="true"></span>{% if d.pas == "cauta" %}{% translate "Caut în aplicație…" %}{% elif d.pas == "ciorna" %}{% translate "Pregătesc ciorna…" %}{% else %}{% translate "Mă gândesc…" %}{% endif %}</div>
+{% elif d.stare == "esuata" %}<div class="ch-m as"><p class="error" style="margin:0">{{ mesaj_eroare }}</p>{% if not plina %}<form method="post" action="{% url 'asistent_discutie_reincearca' %}" data-ch-repeta>{% csrf_token %}<button class="btn btn-outline btn-sm">{% translate "Încearcă din nou" %}</button></form>{% endif %}</div>{% endif %}
+{% if eroare_mesaj %}<p class="error" role="alert" data-ch-gresit>{{ eroare_mesaj }}</p>{% endif %}
+{% if plina and not d.in_curs %}<p class="ch-fapt">{% translate "Discuția s-a lungit. Începe una nouă, ca să răspund mai bine și mai ieftin." %}</p>
+{% elif not d.in_curs %}<div class="ch-replici">{% for x in inceputuri %}<button type="button" data-ch-spune="{{ x }}">{{ x }}</button>{% endfor %}{% if ultimul.rol == "asistent" %}{% for x in ultimul.date.raspunsuri %}<button type="button" data-ch-spune="{{ x }}">{{ x }}</button>{% endfor %}{% elif ultimul.rol == "fapt" and not ASOCIO_DEMO %}<button type="button" data-ch-spune="{% translate "Ce urmează?" %}">{% translate "Ce urmează?" %}</button>{% endif %}</div>{% endif %}
+</div>

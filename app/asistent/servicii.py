@@ -3,9 +3,12 @@
 There is no permanent worker. Starting a draft launches `manage.py asistent_lucreaza`, which empties the queue one
 draft at a time and exits, so an idle instance uses no extra memory and a slow request never holds a web thread.
 """
+import json
 import logging
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from contextlib import contextmanager
 from datetime import timedelta
 from decimal import Decimal
@@ -14,7 +17,9 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Sum
+from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
 from asociatie import permisiuni
 from asociatie.audit import jurnal
@@ -22,8 +27,8 @@ from asociatie.servicii import importa_randuri
 
 from . import criptare, imagini, lista
 from .furnizori import MAX_IESIRE, MODELE, PRET_NECUNOSCUT, PRETURI, Anthropic, EroareFurnizor, Folosire
-from .models import Ciorna, Consum, Poza, SetariAsistent
-from .sarcini import RASPUNS, SARCINI, dirijare
+from .models import Ciorna, Consum, Discutie, Mesaj, Poza, SetariAsistent
+from .sarcini import SARCINI
 from .sarcini.pv import sedinte_posibile
 
 log = logging.getLogger(__name__)
@@ -46,15 +51,56 @@ def disponibil() -> bool:
     return settings.ASSISTANT_ENABLED
 
 
+def adresa_serviciu() -> str:
+    """The server's own service, which holds the provider's key and counts each association's use. Empty: the president
+    gives a key."""
+    return settings.ASSISTANT_GATEWAY_URL if settings.ASSISTANT_GATEWAY_TOKEN else ""
+
+
 def activ() -> bool:
-    return disponibil() and SetariAsistent.objects.filter(pk=1, activ=True).exists()
+    s = SetariAsistent.objects.filter(pk=1, activ=True)
+    # Moving to the server's service means a cost for the association: the president turns it on again, knowing it.
+    return disponibil() and (s.filter(serviciu_acceptat=True) if adresa_serviciu() else s).exists()
 
 
 def cheia(s: SetariAsistent) -> str | None:
-    """The key, only while the president who gave it still holds the office."""
+    """What to authenticate with, only while the president who turned it on or gave the key still holds the office."""
+    if adresa_serviciu():
+        return settings.ASSISTANT_GATEWAY_TOKEN if s.serviciu_acceptat and are_drept(s.pornit_de_id) else None
     if not (s.cheie_criptata and are_drept(s.cheie_de_id)):
         return None
     return criptare.decripteaza(s.cheie_criptata)
+
+
+def stare_serviciu(s: SetariAsistent, secunde: int = 60) -> dict:
+    """The model, the limit and this month's use, as the server's service keeps them; asked again after `secunde`.
+    While the service doesn't answer, what it said last."""
+    acum, vechi = timezone.now().timestamp(), s.serviciu_stare
+    if acum - vechi.get("la", 0) < secunde:
+        return vechi
+    cerere = urllib.request.Request(f"{adresa_serviciu()}/v1/asocio/stare", headers={
+        "Authorization": f"Bearer {settings.ASSISTANT_GATEWAY_TOKEN}"})
+    try:
+        with urllib.request.urlopen(cerere, timeout=5) as r:
+            d = json.load(r)
+        noua = {"model": str(d["model"]), "cont": str(d["cont"]), "la": acum,
+                "limita": str(Decimal(str(d["limita"]))), "folosit": str(Decimal(str(d["folosit"])))}
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as exc:
+        log.warning("Asistent: serviciul nu răspunde (%s %s)", type(exc).__name__, getattr(exc, "code", ""))
+        return vechi
+    s.serviciu_stare = noua
+    SetariAsistent.objects.filter(pk=s.pk).update(serviciu_stare=noua)
+    return noua
+
+
+def model(s: SetariAsistent) -> str:
+    """The provider's name for the model to use: the server's choice, or the president's."""
+    if not adresa_serviciu():
+        return MODELE[s.model]
+    ales = stare_serviciu(s, 0).get("model")
+    if not ales:
+        raise EroareFurnizor("serviciu")
+    return ales
 
 
 def are_drept(user_id) -> bool:
@@ -64,12 +110,16 @@ def are_drept(user_id) -> bool:
     return bool(u and permisiuni.poate(u, "configureaza_asistent"))
 
 
-def porneste_sau_opreste(request, s: SetariAsistent, porneste: bool):
-    if s.activ == porneste:
+def porneste_sau_opreste(request, s: SetariAsistent, porneste: bool, motiv: str = ""):
+    serviciu = porneste and bool(adresa_serviciu())
+    if s.activ == porneste and (not serviciu or s.serviciu_acceptat):
         return
-    s.activ = porneste
-    s.save(update_fields=["activ"])
-    jurnal(request, "asistent_setari", "Asistentul a fost pornit" if porneste else "Asistentul a fost oprit")
+    s.activ, s.serviciu_acceptat = porneste, serviciu
+    s.pornit_de = request.user if porneste else None
+    s.save(update_fields=["activ", "serviciu_acceptat", "pornit_de"])
+    jurnal(request, "asistent_setari", ("Asistentul a fost pornit" if porneste else "Asistentul a fost oprit") + motiv
+           + (("; costul pentru asociație și" if serviciu else ";") + " nota despre datele personale: acceptate"
+              if porneste else ""))
 
 
 def verifica_cheia(cheie: str, model: str) -> str:
@@ -92,15 +142,17 @@ def pune_cheia(request, s: SetariAsistent, cheie: str):
     s.cheie_verificata_la, s.cheie_de = timezone.now(), request.user
     s.save()
     jurnal(request, "asistent_cheie", f"Cheia API a asistentului a fost {'înlocuită' if inlocuita else 'adăugată'} "
-           f"({s.get_furnizor_display()}, se termină în {s.cheie_sfarsit}); nota despre datele personale a fost acceptată")
+           f"({s.get_furnizor_display()}, se termină în {s.cheie_sfarsit})")
 
 
 def sterge_cheia(request, s: SetariAsistent, motiv: str = ""):
     s.cheie_criptata = s.cheie_sfarsit = ""
     s.cheie_verificata_la = s.cheie_de = None
-    s.activ = False
+    if not s.serviciu_acceptat:
+        s.activ = False
     s.save()
-    jurnal(request, "asistent_cheie", "Cheia API a asistentului a fost ștearsă și asistentul a fost oprit" + motiv)
+    jurnal(request, "asistent_cheie", "Cheia API a asistentului a fost ștearsă"
+           + ("" if s.activ else " și asistentul a fost oprit") + motiv)
 
 
 def salveaza_preferinte(request, s: SetariAsistent, model: str, limita: Decimal):
@@ -118,15 +170,29 @@ def salveaza_preferinte(request, s: SetariAsistent, model: str, limita: Decimal)
 
 # --- Usage -------------------------------------------------------------------------------------
 
+def consum(s: SetariAsistent) -> dict | None:
+    """This month's use and limit. None if the server's service has never answered."""
+    if adresa_serviciu():
+        stare = stare_serviciu(s)
+        if not stare:
+            return None
+        folosit, limita = Decimal(stare["folosit"]), Decimal(stare["limita"])
+    else:
+        folosit, limita = folosit_luna(), s.limita_usd
+    return {"folosit": folosit, "limita": limita, "procent": min(100, round(100 * folosit / limita)) if limita else 100}
+
+
 def folosit_luna() -> Decimal:
     acum = timezone.localtime()
     inceput = acum.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     return Consum.objects.filter(creat_la__gte=inceput).aggregate(s=Sum("cost_usd"))["s"] or Decimal(0)
 
 
-def _rezerva(s: SetariAsistent, model: str, intrare: int, maxim: int = MAX_IESIRE) -> tuple[Consum, int]:
+def rezerva(s: SetariAsistent, model: str, intrare: int, maxim: int = MAX_IESIRE) -> tuple[Consum | None, int]:
     """Set aside the most this request can cost. What is left of the limit caps the answer's length, so the month
-    never goes over; too little left means no request at all."""
+    never goes over; too little left means no request at all. The server's service does its own counting."""
+    if adresa_serviciu():
+        return None, maxim
     p_in = max(PRETURI[model][0], PRET_NECUNOSCUT[0])
     p_out = max(PRETURI[model][1], PRET_NECUNOSCUT[1])
     ramas = (s.limita_usd - folosit_luna()) * 1_000_000 - p_in * intrare
@@ -138,7 +204,9 @@ def _rezerva(s: SetariAsistent, model: str, intrare: int, maxim: int = MAX_IESIR
     return c, max_iesire
 
 
-def _deconteaza(c: Consum, f: Folosire):
+def deconteaza(c: Consum | None, f: Folosire):
+    if c is None:
+        return
     if not f.intrare:  # nothing was processed
         c.delete()
         return
@@ -148,28 +216,32 @@ def _deconteaza(c: Consum, f: Folosire):
 
 # --- Drafts ------------------------------------------------------------------------------------
 
-def creeaza_ciorna(request, poze=(), text: str = "", sarcina: str = "", sedinta=None, scara: str = "") -> Ciorna:
-    """`poze` are uploads already checked by the form, each with its real extension. Without `sarcina`, the assistant
-    works out from the request what to prepare."""
+def creeaza_ciorna(request, sarcina: str, poze=(), text: str = "", sedinta=None, scara: str = "") -> Ciorna:
+    """`poze` are uploads already checked by the form, each with its real extension."""
     with transaction.atomic():
         c = Ciorna.objects.create(creata_de=request.user, sarcina=sarcina, text=text, sedinta=sedinta, scara=scara)
         for i, (f, ext) in enumerate(poze):
             Poza(ciorna=c, ordine=i).fisier.save(f"poza.{ext}", f, save=True)
         n = len(poze)
         with translation.override(settings.LANGUAGE_CODE):
-            ce = str(SARCINI[sarcina].titlu).lower() if sarcina else "cerere liberă"
+            ce = str(SARCINI[sarcina].titlu).lower()
         jurnal(request, "asistent_ciorna", f"A cerut asistentului o ciornă: {ce}"
                + (f", cu {n} {'poză' if n == 1 else 'poze'}" if n else ""))
         transaction.on_commit(porneste_lucratorul)
     return c
 
 
-def reincearca(c: Ciorna, sedinta=None):
+def reincearca(c: Ciorna):
     acum = timezone.now()
-    schimbari = {"sedinta": sedinta} if sedinta else {}
     if Ciorna.objects.filter(pk=c.pk, stare=Ciorna.Stare.ESUATA).update(
-            stare=Ciorna.Stare.ASTEPTARE, eroare="", in_coada_la=acum, pornita_la=None, **schimbari):
+            stare=Ciorna.Stare.ASTEPTARE, eroare="", in_coada_la=acum, pornita_la=None):
         porneste_lucratorul()
+
+
+def noteaza(c: Ciorna, text: str, url: str = ""):
+    """A line in the conversation the draft came from, so both the president and the assistant know what became of it."""
+    if c.discutie_id:
+        Mesaj.objects.create(discutie_id=c.discutie_id, rol=Mesaj.Rol.FAPT, text=text, date={"url": url})
 
 
 def sterge_ciorna(c: Ciorna):
@@ -206,6 +278,8 @@ def importa(request, c: Ciorna):
         if erori:
             return None, erori
         _incheie(c)
+        noteaza(c, _("Ai salvat lista: {n} apartamente noi, {p} persoane noi.").format(
+            n=rez["apartamente"], p=rez["persoane"]), reverse("apartamente"))
     return rez, []
 
 
@@ -228,8 +302,13 @@ def finalizare(request, c: Ciorna):
 
 
 def curata():
-    """Photos go after 7 days and unfinished drafts after 30. Called from the home page, so it needs no scheduler."""
+    """Photos go after 7 days, unfinished drafts and conversations after 30. Called from the home page, so it needs no
+    scheduler."""
     acum = timezone.now()
+    for p in Poza.objects.filter(ciorna=None, mesaj__creat_la__lt=acum - timedelta(days=ZILE_POZE)):
+        p.fisier.delete(save=False)
+        p.delete()
+    Discutie.objects.filter(actualizata_la__lt=acum - timedelta(days=ZILE_CIORNE)).delete()
     for c in Ciorna.objects.filter(poze__isnull=False, creata_la__lt=acum - timedelta(days=ZILE_POZE)).distinct():
         _sterge_poze(c)
     for c in Ciorna.objects.filter(creata_la__lt=acum - timedelta(days=ZILE_CIORNE)):
@@ -281,76 +360,53 @@ def proceseaza(c: Ciorna):
     Ciorna.objects.filter(pk=c.pk, stare=Ciorna.Stare.IN_LUCRU, pornita_la=c.pornita_la).update(**rez)
 
 
+def pregateste_poza(p: Poza) -> bytes:
+    """The photo as it may leave the app: turned upright, resized, without metadata."""
+    try:
+        with p.fisier.open("rb") as f:
+            continut = f.read() if p.pregatita else imagini.pregateste(f)
+    except (imagini.PozaInvalida, OSError):
+        raise EroareFurnizor("poza") from None
+    if not p.pregatita:
+        vechi = p.fisier.name
+        p.fisier.save("poza.jpg", ContentFile(continut), save=False)
+        p.pregatita = True
+        if Poza.objects.filter(pk=p.pk).update(fisier=p.fisier.name, pregatita=True):
+            p.fisier.storage.delete(vechi)
+        else:  # given up meanwhile
+            p.fisier.storage.delete(p.fisier.name)
+            raise EroareFurnizor("oprit")
+    return continut
+
+
 def _pregateste_poze(c: Ciorna) -> list[bytes]:
-    rez = []
-    for p in c.poze.all():
-        try:
-            with p.fisier.open("rb") as f:
-                continut = f.read() if p.pregatita else imagini.pregateste(f)
-        except (imagini.PozaInvalida, OSError):
-            raise EroareFurnizor("poza") from None
-        if not p.pregatita:
-            vechi = p.fisier.name
-            p.fisier.save("poza.jpg", ContentFile(continut), save=False)
-            p.pregatita = True
-            if Poza.objects.filter(pk=p.pk).update(fisier=p.fisier.name, pregatita=True):
-                p.fisier.storage.delete(vechi)
-            else:  # given up meanwhile
-                p.fisier.storage.delete(p.fisier.name)
-                raise EroareFurnizor("oprit")
-        rez.append(continut)
+    rez = [pregateste_poza(p) for p in c.poze.all()]
     if not rez and not c.text:
         raise EroareFurnizor("poza")
     return rez
 
 
 def _pregateste(c: Ciorna) -> dict:
-    """The draft's data. The first step of a free request, which finds the task, is kept on the draft at once, so a
-    new try or a missing meeting starts from there."""
     s = SetariAsistent.curente()
     cheie = cheia(s)
     if not (activ() and cheie):
         raise EroareFurnizor("oprit")
     poze = _pregateste_poze(c)
-    observatii = ""
-    if not c.sarcina:
-        raspuns = _cere(s, cheie, dirijare.instructiuni(), dirijare.cerere(c), poze, dirijare.schema(),
-                        maxim=MIN_IESIRE, efort="low")
-        c.sarcina, c.sedinta_id, date = dirijare.curata(raspuns)
-        Ciorna.objects.filter(pk=c.pk).update(sarcina=c.sarcina, sedinta=c.sedinta_id)
-        if c.sarcina == RASPUNS:
-            return date
-        observatii = date["observatii"]
     sarcina = SARCINI[c.sarcina]
-    if sarcina.cu_sedinta:
-        _alege_sedinta(c)
-    date = sarcina.curata(_cere(s, cheie, sarcina.instructiuni(), sarcina.cerere(c), poze, sarcina.schema(c)), c)
-    if observatii and observatii not in date["observatii"]:
-        date["observatii"] = f"{observatii} {date['observatii']}".strip()
-    return date
+    if sarcina.cu_sedinta and not sedinte_posibile().filter(pk=c.sedinta_id).exists():
+        raise EroareFurnizor("sedinta")  # published, or cancelled, meanwhile
+    return sarcina.curata(_cere(s, cheie, sarcina.instructiuni(), sarcina.cerere(c), poze, sarcina.schema(c)), c)
 
 
-def _alege_sedinta(c: Ciorna):
-    """Minutes and decisions exist only for a closed meeting; with several, the president says which."""
-    posibile = list(sedinte_posibile()[:2]) if c.sedinta_id is None else sedinte_posibile().filter(pk=c.sedinta_id)
-    if not posibile:
-        raise EroareFurnizor("sedinta" if c.sedinta_id else "fara_sedinta")
-    if len(posibile) > 1:
-        raise EroareFurnizor("alege_sedinta")
-    c.sedinta = posibile[0]
-    Ciorna.objects.filter(pk=c.pk).update(sedinta=c.sedinta)
-
-
-def _cere(s: SetariAsistent, cheie: str, instructiuni: str, cerere: str, poze, schema: dict, maxim: int = MAX_IESIRE,
-          efort: str = "medium") -> dict:
+def _cere(s: SetariAsistent, cheie: str, instructiuni: str, cerere: str, poze, schema: dict) -> dict:
     """One request to the provider, within the monthly limit."""
-    model = MODELE[s.model]
-    furnizor = Anthropic(cheie, model)
-    consum, max_iesire = _rezerva(
-        s, model, TOKENI_TEXT + len(cerere) // 2 + sum(imagini.tokeni_jpeg(p) for p in poze), maxim)
-    raspuns, folosire, eroare = furnizor.citeste(instructiuni, cerere, poze, schema, max_iesire, efort)
-    _deconteaza(consum, folosire)
-    if eroare == "prea_lunga" and max_iesire < maxim:
+    ales = model(s)
+    furnizor = Anthropic(cheie, ales, adresa_serviciu())
+    rezervat, max_iesire = rezerva(
+        s, ales, TOKENI_TEXT + len(cerere) // 2 + sum(imagini.tokeni_jpeg(p) for p in poze))
+    raspuns, folosire, eroare = furnizor.citeste(instructiuni, cerere, poze, schema, max_iesire)
+    deconteaza(rezervat, folosire)
+    if eroare == "prea_lunga" and max_iesire < MAX_IESIRE:
         eroare = "limita"
     if eroare == "cheie_invalida":
         SetariAsistent.objects.filter(pk=1).update(cheie_verificata_la=None)

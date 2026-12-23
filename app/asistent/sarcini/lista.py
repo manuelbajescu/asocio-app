@@ -1,5 +1,5 @@
 """The owners' list, as a task: the reading and the review live in asistent.lista."""
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy
 
 from .. import lista
 from ..furnizori import EroareFurnizor
@@ -13,6 +13,9 @@ class ImportProprietari(Sarcina):
     recunoastere = "enter in the app a list of apartments and their owners"
 
     def instructiuni(self):
+        return lista.INSTRUCTIUNI
+
+    def indicatii(self):
         return lista.INSTRUCTIUNI
 
     def schema(self, c):
@@ -31,3 +34,9 @@ class ImportProprietari(Sarcina):
 
     def de_verificat(self, c):
         return sum(v["blocat"] for v in lista.analizeaza(c.randuri))
+
+    def rezumat(self, c):
+        randuri = lista.analizeaza(c.randuri)
+        return [(_("Rânduri citite"), str(len(randuri))),
+                (_("De importat"), str(sum(v["de_importat"] for v in randuri))),
+                (_("De verificat"), str(sum(v["blocat"] for v in randuri)))]

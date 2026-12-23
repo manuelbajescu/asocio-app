@@ -54,10 +54,39 @@ class CerereForm(forms.Form):
         return d
 
 
+class MesajForm(forms.Form):
+    """What the president writes in the conversation, from any page."""
+
+    text = forms.CharField(required=False, max_length=MAX_TEXT)
+    poze = PozeField(required=False)
+    cale = forms.CharField(required=False, max_length=300)
+
+    def clean(self):
+        d = super().clean()
+        if not self.errors and not (d.get("text") or d.get("poze")):
+            raise forms.ValidationError(_("Scrie un mesaj sau adaugă o poză."))
+        return d
+
+
 class ListaForm(forms.Form):
     poze = PozeField(label=gettext_lazy("Poze cu lista"))
     scara = forms.CharField(
         label=gettext_lazy("Scara, dacă nu e scrisă pe hârtie"), max_length=20, required=False)
+
+
+class AcordForm(forms.Form):
+    """Accepted when turning the assistant on. The cost is part of it where the server's service is used."""
+
+    date = forms.BooleanField(label=gettext_lazy(
+        "Am înțeles: la furnizorul asistentului (Anthropic) ajung mesajele și pozele mele și datele din aplicație de care "
+        "are nevoie răspunsul, inclusiv nume, telefoane și e-mailuri. Asociația trebuie să îi informeze pe proprietari."))
+    cost = forms.BooleanField(label=gettext_lazy(
+        "Asociația plătește cât consumă asistentul, la costul furnizorului, pe lângă abonament."))
+
+    def __init__(self, *args, serviciu=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not serviciu:
+            del self.fields["cost"]
 
 
 class CheieForm(forms.Form):
@@ -66,9 +95,6 @@ class CheieForm(forms.Form):
         widget=forms.PasswordInput(attrs={"autocomplete": "off", "spellcheck": "false", "placeholder": "sk-ant-…"}))
     parola = forms.CharField(label=gettext_lazy("Parola ta din Asocio"),
                              widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
-    acord = forms.BooleanField(label=gettext_lazy(
-        "Am înțeles: când cer o ciornă, ce scriu, pozele cu numele și contactele din ele și datele ședinței ajung la "
-        "furnizor, iar asociația trebuie să îi informeze pe proprietari."))
 
     def clean_cheie(self):
         cheie = self.cleaned_data["cheie"].strip()

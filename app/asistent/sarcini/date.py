@@ -193,6 +193,12 @@ found: false if there is no such change."""
     def de_verificat(self, c):
         return sum(v["blocat"] for v in self.analizeaza(c))
 
+    def rezumat(self, c):
+        randuri = self.analizeaza(c)
+        rez = [(f"{v.get('descriere') or v['r']['persoana'] or v['r']['apartament']}: {v['eticheta']}",
+                f"{v['vechi'] or '–'} → {v['nou']}") for v in randuri[:5]]
+        return rez + ([("", _("și încă {n}").format(n=len(randuri) - 5))] if len(randuri) > 5 else [])
+
     def pastreaza(self, c, date):
         for i, r in enumerate(c.randuri):
             if f"r{i}-prezent" not in date:

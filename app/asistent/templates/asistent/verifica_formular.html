@@ -5,7 +5,7 @@
 {% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
 <section class="as-verifica">
   {% include "asistent/_sursa.html" %}
-  <form method="post" enctype="multipart/form-data" class="card as-lista" data-ciorna>{% csrf_token %}
+  <form method="post" enctype="multipart/form-data" class="card as-lista" data-ciorna data-cod="{{ c.cod }}">{% csrf_token %}<input type="hidden" name="versiune" value="{{ c.versiune }}">
     <div class="fields as-pad">{% for form in forme %}{% include "asociatie/_campuri.html" %}{% endfor %}
       {% if poza_de_atasat %}<div class="check"><input type="checkbox" name="cu_poza" id="cu_poza" {% if cu_poza %}checked{% endif %}> <label for="cu_poza" style="margin:0;font-weight:500">{% translate "Păstrează poza la înregistrare, dacă nu alegi alt fișier" %}</label></div>{% endif %}
     </div>

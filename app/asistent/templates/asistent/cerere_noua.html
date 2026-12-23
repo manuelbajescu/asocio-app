@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
-{% load i18n %}{% block title %}{% if sarcina %}{{ sarcina.titlu }}{% else %}{% translate "Întrebare" %}{% endif %}{% endblock %}
+{% load i18n %}{% block title %}{{ sarcina.titlu }}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% if sarcina %}{{ sarcina.titlu }}{% else %}{% translate "Întrebare despre aplicație" %}{% endif %}</h1><p>{% if sarcina %}{{ sarcina.descriere }} {% translate "Tu verifici și salvezi." %}{% else %}{% translate "Răspunde pe scurt și te duce la pagina potrivită." %}{% endif %}</p></div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{{ sarcina.titlu }}</h1><p>{{ sarcina.descriere }} {% translate "Tu verifici și salvezi." %}</p></div></header>
 {% if fara_sedinta %}
 <section class="card form-wide stack">
   <p style="margin:0">{% translate "Nu ai nicio ședință încheiată cu proces-verbalul nepublicat. Procesul-verbal și deciziile se pregătesc după ce ședința s-a ținut și ai încheiat-o în aplicație." %}</p>

@@ -83,6 +83,7 @@
       <a href="{% url 'registre' %}" {% if nav == "registre" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="registre" size=24 %}<span>{% translate "Registre" %}</span></a>
       <a href="{% url 'profil' %}" {% if nav == "profil" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="profil" size=24 %}<span>{% translate "Profil" %}</span></a>
     </nav>
+    {% if asistent_stare == "activ" and not fara_fereastra %}{% include "asistent/_fereastra.html" %}{% endif %}
   </div>
   {% else %}
   </main>
