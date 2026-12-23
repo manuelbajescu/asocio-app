@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Import proprietari din poză" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% if c.in_curs %}{% translate "Citesc lista" %}{% else %}{% translate "Nu am putut citi lista" %}{% endif %}</h1></div></header>
+<div class="card form-wide stack"{% if c.in_curs %} data-reincarca="4"{% endif %}>
+  {% if c.in_curs %}
+  <div class="as-asteapta" role="status"><span class="as-rotita" aria-hidden="true"></span><p style="margin:0">{% translate "Durează de obicei până la două minute. Poți închide pagina: găsești ciorna în pagina asistentului." %}</p></div>
+  <div class="row-flex"><a class="btn btn-outline" href="{% url 'asistent_ciorna' c.cod %}">{% translate "Reîncarcă" %}</a>
+  {% else %}
+  <p class="error">{{ mesaj }}</p>
+  <div class="row-flex">
+    <form method="post" action="{% url 'asistent_reincearca' c.cod %}">{% csrf_token %}<button class="btn btn-primary">{% translate "Încearcă din nou" %}</button></form>
+    <a class="btn btn-outline" href="{% url 'asistent_import' %}">{% translate "Alte poze" %}</a>
+  {% endif %}
+    <form method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% translate "Ștergi ciorna și pozele ei?" %}">{% csrf_token %}<button class="btn btn-ghost">{% translate "Renunță" %}</button></form>
+  </div>
+</div>
+{% endblock %}

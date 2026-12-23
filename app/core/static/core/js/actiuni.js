@@ -5,6 +5,7 @@
 //   <button data-print>                  opens the print dialog
 //   <select data-autosubmit>             submits its form when the choice changes
 //   <a href="#" data-back>               goes back in the browser history
+//   <div data-reincarca="4">             reloads the page after that many seconds (work in progress)
 (function () {
   "use strict";
   document.addEventListener("submit", function (e) {
@@ -22,5 +23,9 @@
   });
   document.addEventListener("change", function (e) {
     if (e.target.matches("select[data-autosubmit]") && e.target.form) e.target.form.submit();
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    var t = document.querySelector("[data-reincarca]");
+    if (t) window.setTimeout(function () { window.location.reload(); }, Number(t.getAttribute("data-reincarca")) * 1000);
   });
 })();

@@ -1,0 +1,6 @@
+{% load i18n %}<section class="card stack" style="gap:10px">
+  <h2 style="margin:0">{% translate "Folosire luna aceasta" %}</h2>
+  <div><b class="as-suma">{{ consum.folosit|floatformat:2 }} $</b> <span class="small muted">{% blocktranslate trimmed with limita=consum.limita|floatformat:0 %}din limita de {{ limita }} ${% endblocktranslate %}</span></div>
+  <div class="meter{% if consum.procent >= 80 %} warn{% endif %}" role="img" aria-label="{% blocktranslate trimmed with procent=consum.procent %}{{ procent }}% din limita lunară{% endblocktranslate %}"><span style="width:{{ consum.procent }}%"></span></div>
+  <p class="caption muted" style="margin:0">{% translate "Estimare după consumul raportat. Plata se face direct la furnizor, din contul asociației." %}</p>
+</section>

@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Setările asistentului" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div>{% if s.activ %}<a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a>{% endif %}<h1>{% translate "Setările asistentului" %}</h1><p>{% translate "Doar președintele le vede și le schimbă. Fiecare schimbare apare în jurnalul de audit." %}</p></div></header>
+<section class="as-cols">
+  <div class="stack-lg">
+    <section class="card as-stare">
+      <div><h2 style="margin:0 0 4px">{% if s.activ %}{% translate "Asistentul e pornit" %}{% else %}{% translate "Asistentul e oprit" %}{% endif %}</h2>
+      <p class="small muted" style="margin:0">{% if s.activ and not are_cheie %}{% translate "Cheia nu mai poate fi folosită. Adaugă-o din nou." %}{% elif s.activ %}{% translate "Apare în meniu și în pagina de import, doar pentru tine." %}{% elif are_cheie %}{% translate "Nu apare în meniu și nu trimite nimic. Îl poți porni oricând." %}{% else %}{% translate "Citește o listă de proprietari dintr-o poză și îți pregătește importul. Ca să-l pornești, adaugă cheia API." %}{% endif %}</p></div>
+      {% if s.activ or are_cheie %}<form method="post" action="{% url 'asistent_stare' %}">{% csrf_token %}<button class="btn {% if s.activ %}btn-outline{% else %}btn-primary{% endif %}" name="activ" value="{% if s.activ %}0{% else %}1{% endif %}">{% if s.activ %}{% translate "Oprește" %}{% else %}{% translate "Pornește asistentul" %}{% endif %}</button></form>{% endif %}
+    </section>
+
+    <section class="card fields">
+      <h2>{% translate "Cheia API" %}</h2>
+      {% if ASOCIO_DEMO %}
+      <p class="info-box">{% translate "Pe demo asistentul răspunde cu exemple pregătite, fără cheie și fără date trimise. Nu introduce aici o cheie reală." %}</p>
+      {% elif s.cheie_criptata and not inlocuieste %}
+      <dl class="facts"><dt>{% translate "Furnizor" %}</dt><dd>{{ s.get_furnizor_display }}</dd><dt>{% translate "Cheie" %}</dt><dd class="mono">••••••••{{ s.cheie_sfarsit }}</dd></dl>
+      <div class="row-flex" style="margin:14px 0">
+        {% if are_cheie and s.cheie_verificata_la %}<span class="chip good">{% blocktranslate trimmed with data=s.cheie_verificata_la|date:"j F Y"|lower_ro %}Verificată pe {{ data }}{% endblocktranslate %}</span>{% else %}<span class="chip bad">{% translate "Nu mai funcționează" %}</span>{% endif %}
+        <a class="btn btn-outline btn-sm" href="?inlocuieste=1">{% translate "Înlocuiește" %}</a>
+        <form method="post" action="{% url 'asistent_cheie_sterge' %}" data-confirm="{% translate "Ștergi cheia? Asistentul se oprește." %}">{% csrf_token %}<button class="btn btn-danger btn-sm">{% translate "Șterge cheia" %}</button></form>
+      </div>
+      <p class="caption muted" style="margin:0">{% translate "Cheia se păstrează criptată și nu mai poate fi afișată, nici ție. Se șterge singură când ți se încheie mandatul." %}</p>
+      {% else %}
+      <p class="small">{% translate "Asistentul folosește Claude, de la Anthropic, cu o cheie din contul asociației (nu una personală)." %} <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">{% translate "Creează o cheie la Anthropic" %}</a></p>
+      <form method="post" action="{% url 'asistent_cheie' %}">{% csrf_token %}
+        <label for="{{ cheie_form.cheie.id_for_label }}">{{ cheie_form.cheie.label }}</label>{{ cheie_form.cheie }}{{ cheie_form.cheie.errors }}
+        <label for="{{ cheie_form.parola.id_for_label }}">{{ cheie_form.parola.label }}</label>{{ cheie_form.parola }}{{ cheie_form.parola.errors }}
+        <div class="check">{{ cheie_form.acord }} <label for="{{ cheie_form.acord.id_for_label }}" style="margin:0;font-weight:500">{{ cheie_form.acord.label }}</label></div>{{ cheie_form.acord.errors }}
+        <div class="actions"><button class="btn btn-primary">{% translate "Verifică și salvează cheia" %}</button>{% if s.cheie_criptata %}<a class="btn btn-ghost" href="{% url 'asistent_setari' %}">{% translate "Renunță" %}</a>{% endif %}</div>
+      </form>
+      <p class="caption muted" style="margin:14px 0 0">{% translate "Verificarea nu costă și nu trimite date. Cheia se păstrează criptată și nu mai poate fi afișată." %}</p>
+      {% endif %}
+    </section>
+
+    <form method="post" class="card fields">{% csrf_token %}
+      <h2>{% translate "Model și limită" %}</h2>
+      <div class="choice-list as-modele" role="radiogroup" aria-label="{% translate "Model" %}">
+        <label class="choice"><input type="radio" name="model" value="precis" {% if pref_form.model.value == "precis" %}checked{% endif %}><span>{% translate "Precis" %}<small>{% translate "Recomandat pentru scris de mână" %}</small></span></label>
+        <label class="choice"><input type="radio" name="model" value="economic" {% if pref_form.model.value == "economic" %}checked{% endif %}><span>{% translate "Economic" %}<small>{% translate "Cam jumătate din cost, pentru texte tipărite" %}</small></span></label>
+      </div>
+      {{ pref_form.model.errors }}
+      <label for="limita">{% translate "Limită pe lună, în dolari" %}</label>
+      <input id="limita" name="limita_usd" type="number" min="1" max="200" step="1" required value="{{ pref_form.limita_usd.value|default_if_none:""|floatformat:"0u" }}" style="max-width:180px">
+      <div class="help">{% translate "Când o cerere ar trece de limită, asistentul nu o mai trimite până luna viitoare." %}</div>
+      {{ pref_form.limita_usd.errors }}
+      <div class="actions"><button class="btn btn-primary">{% translate "Salvează" %}</button></div>
+    </form>
+  </div>
+  <div class="stack-lg">
+    {% include "asistent/_consum.html" %}
+    <section class="card">
+      <h2>{% translate "Ce nu face niciodată" %}</h2>
+      <ul class="as-sfaturi small" style="margin-bottom:0">
+        <li>{% translate "Nu salvează nimic în evidență fără tine." %}</li>
+        <li>{% translate "Nu convoacă ședințe și nu trimite mesaje." %}</li>
+        <li>{% translate "Nu votează, nu semnează și nu publică." %}</li>
+        <li>{% translate "Nu schimbă contacte, roluri sau mandate existente." %}</li>
+        <li>{% translate "Nu vede cartea de imobil." %}</li>
+      </ul>
+    </section>
+    <section class="card small">
+      <h2>{% translate "Date personale" %}</h2>
+      <p>{% translate "Pozele pleacă la furnizor doar când apeși „Pregătește ciorna”, fără locul în care au fost făcute. În Asocio se șterg după import sau după 7 zile." %}</p>
+      <p style="margin:0">{% translate "Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până la 30 de zile și nu își antrenează modelele cu ele." %}</p>
+    </section>
+  </div>
+</section>
+{% endblock %}

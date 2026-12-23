@@ -10,7 +10,7 @@ x-app: &app
   depends_on:
     db: { condition: service_healthy }
   networks: [proxy, db]
-  mem_limit: 300m
+  mem_limit: 512m  # about 100 MB idle; reading photos (asistent) takes up to 200 MB more, for a minute or two
 
 x-app-env: &app-env
   ASOCIO_DOMAIN: asocio.localhost

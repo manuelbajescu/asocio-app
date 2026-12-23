@@ -22,6 +22,7 @@
       <a class="asoc-card" href="{% url 'asociatie' %}"><b>{{ asociatie.obj.denumire }}</b><span>{% blocktranslate trimmed with apartamente=asociatie.apartamente %}{{ apartamente }} apartamente{% endblocktranslate %}{% if asociatie.scari %} · {% blocktranslate trimmed count n=asociatie.scari %}{{ n }} scară{% plural %}{{ n }} scări{% endblocktranslate %}{% endif %}</span></a>
       <nav class="nav" aria-label="{% translate "Module" %}">
         <a href="{% url 'home' %}" {% if nav == "acasa" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="acasa" %}{% translate "Tablou de bord" %}</a>
+        {% if asistent_stare == "activ" %}<a href="{% url 'asistent' %}" {% if nav == "asistent" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="asistent" %}{% translate "Asistent" %}</a>{% endif %}
         <a href="{% url 'sedinte' %}" {% if nav == "sedinte" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="sedinte" %}{% translate "Ședințe" %}</a>
         <a href="{% url 'documente' %}" {% if nav == "documente" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="documente" %}{% translate "Documente" %}</a>
         <a href="{% url 'consultari' %}" {% if nav == "consultari" %}aria-current="page"{% endif %}>{% include "core/_icon.html" with i="consultari" %}{% translate "Consultări" %}</a>

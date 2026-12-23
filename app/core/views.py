@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
+from asistent.servicii import curata as curata_asistentul
 from asociatie.permisiuni import roluri
 from asociatie.tablou import context_tablou
 
@@ -14,6 +15,7 @@ from .ghiduri import ghiduri_pentru
 def home(request):
     ctx = {"nav": "acasa"}
     if request.user.is_authenticated:
+        curata_asistentul()
         ctx.update(context_tablou(request))
     return render(request, "core/home.html", ctx)
 
