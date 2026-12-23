@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:41+0200\n"
+"POT-Creation-Date: 2026-12-23 15:21+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -266,7 +266,7 @@ msgstr "failed login"
 msgid "autentificări eșuate"
 msgstr "failed logins"
 
-#: accounts/notify.py:22 core/templates/core/base.html:90
+#: accounts/notify.py:22 core/templates/core/base.html:91
 msgid "Asocio · Asociația ta. Vocea fiecăruia."
 msgstr "Asocio · Your association. Everyone's voice."
 
@@ -308,8 +308,8 @@ msgid ""
 "Asocio este aplicația în care asociația publică ședințele, documentele și "
 "voturile."
 msgstr ""
-"Asocio is the app where the association publishes its meetings, documents "
-"and votes."
+"Asocio is the app where the association publishes its meetings, documents and"
+" votes."
 
 #: accounts/notify.py:86
 msgid "Ca să-ți activezi contul și să-ți setezi parola, deschide linkul:"
@@ -342,8 +342,8 @@ msgstr ""
 #: accounts/notify.py:117
 #, python-brace-format
 msgid ""
-"Am primit o cerere de resetare a parolei contului tău Asocio pentru "
-"asociația {asociatie}."
+"Am primit o cerere de resetare a parolei contului tău Asocio pentru asociația"
+" {asociatie}."
 msgstr ""
 "We received a request to reset the password of your Asocio account for "
 "{asociatie}."
@@ -383,8 +383,8 @@ msgstr "Apartment %(apartament)s"
 #: accounts/templates/accounts/inrolare.html:7
 #, python-format
 msgid ""
-"Te vei autentifica cu <strong>%(email)s</strong>. Alege o parolă de cel "
-"puțin 10 caractere."
+"Te vei autentifica cu <strong>%(email)s</strong>. Alege o parolă de cel puțin"
+" 10 caractere."
 msgstr ""
 "You will log in with <strong>%(email)s</strong>. Choose a password of at "
 "least 10 characters."
@@ -480,8 +480,8 @@ msgid ""
 "Linkul de resetare a parolei a expirat, a fost deja folosit sau a fost "
 "înlocuit de unul mai nou. Poți cere altul."
 msgstr ""
-"The password reset link has expired, has already been used or was replaced "
-"by a newer one. You can ask for another."
+"The password reset link has expired, has already been used or was replaced by"
+" a newer one. You can ask for another."
 
 #: accounts/templates/accounts/parola_noua_invalida.html:8
 msgid "Cere un link nou"
@@ -490,8 +490,8 @@ msgstr "Ask for a new link"
 #: accounts/templates/accounts/parola_uitata.html:8
 msgid ""
 "Scrie e-mailul sau numărul de telefon cu care intri în cont. Îți trimitem "
-"acolo un link cu care îți alegi o parolă nouă: pe e-mail dacă scrii e-"
-"mailul, prin SMS dacă scrii telefonul."
+"acolo un link cu care îți alegi o parolă nouă: pe e-mail dacă scrii e-mailul,"
+" prin SMS dacă scrii telefonul."
 msgstr ""
 "Enter the email or phone number you log in with. We'll send a link there to "
 "choose a new password: by email if you enter your email, by SMS if you enter "
@@ -521,9 +521,9 @@ msgstr ""
 
 #: accounts/templates/accounts/parola_uitata_trimis.html:8
 msgid ""
-"Nu ai primit nimic în câteva minute? Verifică și folderul Spam, apoi "
-"încearcă cu celălalt contact (e-mail sau telefon). Dacă tot nu merge sau "
-"contul nu a fost încă activat, cere ajutor președintelui asociației."
+"Nu ai primit nimic în câteva minute? Verifică și folderul Spam, apoi încearcă"
+" cu celălalt contact (e-mail sau telefon). Dacă tot nu merge sau contul nu a "
+"fost încă activat, cere ajutor președintelui asociației."
 msgstr ""
 "Nothing after a few minutes? Check your Spam folder, then try your other "
 "contact (email or phone). If it still doesn't work, or your account hasn't "
@@ -582,7 +582,7 @@ msgid ""
 "„{nume}” nu e o poză pe care o pot deschide. Alege JPG, PNG, WebP sau HEIC."
 msgstr "“{nume}” is not a photo I can open. Choose JPG, PNG, WebP or HEIC."
 
-#: asistent/forms.py:38 asistent/templates/asistent/asistent.html:13
+#: asistent/forms.py:38
 msgid "Ce vrei să pregătești?"
 msgstr "What do you want to prepare?"
 
@@ -590,7 +590,8 @@ msgstr "What do you want to prepare?"
 msgid "Poze"
 msgstr "Photos"
 
-#: asistent/forms.py:41 registre/templates/registre/registre.html:114
+#: asistent/forms.py:41 asistent/sarcini/pv.py:164
+#: registre/templates/registre/registre.html:114
 #: registre/templates/registre/registre.html:115
 msgid "Ședința"
 msgstr "Meeting"
@@ -599,45 +600,57 @@ msgstr "Meeting"
 msgid "Scrie ce ai nevoie sau adaugă o poză."
 msgstr "Write what you need or add a photo."
 
-#: asistent/forms.py:58
+#: asistent/forms.py:67
+msgid "Scrie un mesaj sau adaugă o poză."
+msgstr "Write a message or add a photo."
+
+#: asistent/forms.py:72
 msgid "Poze cu lista"
 msgstr "Photos of the list"
 
-#: asistent/forms.py:60
+#: asistent/forms.py:74
 msgid "Scara, dacă nu e scrisă pe hârtie"
 msgstr "Staircase, if it isn't written on the paper"
 
-#: asistent/forms.py:65 asistent/templates/asistent/setari.html:14
+#: asistent/forms.py:81
+msgid ""
+"Am înțeles: la furnizorul asistentului (Anthropic) ajung mesajele și pozele "
+"mele și datele din aplicație de care are nevoie răspunsul, inclusiv nume, "
+"telefoane și e-mailuri. Asociația trebuie să îi informeze pe proprietari."
+msgstr ""
+"I understand: my messages and photos, and the data from the app that the "
+"answer needs, including names, phone numbers and emails, reach the "
+"assistant's provider (Anthropic). The association must inform the owners."
+
+#: asistent/forms.py:84
+msgid ""
+"Asociația plătește cât consumă asistentul, la costul furnizorului, pe lângă "
+"abonament."
+msgstr ""
+"The association pays for what the assistant uses, at the provider's cost, on "
+"top of the subscription."
+
+#: asistent/forms.py:94 asistent/templates/asistent/setari.html:24
 msgid "Cheia API"
 msgstr "API key"
 
-#: asistent/forms.py:67
+#: asistent/forms.py:96
 msgid "Parola ta din Asocio"
 msgstr "Your Asocio password"
 
-#: asistent/forms.py:70
-msgid ""
-"Am înțeles: când cer o ciornă, ce scriu, pozele cu numele și contactele din "
-"ele și datele ședinței ajung la furnizor, iar asociația trebuie să îi "
-"informeze pe proprietari."
-msgstr ""
-"I understand: when I ask for a draft, what I write, the photos with the "
-"names and contact details in them and the meeting's data go to the provider, "
-"and the association must inform the owners."
-
-#: asistent/forms.py:76
+#: asistent/forms.py:102
 msgid "Asta nu pare o cheie Anthropic. Cheile încep cu sk-ant-."
 msgstr "This doesn't look like an Anthropic key. Keys start with sk-ant-."
 
-#: asistent/furnizori.py:29
+#: asistent/furnizori.py:32
 msgid ""
 "Furnizorul nu acceptă cheia. Verifică dacă e copiată întreagă și dacă nu a "
 "fost ștearsă din contul de la furnizor."
 msgstr ""
-"The provider doesn't accept the key. Check that you copied all of it and "
-"that it wasn't deleted from the provider account."
+"The provider doesn't accept the key. Check that you copied all of it and that"
+" it wasn't deleted from the provider account."
 
-#: asistent/furnizori.py:30
+#: asistent/furnizori.py:33
 msgid ""
 "Cheia nu are acces la modelul ales. Verifică permisiunile ei în contul de la "
 "furnizor."
@@ -645,14 +658,14 @@ msgstr ""
 "The key has no access to the chosen model. Check its permissions in the "
 "provider account."
 
-#: asistent/furnizori.py:31
+#: asistent/furnizori.py:34
 msgid ""
 "Contul de la furnizor nu mai are credit. Adaugă credit acolo, apoi încearcă "
 "din nou."
 msgstr ""
 "The provider account is out of credit. Add credit there, then try again."
 
-#: asistent/furnizori.py:32
+#: asistent/furnizori.py:35
 msgid ""
 "Ce a rămas din limita lunară nu ajunge pentru cererea asta. Poți mări limita "
 "din setările asistentului."
@@ -660,15 +673,31 @@ msgstr ""
 "What is left of the monthly limit isn't enough for this request. You can "
 "raise the limit in the assistant's settings."
 
-#: asistent/furnizori.py:33
+#: asistent/furnizori.py:36
+msgid ""
+"Asistentul nu e disponibil acum, din motive care țin de Asocio, nu de tine. "
+"Încearcă mai târziu sau raportează problema."
+msgstr ""
+"The assistant isn't available right now, for reasons on Asocio's side, not "
+"yours. Try later or report the problem."
+
+#: asistent/furnizori.py:37
+msgid ""
+"Asociația a ajuns la limita lunară pusă de Asocio pentru asistent. Scrie-ne "
+"dacă ai nevoie de mai mult."
+msgstr ""
+"The association has reached the monthly limit Asocio set for the assistant. "
+"Write to us if you need more."
+
+#: asistent/furnizori.py:38
 msgid "Furnizorul e aglomerat acum. Încearcă din nou peste câteva minute."
 msgstr "The provider is busy right now. Try again in a few minutes."
 
-#: asistent/furnizori.py:34
+#: asistent/furnizori.py:39
 msgid "Nu am putut ajunge la furnizor. Încearcă din nou peste câteva minute."
 msgstr "I couldn't reach the provider. Try again in a few minutes."
 
-#: asistent/furnizori.py:35
+#: asistent/furnizori.py:40
 msgid ""
 "Furnizorul a respins cererea. Încearcă din nou; dacă se repetă, raportează "
 "problema."
@@ -676,74 +705,69 @@ msgstr ""
 "The provider rejected the request. Try again; if it keeps happening, report "
 "the problem."
 
-#: asistent/furnizori.py:36
+#: asistent/furnizori.py:41
 msgid "Furnizorul a refuzat cererea. Încearcă alt text sau altă poză."
 msgstr "The provider declined the request. Try another text or another photo."
 
-#: asistent/furnizori.py:37
+#: asistent/furnizori.py:42
 msgid "Răspunsul primit nu a putut fi folosit. Încearcă din nou."
 msgstr "The answer could not be used. Try again."
 
-#: asistent/furnizori.py:38
+#: asistent/furnizori.py:43
 msgid ""
 "E prea mult pentru o singură cerere. Trimite mai puține poze sau un text mai "
 "scurt."
 msgstr "This is too much for one request. Send fewer photos or a shorter text."
 
-#: asistent/furnizori.py:39
+#: asistent/furnizori.py:44
 msgid ""
-"Nu am găsit o listă de proprietari în poză. Încearcă o poză mai clară, "
-"făcută de sus."
+"Nu am găsit o listă de proprietari în poză. Încearcă o poză mai clară, făcută"
+" de sus."
 msgstr ""
 "I didn't find an owners' list in the photo. Try a clearer photo, taken from "
 "above."
 
-#: asistent/furnizori.py:40
+#: asistent/furnizori.py:45
 msgid ""
 "Nu am înțeles din text ce să trec în ciornă. Scrie câteva detalii în plus."
 msgstr ""
 "I couldn't tell from the text what to put in the draft. Add a few more "
 "details."
 
-#: asistent/furnizori.py:41
+#: asistent/furnizori.py:46
 msgid ""
-"Nu am găsit în poze ce să trec în ciornă. Încearcă o poză mai clară sau "
-"scrie pe scurt ce ai nevoie."
+"Nu am găsit în poze ce să trec în ciornă. Încearcă o poză mai clară sau scrie"
+" pe scurt ce ai nevoie."
 msgstr ""
-"I couldn't find anything in the photos for the draft. Try a clearer photo, "
-"or write briefly what you need."
+"I couldn't find anything in the photos for the draft. Try a clearer photo, or"
+" write briefly what you need."
 
-#: asistent/furnizori.py:42
+#: asistent/furnizori.py:47
 msgid ""
 "Ședința nu are un proiect de proces-verbal de completat. Poate a fost "
 "publicat între timp."
 msgstr ""
-"The meeting has no draft minutes to complete. They may have been published "
-"in the meantime."
+"The meeting has no draft minutes to complete. They may have been published in"
+" the meantime."
 
-#: asistent/furnizori.py:43 asistent/templates/asistent/cerere_noua.html:7
+#: asistent/furnizori.py:48 asistent/templates/asistent/cerere_noua.html:7
 msgid ""
 "Nu ai nicio ședință încheiată cu proces-verbalul nepublicat. Procesul-verbal "
 "și deciziile se pregătesc după ce ședința s-a ținut și ai încheiat-o în "
 "aplicație."
 msgstr ""
-"You have no ended meeting with unpublished minutes. Minutes and decisions "
-"are prepared after the meeting has taken place and you have ended it in the "
-"app."
+"You have no ended meeting with unpublished minutes. Minutes and decisions are"
+" prepared after the meeting has taken place and you have ended it in the app."
 
-#: asistent/furnizori.py:44
-msgid "Spune-mi despre ce ședință e vorba."
-msgstr "Tell me which meeting this is about."
-
-#: asistent/furnizori.py:45
+#: asistent/furnizori.py:49
 msgid "O poză nu poate fi deschisă. Fă-o din nou și încearcă altă dată."
 msgstr "One photo can't be opened. Take it again and try once more."
 
-#: asistent/furnizori.py:46
-msgid "Lucrul la ciornă s-a întrerupt. Încearcă din nou."
-msgstr "Work on the draft was interrupted. Try again."
+#: asistent/furnizori.py:50
+msgid "Lucrul s-a întrerupt. Încearcă din nou."
+msgstr "The work was interrupted. Try again."
 
-#: asistent/furnizori.py:47
+#: asistent/furnizori.py:51
 msgid "Asistentul a fost oprit înainte să termine."
 msgstr "The assistant was turned off before it finished."
 
@@ -799,8 +823,8 @@ msgstr ""
 #: asistent/lista.py:262
 #, python-brace-format
 msgid ""
-"Mai există cineva cu numele ăsta în aplicație ({apartamente}). Dacă e "
-"aceeași persoană, scrie aici telefonul sau e-mailul de acolo."
+"Mai există cineva cu numele ăsta în aplicație ({apartamente}). Dacă e aceeași"
+" persoană, scrie aici telefonul sau e-mailul de acolo."
 msgstr ""
 "Someone with this name is already in the app ({apartamente}). If it is the "
 "same person, enter here the phone number or email they have there."
@@ -816,8 +840,8 @@ msgstr "The list has several people for the same apartment."
 #: asistent/lista.py:284
 #, python-brace-format
 msgid ""
-"E deja al altei persoane din aplicație: {persoana}. Corectează-l sau șterge-"
-"l de aici."
+"E deja al altei persoane din aplicație: {persoana}. Corectează-l sau șterge-l"
+" de aici."
 msgstr ""
 "Already belongs to someone else in the app: {persoana}. Correct it or delete "
 "it here."
@@ -840,11 +864,11 @@ msgstr ""
 msgid "Ap. {numar}"
 msgstr "Apt. {numar}"
 
-#: asistent/models.py:23 asistent/templates/asistent/setari.html:40
+#: asistent/models.py:23 asistent/templates/asistent/setari.html:47
 msgid "Precis"
 msgstr "Accurate"
 
-#: asistent/models.py:24 asistent/templates/asistent/setari.html:41
+#: asistent/models.py:24 asistent/templates/asistent/setari.html:48
 msgid "Economic"
 msgstr "Economical"
 
@@ -852,52 +876,170 @@ msgstr "Economical"
 msgid "limita pe lună, în dolari"
 msgstr "monthly limit, in dollars"
 
-#: asistent/models.py:41 asistent/models.py:42
+#: asistent/models.py:47 asistent/models.py:48
 msgid "setările asistentului"
 msgstr "assistant settings"
 
-#: asistent/models.py:56 verificare/models.py:73
+#: asistent/models.py:63
+msgid "deschisă"
+msgstr "open"
+
+#: asistent/models.py:64 asistent/models.py:121 verificare/models.py:73
 msgid "în așteptare"
 msgstr "pending"
 
-#: asistent/models.py:57 probleme/models.py:34
+#: asistent/models.py:65 asistent/models.py:122 probleme/models.py:34
 msgid "în lucru"
 msgstr "in progress"
 
-#: asistent/models.py:58
-msgid "de verificat"
-msgstr "to check"
-
-#: asistent/models.py:59
+#: asistent/models.py:66 asistent/models.py:124
 msgid "nu a reușit"
 msgstr "failed"
 
-#: asistent/models.py:79
+#: asistent/models.py:67
+msgid "încheiată"
+msgstr "closed"
+
+#: asistent/models.py:83
+msgid "discuție"
+msgstr "conversation"
+
+#: asistent/models.py:84
+msgid "discuții"
+msgstr "conversations"
+
+#: asistent/models.py:97
+msgid "președintele"
+msgstr "the president"
+
+#: asistent/models.py:98
+msgid "asistentul"
+msgstr "the assistant"
+
+#: asistent/models.py:99
+msgid "s-a întâmplat în aplicație"
+msgstr "happened in the app"
+
+#: asistent/models.py:109
+msgid "mesaj"
+msgstr "message"
+
+#: asistent/models.py:110
+msgid "mesaje"
+msgstr "messages"
+
+#: asistent/models.py:123
+msgid "de verificat"
+msgstr "to check"
+
+#: asistent/models.py:144
 msgid "ciornă"
 msgstr "draft"
 
-#: asistent/models.py:80
+#: asistent/models.py:145
 msgid "ciorne"
 msgstr "drafts"
 
-#: asistent/models.py:121
+#: asistent/models.py:188
 msgid "poză"
 msgstr "photo"
 
-#: asistent/models.py:122
+#: asistent/models.py:189
 msgid "poze"
 msgstr "photos"
 
-#: asistent/models.py:138 asistent/models.py:139
+#: asistent/models.py:205 asistent/models.py:206
 msgid "consum"
 msgstr "usage"
 
-#: asistent/sarcini/__init__.py:20 asistent/templates/asistent/asistent.html:43
-#: sedinte/templates/sedinte/_tab_prezenta.html:12
-msgid "Răspuns"
-msgstr "Reply"
+#: asistent/pagini.py:7 core/templates/core/base.html:26
+#: core/templates/core/base.html:79 sedinte/apps.py:7
+#: sedinte/templates/sedinte/lista.html:2
+#: sedinte/templates/sedinte/lista.html:5
+msgid "Ședințe"
+msgstr "Meetings"
 
-#: asistent/sarcini/__init__.py:20
+#: asistent/pagini.py:13 asistent/sarcini/formulare.py:134
+#: sedinte/templates/sedinte/lista.html:6 sedinte/views.py:126
+msgid "Ședință nouă"
+msgstr "New meeting"
+
+#: asistent/pagini.py:14 core/templates/core/base.html:27
+#: core/templates/core/base.html:83 documente/templates/documente/form.html:4
+#: documente/templates/documente/lista.html:2
+#: documente/templates/documente/lista.html:5
+msgid "Documente"
+msgstr "Documents"
+
+#: asistent/pagini.py:17 consultari/apps.py:8
+#: consultari/templates/consultari/form.html:4
+#: consultari/templates/consultari/lista.html:2
+#: consultari/templates/consultari/lista.html:5
+#: core/templates/core/base.html:28
+msgid "Consultări"
+msgstr "Consultations"
+
+#: asistent/pagini.py:18 core/templates/core/base.html:29
+#: core/templates/core/base.html:84 registre/apps.py:7
+#: registre/templates/registre/registre.html:2
+#: registre/templates/registre/registre.html:10
+msgid "Registre"
+msgstr "Registers"
+
+#: asistent/pagini.py:20 asociatie/templates/asociatie/apartamente.html:2
+#: asociatie/templates/asociatie/apartamente.html:5
+#: core/templates/core/base.html:30
+#: registre/templates/registre/registre.html:100
+msgid "Apartamente și proprietari"
+msgstr "Apartments and owners"
+
+#: asistent/pagini.py:23
+msgid "Import din CSV"
+msgstr "Import from CSV"
+
+#: asistent/pagini.py:24 asociatie/templates/asociatie/acorduri.html:2
+#: core/templates/core/base.html:31
+msgid "Acorduri de comunicare"
+msgstr "Communication consents"
+
+#: asistent/pagini.py:26 asociatie/templates/asociatie/asociatie.html:29
+msgid "Roluri și mandate"
+msgstr "Roles and mandates"
+
+#: asistent/pagini.py:27 asociatie/templates/asociatie/asociatie.html:2
+#: core/templates/core/base.html:33
+msgid "Asociația"
+msgstr "The association"
+
+#: asistent/pagini.py:28 asociatie/templates/asociatie/mesaje.html:5
+#: core/templates/core/base.html:34
+#: documente/templates/documente/dovada.html:47
+msgid "Mesaje trimise"
+msgstr "Sent messages"
+
+#: asistent/pagini.py:29 asociatie/templates/asociatie/jurnal.html:2
+#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:35
+msgid "Jurnal de audit"
+msgstr "Audit log"
+
+#: asistent/pagini.py:30 probleme/apps.py:8
+msgid "Probleme raportate"
+msgstr "Reported problems"
+
+#: asistent/pagini.py:32 core/templates/core/base.html:85
+msgid "Profil"
+msgstr "Profile"
+
+#: asistent/pagini.py:33 asistent/templates/asistent/setari.html:2
+#: asistent/templates/asistent/setari.html:4
+msgid "Setările asistentului"
+msgstr "Assistant settings"
+
+#: asistent/pagini.py:35 core/ghiduri.py:22
+msgid "Ghidul președintelui"
+msgstr "President's guide"
+
+#: asistent/sarcini/__init__.py:17
 msgid "Cerere"
 msgstr "Request"
 
@@ -936,8 +1078,8 @@ msgstr ""
 
 #: asistent/sarcini/date.py:54
 msgid ""
-"Apartamentul 12: telefonul doamnei Marin e acum 0722 000 112. Apartamentul "
-"15 are 52,30 m²."
+"Apartamentul 12: telefonul doamnei Marin e acum 0722 000 112. Apartamentul 15"
+" are 52,30 m²."
 msgstr ""
 "Apartment 12: Mrs Marin's phone is now 0722 000 112. Apartment 15 has 52.30 "
 "m²."
@@ -962,121 +1104,35 @@ msgstr "I can't find the person in the app."
 msgid "Se potrivesc mai multe. Alege din listă."
 msgstr "Several match. Choose from the list."
 
-#: asistent/sarcini/date.py:223
+#: asistent/sarcini/date.py:200
+#, python-brace-format
+msgid "și încă {n}"
+msgstr "and {n} more"
+
+#: asistent/sarcini/date.py:229
 #, python-brace-format
 msgid "{n} schimbare salvată."
 msgid_plural "{n} schimbări salvate."
 msgstr[0] "{n} change saved."
 msgstr[1] "{n} changes saved."
 
-#: asistent/sarcini/dirijare.py:13 core/templates/core/base.html:26
-#: core/templates/core/base.html:79 sedinte/apps.py:7
-#: sedinte/templates/sedinte/lista.html:2
-#: sedinte/templates/sedinte/lista.html:5
-msgid "Ședințe"
-msgstr "Meetings"
-
-#: asistent/sarcini/dirijare.py:19 asistent/sarcini/formulare.py:113
-#: sedinte/templates/sedinte/lista.html:6 sedinte/views.py:126
-msgid "Ședință nouă"
-msgstr "New meeting"
-
-#: asistent/sarcini/dirijare.py:20 core/templates/core/base.html:27
-#: core/templates/core/base.html:83 documente/templates/documente/form.html:4
-#: documente/templates/documente/lista.html:2
-#: documente/templates/documente/lista.html:5
-msgid "Documente"
-msgstr "Documents"
-
-#: asistent/sarcini/dirijare.py:23 consultari/apps.py:8
-#: consultari/templates/consultari/form.html:4
-#: consultari/templates/consultari/lista.html:2
-#: consultari/templates/consultari/lista.html:5
-#: core/templates/core/base.html:28
-msgid "Consultări"
-msgstr "Consultations"
-
-#: asistent/sarcini/dirijare.py:24 core/templates/core/base.html:29
-#: core/templates/core/base.html:84 registre/apps.py:7
-#: registre/templates/registre/registre.html:2
-#: registre/templates/registre/registre.html:10
-msgid "Registre"
-msgstr "Registers"
-
-#: asistent/sarcini/dirijare.py:26
-#: asociatie/templates/asociatie/apartamente.html:2
-#: asociatie/templates/asociatie/apartamente.html:5
-#: core/templates/core/base.html:30
-#: registre/templates/registre/registre.html:100
-msgid "Apartamente și proprietari"
-msgstr "Apartments and owners"
-
-#: asistent/sarcini/dirijare.py:29
-msgid "Import din CSV"
-msgstr "Import from CSV"
-
-#: asistent/sarcini/dirijare.py:30
-#: asociatie/templates/asociatie/acorduri.html:2
-#: core/templates/core/base.html:31
-msgid "Acorduri de comunicare"
-msgstr "Communication consents"
-
-#: asistent/sarcini/dirijare.py:32
-#: asociatie/templates/asociatie/asociatie.html:29
-msgid "Roluri și mandate"
-msgstr "Roles and mandates"
-
-#: asistent/sarcini/dirijare.py:33
-#: asociatie/templates/asociatie/asociatie.html:2
-#: core/templates/core/base.html:33
-msgid "Asociația"
-msgstr "The association"
-
-#: asistent/sarcini/dirijare.py:34 asociatie/templates/asociatie/mesaje.html:5
-#: core/templates/core/base.html:34
-#: documente/templates/documente/dovada.html:47
-msgid "Mesaje trimise"
-msgstr "Sent messages"
-
-#: asistent/sarcini/dirijare.py:35 asociatie/templates/asociatie/jurnal.html:2
-#: asociatie/templates/asociatie/jurnal.html:4 core/templates/core/base.html:35
-msgid "Jurnal de audit"
-msgstr "Audit log"
-
-#: asistent/sarcini/dirijare.py:36 probleme/apps.py:8
-msgid "Probleme raportate"
-msgstr "Reported problems"
-
-#: asistent/sarcini/dirijare.py:38 core/templates/core/base.html:85
-msgid "Profil"
-msgstr "Profile"
-
-#: asistent/sarcini/dirijare.py:39 asistent/templates/asistent/setari.html:2
-#: asistent/templates/asistent/setari.html:4
-msgid "Setările asistentului"
-msgstr "Assistant settings"
-
-#: asistent/sarcini/dirijare.py:41 core/ghiduri.py:22
-msgid "Ghidul președintelui"
-msgstr "President's guide"
-
-#: asistent/sarcini/formulare.py:31
+#: asistent/sarcini/formulare.py:34
 msgid "Salvează în aplicație"
 msgstr "Save to the app"
 
-#: asistent/sarcini/formulare.py:114
+#: asistent/sarcini/formulare.py:135
 msgid "Tipul, data, locul și ordinea de zi, dintr-o frază sau din notițe."
 msgstr "Type, date, place and agenda, from a sentence or from notes."
 
-#: asistent/sarcini/formulare.py:115
+#: asistent/sarcini/formulare.py:136
 msgid ""
-"Ședință de comitet marți, 12 ianuarie, la 19:00, în sala de la parter, "
-"despre lift și deszăpezire."
+"Ședință de comitet marți, 12 ianuarie, la 19:00, în sala de la parter, despre"
+" lift și deszăpezire."
 msgstr ""
 "Committee meeting on Tuesday 12 January at 19:00, in the ground-floor room, "
 "about the lift and snow clearing."
 
-#: asistent/sarcini/formulare.py:140
+#: asistent/sarcini/formulare.py:161
 #: sedinte/templates/sedinte/_convocare_doc.html:13
 #: sedinte/templates/sedinte/_tab_ordine.html:2
 #: sedinte/templates/sedinte/sedinta.html:28
@@ -1084,7 +1140,7 @@ msgstr ""
 msgid "Ordinea de zi"
 msgstr "Agenda"
 
-#: asistent/sarcini/formulare.py:141
+#: asistent/sarcini/formulare.py:162
 msgid ""
 "Nu ai scris ce se discută. Adaugi punctele pe pagina ședinței, după ce o "
 "salvezi."
@@ -1092,30 +1148,30 @@ msgstr ""
 "You didn't say what will be discussed. Add the items on the meeting's page, "
 "after you save it."
 
-#: asistent/sarcini/formulare.py:142
+#: asistent/sarcini/formulare.py:163
 msgid "Salvează ședința ca ciornă"
 msgstr "Save the meeting as a draft"
 
-#: asistent/sarcini/formulare.py:143
+#: asistent/sarcini/formulare.py:164
 msgid "Ședința rămâne ciornă. De convocat o convoci tu, din pagina ei."
 msgstr "The meeting stays a draft. You convene it yourself, from its page."
 
-#: asistent/sarcini/formulare.py:152
+#: asistent/sarcini/formulare.py:173
 msgid "Ședința a fost creată ca ciornă. Convocarea o trimiți tu, când e gata."
 msgstr ""
 "The meeting has been created as a draft. You convene it when it's ready."
 
-#: asistent/sarcini/formulare.py:157
+#: asistent/sarcini/formulare.py:178
 msgid "Anunț sau document"
 msgstr "Announcement or document"
 
-#: asistent/sarcini/formulare.py:158
+#: asistent/sarcini/formulare.py:179
 msgid ""
 "Un anunț pentru proprietari, o informare, textul unui document de pe hârtie."
 msgstr ""
 "An announcement for the owners, a notice, the text of a paper document."
 
-#: asistent/sarcini/formulare.py:159
+#: asistent/sarcini/formulare.py:180
 msgid ""
 "Anunț: joi, 14 ianuarie, între 9 și 13 se oprește apa caldă pe scara B, "
 "pentru înlocuirea unei coloane."
@@ -1123,29 +1179,29 @@ msgstr ""
 "Announcement: on Thursday 14 January, from 9 to 13, the hot water is off on "
 "staircase B, to replace a riser pipe."
 
-#: asistent/sarcini/formulare.py:176
+#: asistent/sarcini/formulare.py:197
 msgid "Salvează documentul ca ciornă"
 msgstr "Save the document as a draft"
 
-#: asistent/sarcini/formulare.py:177
+#: asistent/sarcini/formulare.py:198
 msgid "Documentul rămâne ciornă, vizibil doar conducerii, până îl publici tu."
 msgstr ""
-"The document stays a draft, visible to the management only, until you "
-"publish it."
+"The document stays a draft, visible to the management only, until you publish"
+" it."
 
-#: asistent/sarcini/formulare.py:184 documente/views.py:125
+#: asistent/sarcini/formulare.py:205 documente/views.py:125
 msgid "Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l."
 msgstr "The document has been saved as a draft. Check it, then publish it."
 
-#: asistent/sarcini/formulare.py:189
+#: asistent/sarcini/formulare.py:210
 msgid "Consultare"
 msgstr "Consultation"
 
-#: asistent/sarcini/formulare.py:190
+#: asistent/sarcini/formulare.py:211
 msgid "Întrebări pentru proprietari, cu variante de răspuns."
 msgstr "Questions for the owners, with answer options."
 
-#: asistent/sarcini/formulare.py:191
+#: asistent/sarcini/formulare.py:212
 msgid ""
 "Întreabă proprietarii dacă vor camere video la intrare și ce sumă ar plăti: "
 "50, 100 sau 150 de lei."
@@ -1153,49 +1209,49 @@ msgstr ""
 "Ask the owners whether they want cameras at the entrance and how much they "
 "would pay: 50, 100 or 150 lei."
 
-#: asistent/sarcini/formulare.py:211
+#: asistent/sarcini/formulare.py:232
 msgid "Întrebările"
 msgstr "The questions"
 
-#: asistent/sarcini/formulare.py:212
+#: asistent/sarcini/formulare.py:233
 msgid ""
 "Nu era scrisă nicio întrebare. Le adaugi pe pagina consultării, după ce o "
 "salvezi."
 msgstr "No question was given. Add them on the poll's page, after you save it."
 
-#: asistent/sarcini/formulare.py:213
+#: asistent/sarcini/formulare.py:234
 msgid "Salvează consultarea ca ciornă"
 msgstr "Save the consultation as a draft"
 
-#: asistent/sarcini/formulare.py:214
+#: asistent/sarcini/formulare.py:235
 msgid "Consultarea rămâne ciornă până o deschizi tu. Nu are valoare de vot."
 msgstr ""
 "The consultation stays a draft until you open it. It doesn't count as a vote."
 
-#: asistent/sarcini/formulare.py:223
+#: asistent/sarcini/formulare.py:244
 msgid "Consultarea a fost salvată ca ciornă. O deschizi tu, când e gata."
 msgstr ""
 "The consultation has been saved as a draft. You open it when it's ready."
 
-#: asistent/sarcini/formulare.py:228 registre/views.py:52
+#: asistent/sarcini/formulare.py:249 registre/views.py:52
 msgid "Corespondență"
 msgstr "Correspondence"
 
-#: asistent/sarcini/formulare.py:229
+#: asistent/sarcini/formulare.py:250
 msgid "O adresă primită sau trimisă, din poză, pentru evidența corespondenței."
 msgstr ""
 "A letter received or sent, from a photo, for the correspondence record."
 
-#: asistent/sarcini/formulare.py:230
+#: asistent/sarcini/formulare.py:251
 msgid "Am primit azi o adresă de la primărie despre curățarea fațadei."
 msgstr ""
 "Today we received a letter from the town hall about cleaning the facade."
 
-#: asistent/sarcini/formulare.py:242
+#: asistent/sarcini/formulare.py:263
 msgid "Înregistrează"
 msgstr "Record"
 
-#: asistent/sarcini/formulare.py:243
+#: asistent/sarcini/formulare.py:264
 msgid ""
 "La înregistrare primește număr și intră în evidență. O înregistrare nu se "
 "șterge, doar se corectează."
@@ -1203,20 +1259,20 @@ msgstr ""
 "Once recorded, it gets a number and enters the record. An entry is never "
 "deleted, only corrected."
 
-#: asistent/sarcini/formulare.py:251 registre/views.py:388
+#: asistent/sarcini/formulare.py:272 registre/views.py:388
 #, python-brace-format
 msgid "Înregistrat cu nr. {nr_complet}. Scrie numărul pe document."
 msgstr "Recorded as no. {nr_complet}. Write the number on the document."
 
-#: asistent/sarcini/formulare.py:257
+#: asistent/sarcini/formulare.py:278
 msgid "Eveniment în cartea tehnică"
 msgstr "Technical book event"
 
-#: asistent/sarcini/formulare.py:258
+#: asistent/sarcini/formulare.py:279
 msgid "O avarie, o reparație sau o revizie, pentru jurnalul evenimentelor."
 msgstr "A failure, a repair or an inspection, for the event log."
 
-#: asistent/sarcini/formulare.py:259
+#: asistent/sarcini/formulare.py:280
 msgid ""
 "Pe 20 decembrie s-a spart o țeavă în subsol, la scara B. A reparat-o "
 "instalatorul a doua zi."
@@ -1224,11 +1280,11 @@ msgstr ""
 "On 20 December a pipe burst in the basement, at staircase B. The plumber "
 "fixed it the next day."
 
-#: asistent/sarcini/formulare.py:280
+#: asistent/sarcini/formulare.py:301
 msgid "Înscrie în jurnal"
 msgstr "Enter in the log"
 
-#: asistent/sarcini/formulare.py:281
+#: asistent/sarcini/formulare.py:302
 msgid ""
 "La înscriere primește număr. O înscriere nu se șterge; o greșeală se "
 "corectează, cu istoric."
@@ -1236,13 +1292,13 @@ msgstr ""
 "Once entered, it gets a number. An entry is never deleted; a mistake is "
 "corrected, with history."
 
-#: asistent/sarcini/formulare.py:296
+#: asistent/sarcini/formulare.py:317
 #, python-brace-format
 msgid "Nu am găsit sigur apartamentul „{ap}”. Alege-l din listă."
 msgstr ""
 "I couldn't identify apartment “{ap}” for certain. Choose it from the list."
 
-#: asistent/sarcini/formulare.py:305 registre/views.py:295
+#: asistent/sarcini/formulare.py:326 registre/views.py:295
 #, python-brace-format
 msgid "Evenimentul a fost înscris în jurnal cu nr. {numar}."
 msgstr "The event has been entered in the log as no. {numar}."
@@ -1254,6 +1310,18 @@ msgstr "Owner import"
 #: asistent/sarcini/lista.py:12
 msgid "Fotografiază lista de pe hârtie, tipărită sau scrisă de mână."
 msgstr "Photograph the paper list, printed or handwritten."
+
+#: asistent/sarcini/lista.py:40
+msgid "Rânduri citite"
+msgstr "Rows read"
+
+#: asistent/sarcini/lista.py:41
+msgid "De importat"
+msgstr "To import"
+
+#: asistent/sarcini/lista.py:42
+msgid "De verificat"
+msgstr "To check"
 
 #: asistent/sarcini/pv.py:35 sedinte/templates/sedinte/_tab_pv.html:3
 #: sedinte/templates/sedinte/sedinta.html:35
@@ -1283,30 +1351,145 @@ msgstr "Write the text or untick it."
 msgid "Lipsește votul. Scrie-l cum a fost consemnat la ședință."
 msgstr "The vote is missing. Write it as it was recorded at the meeting."
 
-#: asistent/sarcini/pv.py:195
-msgid ""
-"Ciorna a intrat în proiectul procesului-verbal. Citește-l încă o dată "
-"înainte să-l publici."
-msgstr ""
-"The draft is now in the draft minutes. Read them once more before you "
-"publish them."
+#: asistent/sarcini/pv.py:166
+msgid "Puncte cu discuții"
+msgstr "Items with discussions"
 
-#: asistent/sarcini/pv.py:200 documente/models.py:32
+#: asistent/sarcini/pv.py:167
+msgid "Decizie"
+msgstr "Decision"
+
+#: asistent/sarcini/pv.py:205
+msgid ""
+"Ciorna a intrat în proiectul procesului-verbal. Citește-l încă o dată înainte"
+" să-l publici."
+msgstr ""
+"The draft is now in the draft minutes. Read them once more before you publish"
+" them."
+
+#: asistent/sarcini/pv.py:210 documente/models.py:32
 msgid "Hotărâre sau decizie"
 msgstr "Resolution or decision"
 
-#: asistent/sarcini/pv.py:201
+#: asistent/sarcini/pv.py:211
 msgid "Textul unei decizii luate la o ședință încheiată, cu votul consemnat."
 msgstr ""
 "The text of a decision taken at an ended meeting, with the recorded vote."
 
-#: asistent/sarcini/pv.py:202
+#: asistent/sarcini/pv.py:212
 msgid ""
 "Decizie: se prelungește contractul de curățenie până la 31 decembrie 2027, 4 "
 "pentru, 0 împotrivă."
 msgstr ""
 "Decision: the cleaning contract is extended until 31 December 2027, 4 for, 0 "
 "against."
+
+#: asistent/servicii.py:281
+#, python-brace-format
+msgid "Ai salvat lista: {n} apartamente noi, {p} persoane noi."
+msgstr "You saved the list: {n} new units, {p} new people."
+
+#: asistent/situatie.py:60
+#, python-brace-format
+msgid "Convoacă ședința din {data}"
+msgstr "Convene the meeting on {data}"
+
+#: asistent/situatie.py:60
+msgid "E încă ciornă."
+msgstr "It is still a draft."
+
+#: asistent/situatie.py:61
+#, python-brace-format
+msgid "Ce mai lipsește la ședința din {data} ca s-o convoc?"
+msgstr "What is still missing before I convene the meeting on {data}?"
+
+#: asistent/situatie.py:65
+#, python-brace-format
+msgid "Reamintește ședința din {data}"
+msgstr "Send a reminder for the meeting on {data}"
+
+#: asistent/situatie.py:66
+#, python-brace-format
+msgid "Au confirmat {n} din {total}."
+msgstr "{n} of {total} have confirmed."
+
+#: asistent/situatie.py:67
+#, python-brace-format
+msgid "Cum strâng mai mulți oameni la ședința din {data}?"
+msgstr "How do I get more people to the meeting on {data}?"
+
+#: asistent/situatie.py:71
+#, python-brace-format
+msgid "Termină procesul-verbal din {data}"
+msgstr "Finish the minutes of {data}"
+
+#: asistent/situatie.py:72
+msgid "Deciziile primesc număr abia când îl publici."
+msgstr "Decisions get their number only when you publish it."
+
+#: asistent/situatie.py:73
+#, python-brace-format
+msgid "Ajută-mă cu procesul-verbal din {data}."
+msgstr "Help me with the minutes of {data}."
+
+#: asistent/situatie.py:78
+msgid "Răspunde la propunerile proprietarilor"
+msgstr "Reply to the owners' proposals"
+
+#: asistent/situatie.py:79
+#, python-brace-format
+msgid "O propunere pentru ordinea de zi așteaptă."
+msgid_plural "{n} propuneri pentru ordinea de zi așteaptă."
+msgstr[0] "A proposal for the agenda is waiting."
+msgstr[1] "{n} proposals for the agenda are waiting."
+
+#: asistent/situatie.py:80
+msgid "Ce propuneri au făcut proprietarii pentru ordinea de zi?"
+msgstr "What have the owners proposed for the agenda?"
+
+#: asistent/situatie.py:86
+#, python-brace-format
+msgid "Reamintește documentul „{titlu}”"
+msgstr "Send a reminder for the document “{titlu}”"
+
+#: asistent/situatie.py:87
+#, python-brace-format
+msgid "Nu au confirmat {n} din {total}, iar termenul e aproape."
+msgstr "{n} of {total} have not acknowledged it, and the deadline is close."
+
+#: asistent/situatie.py:89
+#, python-brace-format
+msgid "Ce fac cu cei care nu au confirmat „{titlu}”?"
+msgstr "What do I do about those who haven't acknowledged “{titlu}”?"
+
+#: asistent/situatie.py:95
+msgid "Pregătește adunarea generală"
+msgstr "Prepare the general meeting"
+
+#: asistent/situatie.py:96
+#, python-brace-format
+msgid "Ultima ordinară a fost pe {data}."
+msgstr "The last ordinary one was on {data}."
+
+#: asistent/situatie.py:97
+msgid "Când să țin adunarea generală și ce pregătesc până atunci?"
+msgstr ""
+"When should I hold the general meeting, and what do I prepare until then?"
+
+#: asistent/situatie.py:100
+msgid "Retrimite invitațiile expirate"
+msgstr "Resend the expired invitations"
+
+#: asistent/situatie.py:101
+#, python-brace-format
+msgid "Un proprietar nu își mai poate face cont."
+msgid_plural "{n} proprietari nu își mai pot face cont."
+msgstr[0] "One owner can no longer create an account."
+msgstr[1] "{n} owners can no longer create an account."
+
+#: asistent/situatie.py:102
+msgid "Cum retrimit invitațiile expirate?"
+msgstr "How do I resend the expired invitations?"
 
 #: asistent/templates/asistent/_buton.html:1
 msgid "Cu asistentul"
@@ -1317,7 +1500,7 @@ msgid "Scrie pe scurt"
 msgstr "Write briefly"
 
 #: asistent/templates/asistent/_cerere.html:5
-#: asistent/templates/asistent/in_curs.html:19
+#: asistent/templates/asistent/in_curs.html:12
 msgid "De exemplu:"
 msgstr "For example:"
 
@@ -1384,11 +1567,226 @@ msgstr "%(procent)s%% of the monthly limit"
 
 #: asistent/templates/asistent/_consum.html:5
 msgid ""
-"Estimare după consumul raportat. Plata se face direct la furnizor, din "
-"contul asociației."
+"După consumul raportat de furnizor. Se plătește la cost, pe lângă abonament. "
+"Limita o stabilește Asocio; scrie-ne dacă vrei alta."
+msgstr ""
+"Based on the use reported by the provider. Paid at cost, on top of the "
+"subscription. Asocio sets the limit; write to us if you want a different one."
+
+#: asistent/templates/asistent/_consum.html:5
+msgid ""
+"Estimare după consumul raportat. Plata se face direct la furnizor, din contul"
+" asociației."
 msgstr ""
 "Estimated from the reported usage. You pay the provider directly, from the "
 "association's account."
+
+#: asistent/templates/asistent/_consum.html:6
+msgid "Nu am putut citi acum consumul. Încearcă din nou mai târziu."
+msgstr "The usage couldn't be read just now. Try again later."
+
+#: asistent/templates/asistent/_discutie.html:3
+#, python-format
+msgid ""
+"Bună, %(nume)s. Spune-mi ce ai de făcut, cum i-ai spune unui secretar, sau "
+"adaugă o poză. Pregătesc eu ciorna și te întreb ce lipsește."
+msgstr ""
+"Hello, %(nume)s. Tell me what you need to do, the way you would tell a "
+"secretary, or add a photo. I'll prepare the draft and ask you about anything "
+"missing."
+
+#: asistent/templates/asistent/_discutie.html:3
+msgid ""
+"Bună. Spune-mi ce ai de făcut, cum i-ai spune unui secretar, sau adaugă o "
+"poză. Pregătesc eu ciorna și te întreb ce lipsește."
+msgstr ""
+"Hello. Tell me what you need to do, the way you would tell a secretary, or "
+"add a photo. I'll prepare the draft and ask you about anything missing."
+
+#: asistent/templates/asistent/_discutie.html:4
+msgid "Din ce văd acum în aplicație:"
+msgstr "From what I see in the app right now:"
+
+#: asistent/templates/asistent/_discutie.html:5
+msgid "Ajută-mă"
+msgstr "Help me"
+
+#: asistent/templates/asistent/_discutie.html:5
+#: asistent/templates/asistent/_discutie.html:14
+#: registre/templates/registre/carte_imobil.html:18
+#: registre/templates/registre/eveniment.html:20
+msgid "Deschide"
+msgstr "Open"
+
+#: asistent/templates/asistent/_discutie.html:9
+msgid "Tu:"
+msgstr "You:"
+
+#: asistent/templates/asistent/_discutie.html:10
+#: asistent/templates/asistent/_sursa.html:4
+#, python-format
+msgid "Poza %(n)s. Deschide mărit"
+msgstr "Photo %(n)s. Open enlarged"
+
+#: asistent/templates/asistent/_discutie.html:10
+msgid "Poză"
+msgstr "Photo"
+
+#: asistent/templates/asistent/_discutie.html:12
+msgid "Asistentul:"
+msgstr "The assistant:"
+
+#: asistent/templates/asistent/_discutie.html:13
+msgid "Din:"
+msgstr "From:"
+
+#: asistent/templates/asistent/_discutie.html:14
+msgid "Ales"
+msgstr "Chosen"
+
+#: asistent/templates/asistent/_discutie.html:14
+#: asistent/templates/asistent/verifica_date.html:14
+msgid "Alege"
+msgstr "Choose"
+
+#: asistent/templates/asistent/_discutie.html:16
+msgid "Ciornă, nesalvată"
+msgstr "Draft, not saved"
+
+#: asistent/templates/asistent/_discutie.html:17
+msgid "de completat"
+msgstr "to fill in"
+
+#: asistent/templates/asistent/_discutie.html:18
+msgid "Verifică și salvează"
+msgstr "Check and save"
+
+#: asistent/templates/asistent/_discutie.html:23
+msgid "Caut în aplicație…"
+msgstr "Looking in the app…"
+
+#: asistent/templates/asistent/_discutie.html:23
+msgid "Pregătesc ciorna…"
+msgstr "Preparing the draft…"
+
+#: asistent/templates/asistent/_discutie.html:23
+#: asistent/templates/asistent/_fereastra.html:4
+msgid "Mă gândesc…"
+msgstr "Thinking…"
+
+#: asistent/templates/asistent/_discutie.html:24
+#: asistent/templates/asistent/in_curs.html:14
+msgid "Încearcă din nou"
+msgstr "Try again"
+
+#: asistent/templates/asistent/_discutie.html:26
+msgid ""
+"Discuția s-a lungit. Începe una nouă, ca să răspund mai bine și mai ieftin."
+msgstr ""
+"This conversation has become long. Start a new one, so that I can answer "
+"better and more cheaply."
+
+#: asistent/templates/asistent/_discutie.html:27
+msgid "Ce urmează?"
+msgstr "What's next?"
+
+#: asistent/templates/asistent/_fereastra.html:2
+#: asistent/templates/asistent/_fereastra.html:6
+#: asistent/templates/asistent/asistent.html:2
+#: asistent/templates/asistent/asistent.html:5
+#: asistent/templates/asistent/cerere_noua.html:4
+#: asistent/templates/asistent/in_curs.html:4
+#: asistent/templates/asistent/lista_noua.html:4
+#: asistent/templates/asistent/setari.html:4
+#: asistent/templates/asistent/verifica.html:5
+#: asistent/templates/asistent/verifica_date.html:4
+#: asistent/templates/asistent/verifica_formular.html:4
+#: asistent/templates/asistent/verifica_pv.html:4
+#: asociatie/templates/asociatie/asociatie.html:33
+#: asociatie/templates/asociatie/profil.html:61
+#: core/templates/core/base.html:25
+msgid "Asistent"
+msgstr "Assistant"
+
+#: asistent/templates/asistent/_fereastra.html:3
+msgid "Discuția cu asistentul"
+msgstr "Conversation with the assistant"
+
+#: asistent/templates/asistent/_fereastra.html:4
+msgid "Nu am putut trimite. Verifică internetul și încearcă din nou."
+msgstr "Couldn't send it. Check your internet connection and try again."
+
+#: asistent/templates/asistent/_fereastra.html:4
+msgid "O poză aleasă"
+msgstr "One photo selected"
+
+#: asistent/templates/asistent/_fereastra.html:4
+#, python-brace-format
+msgid "{n} poze alese"
+msgstr "{n} photos selected"
+
+#: asistent/templates/asistent/_fereastra.html:4
+msgid "Ciorna din pagină s-a schimbat."
+msgstr "The draft on this page has changed."
+
+#: asistent/templates/asistent/_fereastra.html:4
+msgid "Arată schimbarea"
+msgstr "Show the change"
+
+#: asistent/templates/asistent/_fereastra.html:7
+msgid "Începi o discuție nouă? Ciornele rămân în pagina asistentului."
+msgstr "Start a new conversation? The drafts stay on the assistant's page."
+
+#: asistent/templates/asistent/_fereastra.html:7
+msgid "Discuție nouă"
+msgstr "New conversation"
+
+#: asistent/templates/asistent/_fereastra.html:8
+msgid "Închide"
+msgstr "Close"
+
+#: asistent/templates/asistent/_fereastra.html:13
+#: sedinte/templates/sedinte/_tab_ordine.html:18
+msgid "Scoate"
+msgstr "Remove"
+
+#: asistent/templates/asistent/_fereastra.html:15
+msgid "Adaugă poze"
+msgstr "Add photos"
+
+#: asistent/templates/asistent/_fereastra.html:16
+msgid "Mesajul tău"
+msgstr "Your message"
+
+#: asistent/templates/asistent/_fereastra.html:16
+msgid "Alege o replică de mai sus"
+msgstr "Choose a reply above"
+
+#: asistent/templates/asistent/_fereastra.html:16
+msgid "Scrie ce ai nevoie"
+msgstr "Write what you need"
+
+#: asistent/templates/asistent/_fereastra.html:17
+#: asociatie/templates/asociatie/persoana.html:44
+#: asociatie/templates/asociatie/persoana.html:45
+#: probleme/templates/probleme/noua.html:30
+msgid "Trimite"
+msgstr "Send"
+
+#: asistent/templates/asistent/_fereastra.html:19
+msgid ""
+"Pe demo răspunsurile sunt pregătite dinainte și nu pleacă nimic la furnizor."
+msgstr ""
+"On the demo the answers are prepared in advance and nothing goes to the "
+"provider."
+
+#: asistent/templates/asistent/_fereastra.html:19
+msgid ""
+"Mesajele, pozele și datele de care are nevoie răspunsul ajung la Anthropic. "
+"Hotărârea rămâne a ta."
+msgstr ""
+"Your messages, photos and the data the answer needs reach Anthropic. The "
+"decision stays yours."
 
 #: asistent/templates/asistent/_neclar.html:1
 msgid "Telefonul e neclar. Care e corect?"
@@ -1442,11 +1840,6 @@ msgstr "Your photos"
 msgid "Poza ta"
 msgstr "Your photo"
 
-#: asistent/templates/asistent/_sursa.html:4
-#, python-format
-msgid "Poza %(n)s. Deschide mărit"
-msgstr "Photo %(n)s. Open enlarged"
-
 #: asistent/templates/asistent/_sursa.html:5
 msgid "Pozele au fost șterse după 7 zile."
 msgstr "The photos were deleted after 7 days."
@@ -1469,110 +1862,51 @@ msgstr "The assistant asks:"
 msgid "Observația asistentului:"
 msgstr "The assistant's note:"
 
-#: asistent/templates/asistent/asistent.html:2
-#: asistent/templates/asistent/asistent.html:6
-#: asistent/templates/asistent/cerere_noua.html:4
-#: asistent/templates/asistent/in_curs.html:4
-#: asistent/templates/asistent/lista_noua.html:4
-#: asistent/templates/asistent/raspuns.html:4
-#: asistent/templates/asistent/setari.html:4
-#: asistent/templates/asistent/verifica.html:5
-#: asistent/templates/asistent/verifica_date.html:4
-#: asistent/templates/asistent/verifica_formular.html:4
-#: asistent/templates/asistent/verifica_pv.html:4
-#: asociatie/templates/asociatie/asociatie.html:33
-#: asociatie/templates/asociatie/profil.html:61
-#: core/templates/core/base.html:25
-msgid "Asistent"
-msgstr "Assistant"
-
-#: asistent/templates/asistent/asistent.html:4
+#: asistent/templates/asistent/asistent.html:5
 msgid ""
-"Ședință de comitet marți, 12 ianuarie, la 19:00, despre lift și deszăpezire."
+"Discuți cu el, caută în aplicație, îți recomandă și îți pregătește ciornele. "
+"Tu verifici, hotărăști și salvezi."
 msgstr ""
-"Committee meeting on Tuesday 12 January at 19:00, about the lift and snow "
-"clearing."
+"You talk to it; it looks in the app, recommends and prepares your drafts. You"
+" check, decide and save."
 
 #: asistent/templates/asistent/asistent.html:6
-#: asociatie/templates/asociatie/asociatie.html:34
-#: asociatie/templates/asociatie/profil.html:62
-msgid ""
-"Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu "
-"verifici, hotărăști și salvezi."
-msgstr ""
-"You write what you need, or show it in a photo, and it prepares the draft. "
-"You check, decide and save."
-
-#: asistent/templates/asistent/asistent.html:7
 msgid "Setări asistent"
 msgstr "Assistant settings"
 
-#: asistent/templates/asistent/asistent.html:14
-msgid ""
-"Aici scrii liber, ca într-un mesaj, sau adaugi o poză. Pe demo nu pleacă "
-"nimic către furnizor, așa că alege mai jos un exemplu, cu un răspuns "
-"pregătit."
-msgstr ""
-"Here you write freely, as in a message, or add a photo. On the demo nothing "
-"goes to the provider, so choose an example below, with a ready-made answer."
-
-#: asistent/templates/asistent/asistent.html:15
-msgid "Vezi și cum răspunde la o întrebare"
-msgstr "See how it answers a question"
-
-#: asistent/templates/asistent/asistent.html:19
-msgid "Poți și să întrebi cum se face ceva în aplicație."
-msgstr "You can also ask how something is done in the app."
+#: asistent/templates/asistent/asistent.html:12
+msgid "Sau pornește direct de la o sarcină"
+msgstr "Or start straight from a task"
 
 #: asistent/templates/asistent/asistent.html:23
-msgid "Sau începe de aici"
-msgstr "Or start here"
-
-#: asistent/templates/asistent/asistent.html:34
 msgid "Ciorne care te așteaptă"
 msgstr "Drafts waiting for you"
 
-#: asistent/templates/asistent/asistent.html:40
+#: asistent/templates/asistent/asistent.html:29
 msgid "Se pregătește"
 msgstr "In progress"
 
-#: asistent/templates/asistent/asistent.html:41
-msgid "Alege ședința"
-msgstr "Choose the meeting"
-
-#: asistent/templates/asistent/asistent.html:42
+#: asistent/templates/asistent/asistent.html:30
 msgid "Nu a reușit"
 msgstr "Failed"
 
-#: asistent/templates/asistent/asistent.html:44
+#: asistent/templates/asistent/asistent.html:31
 #: asistent/templates/asistent/verifica.html:11
 #, python-format
 msgid "%(n)s de verificat"
 msgstr "%(n)s to check"
 
-#: asistent/templates/asistent/asistent.html:45
+#: asistent/templates/asistent/asistent.html:32
 msgid "Gata de citit"
 msgstr "Ready to review"
 
-#: asistent/templates/asistent/asistent.html:47
+#: asistent/templates/asistent/asistent.html:34
 msgid "Nicio ciornă."
 msgstr "No drafts."
-
-#: asistent/templates/asistent/cerere_noua.html:2 consultari/views.py:367
-msgid "Întrebare"
-msgstr "Question"
-
-#: asistent/templates/asistent/cerere_noua.html:4
-msgid "Întrebare despre aplicație"
-msgstr "Question about the app"
 
 #: asistent/templates/asistent/cerere_noua.html:4
 msgid "Tu verifici și salvezi."
 msgstr "You check and save."
-
-#: asistent/templates/asistent/cerere_noua.html:4
-msgid "Răspunde pe scurt și te duce la pagina potrivită."
-msgstr "It answers briefly and takes you to the right page."
 
 #: asistent/templates/asistent/cerere_noua.html:8
 msgid "Mergi la ședințe"
@@ -1580,8 +1914,8 @@ msgstr "Go to meetings"
 
 #: asistent/templates/asistent/cerere_noua.html:12
 msgid ""
-"Pe demo nu pleacă nimic către furnizor. Încearcă pe un exemplu, cu un "
-"răspuns pregătit."
+"Pe demo nu pleacă nimic către furnizor. Încearcă pe un exemplu, cu un răspuns"
+" pregătit."
 msgstr ""
 "On the demo nothing goes to the provider. Try an example, with a ready-made "
 "answer."
@@ -1595,17 +1929,13 @@ msgid "Pregătesc ciorna"
 msgstr "Preparing the draft"
 
 #: asistent/templates/asistent/in_curs.html:4
-msgid "La care ședință?"
-msgstr "Which meeting?"
-
-#: asistent/templates/asistent/in_curs.html:4
 msgid "Nu am putut pregăti ciorna"
 msgstr "I couldn't prepare the draft"
 
 #: asistent/templates/asistent/in_curs.html:8
 msgid ""
-"Durează de obicei până la două minute. Poți închide pagina: găsești ciorna "
-"în pagina asistentului."
+"Durează de obicei până la două minute. Poți închide pagina: găsești ciorna în"
+" pagina asistentului."
 msgstr ""
 "It usually takes up to two minutes. You can close this page: the draft will "
 "be on the assistant's page."
@@ -1614,28 +1944,19 @@ msgstr ""
 msgid "Reîncarcă"
 msgstr "Reload"
 
-#: asistent/templates/asistent/in_curs.html:14
-msgid "Continuă"
-msgstr "Continue"
-
-#: asistent/templates/asistent/in_curs.html:21
-msgid "Încearcă din nou"
-msgstr "Try again"
-
-#: asistent/templates/asistent/in_curs.html:22
+#: asistent/templates/asistent/in_curs.html:15
 msgid "Alte poze"
 msgstr "Other photos"
 
-#: asistent/templates/asistent/in_curs.html:22
+#: asistent/templates/asistent/in_curs.html:15
 msgid "Completează cererea"
 msgstr "Add to the request"
 
-#: asistent/templates/asistent/in_curs.html:22
-#: asistent/templates/asistent/raspuns.html:12
+#: asistent/templates/asistent/in_curs.html:15
 msgid "Altă cerere"
 msgstr "Another request"
 
-#: asistent/templates/asistent/in_curs.html:24
+#: asistent/templates/asistent/in_curs.html:17
 #: asistent/templates/asistent/verifica.html:60
 #: asistent/templates/asistent/verifica_date.html:36
 #: asistent/templates/asistent/verifica_formular.html:28
@@ -1643,12 +1964,12 @@ msgstr "Another request"
 msgid "Ștergi ciorna și pozele ei?"
 msgstr "Delete the draft and its photos?"
 
-#: asistent/templates/asistent/in_curs.html:24
+#: asistent/templates/asistent/in_curs.html:17
 msgid "Ștergi ciorna?"
 msgstr "Delete the draft?"
 
-#: asistent/templates/asistent/in_curs.html:24
-#: asistent/templates/asistent/setari.html:31
+#: asistent/templates/asistent/in_curs.html:17
+#: asistent/templates/asistent/setari.html:38
 #: registre/templates/registre/form.html:10
 msgid "Renunță"
 msgstr "Cancel"
@@ -1660,16 +1981,16 @@ msgstr "Import owners from a photo"
 
 #: asistent/templates/asistent/lista_noua.html:4
 msgid ""
-"Asistentul citește lista și îți arată ce a înțeles. Nimic nu se salvează "
-"până nu verifici tu."
+"Asistentul citește lista și îți arată ce a înțeles. Nimic nu se salvează până"
+" nu verifici tu."
 msgstr ""
 "The assistant reads the list and shows you what it understood. Nothing is "
 "saved until you check it."
 
 #: asistent/templates/asistent/lista_noua.html:8
 msgid ""
-"Pe demo nu poți încărca poze și nu pleacă nimic către furnizor. Încearcă pe "
-"o listă fictivă, cu un răspuns pregătit."
+"Pe demo nu poți încărca poze și nu pleacă nimic către furnizor. Încearcă pe o"
+" listă fictivă, cu un răspuns pregătit."
 msgstr ""
 "On the demo you can't upload photos and nothing goes to the provider. Try it "
 "on a fictional list, with a ready-made answer."
@@ -1690,8 +2011,8 @@ msgstr "Staircases in the app:"
 
 #: asistent/templates/asistent/lista_noua.html:20
 msgid ""
-"Când apeși „Pregătește ciorna”, pozele ajung la furnizor (Anthropic). "
-"Acoperă pe hârtie ce nu e nevoie să fie citit, de exemplu CNP-ul."
+"Când apeși „Pregătește ciorna”, pozele ajung la furnizor (Anthropic). Acoperă"
+" pe hârtie ce nu e nevoie să fie citit, de exemplu CNP-ul."
 msgstr ""
 "When you press “Prepare the draft”, the photos go to the provider "
 "(Anthropic). Cover anything on the paper that doesn't need to be read, such "
@@ -1729,22 +2050,6 @@ msgstr "The CSV import"
 msgid "nu are nevoie de asistent."
 msgstr "doesn't need the assistant."
 
-#: asistent/templates/asistent/raspuns.html:2
-#: asistent/templates/asistent/raspuns.html:4
-msgid "Răspunsul asistentului"
-msgstr "The assistant's answer"
-
-#: asistent/templates/asistent/raspuns.html:10
-msgid ""
-"Răspunsul poate greși. Pentru întrebări juridice, întreabă juristul "
-"asociației."
-msgstr ""
-"The answer can be wrong. For legal questions, ask the association's lawyer."
-
-#: asistent/templates/asistent/raspuns.html:13
-msgid "Șterge răspunsul"
-msgstr "Delete the answer"
-
 #: asistent/templates/asistent/setari.html:4
 msgid ""
 "Doar președintele le vede și le schimbă. Fiecare schimbare apare în jurnalul "
@@ -1766,73 +2071,87 @@ msgstr "The key can no longer be used. Add it again."
 
 #: asistent/templates/asistent/setari.html:9
 msgid ""
-"Apare în meniu și lângă formularele pe care le poate pregăti, doar pentru "
-"tine."
+"Îl deschizi de pe orice pagină, din butonul din dreapta jos. Îl vezi doar tu."
 msgstr ""
-"It shows in the menu and next to the forms it can prepare, only for you."
-
-#: asistent/templates/asistent/setari.html:9
-msgid "Nu apare în meniu și nu trimite nimic. Îl poți porni oricând."
-msgstr ""
-"It isn't in the menu and sends nothing. You can turn it on at any time."
+"You open it from any page, with the button at the bottom right. Only you see "
+"it."
 
 #: asistent/templates/asistent/setari.html:9
 msgid ""
-"Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna: "
-"ședințe, procese-verbale, decizii, anunțuri, date, registre. Ca să-l "
-"pornești, adaugă cheia API."
+"E o fereastră de discuție: îi scrii sau îi arăți o poză, caută în aplicație, "
+"îți recomandă ce urmează și îți pregătește ciornele. Tu hotărăști și salvezi."
 msgstr ""
-"You write what you need, or show it in a photo, and it prepares the draft: "
-"meetings, minutes, decisions, announcements, records, registers. To turn it "
-"on, add the API key."
+"It is a conversation window: you write to it or show it a photo, and it looks"
+" in the app, recommends what's next and prepares your drafts. You decide and "
+"save."
+
+#: asistent/templates/asistent/setari.html:9
+msgid ""
+"E o fereastră de discuție: îi scrii sau îi arăți o poză, caută în aplicație, "
+"îți recomandă ce urmează și îți pregătește ciornele. Ca să-l pornești, adaugă"
+" cheia API."
+msgstr ""
+"It is a conversation window: you write to it or show it a photo, and it looks"
+" in the app, recommends what's next and prepares your drafts. To turn it on, "
+"add the API key."
 
 #: asistent/templates/asistent/setari.html:10
 msgid "Oprește"
 msgstr "Turn off"
 
-#: asistent/templates/asistent/setari.html:10
+#: asistent/templates/asistent/setari.html:13
 msgid "Pornește asistentul"
 msgstr "Turn on the assistant"
 
-#: asistent/templates/asistent/setari.html:16
-msgid ""
-"Pe demo asistentul răspunde cu exemple pregătite, fără cheie și fără date "
-"trimise. Nu introduce aici o cheie reală."
-msgstr ""
-"On the demo the assistant answers with ready-made examples, with no key and "
-"no data sent. Don't enter a real key here."
-
 #: asistent/templates/asistent/setari.html:18
+msgid "Cheia ta de dinainte"
+msgstr "Your earlier key"
+
+#: asistent/templates/asistent/setari.html:19
+#, python-format
+msgid ""
+"Asistentul nu mai are nevoie de ea: merge acum prin Asocio. Cheia care se "
+"termină în %(sfarsit)s a rămas salvată criptat și nu e folosită."
+msgstr ""
+"The assistant no longer needs it: it now works through Asocio. The key ending"
+" in %(sfarsit)s is still stored, encrypted, and isn't used."
+
+#: asistent/templates/asistent/setari.html:20
+msgid "Ștergi cheia?"
+msgstr "Delete the key?"
+
+#: asistent/templates/asistent/setari.html:20
+#: asistent/templates/asistent/setari.html:30
+msgid "Șterge cheia"
+msgstr "Delete the key"
+
+#: asistent/templates/asistent/setari.html:26
 msgid "Furnizor"
 msgstr "Provider"
 
-#: asistent/templates/asistent/setari.html:18
+#: asistent/templates/asistent/setari.html:26
 msgid "Cheie"
 msgstr "Key"
 
-#: asistent/templates/asistent/setari.html:20
+#: asistent/templates/asistent/setari.html:28
 #, python-format
 msgid "Verificată pe %(data)s"
 msgstr "Verified on %(data)s"
 
-#: asistent/templates/asistent/setari.html:20
+#: asistent/templates/asistent/setari.html:28
 msgid "Nu mai funcționează"
 msgstr "No longer works"
 
-#: asistent/templates/asistent/setari.html:21
+#: asistent/templates/asistent/setari.html:29
 #: sedinte/templates/sedinte/_tab_pv.html:48
 msgid "Înlocuiește"
 msgstr "Replace"
 
-#: asistent/templates/asistent/setari.html:22
+#: asistent/templates/asistent/setari.html:30
 msgid "Ștergi cheia? Asistentul se oprește."
 msgstr "Delete the key? The assistant turns off."
 
-#: asistent/templates/asistent/setari.html:22
-msgid "Șterge cheia"
-msgstr "Delete the key"
-
-#: asistent/templates/asistent/setari.html:24
+#: asistent/templates/asistent/setari.html:32
 msgid ""
 "Cheia se păstrează criptată și nu mai poate fi afișată, nici ție. Se șterge "
 "singură când ți se încheie mandatul."
@@ -1840,7 +2159,7 @@ msgstr ""
 "The key is stored encrypted and can't be shown again, not even to you. It is "
 "deleted by itself when your mandate ends."
 
-#: asistent/templates/asistent/setari.html:26
+#: asistent/templates/asistent/setari.html:34
 msgid ""
 "Asistentul folosește Claude, de la Anthropic, cu o cheie din contul "
 "asociației (nu una personală)."
@@ -1848,43 +2167,43 @@ msgstr ""
 "The assistant uses Claude, from Anthropic, with a key from the association's "
 "account (not a personal one)."
 
-#: asistent/templates/asistent/setari.html:26
+#: asistent/templates/asistent/setari.html:34
 msgid "Creează o cheie la Anthropic"
 msgstr "Create a key at Anthropic"
 
-#: asistent/templates/asistent/setari.html:31
+#: asistent/templates/asistent/setari.html:38
 msgid "Verifică și salvează cheia"
 msgstr "Verify and save the key"
 
-#: asistent/templates/asistent/setari.html:33
+#: asistent/templates/asistent/setari.html:40
 msgid ""
 "Verificarea nu costă și nu trimite date. Cheia se păstrează criptată și nu "
 "mai poate fi afișată."
 msgstr ""
-"The check is free and sends no data. The key is stored encrypted and can't "
-"be shown again."
+"The check is free and sends no data. The key is stored encrypted and can't be"
+" shown again."
 
-#: asistent/templates/asistent/setari.html:38
+#: asistent/templates/asistent/setari.html:45
 msgid "Model și limită"
 msgstr "Model and limit"
 
-#: asistent/templates/asistent/setari.html:39
+#: asistent/templates/asistent/setari.html:46
 msgid "Model"
 msgstr "Model"
 
-#: asistent/templates/asistent/setari.html:40
+#: asistent/templates/asistent/setari.html:47
 msgid "Recomandat pentru scris de mână"
 msgstr "Recommended for handwriting"
 
-#: asistent/templates/asistent/setari.html:41
+#: asistent/templates/asistent/setari.html:48
 msgid "Cam jumătate din cost, pentru texte tipărite"
 msgstr "About half the cost, for printed text"
 
-#: asistent/templates/asistent/setari.html:44
+#: asistent/templates/asistent/setari.html:51
 msgid "Limită pe lună, în dolari"
 msgstr "Monthly limit, in dollars"
 
-#: asistent/templates/asistent/setari.html:46
+#: asistent/templates/asistent/setari.html:53
 msgid ""
 "Când o cerere ar trece de limită, asistentul nu o mai trimite până luna "
 "viitoare."
@@ -1892,7 +2211,7 @@ msgstr ""
 "If a request would go over the limit, the assistant doesn't send it until "
 "next month."
 
-#: asistent/templates/asistent/setari.html:48
+#: asistent/templates/asistent/setari.html:55
 #: asociatie/templates/asociatie/_limba.html:10
 #: asociatie/templates/asociatie/form.html:9
 #: consultari/templates/consultari/form.html:9
@@ -1900,57 +2219,79 @@ msgstr ""
 msgid "Salvează"
 msgstr "Save"
 
-#: asistent/templates/asistent/setari.html:54
+#: asistent/templates/asistent/setari.html:62
 msgid "Ce nu face niciodată"
 msgstr "What it never does"
 
-#: asistent/templates/asistent/setari.html:56
+#: asistent/templates/asistent/setari.html:64
 msgid "Nu hotărăște și nu salvează nimic fără tine."
 msgstr "It decides nothing and saves nothing without you."
 
-#: asistent/templates/asistent/setari.html:57
+#: asistent/templates/asistent/setari.html:65
 msgid "Nu convoacă ședințe și nu trimite mesaje."
 msgstr "It doesn't convene meetings or send messages."
 
-#: asistent/templates/asistent/setari.html:58
+#: asistent/templates/asistent/setari.html:66
 msgid "Nu votează, nu semnează și nu publică."
 msgstr "It doesn't vote, sign or publish."
 
-#: asistent/templates/asistent/setari.html:59
+#: asistent/templates/asistent/setari.html:67
 msgid "Nu schimbă roluri, mandate sau contactul cuiva care are cont."
 msgstr ""
 "It doesn't change roles, mandates or the contact of someone who has an "
 "account."
 
-#: asistent/templates/asistent/setari.html:60
+#: asistent/templates/asistent/setari.html:68
 msgid "Nu vede cartea de imobil."
 msgstr "It doesn't see the residents' book."
 
-#: asistent/templates/asistent/setari.html:64
+#: asistent/templates/asistent/setari.html:72
 msgid "Date personale"
 msgstr "Personal data"
 
-#: asistent/templates/asistent/setari.html:65
+#: asistent/templates/asistent/setari.html:73
 msgid ""
-"Când apeși „Pregătește ciorna”, la furnizor pleacă textul scris de tine și "
-"pozele, fără locul în care au fost făcute. Pentru un proces-verbal pleacă și "
-"ordinea de zi, notițele secretarului și ce puncte au trecut la vot, dar nu "
-"și lista de prezență. În Asocio pozele se șterg odată cu ciorna sau după 7 "
-"zile, iar ciornele după 30 de zile."
+"La furnizor (Anthropic) pleacă mesajele tale și pozele, fără locul în care au"
+" fost făcute, și ce caută asistentul în aplicație pentru răspuns: ședințe, "
+"decizii, titluri de documente, numere și termene."
 msgstr ""
-"When you press “Prepare the draft”, the text you wrote and the photos go to "
-"the provider, without the place where they were taken. For minutes, the "
-"agenda, the secretary's notes and which items passed the vote go too, but "
-"not the attendance list. In Asocio the photos are deleted with the draft or "
-"after 7 days, and drafts after 30 days."
+"What goes to the provider (Anthropic): your messages and photos, without the "
+"place where they were taken, and what the assistant looks up in the app for "
+"the answer: meetings, decisions, document titles, numbers and deadlines."
 
-#: asistent/templates/asistent/setari.html:66
+#: asistent/templates/asistent/setari.html:74
+msgid ""
+"Numele, telefoanele și e-mailurile proprietarilor pleacă doar când cererea e "
+"despre ei. Lista de prezență, votul fiecăruia, codurile, parolele și cartea "
+"de imobil nu pleacă."
+msgstr ""
+"Owners' names, phone numbers and emails go only when the request is about "
+"them. The attendance list, each person's vote, codes, passwords and the "
+"residents' book do not go."
+
+#: asistent/templates/asistent/setari.html:75
+msgid ""
+"În Asocio pozele se șterg după 7 zile, iar discuțiile și ciornele "
+"nefinalizate după 30."
+msgstr ""
+"In Asocio, photos are deleted after 7 days, and conversations and unfinished "
+"drafts after 30."
+
+#: asistent/templates/asistent/setari.html:76
 msgid ""
 "Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până "
 "la 30 de zile și nu își antrenează modelele cu ele."
 msgstr ""
 "The provider also processes them outside the European Union, may keep them "
 "for up to 30 days and doesn't train its models on them."
+
+#: asistent/templates/asistent/setari.html:76
+msgid ""
+"Cererile trec prin contul Asocio de la furnizor. Serviciul Asocio care le "
+"transmite numără doar consumul și nu păstrează conținutul."
+msgstr ""
+"Requests go through Asocio's account with the provider. The Asocio service "
+"that passes them on only counts the usage and does not keep the content."
 
 #: asistent/templates/asistent/verifica.html:2
 #: asistent/templates/asistent/verifica.html:5
@@ -2107,10 +2448,6 @@ msgstr "Stair."
 msgid "Despre cine e vorba?"
 msgstr "Who is this about?"
 
-#: asistent/templates/asistent/verifica_date.html:14
-msgid "Alege"
-msgstr "Choose"
-
 #: asistent/templates/asistent/verifica_date.html:16
 msgid "acum"
 msgstr "now"
@@ -2144,8 +2481,8 @@ msgstr "I accept the change"
 
 #: asistent/templates/asistent/verifica_date.html:28
 msgid ""
-"Dacă se schimbă un e-mail sau un telefon, acordul de comunicare pe acel "
-"canal se retrage și trebuie dat din nou."
+"Dacă se schimbă un e-mail sau un telefon, acordul de comunicare pe acel canal"
+" se retrage și trebuie dat din nou."
 msgstr ""
 "If an email or a phone changes, the consent to communication on that channel "
 "is withdrawn and has to be given again."
@@ -2269,24 +2606,49 @@ msgstr ""
 msgid "Pune în proiectul procesului-verbal"
 msgstr "Put it in the draft minutes"
 
-#: asistent/views.py:46
+#: asistent/views.py:48
 msgid "Asistentul e oprit. Îl pornești de aici."
 msgstr "The assistant is off. You can turn it on here."
 
-#: asistent/views.py:154
+#: asistent/views.py:72
+msgid "Ce am de făcut?"
+msgstr "What do I need to do?"
+
+#: asistent/views.py:72
+msgid "Vreau să pregătesc o ședință."
+msgstr "I want to prepare a meeting."
+
+#: asistent/views.py:72
+msgid "Scrie un anunț pentru proprietari."
+msgstr "Write an announcement for the owners."
+
+#: asistent/views.py:108
+msgid "Așteaptă răspunsul la mesajul dinainte sau începe o discuție nouă."
+msgstr ""
+"Wait for the answer to the previous message or start a new conversation."
+
+#: asistent/views.py:206
+msgid ""
+"Ciorna s-a schimbat între timp, din discuția cu asistentul sau din altă "
+"fereastră. Nu am salvat nimic. Uită-te încă o dată."
+msgstr ""
+"The draft has changed meanwhile, from the conversation with the assistant or "
+"from another window. Nothing was saved. Look at it once more."
+
+#: asistent/views.py:219
 msgid "Ciorna nu mai există. A fost deja salvată sau ștearsă."
 msgstr "The draft no longer exists. It was already saved or deleted."
 
-#: asistent/views.py:169
+#: asistent/views.py:233
 msgid "Ciorna e salvată. O găsești în pagina asistentului."
 msgstr "The draft is saved. You'll find it on the assistant's page."
 
-#: asistent/views.py:195 asistent/views.py:211
+#: asistent/views.py:260 asistent/views.py:276
 msgid "Mai e ceva de corectat mai jos. Nu am salvat nimic în aplicație."
 msgstr ""
 "There is still something to correct below. Nothing was saved to the app."
 
-#: asistent/views.py:213
+#: asistent/views.py:278
 msgid ""
 "Textul din proiect a fost modificat de mână. Bifează jos dacă vrei să-l "
 "înlocuiești."
@@ -2294,15 +2656,15 @@ msgstr ""
 "The text of the draft minutes was edited by hand. Tick the box below if you "
 "want to replace it."
 
-#: asistent/views.py:215
+#: asistent/views.py:280
 msgid "Nu ai bifat nimic de salvat."
 msgstr "You didn't tick anything to save."
 
-#: asistent/views.py:240
+#: asistent/views.py:306
 msgid "Mai sunt rânduri de verificat. Nu am importat nimic."
 msgstr "Some rows still need checking. Nothing was imported."
 
-#: asistent/views.py:244 asociatie/views.py:178
+#: asistent/views.py:310 asociatie/views.py:178
 #, python-brace-format
 msgid ""
 "Import reușit: {apartamente} apartamente noi, {persoane} persoane noi, "
@@ -2311,45 +2673,53 @@ msgstr ""
 "Import successful: {apartamente} new apartments, {persoane} new people, "
 "{proprietati} new ownerships."
 
-#: asistent/views.py:270
+#: asistent/views.py:334
+#, python-brace-format
+msgid "Ai șters ciorna: {titlu}."
+msgstr "You deleted the draft: {titlu}."
+
+#: asistent/views.py:336
 msgid "Ciorna și pozele ei au fost șterse."
 msgstr "The draft and its photos were deleted."
 
-#: asistent/views.py:303
+#: asistent/views.py:378
 msgid "Setările au fost salvate."
 msgstr "The settings were saved."
 
-#: asistent/views.py:314
+#: asistent/views.py:390
 msgid "Adaugă întâi cheia API."
 msgstr "Add the API key first."
 
-#: asistent/views.py:317
-msgid "Asistentul e pornit."
-msgstr "The assistant is on."
+#: asistent/views.py:396
+msgid ""
+"Asistentul e pornit. Îl deschizi de oriunde, din butonul din dreapta jos."
+msgstr ""
+"The assistant is on. Open it from anywhere, with the button at the bottom "
+"right."
 
-#: asistent/views.py:317
-msgid "Asistentul e oprit. Cheia rămâne până o ștergi."
-msgstr "The assistant is off. The key stays until you delete it."
+#: asistent/views.py:397
+msgid "Asistentul e oprit. Nu mai pleacă nimic la furnizor."
+msgstr "The assistant is off. Nothing goes to the provider any more."
 
-#: asistent/views.py:332
+#: asistent/views.py:412
 msgid "Prea multe încercări. Așteaptă câteva minute."
 msgstr "Too many attempts. Wait a few minutes."
 
-#: asistent/views.py:335
+#: asistent/views.py:415
 msgid "Parola nu e corectă."
 msgstr "The password is not correct."
 
-#: asistent/views.py:342
+#: asistent/views.py:422
 msgid "Cheia funcționează și e salvată criptat."
 msgstr "The key works and is saved encrypted."
 
-#: asistent/views.py:351
+#: asistent/views.py:431
 msgid ""
-"Cheia a fost ștearsă, iar asistentul e oprit. Șterge-o și din contul de la "
-"furnizor dacă nu o mai folosești."
+"Cheia a fost ștearsă. Șterge-o și din contul de la furnizor dacă nu o mai "
+"folosești."
 msgstr ""
-"The key was deleted and the assistant is off. Delete it from the provider "
-"account too if you no longer use it."
+"The key was deleted. Also delete it from your account with the provider if "
+"you no longer use it."
 
 #: asociatie/apps.py:7
 msgid "Asociația, apartamentele și proprietarii"
@@ -2430,8 +2800,8 @@ msgstr "Fill in the auditor's first and last name."
 #: asociatie/forms.py:161
 #, python-brace-format
 msgid ""
-"{p} nu e proprietar în asociație. Președintele și membrii comitetului se "
-"aleg dintre proprietari."
+"{p} nu e proprietar în asociație. Președintele și membrii comitetului se aleg"
+" dintre proprietari."
 msgstr ""
 "{p} is not an owner in the association. The president and the committee "
 "members are elected from among the owners."
@@ -2839,8 +3209,8 @@ msgid ""
 "vot sau confirmări și nici linkuri de resetare a parolei."
 msgstr ""
 "If you did not ask for this change, tell the association's auditor or "
-"committee right away. For {ore} hours the new contact can't receive codes "
-"for votes or confirmations, nor password reset links."
+"committee right away. For {ore} hours the new contact can't receive codes for"
+" votes or confirmations, nor password reset links."
 
 #: asociatie/servicii.py:113
 #, python-brace-format
@@ -2878,8 +3248,8 @@ msgid ""
 "Codul e valabil {minute} minute. Dacă nu tu ai cerut codul, ignoră acest "
 "mesaj."
 msgstr ""
-"The code is valid for {minute} minutes. If you didn't ask for it, ignore "
-"this message."
+"The code is valid for {minute} minutes. If you didn't ask for it, ignore this"
+" message."
 
 #: asociatie/servicii.py:142
 #, python-brace-format
@@ -3146,8 +3516,8 @@ msgid ""
 "Un text publicat nu se modifică; o schimbare înseamnă o versiune nouă. "
 "Fiecare acord păstrează textul exact din momentul în care a fost dat."
 msgstr ""
-"A published text is never changed; a change means a new version. Each "
-"consent keeps the exact text from the moment it was given."
+"A published text is never changed; a change means a new version. Each consent"
+" keeps the exact text from the moment it was given."
 
 #: asociatie/templates/asociatie/acord_text.html:7
 #, python-format
@@ -3248,8 +3618,8 @@ msgstr "No owners on record."
 
 #: asociatie/templates/asociatie/acorduri.html:29
 msgid ""
-"Fiecare acord păstrează textul exact semnat, data, modul (aplicație cu cod "
-"de confirmare sau hârtie scanată) și cine l-a înregistrat. Acordurile nu se "
+"Fiecare acord păstrează textul exact semnat, data, modul (aplicație cu cod de"
+" confirmare sau hârtie scanată) și cine l-a înregistrat. Acordurile nu se "
 "șterg: retragerile rămân în istoric."
 msgstr ""
 "Each consent keeps the exact text signed, the date, the method (app with "
@@ -3588,6 +3958,15 @@ msgstr "Management"
 #: registre/templates/registre/registre.html:108
 msgid "Niciun mandat înregistrat."
 msgstr "No mandates recorded."
+
+#: asociatie/templates/asociatie/asociatie.html:34
+#: asociatie/templates/asociatie/profil.html:62
+msgid ""
+"Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu "
+"verifici, hotărăști și salvezi."
+msgstr ""
+"You write what you need, or show it in a photo, and it prepares the draft. "
+"You check, decide and save."
 
 #: asociatie/templates/asociatie/asociatie.html:35
 #: asociatie/templates/asociatie/profil.html:63
@@ -3958,9 +4337,9 @@ msgid ""
 "uitat parola?”). Dacă nu reușește, trimite-i tu un link de resetare pe "
 "contactul cu care intră în cont."
 msgstr ""
-"Owners can reset their password themselves from the login page (\"Forgot "
-"your password?\"). If they can't manage, send them a reset link to the "
-"contact they log in with."
+"Owners can reset their password themselves from the login page (\"Forgot your"
+" password?\"). If they can't manage, send them a reset link to the contact "
+"they log in with."
 
 #: asociatie/templates/asociatie/persoana.html:33
 msgid "Trimite link pe e-mail"
@@ -3990,12 +4369,6 @@ msgstr "expired"
 
 #: asociatie/templates/asociatie/persoana.html:44
 #: asociatie/templates/asociatie/persoana.html:45
-#: probleme/templates/probleme/noua.html:30
-msgid "Trimite"
-msgstr "Send"
-
-#: asociatie/templates/asociatie/persoana.html:44
-#: asociatie/templates/asociatie/persoana.html:45
 msgid "Retrimite"
 msgstr "Resend"
 
@@ -4012,8 +4385,8 @@ msgid ""
 "Linkul e valabil 14 zile și o singură dată. O retrimitere anulează linkul "
 "vechi."
 msgstr ""
-"The link is valid for 14 days and can be used once. Resending cancels the "
-"old link."
+"The link is valid for 14 days and can be used once. Resending cancels the old"
+" link."
 
 #: asociatie/templates/asociatie/persoana.html:50
 #, python-format
@@ -4105,8 +4478,8 @@ msgid ""
 "Completează-ți numele și telefonul: numele apare în convocări, procese-"
 "verbale și registre."
 msgstr ""
-"Fill in your name and phone number: your name appears in notices, minutes "
-"and registers."
+"Fill in your name and phone number: your name appears in notices, minutes and"
+" registers."
 
 #: asociatie/templates/asociatie/profil.html:16
 msgid "Completează datele"
@@ -4322,8 +4695,8 @@ msgid ""
 "Citește textul. După ce bifezi, îți trimitem un cod prin SMS ca să confirmi "
 "că numărul e al tău."
 msgstr ""
-"Read the text. Once you tick the box, we'll send you a code by SMS to "
-"confirm the number is yours."
+"Read the text. Once you tick the box, we'll send you a code by SMS to confirm"
+" the number is yours."
 
 #: asociatie/templates/asociatie/profil_acord.html:11
 #, python-format
@@ -4384,8 +4757,8 @@ msgid ""
 "Contactul pe care îl treci aici primește invitația de înrolare. Proprietarul "
 "își alege apoi singur canalele pentru convocări."
 msgstr ""
-"The contact you enter here receives the enrollment invitation. The owner "
-"then chooses the channels for notices themselves."
+"The contact you enter here receives the enrollment invitation. The owner then"
+" chooses the channels for notices themselves."
 
 #: asociatie/templates/asociatie/proprietar_adauga.html:9
 #, python-format
@@ -4501,8 +4874,8 @@ msgid ""
 "Vede evidența, acordurile și jurnalul de audit, ca să verifice conducerea. "
 "Poate fi și din afara asociației."
 msgstr ""
-"Sees the records, the consents and the audit log, to check on the "
-"management. Can also be from outside the association."
+"Sees the records, the consents and the audit log, to check on the management."
+" Can also be from outside the association."
 
 #: asociatie/templates/asociatie/roluri.html:48
 msgid "Își vede apartamentul și își dă sau retrage acordul pentru comunicare."
@@ -4558,10 +4931,10 @@ msgid ""
 "vechiul contact, iar {ore} de ore noul contact nu primește coduri de "
 "confirmare și nici linkuri de resetare a parolei."
 msgstr ""
-"If you change the email or phone number, consent on that channel is "
-"withdrawn automatically: the owner must confirm the new contact. The account "
-"will log in with the new details from now on. If the person has an account, "
-"we tell them on the old contact, and for {ore} hours the new contact gets no "
+"If you change the email or phone number, consent on that channel is withdrawn"
+" automatically: the owner must confirm the new contact. The account will log "
+"in with the new details from now on. If the person has an account, we tell "
+"them on the old contact, and for {ore} hours the new contact gets no "
 "confirmation codes and no password reset links."
 
 #: asociatie/views.py:241
@@ -4594,8 +4967,8 @@ msgstr "The account has no contact on this channel."
 #: asociatie/views.py:272
 #, python-brace-format
 msgid ""
-"Contactul a fost schimbat recent. Din motive de siguranță, linkul de "
-"resetare se poate trimite abia după {ore} de ore de la schimbare."
+"Contactul a fost schimbat recent. Din motive de siguranță, linkul de resetare"
+" se poate trimite abia după {ore} de ore de la schimbare."
 msgstr ""
 "The contact was changed recently. For safety, a reset link can only be sent "
 "{ore} hours after the change."
@@ -4631,8 +5004,8 @@ msgid ""
 "Instanță demo: invitațiile nu pleacă real. Linkul fiecăruia apare pe pagina "
 "persoanei după o retrimitere."
 msgstr ""
-"Demo instance: invitations are not really sent. Each person's link appears "
-"on their page after a resend."
+"Demo instance: invitations are not really sent. Each person's link appears on"
+" their page after a resend."
 
 #: asociatie/views.py:299
 #, python-brace-format
@@ -4642,8 +5015,8 @@ msgstr "{erori} invitations could not be sent. See each person's page."
 
 #: asociatie/views.py:301
 msgid ""
-"Nu era nimeni de invitat: persoanele alese sunt înrolate, au deja o "
-"invitație valabilă sau nu au contact."
+"Nu era nimeni de invitat: persoanele alese sunt înrolate, au deja o invitație"
+" valabilă sau nu au contact."
 msgstr ""
 "There was no one to invite: the people chosen are enrolled, already have a "
 "valid invitation or have no contact."
@@ -4686,13 +5059,13 @@ msgid ""
 "Corectezi datele mandatului, fără să schimbi persoana sau rolul. Valorile "
 "vechi și cele noi rămân în jurnalul de audit."
 msgstr ""
-"You are correcting the mandate's details, not the person or the role. The "
-"old and new values stay in the audit log."
+"You are correcting the mandate's details, not the person or the role. The old"
+" and new values stay in the audit log."
 
 #: asociatie/views.py:442
 msgid ""
-"Dacă muți data de început, mandatul președintelui dinainte se încheie la "
-"noua dată."
+"Dacă muți data de început, mandatul președintelui dinainte se încheie la noua"
+" dată."
 msgstr ""
 "If you move the start date, the previous president's mandate ends on the new "
 "date."
@@ -4721,9 +5094,9 @@ msgid ""
 "ele, acordul pe acel canal se retrage automat și îl poți da din nou din "
 "profil."
 msgstr ""
-"You sign in with the email or phone number entered here. If you change one "
-"of them, consent on that channel is withdrawn automatically and you can give "
-"it again from your profile."
+"You sign in with the email or phone number entered here. If you change one of"
+" them, consent on that channel is withdrawn automatically and you can give it"
+" again from your profile."
 
 #: asociatie/views.py:531
 msgid "Limba a fost schimbată."
@@ -4823,8 +5196,8 @@ msgid ""
 "Pentru întrebările cu variante: între 2 și 12. De exemplu: Da / Nu / Nu mă "
 "interesează."
 msgstr ""
-"For questions with options: between 2 and 12. For example: Yes / No / I "
-"don't mind."
+"For questions with options: between 2 and 12. For example: Yes / No / I don't"
+" mind."
 
 #: consultari/forms.py:73
 msgid "Scrie cel puțin două variante, câte una pe rând."
@@ -5051,8 +5424,8 @@ msgstr ""
 
 #: consultari/servicii.py:131 documente/servicii.py:130
 msgid ""
-"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru "
-"acest canal. Îl poți retrage oricând din profilul tău Asocio."
+"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest"
+" canal. Îl poți retrage oricând din profilul tău Asocio."
 msgstr ""
 "You receive this message by email because you gave written consent for this "
 "channel. You can withdraw it at any time from your Asocio profile."
@@ -5281,9 +5654,9 @@ msgstr "Results"
 
 #: consultari/templates/consultari/consultare.html:38
 msgid ""
-"Consultare anonimă: rezultatele apar după închidere, pentru toată lumea. "
-"Dacă s-ar vedea pe parcurs, urmărind cum se schimbă totalurile s-ar putea "
-"afla cine ce a răspuns."
+"Consultare anonimă: rezultatele apar după închidere, pentru toată lumea. Dacă"
+" s-ar vedea pe parcurs, urmărind cum se schimbă totalurile s-ar putea afla "
+"cine ce a răspuns."
 msgstr ""
 "Anonymous consultation: results appear after closing, for everyone. If they "
 "were visible along the way, watching the totals change could reveal who "
@@ -5357,9 +5730,9 @@ msgstr "What a consultation is"
 
 #: consultari/templates/consultari/consultare.html:70
 msgid ""
-"Afli părerea proprietarilor înainte de o decizie. Nu are valoare juridică: "
-"nu înlocuiește votul din adunarea generală, nu se verifică cu cod și nu "
-"intră în registre."
+"Afli părerea proprietarilor înainte de o decizie. Nu are valoare juridică: nu"
+" înlocuiește votul din adunarea generală, nu se verifică cu cod și nu intră "
+"în registre."
 msgstr ""
 "You learn the owners' opinion before a decision. It has no legal effect: it "
 "does not replace the vote in the general meeting, needs no verification code "
@@ -5378,8 +5751,8 @@ msgid ""
 "Fiind anonimă, răspunsul se păstrează fără legătură cu persoana și nu mai "
 "poate fi schimbat."
 msgstr ""
-"As it is anonymous, the answer is stored with no link to the person and "
-"can't be changed."
+"As it is anonymous, the answer is stored with no link to the person and can't"
+" be changed."
 
 #: consultari/templates/consultari/consultare.html:71
 msgid "Răspunsul se poate schimba până la închidere."
@@ -5739,8 +6112,8 @@ msgstr[1] "Reminder sent to {n} people ({email} email, {sms} SMS)."
 
 #: consultari/views.py:251
 msgid ""
-"Nu e nimeni de reamintit acum: ceilalți au răspuns, nu au acord de "
-"comunicare sau au primit un mesaj în ultimele 12 ore."
+"Nu e nimeni de reamintit acum: ceilalți au răspuns, nu au acord de comunicare"
+" sau au primit un mesaj în ultimele 12 ore."
 msgstr ""
 "Nobody to remind right now: the others have answered, have no communication "
 "consent or got a message in the last 12 hours."
@@ -5748,6 +6121,10 @@ msgstr ""
 #: consultari/views.py:304
 msgid "Mulțumim! Răspunsul tău a fost înregistrat."
 msgstr "Thank you! Your answer has been recorded."
+
+#: consultari/views.py:367
+msgid "Întrebare"
+msgstr "Question"
 
 #: consultari/views.py:367
 msgid "Variantă"
@@ -5825,8 +6202,8 @@ msgstr "{n} files chosen"
 
 #: core/templates/core/base.html:17
 msgid ""
-"Instanță demo · datele se resetează în fiecare noapte · nu se trimit e-"
-"mailuri sau SMS-uri reale"
+"Instanță demo · datele se resetează în fiecare noapte · nu se trimit "
+"e-mailuri sau SMS-uri reale"
 msgstr ""
 "Demo instance · data is reset every night · no real emails or SMS are sent"
 
@@ -5913,11 +6290,11 @@ msgstr ""
 
 #: core/templates/core/home.html:10
 msgid ""
-"Nu ai cont? Președintele asociației îți trimite un link de înrolare pe e-"
-"mail sau SMS."
+"Nu ai cont? Președintele asociației îți trimite un link de înrolare pe e-mail"
+" sau SMS."
 msgstr ""
-"No account? The association's president sends you an enrollment link by "
-"email or SMS."
+"No account? The association's president sends you an enrollment link by email"
+" or SMS."
 
 #: core/templates/core/home.html:11
 msgid ""
@@ -6017,8 +6394,8 @@ msgstr "and"
 
 #: core/templates/core/home.html:76
 msgid ""
-"Nu ți-ai dat acordul pentru comunicare electronică. Vei fi convocat doar "
-"prin afiș la avizier și tabel nominal convocator."
+"Nu ți-ai dat acordul pentru comunicare electronică. Vei fi convocat doar prin"
+" afiș la avizier și tabel nominal convocator."
 msgstr ""
 "You haven't given consent to electronic communication. You will be convened "
 "only by the notice-board notice and the signed notice list."
@@ -6375,8 +6752,8 @@ msgstr "Read it here:"
 #: documente/servicii.py:126
 msgid ""
 "După ce îl citești, apasă „Am luat la cunoștință”. Pentru siguranță, "
-"confirmarea se face cu un cod de unică folosință trimis pe telefonul sau e-"
-"mailul tău."
+"confirmarea se face cu un cod de unică folosință trimis pe telefonul sau "
+"e-mailul tău."
 msgstr ""
 "Once you have read it, press “I acknowledge”. For security, the confirmation "
 "is made with a one-time code sent to your phone or email."
@@ -6407,8 +6784,7 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "{asociatie}: Reamintire: document \"{titlu}\" (v{versiune}). Citeste: {link}"
-msgstr ""
-"{asociatie}: Reminder: document \"{titlu}\" (v{versiune}). Read it: {link}"
+msgstr "{asociatie}: Reminder: document \"{titlu}\" (v{versiune}). Read it: {link}"
 
 #: documente/servicii.py:144
 #, python-brace-format
@@ -6554,11 +6930,11 @@ msgstr "Sign and acknowledge"
 
 #: documente/templates/documente/document_cititor.html:46
 msgid ""
-"Am citit documentul și înțeleg că această confirmare se păstrează în "
-"jurnalul asociației."
+"Am citit documentul și înțeleg că această confirmare se păstrează în jurnalul"
+" asociației."
 msgstr ""
-"I have read the document and understand that this confirmation is kept in "
-"the association's log."
+"I have read the document and understand that this confirmation is kept in the"
+" association's log."
 
 #: documente/templates/documente/document_cititor.html:46
 #: documente/views.py:216 sedinte/templates/sedinte/_confirmare.html:10
@@ -6723,8 +7099,8 @@ msgid ""
 "e-mail și SMS"
 msgstr ""
 "“Acknowledged” means confirmed in the app with a one-time code sent to the "
-"owner's phone or email, tied to the SHA-256 fingerprint of version "
-"%(numar)s. “Delivered” comes from the email and SMS providers' reports"
+"owner's phone or email, tied to the SHA-256 fingerprint of version %(numar)s."
+" “Delivered” comes from the email and SMS providers' reports"
 
 #: documente/templates/documente/document_conducere.html:62
 #: sedinte/templates/sedinte/sedinta.html:81
@@ -6941,8 +7317,8 @@ msgstr ""
 #, python-format
 msgid ""
 "Amprenta versiunii: %(amprenta)s<br>Amprenta imaginii semnăturii: "
-"%(sha)s<br>Codul a fost legat de amândouă: SHA-256(versiune:semnatura:"
-"imagine)."
+"%(sha)s<br>Codul a fost legat de amândouă: "
+"SHA-256(versiune:semnatura:imagine)."
 msgstr ""
 "Version fingerprint: %(amprenta)s<br>Signature image fingerprint: "
 "%(sha)s<br>The code was bound to both: SHA-256(version:signature:image)."
@@ -7171,8 +7547,8 @@ msgstr "New version"
 #: documente/templates/documente/versiune_noua.html:5
 #, python-format
 msgid ""
-"Versiunea publicată acum e a %(numar)s-a. Cea nouă se publică imediat și "
-"cere o confirmare nouă de la toți; confirmările versiunii %(numar)s rămân în "
+"Versiunea publicată acum e a %(numar)s-a. Cea nouă se publică imediat și cere"
+" o confirmare nouă de la toți; confirmările versiunii %(numar)s rămân în "
 "istoric."
 msgstr ""
 "The version published now is version %(numar)s. The new one is published "
@@ -7208,8 +7584,8 @@ msgstr "Opened, not confirmed"
 #: documente/views.py:129
 msgid "Documentul rămâne ciornă, vizibil doar conducerii, până îl publici."
 msgstr ""
-"The document stays a draft, visible to the management only, until you "
-"publish it."
+"The document stays a draft, visible to the management only, until you publish"
+" it."
 
 #: documente/views.py:146
 msgid "Modificările au fost salvate."
@@ -7233,8 +7609,8 @@ msgid ""
 "Versiunea {numar} a fost publicată. Confirmările versiunii anterioare rămân "
 "în istoric; {n} persoane trebuie să confirme din nou."
 msgstr ""
-"Version {numar} has been published. The previous version's confirmations "
-"stay in the history; {n} people need to confirm again."
+"Version {numar} has been published. The previous version's confirmations stay"
+" in the history; {n} people need to confirm again."
 
 #: documente/views.py:203 documente/views.py:306
 msgid " și "
@@ -7312,13 +7688,13 @@ msgstr "Reminder sent to {persoane} people."
 
 #: documente/views.py:340
 msgid ""
-"Nu am avut cui trimite: cei neconfirmați fie nu au acord pentru e-mail / "
-"SMS, fie au primit un mesaj în ultimele 12 ore. Pentru ei folosește "
-"borderoul pe hârtie."
+"Nu am avut cui trimite: cei neconfirmați fie nu au acord pentru e-mail / SMS,"
+" fie au primit un mesaj în ultimele 12 ore. Pentru ei folosește borderoul pe "
+"hârtie."
 msgstr ""
-"There was no one to send to: those who haven't confirmed either have no "
-"email / SMS consent or received a message in the last 12 hours. Use the "
-"paper acknowledgement sheet for them."
+"There was no one to send to: those who haven't confirmed either have no email"
+" / SMS consent or received a message in the last 12 hours. Use the paper "
+"acknowledgement sheet for them."
 
 #: documente/views.py:352
 msgid "Documentul a fost retras. Rămâne în istoric, cu toate confirmările."
@@ -7464,8 +7840,8 @@ msgid ""
 "Problemele trimise de tine. Despre aplicație răspunde echipa Asocio, despre "
 "bloc președintele."
 msgstr ""
-"The problems you sent. The Asocio team handles the app, the president "
-"handles the building."
+"The problems you sent. The Asocio team handles the app, the president handles"
+" the building."
 
 #: probleme/templates/probleme/lista.html:12
 msgid "Nicio sesizare deocamdată."
@@ -7520,8 +7896,8 @@ msgstr ""
 
 #: probleme/templates/probleme/noua.html:28
 msgid ""
-"Despre aplicație, echipa Asocio primește, pe lângă text și imagine: numele "
-"și contactul tău, ca să-ți poată răspunde, rolul, versiunea aplicației și "
+"Despre aplicație, echipa Asocio primește, pe lângă text și imagine: numele și"
+" contactul tău, ca să-ți poată răspunde, rolul, versiunea aplicației și "
 "browserul."
 msgstr ""
 "For app problems, besides the text and image, the Asocio team receives your "
@@ -7607,8 +7983,8 @@ msgid ""
 "Procesul-verbal publicat nu se modifică. Mențiunea apare în registru și pe "
 "procesul-verbal tipărit. Ex.: la pagina 2, numele corect este …"
 msgstr ""
-"The published minutes are never changed. The note appears in the register "
-"and on the printed minutes. E.g.: on page 2, the correct name is …"
+"The published minutes are never changed. The note appears in the register and"
+" on the printed minutes. E.g.: on page 2, the correct name is …"
 
 #: registre/forms.py:142
 msgid "starea nouă"
@@ -8093,8 +8469,8 @@ msgid ""
 "%(denumire)s · o pagină pentru fiecare apartament · ținută de președinte "
 "(art. 57 lit. i))"
 msgstr ""
-"%(denumire)s · one page per apartment · kept by the president (art. 57 "
-"letter i))"
+"%(denumire)s · one page per apartment · kept by the president (art. 57 letter"
+" i))"
 
 #: registre/templates/registre/carte_imobil.html:7
 msgid "Tipărește pagina"
@@ -8112,14 +8488,13 @@ msgstr "+ Add a person"
 msgid ""
 "<b>Confidențial.</b> Date cu caracter personal, prelucrate conform "
 "Regulamentului (UE) 2016/679 și Legii nr. 190/2018. Acces doar pentru "
-"președinte și pentru proprietarul fiecărui apartament, la pagina lui. "
-"Fiecare afișare a paginii și a actelor de identitate se înregistrează în "
-"jurnal."
+"președinte și pentru proprietarul fiecărui apartament, la pagina lui. Fiecare"
+" afișare a paginii și a actelor de identitate se înregistrează în jurnal."
 msgstr ""
 "<b>Confidential.</b> Personal data, processed in accordance with Regulation "
-"(EU) 2016/679 and Law no. 190/2018. Access only for the president and for "
-"the owner of each apartment, on their own page. Every view of the page and "
-"of the identity documents is recorded in the log."
+"(EU) 2016/679 and Law no. 190/2018. Access only for the president and for the"
+" owner of each apartment, on their own page. Every view of the page and of "
+"the identity documents is recorded in the log."
 
 #: registre/templates/registre/carte_imobil.html:15
 msgid "Alege apartamentul"
@@ -8135,11 +8510,6 @@ msgstr "<b>Apartment no.</b>"
 #, python-format
 msgid "Sc. %(denumire)s"
 msgstr "St. %(denumire)s"
-
-#: registre/templates/registre/carte_imobil.html:18
-#: registre/templates/registre/eveniment.html:20
-msgid "Deschide"
-msgstr "Open"
 
 #: registre/templates/registre/carte_imobil.html:23
 #, python-format
@@ -8224,9 +8594,9 @@ msgid ""
 "plecate rămân înscrise, cu data plecării. Corecturile păstrează valoarea "
 "veche în istoric."
 msgstr ""
-"The page prints in the official format of the residents' register. People "
-"who moved out stay registered, with their move-out date. Corrections keep "
-"the old value in the history."
+"The page prints in the official format of the residents' register. People who"
+" moved out stay registered, with their move-out date. Corrections keep the "
+"old value in the history."
 
 #: registre/templates/registre/eveniment.html:2
 #: registre/templates/registre/eveniment.html:5
@@ -8526,8 +8896,8 @@ msgid ""
 "export se înregistrează în jurnal."
 msgstr ""
 "<b>Confidential data.</b> Access only for the president and for the owner of "
-"each apartment, on their own page. Every view and every export is recorded "
-"in the log."
+"each apartment, on their own page. Every view and every export is recorded in"
+" the log."
 
 #: registre/templates/registre/registre.html:85
 msgid "Persoane înscrise"
@@ -8636,8 +9006,8 @@ msgid ""
 "Evidență internă, generată din răspunsurile și prezența la ședințe (art. 49 "
 "alin. (3): împuternicire scrisă și semnată)."
 msgstr ""
-"Internal records, generated from the replies and attendance at meetings "
-"(art. 49 para. (3): a written and signed proxy)."
+"Internal records, generated from the replies and attendance at meetings (art."
+" 49 para. (3): a written and signed proxy)."
 
 #: registre/templates/registre/registre.html:125
 #: registre/templates/registre/registre.html:128
@@ -8665,8 +9035,8 @@ msgstr "Nothing recorded yet."
 #: registre/templates/registre/registre.html:136
 #, python-format
 msgid ""
-"Toate înscrierile și corecturile formează un lanț de %(nr)s operații, "
-"fiecare legată criptografic de cea anterioară. Amprenta ultimei operații:"
+"Toate înscrierile și corecturile formează un lanț de %(nr)s operații, fiecare"
+" legată criptografic de cea anterioară. Amprenta ultimei operații:"
 msgstr ""
 "All entries and corrections form a chain of %(nr)s operations, each "
 "cryptographically linked to the previous one. Fingerprint of the last "
@@ -8779,8 +9149,8 @@ msgid ""
 "Procesul-verbal publicat rămâne neschimbat; mențiunea se adaugă în registru, "
 "cu data și numele tău."
 msgstr ""
-"The published minutes stay unchanged; the note is added to the register, "
-"with the date and your name."
+"The published minutes stay unchanged; the note is added to the register, with"
+" the date and your name."
 
 #: registre/views.py:261
 #, python-brace-format
@@ -8875,8 +9245,8 @@ msgstr "Register a person · apt. {numar}"
 
 #: registre/views.py:464
 msgid ""
-"Datele se copiază din actul de identitate. Sunt date cu caracter personal: "
-"le văd doar președintele și proprietarul apartamentului."
+"Datele se copiază din actul de identitate. Sunt date cu caracter personal: le"
+" văd doar președintele și proprietarul apartamentului."
 msgstr ""
 "The details are copied from the identity document. They are personal data: "
 "only the president and the apartment's owner can see them."
@@ -9270,8 +9640,8 @@ msgstr "signature on the attendance list"
 #: sedinte/models.py:241
 msgid "Semnătură olografă pe ecran, confirmată cu cod (verificare.Semnatura)."
 msgstr ""
-"Handwritten signature on screen, confirmed with a code (verificare."
-"Semnatura)."
+"Handwritten signature on screen, confirmed with a code "
+"(verificare.Semnatura)."
 
 #: sedinte/models.py:244
 msgid "participant"
@@ -9389,8 +9759,8 @@ msgstr "Committee decision no. {numar} of {data}"
 
 #: sedinte/reguli.py:16
 msgid ""
-"Calcul orientativ. Regulile de convocare, cvorum și majoritate se verifică "
-"cu juristul asociației (Legea nr. 196/2018 și statutul)."
+"Calcul orientativ. Regulile de convocare, cvorum și majoritate se verifică cu"
+" juristul asociației (Legea nr. 196/2018 și statutul)."
 msgstr ""
 "Indicative calculation. The rules on notice, quorum and majority should be "
 "checked with the association's lawyer (Law no. 196/2018 and the statutes)."
@@ -9486,13 +9856,13 @@ msgstr ""
 
 #: sedinte/servicii.py:140
 msgid ""
-"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru "
-"acest canal. Îl poți retrage oricând din profilul tău Asocio. Convocarea "
-"este afișată și la avizierul blocului."
+"Primești acest mesaj pe e-mail pentru că ți-ai dat acordul scris pentru acest"
+" canal. Îl poți retrage oricând din profilul tău Asocio. Convocarea este "
+"afișată și la avizierul blocului."
 msgstr ""
 "You receive this message by email because you gave written consent for this "
-"channel. You can withdraw it at any time from your Asocio profile. The "
-"notice is also posted on the building's notice board."
+"channel. You can withdraw it at any time from your Asocio profile. The notice"
+" is also posted on the building's notice board."
 
 #: sedinte/servicii.py:149
 #, python-brace-format
@@ -9579,11 +9949,11 @@ msgstr "You have acknowledged the notice"
 #: sedinte/templates/sedinte/_confirmare.html:6
 #, python-format
 msgid ""
-"Ai confirmat pe %(luat_la_cunostinta_la)s. Confirmarea rămâne ca dovadă că "
-"ai fost informat."
+"Ai confirmat pe %(luat_la_cunostinta_la)s. Confirmarea rămâne ca dovadă că ai"
+" fost informat."
 msgstr ""
-"You confirmed on %(luat_la_cunostinta_la)s. The confirmation remains as "
-"proof that you were informed."
+"You confirmed on %(luat_la_cunostinta_la)s. The confirmation remains as proof"
+" that you were informed."
 
 #: sedinte/templates/sedinte/_confirmare.html:8
 msgid "Ai citit convocarea?"
@@ -9592,8 +9962,8 @@ msgstr "Have you read the notice?"
 #: sedinte/templates/sedinte/_confirmare.html:9
 #, python-format
 msgid ""
-"Confirmă după ce ai citit-o. Așa conducerea știe că ești informat, chiar "
-"dacă nu ajungi la ședință. Poți confirma până la începerea ședinței, "
+"Confirmă după ce ai citit-o. Așa conducerea știe că ești informat, chiar dacă"
+" nu ajungi la ședință. Poți confirma până la începerea ședinței, "
 "%(data_ora)s, ora %(data_ora2)s."
 msgstr ""
 "Confirm once you've read it. That way the management knows you're informed, "
@@ -9603,11 +9973,11 @@ msgstr ""
 #: sedinte/templates/sedinte/_confirmare.html:11
 msgid ""
 "Confirmarea nu înseamnă că ești de acord cu ordinea de zi și nici că "
-"participi. Dacă nu confirmi, convocarea rămâne valabilă: e afișată la "
-"avizier și în tabelul nominal convocator."
+"participi. Dacă nu confirmi, convocarea rămâne valabilă: e afișată la avizier"
+" și în tabelul nominal convocator."
 msgstr ""
-"Confirming doesn't mean you agree with the agenda, nor that you'll attend. "
-"If you don't confirm, the notice is still valid: it is posted on the notice "
+"Confirming doesn't mean you agree with the agenda, nor that you'll attend. If"
+" you don't confirm, the notice is still valid: it is posted on the notice "
 "board and in the signed notice list."
 
 #: sedinte/templates/sedinte/_confirmare.html:13
@@ -9882,8 +10252,8 @@ msgstr ""
 msgid ""
 "Confirmarea în aplicație e o dovadă în plus, nu o condiție: convocarea e "
 "valabilă prin afiș și tabelul nominal convocator. Celor care n-au confirmat "
-"le poți retrimite linkul (doar pe canalele cu acord), iar celor fără acord "
-"le ceri semnătura pe tabel."
+"le poți retrimite linkul (doar pe canalele cu acord), iar celor fără acord le"
+" ceri semnătura pe tabel."
 msgstr ""
 "Confirmation in the app is extra proof, not a requirement: the notice is "
 "valid through the notice-board posting and the signed notice list. You can "
@@ -9901,8 +10271,8 @@ msgstr "Only those who haven't confirmed (%(neconfirmate)s)"
 
 #: sedinte/templates/sedinte/_tab_convocare.html:37
 msgid ""
-"Trimiți reamintirea celor care n-au confirmat, pe e-mail și SMS (doar unde "
-"au acord)?"
+"Trimiți reamintirea celor care n-au confirmat, pe e-mail și SMS (doar unde au"
+" acord)?"
 msgstr ""
 "Send the reminder to those who haven't confirmed, by email and SMS (only "
 "where they've consented)?"
@@ -9974,10 +10344,6 @@ msgstr "Attach a document"
 #: sedinte/templates/sedinte/_tab_ordine.html:18
 msgid "Scoți punctul de pe ordinea de zi?"
 msgstr "Remove the item from the agenda?"
-
-#: sedinte/templates/sedinte/_tab_ordine.html:18
-msgid "Scoate"
-msgstr "Remove"
 
 #: sedinte/templates/sedinte/_tab_ordine.html:23
 msgid "Adaugă primul punct."
@@ -10121,6 +10487,10 @@ msgstr "no vote"
 #: sedinte/templates/sedinte/_tab_prezenta.html:11
 msgid "fără împuternicire încărcată"
 msgstr "no proxy uploaded"
+
+#: sedinte/templates/sedinte/_tab_prezenta.html:12
+msgid "Răspuns"
+msgstr "Reply"
 
 #: sedinte/templates/sedinte/_tab_prezenta.html:18
 #: sedinte/templates/sedinte/sedinta.html:54
@@ -10400,8 +10770,8 @@ msgid ""
 "Tipărești <b>afișul</b>, îl pui la avizier și consemnezi data, cu o "
 "fotografie."
 msgstr ""
-"You print the <b>notice</b>, post it on the notice board and record the "
-"date, with a photo."
+"You print the <b>notice</b>, post it on the notice board and record the date,"
+" with a photo."
 
 #: sedinte/templates/sedinte/convoaca.html:12
 #, python-format
@@ -10519,8 +10889,8 @@ msgid ""
 "Documentele, confirmarea participării (fizic, online sau prin reprezentant) "
 "și propunerile se fac din cont."
 msgstr ""
-"Documents, confirming attendance (in person, online or by representative) "
-"and proposals are done from your account."
+"Documents, confirming attendance (in person, online or by representative) and"
+" proposals are done from your account."
 
 #: sedinte/templates/sedinte/convocare_publica.html:11
 #, python-format
@@ -10536,8 +10906,8 @@ msgid ""
 "Adunări generale și ședințe ale comitetului executiv: convocare, ordine de "
 "zi, prezență și proces-verbal."
 msgstr ""
-"General meetings and executive committee meetings: notice, agenda, "
-"attendance and minutes."
+"General meetings and executive committee meetings: notice, agenda, attendance"
+" and minutes."
 
 #: sedinte/templates/sedinte/lista.html:9
 msgid "Urmează"
@@ -10589,8 +10959,8 @@ msgstr "Save the draft"
 msgid ""
 "Regenerezi textul din datele ședinței? Modificările tale din text se pierd."
 msgstr ""
-"Regenerate the text from the meeting's data? Your changes to the text will "
-"be lost."
+"Regenerate the text from the meeting's data? Your changes to the text will be"
+" lost."
 
 #: sedinte/templates/sedinte/pv_form.html:12
 msgid "Regenerează din datele ședinței"
@@ -10707,8 +11077,8 @@ msgstr "%(erori)s messages with a sending error."
 #: sedinte/templates/sedinte/sedinta.html:70
 #, python-format
 msgid ""
-"%(neconvocati)s proprietari adăugați după convocare nu sunt în tabel. "
-"Butonul „Trimite celor noi” îi adaugă."
+"%(neconvocati)s proprietari adăugați după convocare nu sunt în tabel. Butonul"
+" „Trimite celor noi” îi adaugă."
 msgstr ""
 "%(neconvocati)s owners added after the notice are not on the list. The “Send "
 "to the new ones” button adds them."
@@ -10761,8 +11131,8 @@ msgid ""
 "Nu ești în lista celor convocați la această ședință. Dacă ești proprietar, "
 "anunță președintele."
 msgstr ""
-"You're not on the list of those convened to this meeting. If you're an "
-"owner, let the president know."
+"You're not on the list of those convened to this meeting. If you're an owner,"
+" let the president know."
 
 #: sedinte/templates/sedinte/sedinta_proprietar.html:16
 #, python-format
@@ -10843,8 +11213,8 @@ msgid ""
 "Împuternicirea e scrisă și semnată de tine. Forma exactă cerută se verifică "
 "de juristul asociației."
 msgstr ""
-"The proxy is written and signed by you. The exact form required is checked "
-"by the association's lawyer."
+"The proxy is written and signed by you. The exact form required is checked by"
+" the association's lawyer."
 
 #: sedinte/templates/sedinte/sedinta_proprietar.html:52
 msgid "Actualizează răspunsul"
@@ -11018,8 +11388,8 @@ msgid ""
 "Semnătura confirmă prezența la %(sedinta)s, %(data)s. Apare pe lista de "
 "prezență anexată la procesul-verbal."
 msgstr ""
-"The signature confirms attendance at %(sedinta)s, %(data)s. It appears on "
-"the attendance list attached to the minutes."
+"The signature confirms attendance at %(sedinta)s, %(data)s. It appears on the"
+" attendance list attached to the minutes."
 
 #: sedinte/templates/sedinte/semneaza.html:16
 msgid ""
@@ -11068,8 +11438,8 @@ msgid ""
 "Ședința e deja convocată: o schimbare a ordinii de zi trebuie adusă la "
 "cunoștința proprietarilor."
 msgstr ""
-"The meeting has already been convened: a change to the agenda must be "
-"brought to the owners' attention."
+"The meeting has already been convened: a change to the agenda must be brought"
+" to the owners' attention."
 
 #: sedinte/views.py:285
 msgid "Punct pe ordinea de zi"
@@ -11120,8 +11490,8 @@ msgstr ""
 msgid ""
 "După convocare, documentele nu se mai șterg (rămân ca dovadă a informării)."
 msgstr ""
-"After the notice, documents can no longer be deleted (they remain as proof "
-"of information)."
+"After the notice, documents can no longer be deleted (they remain as proof of"
+" information)."
 
 #: sedinte/views.py:428
 #, python-brace-format
@@ -11210,11 +11580,11 @@ msgstr "{nume_complet}'s reply has been recorded."
 
 #: sedinte/views.py:578
 msgid ""
-"Folosește formularul când proprietarul îți răspunde pe hârtie, la telefon "
-"sau la ușă. Răspunsul rămâne în jurnal cu numele tău."
+"Folosește formularul când proprietarul îți răspunde pe hârtie, la telefon sau"
+" la ușă. Răspunsul rămâne în jurnal cu numele tău."
 msgstr ""
-"Use the form when the owner replies to you on paper, by phone or at the "
-"door. The reply stays in the log under your name."
+"Use the form when the owner replies to you on paper, by phone or at the door."
+" The reply stays in the log under your name."
 
 #: sedinte/views.py:601 sedinte/views.py:637
 msgid "Mulțumim! Am consemnat că ai luat la cunoștință convocarea."
@@ -11227,8 +11597,8 @@ msgstr ""
 
 #: sedinte/views.py:613
 msgid ""
-"Reamintirea se poate trimite doar până la începerea ședinței, cel mult o "
-"dată pe zi."
+"Reamintirea se poate trimite doar până la începerea ședinței, cel mult o dată"
+" pe zi."
 msgstr ""
 "The reminder can only be sent until the meeting starts, at most once a day."
 
@@ -11242,9 +11612,8 @@ msgstr "Reminder sent to {persoane} people ({email} by email, {sms} by SMS)."
 #: sedinte/views.py:618
 #, python-brace-format
 msgid ""
-"{fara_acord} persoane fără acord pentru e-mail sau SMS n-au confirmat și "
-"nici n-au semnat tabelul nominal: pentru ele rămâne semnătura pe tabel, la "
-"ușă."
+"{fara_acord} persoane fără acord pentru e-mail sau SMS n-au confirmat și nici"
+" n-au semnat tabelul nominal: pentru ele rămâne semnătura pe tabel, la ușă."
 msgstr ""
 "{fara_acord} people without email or SMS consent have neither confirmed nor "
 "signed the notice list: for them, the signature on the list at their door "
@@ -11483,16 +11852,16 @@ msgid ""
 "Codul e valabil {minute} minute și se folosește o singură dată. Nu-l da "
 "nimănui: nici președintele, nici administratorul nu ți-l vor cere."
 msgstr ""
-"The code is valid for {minute} minutes and can be used only once. Don't "
-"share it with anyone: neither the president nor the administrator will ever "
-"ask you for it."
+"The code is valid for {minute} minutes and can be used only once. Don't share"
+" it with anyone: neither the president nor the administrator will ever ask "
+"you for it."
 
 #: verificare/servicii.py:71
 msgid ""
 "Dacă nu tu ai cerut codul, ignoră mesajul și anunță conducerea asociației."
 msgstr ""
-"If you didn't ask for the code, ignore this message and let the "
-"association's management know."
+"If you didn't ask for the code, ignore this message and let the association's"
+" management know."
 
 #: verificare/servicii.py:83
 #, python-brace-format
@@ -11751,8 +12120,8 @@ msgstr "; undivided shares for: {cota}%"
 #: vot/reguli.py:22
 msgid ""
 "Calcul orientativ, după regula de majoritate configurată. Majoritățile pe "
-"categorii de hotărâri, votul online și votul prin reprezentant se verifică "
-"cu juristul asociației (Legea nr. 196/2018 și statutul)."
+"categorii de hotărâri, votul online și votul prin reprezentant se verifică cu"
+" juristul asociației (Legea nr. 196/2018 și statutul)."
 msgstr ""
 "Indicative calculation, using the configured majority rule. Majorities for "
 "each category of resolution, online voting and voting by representative "
@@ -11861,8 +12230,8 @@ msgstr "{eticheta} isn't recorded as present. Tick their attendance first."
 #: vot/servicii.py:240
 #, python-brace-format
 msgid ""
-"{unitate} a votat deja din aplicație, cu cod. Votul acela nu se poate "
-"schimba de conducere."
+"{unitate} a votat deja din aplicație, cu cod. Votul acela nu se poate schimba"
+" de conducere."
 msgstr ""
 "{unitate} has already voted in the app, with a code. That vote can't be "
 "changed by the management."
@@ -11921,10 +12290,8 @@ msgstr "← Item %(nr)s of %(total_puncte)s"
 
 #: vot/templates/vot/buletin.html:14
 #, python-format
-msgid ""
-"<b style=\"color:var(--navy-900)\">Majoritate:</b> %(descriere_majoritate)s"
-msgstr ""
-"<b style=\"color:var(--navy-900)\">Majority:</b> %(descriere_majoritate)s"
+msgid "<b style=\"color:var(--navy-900)\">Majoritate:</b> %(descriere_majoritate)s"
+msgstr "<b style=\"color:var(--navy-900)\">Majority:</b> %(descriere_majoritate)s"
 
 #: vot/templates/vot/buletin.html:14
 msgid "<b style=\"color:var(--navy-900)\">Votezi pentru:</b> ap."
@@ -12047,8 +12414,8 @@ msgid ""
 "Ședința s-a încheiat fără vot în aplicație pe acest punct. Rezultatul se "
 "consemnează manual în procesul-verbal."
 msgstr ""
-"The meeting ended without an in-app vote on this item. The result is "
-"recorded manually in the minutes."
+"The meeting ended without an in-app vote on this item. The result is recorded"
+" manually in the minutes."
 
 #: vot/templates/vot/punct.html:31
 msgid ""
@@ -12096,8 +12463,8 @@ msgid ""
 "<b>Propunerea nu a întrunit majoritatea configurată.</b> Votul e înghețat. "
 "Închis pe %(inchis_la)s · rezultatul intră în procesul-verbal."
 msgstr ""
-"<b>The proposal didn't reach the configured majority.</b> The vote is "
-"frozen. Closed on %(inchis_la)s · the result goes into the minutes."
+"<b>The proposal didn't reach the configured majority.</b> The vote is frozen."
+" Closed on %(inchis_la)s · the result goes into the minutes."
 
 #: vot/templates/vot/punct.html:44
 #, python-format
@@ -12195,8 +12562,8 @@ msgid ""
 "Votul online și prin reprezentant: forma cerută se verifică cu juristul "
 "asociației (L4, L6)."
 msgstr ""
-"Online voting and voting by representative: the required form is checked "
-"with the association's lawyer (L4, L6)."
+"Online voting and voting by representative: the required form is checked with"
+" the association's lawyer (L4, L6)."
 
 #: vot/templates/vot/punct.html:102
 msgid "Votul absenților, în scris"

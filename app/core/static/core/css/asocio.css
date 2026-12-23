@@ -190,7 +190,7 @@ dl.facts dt { color: var(--slate-600); } dl.facts dd { margin: 0; font-weight: 5
 .form-wide { max-width: 680px; }
 .form label, .fields label { display: block; font-weight: 600; font-size: 14px; margin: 16px 0 6px; }
 .form input, .form select, .form textarea, .fields input, .fields select, .fields textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--slate-300); border-radius: var(--r-field); font: inherit; background: var(--surface); }
-.fields input[type=checkbox], .form input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; accent-color: var(--cyan-700); }
+.fields input[type=checkbox], .form input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; flex: none; accent-color: var(--cyan-700); }
 .fields .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin-top: 16px; }
 .form input:focus, .form select:focus, .form textarea:focus, .fields input:focus, .fields select:focus, .fields textarea:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
 .form .btn { width: 100%; margin-top: 24px; }
