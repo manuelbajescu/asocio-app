@@ -27,6 +27,7 @@ class SarcinaFormular(Sarcina):
     MAX_RANDURI = 20
     FormRand = None
     titlu_randuri = ""
+    fara_randuri = ""  # what to do if the request gave none
     buton = gettext_lazy("Salvează în aplicație")
     nota = ""
     poza_atasata = None  # the photo can be kept as the entry's file; True = ticked from the start
@@ -34,7 +35,8 @@ class SarcinaFormular(Sarcina):
     # --- the model's side
 
     def schema(self, c):
-        p = {"found": {"type": "boolean", "description": "false if there is nothing here for such a draft."},
+        p = {"found": {"type": "boolean", "description": "true if the request says anything at "
+                       "all for such a draft, even if most of it is missing; false only if it is about something else."},
              "campuri": obiect({n: x.schema() for n, x in self.CAMPURI.items()})}
         if self.RANDURI:
             p["randuri"] = lista_de(obiect({n: x.schema() for n, x in self.RANDURI.items()}))
@@ -45,8 +47,11 @@ class SarcinaFormular(Sarcina):
         randuri = [{n: x.curata(r.get(n)) for n, x in self.RANDURI.items()}
                    for r in (raspuns.get("randuri") or [])[:self.MAX_RANDURI]]
         randuri = [{**r, "inclus": True} for r in randuri if next(iter(r.values()))]
-        texte = [campuri[n] for n, x in self.CAMPURI.items() if isinstance(x, Text)]
-        if not raspuns.get("found") or not (any(texte) or randuri):
+        # A few words are enough ("committee meeting, 12 January, 19:00"): the president fills in the rest. What the
+        # president wrote themselves counts even if the model finds it too little.
+        completat = randuri or any(campuri[n] for n, x in self.CAMPURI.items() if not isinstance(x, Bifa))
+        precis = randuri or any(campuri[n] for n, x in self.CAMPURI.items() if isinstance(x, (Text, Data, Ora)))
+        if not (completat if raspuns.get("found") else c.text and precis):
             raise EroareFurnizor("nimic")
         date = {"campuri": campuri, "randuri": randuri, **curata_note(raspuns)}
         date["lipsa"] = [n for n, x in self.CAMPURI.items() if x.cerut and not campuri[n]]
@@ -133,6 +138,7 @@ is to be approved or decided, "informare" if people are only told something. If 
     }
     FormRand = PunctForm
     titlu_randuri = gettext_lazy("Ordinea de zi")
+    fara_randuri = gettext_lazy("Nu ai scris ce se discută. Adaugi punctele pe pagina ședinței, după ce o salvezi.")
     buton = gettext_lazy("Salvează ședința ca ciornă")
     nota = gettext_lazy("Ședința rămâne ciornă. De convocat o convoci tu, din pagina ei.")
 
@@ -203,6 +209,7 @@ Only the questions the request needs. The title and the context must not suggest
     }
     FormRand = IntrebareForm
     titlu_randuri = gettext_lazy("Întrebările")
+    fara_randuri = gettext_lazy("Nu era scrisă nicio întrebare. Le adaugi pe pagina consultării, după ce o salvezi.")
     buton = gettext_lazy("Salvează consultarea ca ciornă")
     nota = gettext_lazy("Consultarea rămâne ciornă până o deschizi tu. Nu are valoare de vot.")
 

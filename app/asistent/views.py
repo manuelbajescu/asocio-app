@@ -3,6 +3,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -96,8 +97,15 @@ def cerere_noua(request, cod):
         if request.method == "POST" and not ctx["fara_sedinta"]:
             return redirect("asistent_ciorna", cod=ciorna_demo(request.user, cod).cod)
         return render(request, "asistent/cerere_noua.html", {**ctx, "exemplu": exemplu(cod)})
-    form = CerereForm(request.POST or None, request.FILES or None, sarcina=sarcina,
-                      initial={"sedinta": request.GET.get("sedinta")})
+    initial = {"sedinta": request.GET.get("sedinta")}
+    if din := request.GET.get("din"):  # a request that wasn't enough: the president adds to it
+        try:
+            veche = Ciorna.objects.filter(cod=din).first()
+        except ValidationError:
+            veche = None
+        if veche:
+            initial.update(text=veche.text, sedinta=veche.sedinta_id or initial["sedinta"])
+    form = CerereForm(request.POST or None, request.FILES or None, sarcina=sarcina, initial=initial)
     if request.method == "POST" and form.is_valid():
         return _creeaza(request, form, cod)
     return render(request, "asistent/cerere_noua.html", {**ctx, "form": form})
@@ -148,8 +156,11 @@ def _nu_mai_exista(request):
 
 
 def _in_curs(request, c, eroare):
+    nimic = eroare == "nimic" and c.sarcina in SARCINI
+    mesaj = "nimic_poze" if nimic and c.poze.exists() else eroare
     return render(request, "asistent/in_curs.html", {
-        "nav": "asistent", "c": c, "eroare": eroare, "mesaj": MESAJE.get(eroare, MESAJE["intrerupta"]),
+        "nav": "asistent", "c": c, "eroare": eroare, "mesaj": MESAJE.get(mesaj, MESAJE["intrerupta"]),
+        "exemplu": SARCINI[c.sarcina].exemplu if nimic else "", "corecteaza": nimic and c.text,
         "sedinte": sedinte_posibile() if eroare == "alege_sedinta" else (),
         "de_reincercat": eroare not in ("sedinta", "fara_sedinta", "nimic", "nu_e_lista", "poza")})
 
