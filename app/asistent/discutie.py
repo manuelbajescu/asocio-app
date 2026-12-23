@@ -10,6 +10,7 @@ import logging
 import subprocess
 import sys
 from datetime import timedelta
+from itertools import islice
 
 from django.conf import settings
 from django.db import transaction
@@ -31,6 +32,7 @@ MINUTE_IN_LUCRU = 10
 MINUTE_IN_ASTEPTARE = 2
 MAX_PASI = 10
 MAX_MESAJE = 40           # of the president's, in one conversation
+MAX_RECOMANDARI = 4
 MAX_IESIRE = 16_000
 TOKENI_UNELTE = 16_000    # instructions and tools, rounded up
 
@@ -222,30 +224,31 @@ def _pasi(d: Discutie) -> dict:
         if date is not None:
             # Shown under the answer: what was made or changed now, or by an attempt that failed before answering.
             return {**_curata(date), "ciorne": [cod for cod, a in d.stiute.items() if inainte.get(cod) != a]}
-        rezultate = []
-        for b in continut:
-            if b["type"] != "tool_use":
-                continue
-            Discutie.objects.filter(pk=d.pk).update(pas="cauta" if b["name"] in unelte.CAUTARI else "ciorna")
-            text, gresit = unelte.ruleaza(d, b["name"], b["input"], cerere)
-            rezultate.append({"type": "tool_result", "tool_use_id": b["id"], "content": text, "is_error": gresit})
+        rezultate = [_ruleaza(d, b, cerere) for b in continut if b["type"] == "tool_use"]
         if pas == MAX_PASI - 3:
             rezultate.append({"type": "text", "text": "<app>This is taking long. Answer the president now.</app>"})
         d.istoric.append({"role": "user", "content": rezultate})
     raise EroareFurnizor("raspuns")
 
 
+def _ruleaza(d: Discutie, b: dict, cerere: str) -> dict:
+    Discutie.objects.filter(pk=d.pk).update(pas="cauta" if b["name"] in unelte.CAUTARI else "ciorna")
+    text, gresit = unelte.ruleaza(d, b["name"], b["input"], cerere)
+    return {"type": "tool_result", "tool_use_id": b["id"], "content": text, "is_error": gresit}
+
+
+def _recomandare(r: dict) -> dict:
+    return {"titlu": curata_text(r.get("titlu"), 120), "motiv": curata_text(r.get("motiv"), 300),
+            "cerere": curata_text(r.get("cerere"), 300), "sursa": r.get("sursa") if r.get("sursa") in PAGINI else ""}
+
+
 def _curata(raspuns: dict) -> dict:
-    recomandari = []
-    for r in raspuns.get("recomandari") or []:
-        x = {"titlu": curata_text(r.get("titlu"), 120), "motiv": curata_text(r.get("motiv"), 300),
-             "cerere": curata_text(r.get("cerere"), 300), "sursa": r.get("sursa") if r.get("sursa") in PAGINI else ""}
-        if x["titlu"] and x["cerere"]:
-            recomandari.append(x)
+    toate = map(_recomandare, raspuns.get("recomandari") or [])
+    recomandari = list(islice((x for x in toate if x["titlu"] and x["cerere"]), MAX_RECOMANDARI))
     text = curata_text(raspuns.get("text"), 4000, randuri=True)
     if not text and not recomandari:
         raise EroareFurnizor("raspuns")
-    return {"text": text, "recomandari": recomandari[:4],
+    return {"text": text, "recomandari": recomandari,
             "raspunsuri": [x for x in (curata_text(v, 120) for v in raspuns.get("raspunsuri") or []) if x][:3],
             "pagini": [p for p in dict.fromkeys(raspuns.get("pagini") or []) if p in PAGINI][:MAX_PAGINI]}
 
