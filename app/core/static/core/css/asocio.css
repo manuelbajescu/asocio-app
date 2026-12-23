@@ -281,6 +281,10 @@ form:has(input[name=rsvp][value=reprezentant]:not(:checked)) #repr { display: no
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .doc-text { font-size: 15px; line-height: 1.65; color: var(--slate-700, #2B3A55); }
 .doc-text p { margin: 0 0 12px; } .doc-text p:last-child { margin-bottom: 0; }
+.acord-text h2 { font-size: 19px; margin: 28px 0 10px; } .acord-text ul { margin: 0 0 12px; padding-left: 22px; }
+.acord-text table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14px; }
+.acord-text th, .acord-text td { border: 1px solid var(--slate-200); padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .acord-text thead { display: none; } .acord-text tr, .acord-text td { display: block; } .acord-text tr { border: 1px solid var(--slate-200); margin-bottom: 8px; } .acord-text td { border: 0; padding: 4px 10px; } .acord-text td:first-child { font-weight: 600; } }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
 .steps li { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 14px; }
 .steps li:last-child { padding-bottom: 0; }

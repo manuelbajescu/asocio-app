@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Acordul de prelucrare a datelor" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb no-print" href="{% url 'asociatie' %}">{% translate "← Asociația" %}</a><h1>{% translate "Acordul de prelucrare a datelor" %}</h1>
+<p>{% blocktranslate trimmed with v=x.versiune data=x.data_versiunii|date:"j F Y"|lower_ro %}Versiunea {{ v }}, din {{ data }}{% endblocktranslate %}</p></div>
+<button type="button" class="btn btn-outline" data-print>{% translate "Tipărește" %}</button></header>
+<section class="card"><dl class="facts">
+  <dt>{% translate "Asociația" %}</dt><dd>{{ x.asociatia.denumire }}</dd>
+  <dt>{% translate "Cod fiscal" %}</dt><dd>{{ x.asociatia.cif|default:"–" }}</dd>
+  <dt>{% translate "Adresa imobilului" %}</dt><dd>{{ x.asociatia.adresa|default:"–" }}{% if x.asociatia.localitate %}, {{ x.asociatia.localitate }}{% endif %}</dd>
+  <dt>{% translate "Acceptat de" %}</dt><dd>{{ x.nume }}</dd>
+  <dt>{% translate "Acceptat la" %}</dt><dd>{{ x.acceptat_la|date:"j F Y, H:i"|lower_ro }}</dd>
+  <dt>{% translate "Amprenta SHA-256" %}</dt><dd class="mono" style="font-size:12px">{{ x.amprenta }}</dd>
+</dl></section>
+<section class="card doc-text acord-text" lang="ro">{{ x.text|safe }}</section>
+{% endblock %}

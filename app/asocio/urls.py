@@ -13,6 +13,7 @@ urlpatterns = [
     path("", include("consultari.urls")),
     path("", include("probleme.urls")),
     path("", include("asistent.urls")),
+    path("", include("gazduire.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
 ]
 if settings.DJANGO_ADMIN_ENABLED:

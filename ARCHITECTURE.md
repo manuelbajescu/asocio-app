@@ -68,6 +68,7 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | `ASSISTANT_ENABLED` | `1` | the server's switch for the president's assistant (6.8); `0` hides it completely. When on, it still starts off until the president turns it on |
 | `ASSISTANT_ENCRYPTION_KEY` | derived from `SECRET_KEY` | encrypts the president's API key; if it (or `SECRET_KEY`) changes, the key must be entered again |
 | `ASSISTANT_GATEWAY_URL`, `ASSISTANT_GATEWAY_TOKEN` | – | the server's own service for the assistant (6.8): the president gives no key and only turns it on. Empty: the president connects the association's own key |
+| `HOSTING_AGREEMENT_FILE` | – | the data processing agreement between the association and whoever hosts the app (6.9); empty: nothing is shown or asked |
 | `DEBUG`, `SECURE_COOKIES`, `LOG_LEVEL` | `0`, `1` without debug, `INFO` | |
 | `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
 | `ENROLLMENT_LINK_DAYS` | `14` | enrollment link validity |
@@ -100,6 +101,7 @@ app/                  the Django app (one image for all instances)
   consultari/         consultations: non-binding polls of the owners' opinion, named or anonymous
   probleme/           problem reports: about the app (to the support team) or the building (to the president)
   asistent/           the president's assistant: a conversation with an LLM that looks things up and prepares drafts
+  gazduire/           the data processing agreement with the host, accepted by the president
   core/               home page, /healthz, demo reset, styles
   Dockerfile
 deploy/local/         database init for local docker compose
@@ -231,6 +233,25 @@ A conversation in a window over any page. The president writes, or shows in a ph
 - **Provider**: Anthropic (`furnizori.Anthropic`): "Accurate" = Claude Opus 5.6, "Economical" = Claude Sonnet 5.6. Server-side fallback is on: if a safety filter declines by mistake, Anthropic retries on another of its models. Another provider = a class with the same methods. Without the service, the container needs outbound access to `api.anthropic.com`.
 - **Audit log**: settings, key changes, each request and each save; never the key, the messages or the photos' content. The application log gets only error types and request ids.
 - **Demo**: a prepared conversation and a fictional example with a ready answer for each task. No key can be entered, nothing can be uploaded and nothing is sent.
+
+### 6.9 The agreement with the host (`gazduire` app)
+
+When someone else hosts the app for the association, the GDPR (art. 28) asks for a data processing agreement between them. The text belongs to the server, not to this repository: `HOSTING_AGREEMENT_FILE` points to an HTML file that starts with a small header. Without it (an association hosting its own app) nothing is shown.
+
+```
+---
+versiune: "1"
+data: 2026-12-23
+---
+<h2>1. …</h2>
+```
+
+- **First acceptance**: the president is taken to `/acord-date/` until they accept (`gazduire.middleware`); the association's data, their own account, the guides and problem reports stay open, and a form already being sent is never interrupted. Nobody else is stopped; every signed-in user can read the agreement from the association page.
+- **A new version** (another `versiune` in the header) is announced to the president on every page and blocks nothing: the accepted version stays in force until the new one is accepted. Acceptance is per version number, so a changed text needs a new number. The file is read again when it changes, without a restart.
+- **What is kept** (`Acceptare`, never changed or deleted): version, date, the exact text and its SHA-256, the president's name, the association's identification data at that moment, time and IP address; plus an audit-log entry. The agreement is the association's, so a new president isn't asked again. The form carries the text's hash: if the text changed since the page was opened, it must be read again.
+- A text that still contains `[de completat` ("to fill in") is treated as missing. The demo shows the agreement but doesn't ask for it.
+- `manage.py statistici` has the accepted version and the time, never who accepted.
+- The file's HTML is shown as it is, so it must come from whoever runs the server. It stays in Romanian.
 
 ## 7. Email (SMTP)
 

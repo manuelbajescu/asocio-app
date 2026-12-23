@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Acordul de prelucrare a datelor" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>{% translate "Acordul de prelucrare a datelor" %}</h1>
+<p>{% blocktranslate trimmed with v=acord.versiune data=acord.data|date:"j F Y"|lower_ro %}Versiunea {{ v }}, din {{ data }}{% endblocktranslate %}</p></div>
+<button type="button" class="btn btn-outline" data-print>{% translate "Tipărește" %}</button></header>
+{% if acceptata %}<p class="ok">{% blocktranslate trimmed with nume=acceptata.nume data=acceptata.acceptat_la|date:"j F Y, H:i"|lower_ro %}Acceptat de {{ nume }}, în numele asociației, pe {{ data }}.{% endblocktranslate %}</p>
+{% elif poate_accepta %}<div class="info-box no-print">{% if vechi %}{% translate "Acordul are o versiune nouă. Până o accepți, rămâne valabilă cea acceptată înainte." %}{% else %}{% translate "Cel care găzduiește aplicația păstrează datele proprietarilor în numele asociației, iar legea cere un acord scris pentru asta. Citește-l și acceptă-l ca să folosești aplicația." %}{% endif %} <a href="#accepta">{% translate "Mergi la acceptare" %}</a></div>
+{% else %}<p class="info-box">{% translate "Președintele nu a acceptat încă această versiune." %}</p>{% endif %}
+{% get_current_language as limba %}{% if limba != "ro" %}<p class="info-box">{% translate "Acordul este doar în limba română." %}</p>{% endif %}
+<section class="card doc-text acord-text" lang="ro">{{ acord.html|safe }}</section>
+{% if poate_accepta %}
+<section class="card no-print" id="accepta">
+  <h2>{% translate "Acceptă în numele asociației" %}</h2>
+  {% if eroare %}<p class="error" role="alert">{{ eroare }}</p>{% endif %}
+  <dl class="facts" style="margin-top:12px">
+    <dt>{% translate "Asociația" %}</dt><dd>{{ date_asociatie.denumire }}</dd>
+    <dt>{% translate "Cod fiscal" %}</dt><dd>{{ date_asociatie.cif|default:"–" }}</dd>
+    <dt>{% translate "Adresa imobilului" %}</dt><dd>{{ date_asociatie.adresa|default:"–" }}{% if date_asociatie.localitate %}, {{ date_asociatie.localitate }}{% endif %}</dd>
+  </dl>
+  {% if not date_asociatie.cif or not date_asociatie.adresa %}<p class="warn-box" style="margin-top:12px">{% translate "Lipsesc date ale asociației. Completează-le înainte, ca să apară în acord." %} <a href="{% url 'asociatie_editeaza' %}">{% translate "Editează datele" %}</a></p>{% endif %}
+  <form method="post" class="fields" action="#accepta">{% csrf_token %}<input type="hidden" name="amprenta" value="{{ acord.amprenta }}">
+    <label class="check"><input type="checkbox" name="accept" value="1" required><span>{% translate "Sunt președintele asociației, am citit acordul și îl accept în numele ei." %}</span></label>
+    <p class="caption muted">{% translate "Păstrăm textul acceptat, numele tău, datele asociației de mai sus, data, ora și adresa IP." %}</p>
+    <button class="btn btn-primary">{% translate "Accept acordul" %}</button>
+  </form>
+</section>
+{% endif %}
+{% if vechi %}<section class="card no-print"><h2>{% translate "Versiuni acceptate înainte" %}</h2><div class="list">{% for x in vechi %}
+  <div class="list-row"><span class="grow"><a href="{% url 'acord_gazduire_acceptat' x.pk %}">{% blocktranslate trimmed with v=x.versiune %}Versiunea {{ v }}{% endblocktranslate %}</a><span class="caption muted">{{ x.nume }}, {{ x.acceptat_la|date:"j F Y, H:i"|lower_ro }}</span></span></div>{% endfor %}</div></section>{% endif %}
+{% endblock %}
