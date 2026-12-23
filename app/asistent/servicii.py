@@ -1,4 +1,4 @@
-"""The assistant's operations: settings, the queue, reading a list, saving it.
+"""The assistant's operations: settings, the queue, preparing a draft, saving it.
 
 There is no permanent worker. Starting a draft launches `manage.py asistent_lucreaza`, which empties the queue one
 draft at a time and exits, so an idle instance uses no extra memory and a slow request never holds a web thread.
@@ -6,6 +6,7 @@ draft at a time and exits, so an idle instance uses no extra memory and a slow r
 import logging
 import subprocess
 import sys
+from contextlib import contextmanager
 from datetime import timedelta
 from decimal import Decimal
 
@@ -13,8 +14,7 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Sum
-from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils import timezone, translation
 
 from asociatie import permisiuni
 from asociatie.audit import jurnal
@@ -23,6 +23,8 @@ from asociatie.servicii import importa_randuri
 from . import criptare, imagini, lista
 from .furnizori import MAX_IESIRE, MODELE, PRET_NECUNOSCUT, PRETURI, Anthropic, EroareFurnizor, Folosire
 from .models import Ciorna, Consum, Poza, SetariAsistent
+from .sarcini import RASPUNS, SARCINI, dirijare
+from .sarcini.pv import sedinte_posibile
 
 log = logging.getLogger(__name__)
 
@@ -31,8 +33,9 @@ ZILE_CIORNE = 30
 MINUTE_IN_LUCRU = 15
 MINUTE_IN_COADA = 3
 MAX_POZE = 6
-# Instructions, schema and the request around the photos, rounded up.
-TOKENI_TEXT = 4_000
+MAX_TEXT = 6_000
+# Instructions and schema, rounded up. The request itself is counted at two characters per token.
+TOKENI_TEXT = 4_500
 MIN_IESIRE = 6_000
 
 
@@ -121,13 +124,13 @@ def folosit_luna() -> Decimal:
     return Consum.objects.filter(creat_la__gte=inceput).aggregate(s=Sum("cost_usd"))["s"] or Decimal(0)
 
 
-def _rezerva(s: SetariAsistent, model: str, intrare: int) -> tuple[Consum, int]:
+def _rezerva(s: SetariAsistent, model: str, intrare: int, maxim: int = MAX_IESIRE) -> tuple[Consum, int]:
     """Set aside the most this request can cost. What is left of the limit caps the answer's length, so the month
     never goes over; too little left means no request at all."""
     p_in = max(PRETURI[model][0], PRET_NECUNOSCUT[0])
     p_out = max(PRETURI[model][1], PRET_NECUNOSCUT[1])
     ramas = (s.limita_usd - folosit_luna()) * 1_000_000 - p_in * intrare
-    max_iesire = min(MAX_IESIRE, int(ramas / p_out))
+    max_iesire = min(maxim, int(ramas / p_out))
     if max_iesire < MIN_IESIRE:
         raise EroareFurnizor("limita")
     c = Consum.objects.create(model=model, tokeni_intrare=intrare, tokeni_iesire=max_iesire, rezervat=True,
@@ -145,23 +148,27 @@ def _deconteaza(c: Consum, f: Folosire):
 
 # --- Drafts ------------------------------------------------------------------------------------
 
-def creeaza_ciorna(request, poze, scara: str = "") -> Ciorna:
-    """`poze` are uploads already checked by the form, each with its real extension."""
+def creeaza_ciorna(request, poze=(), text: str = "", sarcina: str = "", sedinta=None, scara: str = "") -> Ciorna:
+    """`poze` are uploads already checked by the form, each with its real extension. Without `sarcina`, the assistant
+    works out from the request what to prepare."""
     with transaction.atomic():
-        c = Ciorna.objects.create(creata_de=request.user, scara=scara)
+        c = Ciorna.objects.create(creata_de=request.user, sarcina=sarcina, text=text, sedinta=sedinta, scara=scara)
         for i, (f, ext) in enumerate(poze):
             Poza(ciorna=c, ordine=i).fisier.save(f"poza.{ext}", f, save=True)
         n = len(poze)
-        jurnal(request, "asistent_ciorna", f"A cerut asistentului citirea unei liste de proprietari din {n} "
-               f"{'poză' if n == 1 else 'poze'}")
+        with translation.override(settings.LANGUAGE_CODE):
+            ce = str(SARCINI[sarcina].titlu).lower() if sarcina else "cerere liberă"
+        jurnal(request, "asistent_ciorna", f"A cerut asistentului o ciornă: {ce}"
+               + (f", cu {n} {'poză' if n == 1 else 'poze'}" if n else ""))
         transaction.on_commit(porneste_lucratorul)
     return c
 
 
-def reincearca(c: Ciorna):
+def reincearca(c: Ciorna, sedinta=None):
     acum = timezone.now()
+    schimbari = {"sedinta": sedinta} if sedinta else {}
     if Ciorna.objects.filter(pk=c.pk, stare=Ciorna.Stare.ESUATA).update(
-            stare=Ciorna.Stare.ASTEPTARE, eroare="", in_coada_la=acum, pornita_la=None):
+            stare=Ciorna.Stare.ASTEPTARE, eroare="", in_coada_la=acum, pornita_la=None, **schimbari):
         porneste_lucratorul()
 
 
@@ -198,10 +205,26 @@ def importa(request, c: Ciorna):
         rez, erori = importa_randuri(request, randuri, "Import din poză, pregătit de asistent și verificat")
         if erori:
             return None, erori
-        poze = [p.fisier for p in c.poze.all()]
-        c.delete()
-        transaction.on_commit(lambda: [f.delete(save=False) for f in poze])
+        _incheie(c)
     return rez, []
+
+
+def _incheie(c: Ciorna):
+    """Inside the transaction that saved the draft's content: drop the draft, and the photos once it is certain."""
+    poze = [p.fisier for p in c.poze.all()]
+    c.delete()
+    transaction.on_commit(lambda: [f.delete(save=False) for f in poze])
+
+
+@contextmanager
+def finalizare(request, c: Ciorna):
+    """Save a reviewed draft exactly once: a second click finds no draft and raises Ciorna.DoesNotExist."""
+    with transaction.atomic():
+        Ciorna.objects.select_for_update().get(pk=c.pk)
+        with translation.override(settings.LANGUAGE_CODE):
+            jurnal(request, "asistent_ciorna", f"A verificat și a salvat o ciornă a asistentului: {str(c.titlu).lower()}")
+        yield
+        _incheie(c)
 
 
 def curata():
@@ -247,7 +270,7 @@ def ia_urmatoarea() -> Ciorna | None:
 
 def proceseaza(c: Ciorna):
     try:
-        date = _citeste(c)
+        date = _pregateste(c)
         rez = {"stare": Ciorna.Stare.GATA, "date": date, "eroare": ""}
     except EroareFurnizor as exc:
         rez = {"stare": Ciorna.Stare.ESUATA, "eroare": exc.cod}
@@ -276,31 +299,61 @@ def _pregateste_poze(c: Ciorna) -> list[bytes]:
                 p.fisier.storage.delete(p.fisier.name)
                 raise EroareFurnizor("oprit")
         rez.append(continut)
-    if not rez:
+    if not rez and not c.text:
         raise EroareFurnizor("poza")
     return rez
 
 
-def _citeste(c: Ciorna) -> dict:
+def _pregateste(c: Ciorna) -> dict:
+    """The draft's data. The first step of a free request, which finds the task, is kept on the draft at once, so a
+    new try or a missing meeting starts from there."""
     s = SetariAsistent.curente()
     cheie = cheia(s)
     if not (activ() and cheie):
         raise EroareFurnizor("oprit")
     poze = _pregateste_poze(c)
+    observatii = ""
+    if not c.sarcina:
+        raspuns = _cere(s, cheie, dirijare.instructiuni(), dirijare.cerere(c), poze, dirijare.schema(),
+                        maxim=MIN_IESIRE, efort="low")
+        c.sarcina, c.sedinta_id, date = dirijare.curata(raspuns)
+        Ciorna.objects.filter(pk=c.pk).update(sarcina=c.sarcina, sedinta=c.sedinta_id)
+        if c.sarcina == RASPUNS:
+            return date
+        observatii = date["observatii"]
+    sarcina = SARCINI[c.sarcina]
+    if sarcina.cu_sedinta:
+        _alege_sedinta(c)
+    date = sarcina.curata(_cere(s, cheie, sarcina.instructiuni(), sarcina.cerere(c), poze, sarcina.schema(c)), c)
+    if observatii and observatii not in date["observatii"]:
+        date["observatii"] = f"{observatii} {date['observatii']}".strip()
+    return date
+
+
+def _alege_sedinta(c: Ciorna):
+    """Minutes and decisions exist only for a closed meeting; with several, the president says which."""
+    posibile = list(sedinte_posibile()[:2]) if c.sedinta_id is None else sedinte_posibile().filter(pk=c.sedinta_id)
+    if not posibile:
+        raise EroareFurnizor("sedinta" if c.sedinta_id else "fara_sedinta")
+    if len(posibile) > 1:
+        raise EroareFurnizor("alege_sedinta")
+    c.sedinta = posibile[0]
+    Ciorna.objects.filter(pk=c.pk).update(sedinta=c.sedinta)
+
+
+def _cere(s: SetariAsistent, cheie: str, instructiuni: str, cerere: str, poze, schema: dict, maxim: int = MAX_IESIRE,
+          efort: str = "medium") -> dict:
+    """One request to the provider, within the monthly limit."""
     model = MODELE[s.model]
     furnizor = Anthropic(cheie, model)
-    consum, max_iesire = _rezerva(s, model, TOKENI_TEXT + sum(imagini.tokeni_jpeg(p) for p in poze))
-    raspuns, folosire, eroare = furnizor.citeste(lista.INSTRUCTIUNI, lista.CERERE, poze, lista.SCHEMA, max_iesire)
+    consum, max_iesire = _rezerva(
+        s, model, TOKENI_TEXT + len(cerere) // 2 + sum(imagini.tokeni_jpeg(p) for p in poze), maxim)
+    raspuns, folosire, eroare = furnizor.citeste(instructiuni, cerere, poze, schema, max_iesire, efort)
     _deconteaza(consum, folosire)
-    if eroare == "prea_lunga" and max_iesire < MAX_IESIRE:
+    if eroare == "prea_lunga" and max_iesire < maxim:
         eroare = "limita"
     if eroare == "cheie_invalida":
         SetariAsistent.objects.filter(pk=1).update(cheie_verificata_la=None)
     if eroare:
         raise EroareFurnizor(eroare)
-    date = lista.curata(raspuns, c.scara)
-    if not raspuns.get("este_lista") or not date["randuri"]:
-        raise EroareFurnizor("nu_e_lista")
-    if len(raspuns["randuri"]) > lista.MAX_RANDURI:
-        raise EroareFurnizor("prea_lunga")
-    return date
+    return raspuns

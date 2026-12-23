@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Răspunsul asistentului" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% translate "Răspunsul asistentului" %}</h1></div></header>
+<section class="card form-wide stack">
+  {% if c.text %}<blockquote class="as-citat">{{ c.text|linebreaksbr }}</blockquote>{% endif %}
+  <div>{{ c.date.raspuns|linebreaks }}</div>
+  {% if c.date.observatii %}<p class="info-box" style="margin:0">{{ c.date.observatii }}</p>{% endif %}
+  {% if linkuri %}<div class="row-flex">{% for url, eticheta in linkuri %}<a class="btn {% if forloop.first %}btn-primary{% else %}btn-outline{% endif %}" href="{{ url }}">{{ eticheta }}</a>{% endfor %}</div>{% endif %}
+  <p class="caption muted" style="margin:0">{% translate "Răspunsul poate greși. Pentru întrebări juridice, întreabă juristul asociației." %}</p>
+  <div class="row-flex" style="border-top:1px solid var(--slate-200);padding-top:14px">
+    <a class="btn btn-outline" href="{% url 'asistent' %}">{% translate "Altă cerere" %}</a>
+    <form method="post" action="{% url 'asistent_renunta' c.cod %}">{% csrf_token %}<button class="btn btn-ghost">{% translate "Șterge răspunsul" %}</button></form>
+  </div>
+</section>
+{% endblock %}

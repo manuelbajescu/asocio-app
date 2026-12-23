@@ -5,13 +5,7 @@
 <header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% translate "Verifică lista citită din poză" %}</h1><p>{% translate "Nimic nu e salvat încă în evidență. Corectează direct aici, apoi importă." %}</p></div></header>
 {% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
 <section class="as-verifica">
-  <aside class="card as-poze">
-    <h2>{% if poze|length > 1 %}{% translate "Pozele tale" %}{% else %}{% translate "Poza ta" %}{% endif %}</h2>
-    {% for p in poze %}<a href="{% url 'asistent_poza' p.pk %}" target="_blank" rel="noopener"><img src="{% url 'asistent_poza' p.pk %}" alt="{% blocktranslate trimmed with n=forloop.counter %}Poza {{ n }}. Deschide mărit{% endblocktranslate %}"></a>
-    {% empty %}<p class="small muted">{% translate "Pozele au fost șterse după 7 zile." %}</p>{% endfor %}
-    <p class="caption muted" style="margin:0">{% translate "Apasă pe poză ca s-o mărești. Se șterge după import sau după 7 zile." %}</p>
-    {% if c.date.observatii %}<p class="info-box"><b>{% translate "Observația asistentului:" %}</b> {{ c.date.observatii }}</p>{% endif %}
-  </aside>
+  {% include "asistent/_sursa.html" %}
   <form method="post" class="card as-lista" data-asistent-verifica>{% csrf_token %}
     <div class="card-head as-pad"><h2>{% blocktranslate trimmed count n=randuri|length %}{{ n }} rând{% plural %}{{ n }} rânduri{% endblocktranslate %}, {% blocktranslate trimmed count n=n_apartamente %}{{ n }} apartament{% plural %}{{ n }} apartamente{% endblocktranslate %}</h2>
       <span class="chip {% if de_verificat %}warn{% else %}good{% endif %}" data-stare role="status" data-ramase="{% translate "{n} de verificat" %}" data-gata="{% translate "Totul e verificat" %}">{% if de_verificat %}{% blocktranslate trimmed with n=de_verificat %}{{ n }} de verificat{% endblocktranslate %}{% else %}{% translate "Totul e verificat" %}{% endif %}</span></div>

@@ -16,8 +16,8 @@
   <section class="card reg-panel">
     <div class="card-head"><div><h2>{{ reg.0 }}</h2><span class="caption muted">{{ reg.1|capfirst }} · {{ reg.2 }}{% if r == "pv" or r == "hot" %}{% if not complet %} · {% translate "extras public: adunarea generală" %}{% endif %}{% endif %}</span></div>
       <div class="row-flex">
-        {% if r == "teh" and poate_inregistra %}<a class="btn btn-primary btn-sm" href="{% url 'eveniment_nou' %}">{% translate "+ Eveniment" %}</a>{% endif %}
-        {% if r == "cor" and poate_inregistra %}<a class="btn btn-primary btn-sm" href="{% url 'corespondenta_noua' %}">{% translate "+ Înregistrează" %}</a>{% endif %}
+        {% if r == "teh" and poate_inregistra %}{% include "asistent/_buton.html" with cod="eveniment" mic=1 %}<a class="btn btn-primary btn-sm" href="{% url 'eveniment_nou' %}">{% translate "+ Eveniment" %}</a>{% endif %}
+        {% if r == "cor" and poate_inregistra %}{% include "asistent/_buton.html" with cod="corespondenta" mic=1 %}<a class="btn btn-primary btn-sm" href="{% url 'corespondenta_noua' %}">{% translate "+ Înregistrează" %}</a>{% endif %}
       </div>
     </div>
 

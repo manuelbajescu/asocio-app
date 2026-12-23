@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% if sarcina %}{{ sarcina.titlu }}{% else %}{% translate "Întrebare" %}{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% if sarcina %}{{ sarcina.titlu }}{% else %}{% translate "Întrebare despre aplicație" %}{% endif %}</h1><p>{% if sarcina %}{{ sarcina.descriere }} {% translate "Tu verifici și salvezi." %}{% else %}{% translate "Răspunde pe scurt și te duce la pagina potrivită." %}{% endif %}</p></div></header>
+{% if fara_sedinta %}
+<section class="card form-wide stack">
+  <p style="margin:0">{% translate "Nu ai nicio ședință încheiată cu proces-verbalul nepublicat. Procesul-verbal și deciziile se pregătesc după ce ședința s-a ținut și ai încheiat-o în aplicație." %}</p>
+  <div class="row-flex"><a class="btn btn-primary" href="{% url 'sedinte' %}">{% translate "Mergi la ședințe" %}</a></div>
+</section>
+{% elif ASOCIO_DEMO %}
+<form method="post" class="card form-wide stack">{% csrf_token %}
+  <p class="info-box" style="margin:0">{% translate "Pe demo nu pleacă nimic către furnizor. Încearcă pe un exemplu, cu un răspuns pregătit." %}</p>
+  <blockquote class="as-citat">{{ exemplu }}</blockquote>
+  <div class="row-flex"><button class="btn btn-primary btn-lg">{% translate "Încearcă exemplul" %}</button></div>
+</form>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="card fields form-wide">{% include "asistent/_cerere.html" with exemplu_text=sarcina.exemplu %}</form>
+{% endif %}
+{% endblock %}

@@ -120,10 +120,7 @@ def noua(request):
     form = SedintaForm(request.POST or None, tipuri=tipuri,
                        initial={"tip": tip_initial, "data": timezone.localdate() + timedelta(days=14)})
     if request.method == "POST" and form.is_valid():
-        s = form.save(commit=False)
-        s.creata_de = request.user
-        s.save()
-        jurnal(request, "sedinta_creata", f"Ședință nouă (ciornă): {s}")
+        s = servicii.creeaza(request, form)
         messages.success(request, _("Ședința a fost creată ca ciornă. Adaugă ordinea de zi și documentele, apoi convoac-o."))
         return redirect("sedinta", pk=s.pk)
     return render(request, TPL_FORM, {"form": form, "titlu": _("Ședință nouă"), "nav": "sedinte",
@@ -279,12 +276,7 @@ def punct_form(request, pk, punct_pk=None):
     pt = get_object_or_404(PunctOrdineZi, pk=punct_pk, sedinta=s) if punct_pk else None
     form = PunctForm(request.POST or None, instance=pt)
     if request.method == "POST" and form.is_valid():
-        pt = form.save(commit=False)
-        pt.sedinta = s
-        if not punct_pk:
-            pt.ordine = (s.puncte.aggregate(m=Max("ordine"))["m"] or 0) + 1
-        pt.save()
-        jurnal(request, "ordine_de_zi", f"{'Modificat' if punct_pk else 'Adăugat'} pe ordinea de zi a ședinței {s}: {pt.titlu}")
+        servicii.salveaza_punct(request, s, form, nou=not punct_pk)
         messages.success(request, _("Ordinea de zi a fost actualizată."))
         return redirect("sedinta", pk=s.pk)
     nota = None

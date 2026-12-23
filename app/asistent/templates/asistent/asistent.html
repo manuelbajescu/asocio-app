@@ -1,32 +1,53 @@
 {% extends "core/base.html" %}
 {% load i18n %}{% block title %}{% translate "Asistent" %}{% endblock %}
 {% block content %}
+{% translate "Ședință de comitet marți, 12 ianuarie, la 19:00, despre lift și deszăpezire." as EXEMPLU %}
 <header class="page-head">
-  <div><h1>{% translate "Asistent" %}</h1><p>{% translate "Îți pregătește ciorne din poze. Tu verifici și salvezi." %}</p></div>
+  <div><h1>{% translate "Asistent" %}</h1><p>{% translate "Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu verifici, hotărăști și salvezi." %}</p></div>
   <a class="btn btn-outline" href="{% url 'asistent_setari' %}">{% translate "Setări asistent" %}</a>
 </header>
 <section class="as-cols">
   <div class="stack-lg">
-    <a class="card as-task" href="{% url 'asistent_import' %}">
-      <span class="as-ic">{% include "core/_icon.html" with i="oameni" size=22 %}</span>
-      <span><b>{% translate "Import proprietari din poză" %}</b><small>{% translate "Fotografiază lista de pe hârtie, tipărită sau scrisă de mână." %}</small></span>
-    </a>
+    {% if ASOCIO_DEMO %}
+    <section class="card stack">
+      <h2 style="margin:0">{% translate "Ce vrei să pregătești?" %}</h2>
+      <p class="info-box" style="margin:0">{% translate "Aici scrii liber, ca într-un mesaj, sau adaugi o poză. Pe demo nu pleacă nimic către furnizor, așa că alege mai jos un exemplu, cu un răspuns pregătit." %}</p>
+      <div class="row-flex"><a class="btn btn-outline" href="{% url 'asistent_nou' 'raspuns' %}">{% translate "Vezi și cum răspunde la o întrebare" %}</a></div>
+    </section>
+    {% else %}
+    <form method="post" enctype="multipart/form-data" class="card fields">{% include "asistent/_cerere.html" with exemplu_text=EXEMPLU %}
+      <p class="caption muted" style="margin:12px 0 0">{% translate "Poți și să întrebi cum se face ceva în aplicație." %}</p>
+    </form>
+    {% endif %}
+    <section class="card">
+      <h2>{% translate "Sau începe de aici" %}</h2>
+      <div class="as-sarcini">
+        {% for x in sarcini %}<a class="as-task" href="{% url 'asistent_nou' x.cod %}">
+          <span class="as-ic">{% include "core/_icon.html" with i=x.icon size=22 %}</span>
+          <span><b>{{ x.titlu }}</b><small>{{ x.descriere }}</small></span>
+        </a>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="stack-lg">
     <section class="card">
       <h2>{% translate "Ciorne care te așteaptă" %}</h2>
       <div class="list">
       {% for c in ciorne %}
         <a class="meeting-row" href="{% url 'asistent_ciorna' c.cod %}">
-          <span class="as-ic">{% include "core/_icon.html" with i="oameni" size=20 %}</span>
-          <span class="grow"><b class="small">{% translate "Import proprietari" %}</b><br><span class="caption muted">{% if c.randuri %}{% blocktranslate trimmed count n=c.randuri|length %}{{ n }} rând citit{% plural %}{{ n }} rânduri citite{% endblocktranslate %} · {% endif %}{{ c.creata_la|date:"j F, H:i"|lower_ro }}</span></span>
-          {% if c.in_curs %}<span class="chip info">{% translate "Se citește" %}</span>
+          <span class="as-ic">{% include "core/_icon.html" with i=c.icon size=20 %}</span>
+          <span class="grow"><b class="small">{{ c.titlu }}</b><br><span class="caption muted">{% if c.text %}{{ c.text|truncatechars:60 }} · {% endif %}{{ c.creata_la|date:"j F, H:i"|lower_ro }}</span>
+          <br>{% if c.in_curs %}<span class="chip info">{% translate "Se pregătește" %}</span>
+          {% elif c.eroare == "alege_sedinta" %}<span class="chip warn">{% translate "Alege ședința" %}</span>
           {% elif c.stare == "esuata" %}<span class="chip bad">{% translate "Nu a reușit" %}</span>
+          {% elif c.sarcina == "raspuns" %}<span class="chip good">{% translate "Răspuns" %}</span>
           {% elif c.de_verificat %}<span class="chip warn">{% blocktranslate trimmed with n=c.de_verificat %}{{ n }} de verificat{% endblocktranslate %}</span>
-          {% else %}<span class="chip good">{% translate "Gata de citit" %}</span>{% endif %}
+          {% else %}<span class="chip good">{% translate "Gata de citit" %}</span>{% endif %}</span>
         </a>
       {% empty %}<p class="muted small" style="margin:0">{% translate "Nicio ciornă." %}</p>{% endfor %}
       </div>
     </section>
+    {% include "asistent/_consum.html" %}
   </div>
-  {% include "asistent/_consum.html" %}
 </section>
 {% endblock %}

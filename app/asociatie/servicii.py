@@ -83,6 +83,16 @@ def actualizeaza_contact(request, p: Persoana, email: str, telefon: str):
         u.save(update_fields=["email", "telefon", "first_name", "last_name"])
 
 
+def salveaza_persoana(request, form, vechi):
+    """Save a validated PersoanaForm; `vechi` is the (email, phone) before it. The contact goes through
+    actualizeaza_contact, which handles consents, account and audit."""
+    email, telefon = form.cleaned_data["email"], form.cleaned_data["telefon"]
+    p = form.save(commit=False)
+    p.email, p.telefon = vechi
+    p.save()
+    actualizeaza_contact(request, p, email, telefon)
+
+
 def _anunta_schimbarea_contactului(request, p: Persoana, vechi: dict, schimbate: list):
     """Tell the person, on every old contact, that someone else changed their contact."""
     cine = str(request.user) if request is not None and request.user.is_authenticated else _("conducerea asociației")

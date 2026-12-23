@@ -8,6 +8,7 @@ urlpatterns = [
     path("asistent/setari/stare/", views.stare, name="asistent_stare"),
     path("asistent/setari/cheie/", views.cheie, name="asistent_cheie"),
     path("asistent/setari/cheie/sterge/", views.cheie_sterge, name="asistent_cheie_sterge"),
+    path("asistent/nou/<slug:cod>/", views.cerere_noua, name="asistent_nou"),
     path("asistent/import/", views.lista_noua, name="asistent_import"),
     path("asistent/ciorne/<uuid:cod>/", views.ciorna, name="asistent_ciorna"),
     path("asistent/ciorne/<uuid:cod>/reincearca/", views.ciorna_reincearca, name="asistent_reincearca"),

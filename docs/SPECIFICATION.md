@@ -267,7 +267,7 @@ The exact list of mandatory registers and their form is subject to legal review 
 | **Documents** | Statute, association agreement, regulations, contracts, auditor reports; versions, visibility |
 | **Digital notice board** | Announcements, optionally with acknowledgement |
 | **Notifications** | Push, email, SMS, per-user preferences |
-| **President's assistant** | Optional, off by default. Prepares drafts (first: owner import from photos of a paper list) with an LLM, using the president's own API key. It never decides: the president checks and saves. It does not convene, send, publish, vote, sign or delete, and does not see the residents' book |
+| **President's assistant** | Optional, off by default. The president writes, or shows in a photo, what they need, and an LLM prepares the matching draft, using the association's own API key: a new meeting with its agenda, minutes and decisions from notes, an announcement or document, a poll, corrected contacts and unit data (old and new value side by side), an owner import from a paper list, a correspondence or technical-book entry. It also answers questions about using the app. It never decides: the president checks and saves, and a decision needs a closed meeting and a recorded vote. It does not convene, send, publish, vote, sign or delete, does not change roles or the contact of someone with an account, and does not see the residents' book |
 | **Reports** | Participation, decision history, annual activity report for the assembly |
 
 ---

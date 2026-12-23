@@ -6,7 +6,7 @@
   <div class="stack-lg">
     <section class="card as-stare">
       <div><h2 style="margin:0 0 4px">{% if s.activ %}{% translate "Asistentul e pornit" %}{% else %}{% translate "Asistentul e oprit" %}{% endif %}</h2>
-      <p class="small muted" style="margin:0">{% if s.activ and not are_cheie %}{% translate "Cheia nu mai poate fi folosită. Adaugă-o din nou." %}{% elif s.activ %}{% translate "Apare în meniu și în pagina de import, doar pentru tine." %}{% elif are_cheie %}{% translate "Nu apare în meniu și nu trimite nimic. Îl poți porni oricând." %}{% else %}{% translate "Citește o listă de proprietari dintr-o poză și îți pregătește importul. Ca să-l pornești, adaugă cheia API." %}{% endif %}</p></div>
+      <p class="small muted" style="margin:0">{% if s.activ and not are_cheie %}{% translate "Cheia nu mai poate fi folosită. Adaugă-o din nou." %}{% elif s.activ %}{% translate "Apare în meniu și lângă formularele pe care le poate pregăti, doar pentru tine." %}{% elif are_cheie %}{% translate "Nu apare în meniu și nu trimite nimic. Îl poți porni oricând." %}{% else %}{% translate "Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna: ședințe, procese-verbale, decizii, anunțuri, date, registre. Ca să-l pornești, adaugă cheia API." %}{% endif %}</p></div>
       {% if s.activ or are_cheie %}<form method="post" action="{% url 'asistent_stare' %}">{% csrf_token %}<button class="btn {% if s.activ %}btn-outline{% else %}btn-primary{% endif %}" name="activ" value="{% if s.activ %}0{% else %}1{% endif %}">{% if s.activ %}{% translate "Oprește" %}{% else %}{% translate "Pornește asistentul" %}{% endif %}</button></form>{% endif %}
     </section>
 
@@ -53,16 +53,16 @@
     <section class="card">
       <h2>{% translate "Ce nu face niciodată" %}</h2>
       <ul class="as-sfaturi small" style="margin-bottom:0">
-        <li>{% translate "Nu salvează nimic în evidență fără tine." %}</li>
+        <li>{% translate "Nu hotărăște și nu salvează nimic fără tine." %}</li>
         <li>{% translate "Nu convoacă ședințe și nu trimite mesaje." %}</li>
         <li>{% translate "Nu votează, nu semnează și nu publică." %}</li>
-        <li>{% translate "Nu schimbă contacte, roluri sau mandate existente." %}</li>
+        <li>{% translate "Nu schimbă roluri, mandate sau contactul cuiva care are cont." %}</li>
         <li>{% translate "Nu vede cartea de imobil." %}</li>
       </ul>
     </section>
     <section class="card small">
       <h2>{% translate "Date personale" %}</h2>
-      <p>{% translate "Pozele pleacă la furnizor doar când apeși „Pregătește ciorna”, fără locul în care au fost făcute. În Asocio se șterg după import sau după 7 zile." %}</p>
+      <p>{% translate "Când apeși „Pregătește ciorna”, la furnizor pleacă textul scris de tine și pozele, fără locul în care au fost făcute. Pentru un proces-verbal pleacă și ordinea de zi, notițele secretarului și ce puncte au trecut la vot, dar nu și lista de prezență. În Asocio pozele se șterg odată cu ciorna sau după 7 zile, iar ciornele după 30 de zile." %}</p>
       <p style="margin:0">{% translate "Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până la 30 de zile și nu își antrenează modelele cu ele." %}</p>
     </section>
   </div>

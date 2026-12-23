@@ -212,15 +212,6 @@ def persoana(request, pk):
     })
 
 
-def _salveaza_persoana(request, form, vechi):
-    """Save the details; the contact goes through the service, which handles consents, account and audit."""
-    email, telefon = form.cleaned_data["email"], form.cleaned_data["telefon"]
-    p = form.save(commit=False)
-    p.email, p.telefon = vechi
-    p.save()
-    servicii.actualizeaza_contact(request, p, email, telefon)
-
-
 @cere("gestioneaza_proprietari")
 def persoana_editeaza(request, pk):
     p = get_object_or_404(Persoana, pk=pk)
@@ -229,7 +220,7 @@ def persoana_editeaza(request, pk):
     vechi = (p.email, p.telefon)
     form = PersoanaForm(request.POST or None, instance=p)
     if request.method == "POST" and form.is_valid():
-        _salveaza_persoana(request, form, vechi)
+        servicii.salveaza_persoana(request, form, vechi)
         messages.success(request, _("Datele au fost salvate."))
         return redirect("persoana", pk=p.pk)
     return render(request, TPL_FORM, {
@@ -516,7 +507,7 @@ def profil_date(request):
     vechi = (p.email, p.telefon)
     form = DateleMeleForm(request.POST or None, instance=p)
     if request.method == "POST" and form.is_valid():
-        _salveaza_persoana(request, form, vechi)
+        servicii.salveaza_persoana(request, form, vechi)
         messages.success(request, _("Datele au fost salvate."))
         return redirect("profil")
     return render(request, TPL_FORM, {

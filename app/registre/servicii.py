@@ -1,10 +1,12 @@
 """Register chain verification and access rules for the residents' book."""
 from django.apps import apps
+from django.db import transaction
 
+from asociatie.audit import jurnal
 from asociatie.models import Apartament, Proprietate
 from asociatie.permisiuni import PRESEDINTE, persoana, roluri
 
-from .models import Operatie
+from .models import Corespondenta, EvenimentTehnic, Operatie
 from django.utils.translation import gettext as _
 
 # model_name from `obiect` → (app, model)
@@ -18,6 +20,37 @@ MODELE = {
     "hotarare": ("sedinte", "Hotarare"),
 }
 
+
+# --- New entries --------------------------------------------------------------------
+
+def _adauga_cu_fisier(request, model, date: dict):
+    fisier = date.get("fisier")
+    with transaction.atomic():
+        obj = model.adauga(utilizator=request.user, **{k: v for k, v in date.items() if k != "fisier"})
+        if fisier:
+            obj.fisier = fisier
+            obj.save(update_fields=["fisier"])
+            Operatie.consemneaza(model.COD_REGISTRU, obj.ref, Operatie.Tip.DATE, {
+                "inainte": {"fisier": ""}, "dupa": {"fisier": obj.fisier.name}},
+                utilizator=request.user, motiv="Fișier atașat la înscriere")
+    return obj
+
+
+def inscrie_eveniment(request, date: dict) -> EvenimentTehnic:
+    """`date` is EvenimentForm's cleaned data."""
+    ev = _adauga_cu_fisier(request, EvenimentTehnic, date)
+    jurnal(request, "carte_tehnica", f"Eveniment nou în cartea tehnică: nr. {ev.numar}, {ev.titlu}")
+    return ev
+
+
+def inregistreaza_corespondenta(request, date: dict) -> Corespondenta:
+    """`date` is CorespondentaForm's cleaned data."""
+    c = _adauga_cu_fisier(request, Corespondenta, date)
+    jurnal(request, "corespondenta", f"Corespondență înregistrată cu nr. {c.nr_complet}: {c.obiect}")
+    return c
+
+
+# --- Chain verification -------------------------------------------------------------
 
 def _instantaneu(obj, campuri):
     from . import lant

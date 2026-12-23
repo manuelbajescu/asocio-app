@@ -3,7 +3,7 @@
   <div class="card-head" style="margin:0"><h2>{% translate "Proces-verbal" %} {% if pv.publicat %}<span class="chip lead">{% blocktranslate trimmed with numar=pv.inregistrare.numar %}Publicat · nr. {{ numar }} în registrul unic{% endblocktranslate %}</span>{% else %}<span class="chip warn">{% translate "Proiect" %}</span>{% endif %}</h2>
     <div class="row-flex">
       <a class="btn btn-outline btn-sm" href="{% url 'pv_tipar' s.pk %}" target="_blank" rel="noopener">{% translate "Tipărește / PDF" %}</a>
-      {% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-primary btn-sm" href="{% url 'pv_editeaza' s.pk %}">{% translate "Editează textul" %}</a>{% endif %}
+      {% if not pv.publicat and poate.redacteaza_pv %}{% include "asistent/_buton.html" with cod="pv" mic=1 %}<a class="btn btn-primary btn-sm" href="{% url 'pv_editeaza' s.pk %}">{% translate "Editează textul" %}</a>{% endif %}
       {% if not pv.publicat and poate.observatii_pv %}<a class="btn btn-outline btn-sm" href="{% url 'pv_observatii' s.pk %}">{% translate "Observațiile cenzorului" %}</a>{% endif %}
     </div>
   </div>
@@ -11,7 +11,7 @@
   {% if pv.observatii_cenzor %}<div class="info-box">{% blocktranslate trimmed with observatii_cenzor=pv.observatii_cenzor|linebreaksbr %}<b>Observațiile cenzorului:</b> {{ observatii_cenzor }}{% endblocktranslate %}</div>{% endif %}
 </section>
 <section class="card">
-  <div class="card-head"><h2>{% if s.este_ag %}{% translate "Hotărâri" %}{% else %}{% translate "Decizii" %}{% endif %}</h2>{% if not pv.publicat and poate.redacteaza_pv %}<a class="btn btn-outline btn-sm" href="{% url 'hotarare_noua' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}{% translate "Adaugă" %}</a>{% endif %}</div>
+  <div class="card-head"><h2>{% if s.este_ag %}{% translate "Hotărâri" %}{% else %}{% translate "Decizii" %}{% endif %}</h2>{% if not pv.publicat and poate.redacteaza_pv %}<div class="row-flex">{% include "asistent/_buton.html" with cod="decizie" mic=1 %}<a class="btn btn-outline btn-sm" href="{% url 'hotarare_noua' s.pk %}">{% include "core/_icon.html" with i="plus" size=16 %}{% translate "Adaugă" %}</a></div>{% endif %}</div>
   <div class="list">
   {% for h in pv.hotarari.all %}
     <div class="list-row"><span class="grow">

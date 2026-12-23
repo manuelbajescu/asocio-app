@@ -32,6 +32,17 @@ def descriere_confirmare(v: Versiune) -> str:
 
 # --- Versions ---------------------------------------------------------------------
 
+def creeaza(request, form, cform) -> Document:
+    """A new draft document from the validated DocumentForm and ContinutForm."""
+    with transaction.atomic():
+        doc = form.save(commit=False)
+        doc.creat_de = request.user
+        doc.save()
+        salveaza_versiune(request, doc, text=cform.cleaned_data["text"].strip(), fisier=cform.cleaned_data.get("fisier"))
+        jurnal(request, "document_creat", f"Document nou (ciornă): „{doc.titlu}”")
+    return doc
+
+
 def salveaza_versiune(request, doc: Document, *, text="", fisier=None, nota="") -> Versiune:
     numar = (doc.versiuni.aggregate(m=Max("numar"))["m"] or 0) + 1
     v = Versiune(document=doc, numar=numar, text=text, nota=nota, creata_de=request.user)

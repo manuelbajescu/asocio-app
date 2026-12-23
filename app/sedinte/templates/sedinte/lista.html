@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-head">
   <div><h1>{% translate "Ședințe" %}</h1><p>{% translate "Adunări generale și ședințe ale comitetului executiv: convocare, ordine de zi, prezență și proces-verbal." %}</p></div>
-  {% if poate_crea %}<a class="btn btn-primary" href="{% url 'sedinta_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Ședință nouă" %}</a>{% endif %}
+  {% if poate_crea %}<div class="row-flex">{% include "asistent/_buton.html" with cod="sedinta" %}<a class="btn btn-primary" href="{% url 'sedinta_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Ședință nouă" %}</a></div>{% endif %}
 </header>
 <section class="card">
   <div class="card-head"><h2>{% translate "Urmează" %}</h2></div>

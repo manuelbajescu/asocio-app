@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load i18n static %}{% block title %}{% translate "Verifică ciorna" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{{ sarcina.titlu }}: {% translate "verifică ciorna" %}</h1><p>{% translate "Nimic nu e salvat încă în aplicație. Corectează direct aici." %} {{ sarcina.nota }}</p></div></header>
+{% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
+<section class="as-verifica">
+  {% include "asistent/_sursa.html" %}
+  <form method="post" enctype="multipart/form-data" class="card as-lista" data-ciorna>{% csrf_token %}
+    <div class="fields as-pad">{% for form in forme %}{% include "asociatie/_campuri.html" %}{% endfor %}
+      {% if poza_de_atasat %}<div class="check"><input type="checkbox" name="cu_poza" id="cu_poza" {% if cu_poza %}checked{% endif %}> <label for="cu_poza" style="margin:0;font-weight:500">{% translate "Păstrează poza la înregistrare, dacă nu alegi alt fișier" %}</label></div>{% endif %}
+    </div>
+    {% if randuri %}<h2 class="as-pad" style="padding-bottom:6px">{{ sarcina.titlu_randuri }}</h2>{% endif %}
+    {% for form, inclus in randuri %}
+    <fieldset class="as-rand fields{% if not inclus %} lasat{% endif %}" data-rand>
+      <legend class="sr-only">{{ sarcina.titlu_randuri }}: {{ forloop.counter }}</legend>
+      <label class="as-ok" style="margin:0"><input type="checkbox" name="{{ form.prefix }}-inclus" {% if inclus %}checked{% endif %} data-inclus> <b>{{ forloop.counter }}.</b> {% translate "Păstrează" %}</label>
+      <div class="as-continut">{% include "asociatie/_campuri.html" %}</div>
+    </fieldset>
+    {% endfor %}
+    <div class="as-pad as-final">
+      <div class="row-flex">
+        <button class="btn btn-ghost" form="renunta">{% translate "Renunță la ciornă" %}</button>
+        <button class="btn btn-outline" name="actiune" value="pastreaza" formnovalidate>{% translate "Salvează ciorna" %}</button>
+        <button class="btn btn-lead" name="actiune" value="salveaza">{{ sarcina.buton }}</button>
+      </div>
+    </div>
+  </form>
+  <form id="renunta" method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% translate "Ștergi ciorna și pozele ei?" %}">{% csrf_token %}</form>
+</section>
+<script src="{% static 'asistent/ciorna.js' %}" defer></script>
+{% endblock %}

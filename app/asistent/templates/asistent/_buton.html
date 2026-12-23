@@ -1,0 +1,1 @@
+{% load i18n %}{% if asistent_stare == "activ" %}<a class="btn btn-outline{% if mic %} btn-sm{% endif %}" href="{% url 'asistent_nou' cod %}{% if s %}?sedinta={{ s.pk }}{% endif %}">{% include "core/_icon.html" with i="asistent" size=18 %}{% translate "Cu asistentul" %}</a>{% endif %}

@@ -121,12 +121,7 @@ def nou(request):
     form = DocumentForm(request.POST or None, initial=initial)
     cform = ContinutForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid() and cform.is_valid():
-        doc = form.save(commit=False)
-        doc.creat_de = request.user
-        doc.save()
-        servicii.salveaza_versiune(request, doc, text=cform.cleaned_data["text"].strip(),
-                                   fisier=cform.cleaned_data.get("fisier"))
-        jurnal(request, "document_creat", f"Document nou (ciornă): „{doc.titlu}”")
+        doc = servicii.creeaza(request, form, cform)
         messages.success(request, _("Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l."))
         return redirect("document", pk=doc.pk)
     return render(request, "documente/form.html", {

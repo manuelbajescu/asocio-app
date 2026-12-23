@@ -31,7 +31,7 @@
     </div>
     {% if asistent_stare %}<div class="card">
       <h2>{% translate "Asistent" %}</h2>
-      <p class="small muted">{% translate "Citește o listă de proprietari dintr-o poză și îți pregătește importul. Tu verifici și salvezi." %}</p>
+      <p class="small muted">{% translate "Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu verifici, hotărăști și salvezi." %}</p>
       <a class="btn btn-outline" href="{% if asistent_stare == "activ" %}{% url 'asistent' %}{% else %}{% url 'asistent_setari' %}{% endif %}">{% if asistent_stare == "activ" %}{% translate "Deschide asistentul" %}{% else %}{% translate "Vezi cum îl pornești" %}{% endif %}</a>
     </div>{% endif %}
     {% if scari %}<div class="card"><h2>{% translate "Scări" %}</h2><div class="row-flex">{% for s in scari %}<span class="chip info">{% blocktranslate trimmed with denumire=s.denumire n=s.n %}Scara {{ denumire }} · {{ n }} ap.{% endblocktranslate %}</span>{% endfor %}</div></div>{% endif %}

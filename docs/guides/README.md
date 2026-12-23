@@ -29,6 +29,20 @@ DEBUG=1 ASOCIO_DEMO=1 ALLOWED_HOSTS=localhost ASOCIO_NAME="Asociația de Proprie
 cd ..
 python docs/guides/tools/capture.py            # all, or --only name1,name2
 
+# 1b. The assistant's entry form and settings, which the demo shows differently: the same data without ASOCIO_DEMO
+cp app/db.sqlite3 /tmp/ghid.sqlite3
+export DEBUG=1 SECRET_KEY=ghid DATABASE_URL=sqlite:////tmp/ghid.sqlite3
+python app/manage.py shell -c "
+from django.utils import timezone
+from accounts.models import User
+from asistent.criptare import cripteaza
+from asistent.models import SetariAsistent
+SetariAsistent.objects.update_or_create(pk=1, defaults=dict(activ=True,
+    cheie_de=User.objects.get(email='presedinte@demo.asocio.ro'), cheie_criptata=cripteaza('made-up'), cheie_sfarsit='4f2A',
+    cheie_verificata_la=timezone.now()))"
+ALLOWED_HOSTS=localhost ASOCIO_NAME="Asociația de Proprietari Bloc M7" python app/manage.py runserver 8001 &
+python docs/guides/tools/capture.py --fara-demo --base http://localhost:8001
+
 # 2. PDFs
 python docs/guides/tools/build.py              # all, or e.g. build.py proprietar
 ```

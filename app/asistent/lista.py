@@ -127,7 +127,11 @@ def _simplu(text: str) -> str:
 
 def _amprenta_nume(prenume: str, nume: str) -> tuple:
     """Same person, whatever the diacritics or the order of the names."""
-    return tuple(sorted(_simplu(f"{prenume} {nume}").replace("-", " ").split()))
+    return tuple(sorted(_cuvinte(f"{prenume} {nume}")))
+
+
+def _cuvinte(nume: str) -> list[str]:
+    return _simplu(nume).replace("-", " ").split()
 
 
 def _zecimal(v: str, maxim: int):
@@ -149,14 +153,33 @@ class Evidenta:
         for p in Proprietate.objects.filter(Proprietate.Q_ACTIVA).select_related("persoana", "apartament__scara"):
             self.proprietari.setdefault(p.apartament_id, []).append(p.persoana)
             self.ale_persoanei.setdefault(p.persoana_id, []).append(p.apartament)
-        self.email, self.telefon, self.nume = {}, {}, {}
+        self.email, self.telefon, self.nume, self.persoane = {}, {}, {}, {}
         for p in Persoana.objects.all():
+            self.persoane[p.pk] = p
             self.email.setdefault(p.email.lower(), p)
             self.telefon.setdefault(p.telefon, p)
             self.nume.setdefault(_amprenta_nume(p.prenume, p.nume), p)
 
     def apartament(self, r):
         return self.apartamente.get((_simplu(r["scara"]), _simplu(r["apartament"])))
+
+    def cauta_apartament(self, scara: str, numar: str) -> list:
+        """The apartments a loose mention can mean: "12" on a building with staircases may be several."""
+        exact = self.apartamente.get((_simplu(scara), _simplu(numar)))
+        if exact:
+            return [exact]
+        return [] if scara else [a for (_sc, nr), a in self.apartamente.items() if nr == _simplu(numar)]
+
+    def cauta_persoane(self, nume: str, apartamente: list | None) -> list:
+        """People whose name contains every word of `nume`; among the owners of `apartamente` if given."""
+        if apartamente is None:
+            persoane = list(self.persoane.values())
+        else:
+            persoane = list({p.pk: p for a in apartamente for p in self.proprietari.get(a.pk, [])}.values())
+        cautate = set(_cuvinte(nume))
+        if not cautate:
+            return persoane if apartamente is not None else []
+        return [p for p in persoane if cautate <= set(_cuvinte(p.nume_complet))]
 
 
 def _erori_format(r, ev, ap) -> dict:
