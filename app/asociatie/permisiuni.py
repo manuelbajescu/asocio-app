@@ -17,6 +17,7 @@ MATRICE = {
     # Association
     "vede_asociatia": {PRESEDINTE, COMITET, CENZOR, PROPRIETAR},
     "editeaza_asociatia": {PRESEDINTE},
+    "accepta_acordul_gazduirii": {PRESEDINTE},  # the data processing agreement with the host
     # Apartments, owners and roles
     "vede_apartamente": {PRESEDINTE, COMITET, CENZOR},
     "vede_contacte": {PRESEDINTE},

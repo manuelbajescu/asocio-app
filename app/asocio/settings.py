@@ -38,6 +38,9 @@ ASSISTANT_ENCRYPTION_KEY = env("ASSISTANT_ENCRYPTION_KEY", "")
 # With both set, presidents need no key; empty, the president gives one from the association's account.
 ASSISTANT_GATEWAY_URL = env("ASSISTANT_GATEWAY_URL", "").rstrip("/")
 ASSISTANT_GATEWAY_TOKEN = env("ASSISTANT_GATEWAY_TOKEN", "")
+# The data processing agreement between the association and whoever hosts the app (gazduire app): an HTML file with a
+# version and a date. With it, the president accepts it before using the app. Empty (self-hosting): nothing is asked.
+HOSTING_AGREEMENT_FILE = env("HOSTING_AGREEMENT_FILE", "")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
 PASSWORD_RESET_LINK_HOURS = int(env("PASSWORD_RESET_LINK_HOURS", "24"))
 # Self-service resets per account in 24 hours (each one is a billed email/SMS).
@@ -100,6 +103,7 @@ INSTALLED_APPS = [
     "consultari",
     "probleme",
     "asistent",
+    "gazduire",
     "core",
 ]
 
@@ -114,6 +118,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "core.middleware.LimbaUtilizator",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "gazduire.middleware.AcordGazduire",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -133,6 +138,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.instance",
                 "asociatie.context_processors.asociatie",
+                "gazduire.context_processors.acord_gazduire",
             ],
             "builtins": ["core.templatetags.limba", "core.templatetags.telefon"],
         },

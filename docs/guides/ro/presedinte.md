@@ -28,6 +28,17 @@ Ești și proprietar, deci confirmi convocările, votezi și confirmi documentel
 
 {{> comun/cont.md}}
 
+## Acordul de prelucrare a datelor
+
+Dacă aplicația e găzduită de Asocio, la prima intrare vezi **Acordul de prelucrare a datelor**. Asociația hotărăște ce date introduce, iar Asocio le păstrează în numele ei; legea cere un acord scris pentru asta.
+
+1. Citește acordul. La sfârșit vezi datele asociației care apar în el; dacă lipsesc, apasă **Editează datele** și completează-le.
+2. Bifează că îl accepți în numele asociației și apasă **Accept acordul**.
+
+Până îl accepți, celelalte pagini ale aplicației nu se deschid pentru tine; proprietarii nu sunt afectați. Aplicația păstrează textul acceptat, numele tău, data și ora. Găsești acordul oricând în **Asociația**, de unde îl poți și tipări.
+
+Când apare o versiune nouă, vezi un anunț în partea de sus a paginilor. Poți lucra mai departe: până o accepți, rămâne valabilă cea veche.
+
 ## Tabloul de bord
 
 **Tabloul de bord** îți arată starea asociației dintr-o privire:

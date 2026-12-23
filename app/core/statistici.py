@@ -16,6 +16,7 @@ from accounts.models import Mesaj
 from asociatie.models import Apartament, Persoana, Proprietate, Scara
 from documente.models import Document
 from probleme.servicii import de_preluat
+from gazduire.servicii import ultima as ultimul_acord
 from registre.models import Operatie
 from sedinte.models import Sedinta
 
@@ -52,6 +53,12 @@ def _mesaje_pe_luni(acum: datetime) -> list[dict]:
     return [{"luna": k, **v} for k, v in sorted(rez.items(), reverse=True)]
 
 
+def _acord() -> dict | None:
+    """The data processing agreement: which version was accepted and when, never by whom."""
+    x = ultimul_acord()
+    return {"versiune": x.versiune, "amprenta": x.amprenta, "acceptat_la": _iso(x.acceptat_la)} if x else None
+
+
 def statistici(acum: datetime | None = None) -> dict:
     acum = acum or timezone.now()
     user_model = get_user_model()
@@ -79,5 +86,6 @@ def statistici(acum: datetime | None = None) -> dict:
         "sedinte_incheiate": sedinte.filter(stare=Sedinta.Stare.INCHEIATA).count(),
         "ultima_sedinta": _iso(sedinte.aggregate(m=Max("data_ora"))["m"]),
         "probleme_noi": de_preluat().count(),  # reports about the app, waiting for the console
+        "acord": _acord(),
         "mesaje_pe_luni": _mesaje_pe_luni(acum),
     }

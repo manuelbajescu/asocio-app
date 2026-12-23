@@ -53,6 +53,7 @@
       </header>
       <main class="main"><div class="main-inner">
         {% if messages %}<ul class="messages">{% for m in messages %}<li class="{% if m.tags == 'error' %}error{% elif m.tags == 'ok' or m.tags == 'success' %}ok{% else %}info-box{% endif %}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+        {% if acord_gazduire.asteapta == "noua" and request.resolver_match.url_name != "acord_gazduire" %}<p class="info-box no-print">{% translate "Acordul de prelucrare a datelor are o versiune nouă." %} <a href="{% url 'acord_gazduire' %}">{% translate "Citește și acceptă" %}</a></p>{% endif %}
   {% else %}
   <header class="topbar">
     <a href="{% url 'home' %}" class="brand"><img src="{% static 'core/brand/asocio-logo.svg' %}" alt="Asocio" height="28"></a>

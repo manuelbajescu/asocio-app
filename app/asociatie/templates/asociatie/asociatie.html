@@ -34,6 +34,11 @@
       <p class="small muted">{% translate "Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu verifici, hotărăști și salvezi." %}</p>
       <a class="btn btn-outline" href="{% if asistent_stare == "activ" %}{% url 'asistent' %}{% else %}{% url 'asistent_setari' %}{% endif %}">{% if asistent_stare == "activ" %}{% translate "Deschide asistentul" %}{% else %}{% translate "Vezi cum îl pornești" %}{% endif %}</a>
     </div>{% endif %}
+    {% if acord_gazduire.acord %}<div class="card">
+      <h2>{% translate "Acordul de prelucrare a datelor" %}</h2>
+      <p class="small muted">{% if acord_gazduire.ultima %}{% blocktranslate trimmed with v=acord_gazduire.ultima.versiune nume=acord_gazduire.ultima.nume data=acord_gazduire.ultima.acceptat_la|date:"j F Y"|lower_ro %}Versiunea {{ v }}, acceptată de {{ nume }} pe {{ data }}.{% endblocktranslate %}{% else %}{% translate "Încă neacceptat de președinte." %}{% endif %}</p>
+      <a class="btn btn-outline" href="{% url 'acord_gazduire' %}">{% translate "Vezi acordul" %}</a>
+    </div>{% endif %}
     {% if scari %}<div class="card"><h2>{% translate "Scări" %}</h2><div class="row-flex">{% for s in scari %}<span class="chip info">{% blocktranslate trimmed with denumire=s.denumire n=s.n %}Scara {{ denumire }} · {{ n }} ap.{% endblocktranslate %}</span>{% endfor %}</div></div>{% endif %}
   </div>
 </section>
