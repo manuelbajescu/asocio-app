@@ -11,10 +11,7 @@ from .pv import DecizieNoua, ProcesVerbalNou
 SARCINI = {s.cod: s for s in (
     SedintaNoua(), ProcesVerbalNou(), DecizieNoua(), DocumentNou(), ConsultareNoua(), ActualizareDate(),
     ImportProprietari(), CorespondentaNoua(), EvenimentNou())}
-RASPUNS = "raspuns"
 
 
 def titlu(cod: str):
-    if cod in SARCINI:
-        return SARCINI[cod].titlu
-    return gettext_lazy("Răspuns") if cod == RASPUNS else gettext_lazy("Cerere")
+    return SARCINI[cod].titlu if cod in SARCINI else gettext_lazy("Cerere")

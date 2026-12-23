@@ -1,8 +1,8 @@
 {% load i18n %}{% csrf_token %}
   {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   {% if form.sedinta %}<label for="{{ form.sedinta.id_for_label }}">{{ form.sedinta.label }}</label>{{ form.sedinta }}{{ form.sedinta.errors }}{% endif %}
-  <label for="{{ form.text.id_for_label }}"{% if not sarcina %} class="as-mare"{% endif %}>{% if sarcina %}{% translate "Scrie pe scurt" %}{% else %}{{ form.text.label }}{% endif %}</label>
-  <textarea id="{{ form.text.id_for_label }}" name="text" rows="{% if sarcina %}6{% else %}4{% endif %}" maxlength="{{ form.text.field.max_length }}" placeholder="{% translate "De exemplu:" %} {{ exemplu_text }}">{{ form.text.value|default_if_none:"" }}</textarea>
+  <label for="{{ form.text.id_for_label }}">{% translate "Scrie pe scurt" %}</label>
+  <textarea id="{{ form.text.id_for_label }}" name="text" rows="6" maxlength="{{ form.text.field.max_length }}" placeholder="{% translate "De exemplu:" %} {{ exemplu_text }}">{{ form.text.value|default_if_none:"" }}</textarea>
   {{ form.text.errors }}
   <label for="{{ form.poze.id_for_label }}">{% translate "Poze" %} <span class="muted" style="font-weight:400">{% translate "(opțional)" %}</span></label>
   {{ form.poze }}

@@ -60,7 +60,7 @@
   }
 
   function init() {
-    Array.prototype.forEach.call(document.querySelectorAll('input[type="file"]'), enhance);
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="file"]:not([data-simplu])'), enhance);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

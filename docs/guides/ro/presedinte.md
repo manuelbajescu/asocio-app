@@ -19,7 +19,7 @@ Ce poți face, pe scurt:
 | Registre | Ții registrele asociației, inclusiv cartea de imobil, și faci corecturi cu istoric |
 | Mesaje trimise | Vezi câte e-mailuri și SMS-uri a trimis Asocio în numele asociației |
 | Jurnal de audit | Vezi cine, ce și când a făcut în aplicație |
-| Asistent (opțional) | Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna; tu verifici, hotărăști și salvezi |
+| Asistent (opțional) | Discuți cu el de pe orice pagină: îți recomandă ce urmează și îți pregătește ciornele; tu verifici, hotărăști și salvezi |
 
 Ești și proprietar, deci confirmi convocările, votezi și confirmi documentele la fel ca ceilalți. Pașii aceștia sunt descriși în **Ghidul proprietarului**.
 
@@ -336,14 +336,15 @@ Tabelele arată mesajele **pe tip** (convocări, notificări de document nou, in
 
 ## Asistentul
 
-<p class="intro">Asistentul te scutește de completat formulare. Îi scrii ca într-un mesaj sau îi arăți o poză, iar el îți pregătește ciorna potrivită în aplicație. De hotărât hotărăști tu: nimic nu intră în evidență până nu verifici și nu salvezi.</p>
+<p class="intro">Asistentul e o fereastră de discuție, pe orice pagină din aplicație. Îi scrii ca unui secretar sau îi arăți o poză, iar el caută în aplicație, îți spune ce ar urma și îți pregătește ciornele. De hotărât hotărăști tu: nimic nu intră în evidență până nu verifici și nu salvezi.</p>
 
-Asistentul e **opțional** și la început e **oprit**. Îl vezi doar tu, ca președinte. Folosește Claude, un model de inteligență artificială al companiei Anthropic, cu o **cheie API** din contul asociației.
+Asistentul e **opțional** și la început e **oprit**. Îl vezi doar tu, ca președinte. Folosește Claude, un model de inteligență artificială al companiei Anthropic. Legătura cu furnizorul o ține Asocio, deci nu ai nimic de configurat.
 
-### Ce poate pregăti
+### Cu ce te ajută
 
 | Îi ceri | Exemplu | Ce primești |
 |---|---|---|
+| **Ce urmează** | „Ce am de făcut?” | Recomandări, fiecare cu motivul ei și cu pagina de unde a aflat |
 | **Ședință nouă** | „Ședință de comitet marți, 12 ianuarie, la 19:00, despre lift și deszăpezire.” | Ședința cu data, locul și ordinea de zi, ca ciornă. De convocat o convoci tu |
 | **Proces-verbal** | Poza ciornei de la ședință sau câteva notițe | Discuțiile, așezate pe punctele ordinii de zi, și hotărârile propuse, pentru proiectul de proces-verbal |
 | **Hotărâre sau decizie** | „Se prelungește contractul de curățenie până la 31 decembrie 2027, 4 pentru, 0 împotrivă.” | Textul deciziei luate la o ședință încheiată, cu votul consemnat |
@@ -359,26 +360,31 @@ Poți și să îl întrebi cum se face ceva în aplicație, de exemplu „Cum tr
 ### Pornește asistentul
 
 1. În **Asociația** sau în **Profil**, la **Asistent**, apasă **Vezi cum îl pornești**.
-2. Apasă **Creează o cheie la Anthropic** și fă cheia din contul asociației, nu din unul personal.
-3. Înapoi în Asocio, lipește cheia la **Cheia API**, scrie **Parola ta din Asocio**, citește și bifează acordul despre date, apoi apasă **Verifică și salvează cheia**. Verificarea nu costă nimic.
-4. La **Model și limită**, alege **Precis** (recomandat pentru scris de mână) sau **Economic** (cam jumătate din cost, pentru texte tipărite) și pune o **limită pe lună, în dolari**.
-5. Apasă **Pornește asistentul**. În meniu apare **Asistent**.
+2. Citește ce date pleacă și bifează cele două acorduri: despre date și despre cost.
+3. Apasă **Pornește asistentul**. În dreapta jos, pe orice pagină, apare butonul **Asistent**.
 
-Costul îl plătește asociația direct la Anthropic, după cât folosește. La **Folosire luna aceasta** vezi o estimare. Când o cerere ar trece de limită, asistentul nu o mai trimite până luna viitoare.
+Asociația plătește cât consumă asistentul, la costul furnizorului, pe lângă abonament. La **Folosire luna aceasta** vezi cât s-a consumat și care e limita. Când o cerere ar trece de limită, asistentul nu o mai trimite până luna viitoare. Limita o stabilește Asocio; dacă vrei alta, scrie-ne.
 
-Îl oprești oricând cu **Oprește**, din **Setări asistent**. Tot acolo înlocuiești sau ștergi cheia. Cheia se păstrează criptată, nu mai poate fi afișată nici ție și se șterge singură când ți se încheie mandatul.
+Îl oprești oricând cu **Oprește**, din **Setări asistent**. După schimbarea președintelui, noul președinte îl pornește din nou.
 
 ![Setările asistentului](img/presedinte-asistent-setari.jpg)
 
-### Cere-i ceva
+!!! nota "Dacă aplicația rulează pe serverul vostru"
+    Fără serviciul Asocio, la **Setările asistentului** adaugi o cheie API din contul asociației la Anthropic, alegi modelul și pui limita lunară. Consumul îl plătiți direct la Anthropic.
 
-1. Deschide **Asistent** și scrie la **Ce vrei să pregătești?** ce ai nevoie. Poți adăuga până la 6 poze.
-2. Apasă **Pregătește ciorna**. Își dă seama singur ce fel de ciornă ai nevoie. Poate dura câteva minute, după cât are de citit; poți pleca de pe pagină și te întorci mai târziu.
-3. Ciorna te așteaptă la **Ciorne care te așteaptă**, cu mențiunea **de verificat** dacă a rămas ceva nesigur.
+### Discută cu el
 
-Dacă știi deja ce vrei, alege din **Sau începe de aici** sau apasă **Cu asistentul** în **Ședințe**, **Documente**, **Consultări**, **Registre** ori în tabul **Proces-verbal** al unei ședințe.
+1. Apasă **Asistent**, în dreapta jos, și scrie ce ai nevoie, cu cuvintele tale. Cu semnul de aparat foto adaugi până la 6 poze.
+2. Asistentul caută ce îi trebuie, te întreabă ce nu e clar și îți răspunde. Durează de la câteva secunde până la un minut sau două. Poți închide fereastra și continua altceva; răspunsul te așteaptă acolo.
+3. La o recomandare apeși **Alege** dacă o vrei. Poți alege mai multe, apoi trimiți.
+4. Când a pregătit ceva, ciorna apare în discuție. O schimbi tot de acolo, de exemplu „mută la ora 20” sau „adaugă și reparația acoperișului”.
+5. Apeși **Verifică și salvează**, te uiți peste ea și o salvezi tu.
 
-![Asistentul: scrii ce ai nevoie sau alegi din listă](img/presedinte-asistent.jpg)
+Pentru alt subiect, apasă **Discuție nouă**: răspunde mai bine și costă mai puțin. Ciornele rămân la **Ciorne care te așteaptă**, în pagina **Asistent**.
+
+Dacă știi deja ce vrei, apasă **Cu asistentul** în **Ședințe**, **Documente**, **Consultări**, **Registre** ori în tabul **Proces-verbal** al unei ședințe.
+
+![Discuția cu asistentul: recomandări și o ciornă de ședință](img/presedinte-asistent.jpg)
 
 !!! sfat "Ca să citească bine o poză"
     Fotografiază foaia de sus, cu lumină bună, întreagă în cadru. Pentru mai multe pagini, fă câte o poză pentru fiecare. Acoperă ce nu e nevoie să trimiți, de exemplu CNP-ul.
@@ -391,7 +397,7 @@ Dacă știi deja ce vrei, alege din **Sau începe de aici** sau apasă **Cu asis
 - **Asistentul te întreabă** arată ce n-a fost clar din cererea ta.
 - La procese-verbale, decizii, date și liste, ce n-a putut citi sigur e marcat ca **neclar**, cu variantele posibile. Nu poți salva până nu alegi sau corectezi.
 
-Citește tot, nu doar ce e marcat: asistentul poate greși și acolo unde pare sigur. Apoi apasă butonul de salvare, de exemplu **Salvează ședința ca ciornă**. Ședințele, documentele și consultările rămân ciorne, ca și cum le-ai fi completat tu. Corespondența și evenimentele primesc număr la salvare și nu se mai șterg, doar se corectează.
+Citește tot, nu doar ce e marcat, și verifică și recomandările: asistentul poate greși și acolo unde pare sigur. Apoi apasă butonul de salvare, de exemplu **Salvează ședința ca ciornă**. Ședințele, documentele și consultările rămân ciorne, ca și cum le-ai fi completat tu. Corespondența și evenimentele primesc număr la salvare și nu se mai șterg, doar se corectează.
 
 **Salvează ciorna** o păstrează ca să continui mai târziu. **Renunță la ciornă** o șterge, cu tot cu poze.
 
@@ -434,13 +440,15 @@ Nici sfaturi juridice nu dă. Pentru ele, întreabă juristul asociației.
 ### Ce date pleacă din aplicație
 
 !!! atentie "Datele ajung la furnizorul modelului"
-    Când apeși **Pregătește ciorna**, textul scris de tine și pozele ajung la Anthropic, împreună cu numele și datele care apar în ele. Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până la 30 de zile și nu își antrenează modelele cu ele. Informează proprietarii înainte să folosești asistentul cu datele lor.
+    Când discuți cu asistentul, mesajele tale și pozele ajung la Anthropic, împreună cu numele și datele care apar în ele. Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până la 30 de zile și nu își antrenează modelele cu ele. Informează proprietarii înainte să folosești asistentul cu datele lor.
 
+- Pleacă și ce caută asistentul în aplicație pentru răspuns: ședințe, ordinea de zi, notițele secretarului, decizii, titluri de documente, numere și termene.
+- Numele, telefoanele și e-mailurile proprietarilor pleacă doar când cererea e despre ei.
+- **Nu pleacă** lista de prezență, votul fiecăruia, codurile, parolele și cartea de imobil.
 - Pozele pleacă fără locul în care au fost făcute.
-- Pentru un proces-verbal pleacă și ordinea de zi, notițele secretarului și ce puncte au trecut la vot. **Lista de prezență nu pleacă.**
-- Evidența proprietarilor nu pleacă: potrivirea cu apartamentele și persoanele se face în Asocio.
-- În Asocio, pozele se șterg odată cu ciorna sau după 7 zile, iar ciornele nefolosite după 30 de zile.
-- Fiecare cerere, salvare și schimbare de setări apare în **Jurnalul de audit**, fără conținutul pozelor.
+- Cererile trec prin contul Asocio de la furnizor. Serviciul Asocio care le transmite numără doar consumul și nu păstrează conținutul.
+- În Asocio, pozele se șterg după cel mult 7 zile, iar discuțiile și ciornele nefolosite după 30 de zile.
+- Fiecare cerere, salvare și schimbare de setări apare în **Jurnalul de audit**, fără ce ați discutat.
 
 {{> comun/cod.md}}
 

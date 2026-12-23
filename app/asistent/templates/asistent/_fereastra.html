@@ -1,0 +1,22 @@
+{% load i18n static %}{# The conversation. Floating on every page (core/base.html), or part of the assistant's page. #}
+{% if not in_pagina %}<button type="button" class="ch-buton" data-ch-deschide aria-expanded="false" aria-controls="ch">{% include "core/_icon.html" with i="asistent" size=22 %}<span>{% translate "Asistent" %}</span></button>{% endif %}
+<section class="ch{% if in_pagina %} in-pagina{% endif %}" id="ch" data-ch="{% url 'asistent_discutie' %}" aria-label="{% translate "Discuția cu asistentul" %}"{% if not in_pagina %} hidden{% endif %}
+  data-asteapta="{% translate "Mă gândesc…" %}" data-eroare="{% translate "Nu am putut trimite. Verifică internetul și încearcă din nou." %}" data-poze-1="{% translate "O poză aleasă" %}" data-poze-n="{% translate "{n} poze alese" %}" data-schimbata="{% translate "Ciorna din pagină s-a schimbat." %}" data-arata="{% translate "Arată schimbarea" %}">
+  <header class="ch-cap">
+    <h2>{% translate "Asistent" %}</h2>
+    <form method="post" action="{% url 'asistent_discutie_noua' %}" data-ch-noua data-intreaba="{% translate "Începi o discuție nouă? Ciornele rămân în pagina asistentului." %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% translate "Discuție nouă" %}</button></form>
+    {% if not in_pagina %}<button type="button" class="ch-x" data-ch-inchide>{% include "core/_icon.html" with i="inchide" size=20 %}<span class="sr-only">{% translate "Închide" %}</span></button>{% endif %}
+  </header>
+  <div class="ch-log" data-ch-log aria-live="polite">{% if in_pagina %}{% include "asistent/_discutie.html" %}{% endif %}</div>
+  <form class="ch-scrie" method="post" enctype="multipart/form-data" action="{% url 'asistent_trimite' %}" data-ch-scrie>{% csrf_token %}
+    <input type="hidden" name="cale" value="{{ request.path }}">
+    <p class="ch-poze small" data-ch-poze hidden><span></span> <button type="button" class="btn btn-ghost btn-sm" data-ch-fara-poze>{% translate "Scoate" %}</button></p>
+    <div class="ch-rand">
+      {% if not ASOCIO_DEMO %}<label class="ch-atas" title="{% translate "Adaugă poze" %}">{% include "core/_icon.html" with i="poza" size=22 %}<span class="sr-only">{% translate "Adaugă poze" %}</span><input type="file" name="poze" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-simplu></label>{% endif %}
+      <textarea name="text" rows="1" maxlength="6000" aria-label="{% translate "Mesajul tău" %}" placeholder="{% if ASOCIO_DEMO %}{% translate "Alege o replică de mai sus" %}{% else %}{% translate "Scrie ce ai nevoie" %}{% endif %}"{% if ASOCIO_DEMO %} readonly{% endif %}></textarea>
+      <button class="btn btn-primary">{% translate "Trimite" %}</button>
+    </div>
+    <p class="caption muted" style="margin:6px 0 0">{% if ASOCIO_DEMO %}{% translate "Pe demo răspunsurile sunt pregătite dinainte și nu pleacă nimic la furnizor." %}{% else %}{% translate "Mesajele, pozele și datele de care are nevoie răspunsul ajung la Anthropic. Hotărârea rămâne a ta." %}{% endif %}</p>
+  </form>
+</section>
+<script src="{% static 'asistent/discutie.js' %}" defer></script>

@@ -157,6 +157,16 @@ found: false if the notes are not about a meeting."""
             return 0
         return sum(len(v["neclar"]) + len(v["erori"]) for v in self.analizeaza(c))
 
+    def rezumat(self, c):
+        if c.sedinta is None:
+            return []
+        randuri = self.analizeaza(c)
+        rez = [(_("Ședința"), str(c.sedinta))]
+        if self.cu_text:
+            rez.append((_("Puncte cu discuții"), str(sum(bool(v["r"]["discutii"]) for v in randuri))))
+        return rez + [(_("Decizie"), v["r"]["decizie"] + (f" ({v['vot_app'] or v['r']['vot']})" if v["vot_app"] or v["r"]["vot"] else ""))
+                      for v in randuri if v["r"]["inclus"] and not v["respins"]][:4]
+
     def pastreaza(self, c, date):
         for i, r in enumerate(c.randuri):
             if f"r{i}-prezent" not in date:

@@ -137,6 +137,19 @@ def _asistent_exemplu(p):
     p.add_style_tag(content=ASCUNDE)
 
 
+def _asistent_discutie(p):
+    """Demo: the prepared conversation, up to the first draft. It stays in the database for the copy without ASOCIO_DEMO."""
+    p.click("[data-ch-deschide]")
+    p.click(".ch-replici button >> nth=0")
+    p.wait_for_selector("[data-ch-ciorna]")
+
+
+def _asistent_fereastra(p):
+    p.click("[data-ch-deschide]")
+    p.wait_for_selector("[data-ch-ciorna]")
+    p.wait_for_timeout(600)
+
+
 CADRE = [
     # Shared screens
     ("comun-autentificare", None, "/autentificare/", MOBIL, {}),
@@ -190,12 +203,14 @@ CADRE = [
     ("presedinte-carte-imobil", PRES, "/registre/cartea-de-imobil/", DESKTOP, {}),
     ("presedinte-mesaje", PRES, "/mesaje/", DESKTOP, {}),
     ("presedinte-jurnal", PRES, JURNAL, DESKTOP, {}),
-    ("presedinte-asistent", PRES, "/asistent/", DESKTOP, {"fara_demo": True}),
     ("presedinte-asistent-setari", PRES, "/asistent/setari/", DESKTOP, {"fara_demo": True}),
     ("presedinte-asistent-sedinta", PRES, "/asistent/nou/sedinta/", DESKTOP, {"action": _asistent_exemplu}),
     ("presedinte-asistent-pv", PRES, "/asistent/nou/pv/", DESKTOP, {"action": _asistent_exemplu}),
     ("presedinte-asistent-date", PRES, "/asistent/nou/date/", DESKTOP, {"action": _asistent_exemplu}),
     ("presedinte-asistent-lista", PRES, "/asistent/import/", DESKTOP, {"action": _asistent_exemplu}),
+    # Last, because the window then stays open on the next pages
+    ("presedinte-asistent", PRES, "/", DESKTOP, {"action": _asistent_discutie}),   # replaced by the next step's picture
+    ("presedinte-asistent", PRES, "/", DESKTOP, {"fara_demo": True, "action": _asistent_fereastra}),
     # Executive committee member (desktop)
     ("comitet-tablou", COM, "/", DESKTOP, {}),
     ("comitet-sedinta", COM, "/sedinte/5/", DESKTOP, {}),

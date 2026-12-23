@@ -58,6 +58,10 @@ class Sarcina:
     def instructiuni(self) -> str:
         return f"{REGULI}\n\n{self.INSTRUCTIUNI}"
 
+    def indicatii(self) -> str:
+        """The part about this task alone, for the conversation, which has the general rules already."""
+        return self.INSTRUCTIUNI
+
     def schema(self, c) -> dict:
         raise NotImplementedError
 
@@ -79,6 +83,10 @@ class Sarcina:
     def de_verificat(self, c) -> int:
         """How many things the president still has to settle, for the list of drafts."""
         return 0
+
+    def rezumat(self, c) -> list[tuple[str, str]]:
+        """The draft at a glance, (label, value), for the card in the conversation. An empty value is missing."""
+        return []
 
 
 # --- Fields of the form-based tasks ------------------------------------------------------------

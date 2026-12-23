@@ -5,7 +5,7 @@
 {% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
 <section class="as-verifica">
   {% include "asistent/_sursa.html" %}
-  <form method="post" class="card as-lista" data-ciorna>{% csrf_token %}
+  <form method="post" class="card as-lista" data-ciorna data-cod="{{ c.cod }}">{% csrf_token %}<input type="hidden" name="versiune" value="{{ c.versiune }}">
     {% if sarcina.cu_text %}<p class="caption muted as-pad" style="padding-bottom:0">{% translate "Convocarea, prezența, cvorumul, ordinea de zi și voturile numărate în aplicație le pune aplicația. Asistentul nu le poate schimba." %}</p>{% endif %}
     {% for v in randuri %}
     <fieldset class="as-rand{% if v.primul and not forloop.first %} as-punct{% endif %}" data-rand>

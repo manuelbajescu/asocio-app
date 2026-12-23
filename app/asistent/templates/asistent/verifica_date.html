@@ -5,7 +5,7 @@
 {% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
 <section class="as-verifica">
   {% include "asistent/_sursa.html" %}
-  <form method="post" class="card as-lista" data-ciorna>{% csrf_token %}
+  <form method="post" class="card as-lista" data-ciorna data-cod="{{ c.cod }}">{% csrf_token %}<input type="hidden" name="versiune" value="{{ c.versiune }}">
     {% for v in randuri %}
     <fieldset class="as-rand{% if v.blocat or v.r.variante and not v.r.inclus %} neclar{% endif %}" data-rand>
       <legend class="sr-only">{% blocktranslate trimmed with n=forloop.counter %}Schimbarea {{ n }}{% endblocktranslate %}</legend>

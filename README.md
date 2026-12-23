@@ -8,7 +8,7 @@ The code is public so that anyone (a president, an owner, a lawyer) can check fo
 
 The user interface is available in **Romanian** (default) and **English**. Each user picks their language in their profile; the association sets the default for new users. Official documents (notices, minutes, registers) are always generated in Romanian.
 
-An **optional assistant for the president** turns a sentence or a photo into a draft: a meeting, minutes from handwritten notes, a decision, an announcement, a poll, corrected records, an owners' list or a register entry. It is off by default, runs on the association's own Anthropic API key and never acts by itself: the president checks, decides and saves ([how it works](ARCHITECTURE.md#68-the-presidents-assistant-asistent-app)).
+An **optional assistant for the president** is a conversation window over any page: it looks things up, recommends what comes next and turns a sentence or a photo into a draft: a meeting, minutes from handwritten notes, a decision, an announcement, a poll, corrected records, an owners' list or a register entry. It is off by default, runs on the association's own Anthropic API key or on a service of the server that hosts it, and never acts by itself: the president checks, decides and saves ([how it works](ARCHITECTURE.md#68-the-presidents-assistant-asistent-app)).
 
 - Functional specification: [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md)
 - User guides (Romanian, one per role): [`docs/guides/`](docs/guides/)

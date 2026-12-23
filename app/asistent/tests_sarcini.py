@@ -1,4 +1,4 @@
-"""The tasks beyond the owners' list: the free request, meetings, minutes, documents, records, registers."""
+"""The tasks beyond the owners' list: meetings, minutes, documents, records, registers."""
 from datetime import timedelta
 from html.parser import HTMLParser
 from unittest import mock
@@ -19,19 +19,16 @@ from sedinte.models import Hotarare, ProcesVerbal, PunctOrdineZi, Sedinta
 from sedinte.servicii import genereaza_continut_pv
 from vot.models import VotPunct
 
+from . import discutie, unelte
 from .demo import EXEMPLE, ciorna_demo
 from .furnizori import Folosire
-from .models import Ciorna, Consum
-from .sarcini import RASPUNS, SARCINI, dirijare
+from .models import Ciorna
+from .sarcini import SARCINI
 from .tests import Baza, poza_jpeg
 
 
 def formular(campuri, randuri=(), **alte):
     return {"found": True, "campuri": campuri, "randuri": list(randuri), "neclar": [], "observatii": "", **alte}
-
-
-def dirijat(sarcina, **alte):
-    return {"sarcina": sarcina, "sedinta": "", "raspuns": "", "pagini": [], "observatii": "", **alte}
 
 
 SEDINTA = formular({"tip": "comitet", "data": "2027-01-12", "ora": "19:00", "locatie": "Sala de la parter", "fizic": True,
@@ -45,7 +42,7 @@ class BazaSarcini(Baza):
         super().setUp()
         self.porneste()
 
-    def cere(self, cale="/asistent/", **date):
+    def cere(self, cale, **date):
         with self.captureOnCommitCallbacks(execute=True):
             r = self.client.post(cale, date)
         return r, Ciorna.objects.order_by("-pk").first()
@@ -62,6 +59,10 @@ class BazaSarcini(Baza):
         c.date = SARCINI[sarcina].curata(raspuns, c)
         c.save()
         return c
+
+    def pagina(self, cale):
+        """Without the chat window, which is on every page."""
+        return self.client.get(cale).content.decode().split("data-ch-deschide")[0]
 
     def trimite(self, c, actiune="salveaza", fara=(), **schimbari):
         """Post the review page's own fields, as the browser would."""
@@ -92,7 +93,7 @@ class BazaSarcini(Baza):
                     self.select = self.zona = None
 
         cale = f"/asistent/ciorne/{c.cod}/"
-        P().feed(self.client.get(cale).content.decode())
+        P().feed(self.pagina(cale))
         date = {k: v for k, v in date.items() if k not in fara}
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(cale, {**date, **schimbari, "actiune": actiune})
@@ -107,45 +108,17 @@ class BazaSarcini(Baza):
 
 
 class CerereTests(BazaSarcini):
-    def test_cererea_libera_ajunge_la_sarcina_potrivita(self):
-        r, c = self.cere(text="Ședință de comitet marți, 12 ianuarie, la 19:00, despre lift")
-        self.assertRedirects(r, f"/asistent/ciorne/{c.cod}/")
-        self.assertEqual(c.sarcina, "")
-        apeluri = self.raspunde(dirijat("sedinta", observatii="Afișul se cere separat."), SEDINTA)
-        self.assertEqual(len(apeluri), 2)
-        self.assertIn("12 ianuarie", apeluri[1].args[1])
-        c.refresh_from_db()
-        self.assertEqual((c.sarcina, c.stare), ("sedinta", "gata"))
-        self.assertIn("Afișul se cere separat.", c.date["observatii"])
-        self.assertEqual(Consum.objects.filter(rezervat=False).count(), 2)
-        self.assertFalse(Sedinta.objects.exists())
-        self.assertNotIn("12 ianuarie", Eveniment.objects.filter(actiune="asistent_ciorna").first().descriere)
-
-    def test_intrebarea_primeste_raspuns_cu_linkuri(self):
-        _, c = self.cere(text="Cum trimit convocarea?")
-        self.raspunde(dirijat(RASPUNS, raspuns="Din pagina ședinței. <b>x</b>", pagini=["sedinte", "acorduri", "inexistenta"]))
-        r = self.client.get(f"/asistent/ciorne/{c.cod}/")
-        self.assertContains(r, 'btn-primary" href="/sedinte/"')
-        self.assertContains(r, "&lt;b&gt;x&lt;/b&gt;")
-        self.assertEqual(Ciorna.objects.get().date["pagini"], ["sedinte", "acorduri"])
-        self.assertContains(self.client.get("/asistent/"), "Răspuns")
-
-    def test_paginile_din_raspunsuri_exista(self):
-        for url, _eticheta in dirijare.linkuri(dirijare.PAGINI):
-            self.assertIn(self.client.get(url).status_code, (200, 302), url)
-        self.assertIn("- sedinta:", dirijare.instructiuni())
-
     def test_cererea_goala_si_poza_fara_text(self):
-        r = self.client.post("/asistent/", {"text": "  "})
+        r = self.client.post("/asistent/nou/corespondenta/", {"text": "  "})
         self.assertContains(r, "Scrie ce ai nevoie sau adaugă o poză.")
         self.assertFalse(Ciorna.objects.exists())
-        self.cere(text="", poze=[SimpleUploadedFile("x.jpg", poza_jpeg())])
-        apeluri = self.raspunde(dirijat("corespondenta"), formular({"obiect": "Curățarea fațadei"}))
-        self.assertEqual([len(a.args[2]) for a in apeluri], [1, 1])
+        self.cere("/asistent/nou/corespondenta/", text="", poze=[SimpleUploadedFile("x.jpg", poza_jpeg())])
+        apeluri = self.raspunde(formular({"obiect": "Curățarea fațadei"}))
+        self.assertEqual([len(a.args[2]) for a in apeluri], [1])
 
-    def test_reluarea_nu_mai_cauta_sarcina(self):
-        _, c = self.cere(text="Anunț despre apă")
-        self.raspunde(dirijat("document"), {"found": False})
+    def test_reluarea(self):
+        _, c = self.cere("/asistent/nou/document/", text="Anunț despre apă")
+        self.raspunde({"found": False})
         c.refresh_from_db()
         self.assertEqual((c.stare, c.eroare, c.sarcina), ("esuata", "nimic", "document"))
         self.client.post(f"/asistent/ciorne/{c.cod}/reincearca/")
@@ -177,8 +150,12 @@ class CerereTests(BazaSarcini):
                     self.assertEqual(sorted(x["required"]), sorted(x["properties"]))
                 for v in x.values():
                     verifica(v)
+            elif isinstance(x, list):
+                for v in x:
+                    verifica(v)
 
-        verifica(dirijare.schema())
+        verifica(discutie.SCHEMA)
+        verifica(unelte.definitii())
         for sarcina in SARCINI.values():
             verifica(sarcina.schema(Ciorna(sedinta=s)))
 
@@ -216,8 +193,7 @@ class FormulareTests(BazaSarcini):
         self.raspunde(nimic)
         r = self.client.get(f"/asistent/ciorne/{c.cod}/")
         self.assertContains(r, "Nu am înțeles din text")
-        self.assertNotContains(r, "poze")
-        self.assertNotContains(r, "poză")
+        self.assertNotRegex(self.pagina(f"/asistent/ciorne/{c.cod}/"), "poze|poză")
         self.assertContains(r, "despre lift și deszăpezire")
         self.assertContains(self.client.get(f"/asistent/nou/sedinta/?din={c.cod}"), ">ceva</textarea>")
         self.assertEqual(self.client.get("/asistent/nou/sedinta/?din=x").status_code, 200)
@@ -332,17 +308,12 @@ class ProcesVerbalTests(BazaSarcini):
 
     def test_fara_sedinta_incheiata_nu_exista_decizie(self):
         self.assertContains(self.client.get("/asistent/nou/decizie/"), "Nu ai nicio ședință încheiată")
-        _, c = self.cere(text="Decizie: se aprobă")
-        self.assertEqual(len(self.raspunde(dirijat("decizie"))), 1)
-        c.refresh_from_db()
-        self.assertEqual(c.eroare, "fara_sedinta")
+        self.cere("/asistent/nou/decizie/", text="Decizie: se aprobă", sedinta="1")
+        self.assertFalse(Ciorna.objects.exists())
 
     def test_cu_mai_multe_sedinte_o_alege_presedintele(self):
         s1, _s2 = self.sedinta_incheiata(), self.sedinta_incheiata()
-        _, c = self.cere(text="Procesul-verbal")
-        self.raspunde(dirijat("pv"))
-        self.assertContains(self.client.get(f"/asistent/ciorne/{c.cod}/"), "La care ședință?")
-        self.client.post(f"/asistent/ciorne/{c.cod}/reincearca/", {"sedinta": s1.pk})
+        _, c = self.cere("/asistent/nou/pv/", text="Procesul-verbal", sedinta=s1.pk)
         self.raspunde(self.RASPUNS)
         c.refresh_from_db()
         self.assertEqual((c.stare, c.sedinta), ("gata", s1))
@@ -437,12 +408,13 @@ class DemoTests(BazaSarcini):
                 r = self.client.post(f"/asistent/nou/{cod}/")
                 c = Ciorna.objects.order_by("-pk").first()
                 self.assertRedirects(r, f"/asistent/ciorne/{c.cod}/")
-                if cod != RASPUNS:
-                    r = self.trimite(c, **({"r1-vot": "3 pentru"} if cod == "pv" else {}))
-                    self.assertEqual(r.status_code, 302, r.content.decode()[-3000:] if r.status_code == 200 else "")
+                r = self.trimite(c, **({"r1-vot": "3 pentru"} if cod == "pv" else {}))
+                self.assertEqual(r.status_code, 302, r.content.decode()[-3000:] if r.status_code == 200 else "")
         self.popen.assert_not_called()
 
     def test_demo_nu_trimite_nimic(self):
-        self.client.post("/asistent/", {"text": "ceva real"})
-        self.assertFalse(Ciorna.objects.exists())
+        self.client.post("/asistent/nou/document/", {"text": "ceva real"})
+        self.assertFalse(Ciorna.objects.filter(text__contains="real").exists())
+        Ciorna.objects.all().delete()
+        self.popen.assert_not_called()
         self.assertEqual(ciorna_demo(self.u_pres).sarcina, "lista")

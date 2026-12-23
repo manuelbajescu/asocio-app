@@ -11,8 +11,9 @@ from django.utils.formats import date_format
 from accounts.telefon import formateaza
 from asociatie.models import Apartament, Proprietate
 
-from .models import Ciorna, Consum, Poza, SetariAsistent
-from .sarcini import RASPUNS, SARCINI, dirijare
+from . import discutie, situatie
+from .models import Ciorna, Consum, Discutie, Mesaj, Poza, SetariAsistent
+from .sarcini import SARCINI
 from .sarcini.pv import sedinte_posibile
 
 POZA = Path(__file__).parent / "demo_lista.jpg"
@@ -142,16 +143,8 @@ def _eveniment():
         neclar=["Cine a făcut reparația? Numele firmei sau al instalatorului nu era scris."]))
 
 
-def _raspuns():
-    return ("Cum trimit convocarea celor care nu vor e-mail?", {
-        "sarcina": RASPUNS, "sedinta": "", "observatii": "", "pagini": ["sedinte", "acorduri"],
-        "raspuns": "Pe e-mail și SMS aplicația convoacă doar proprietarii cu acord scris. Pentru ceilalți tipărești din "
-                   "pagina ședinței afișul pentru avizier și tabelul convocator, pe care îl semnează.\n"
-                   "După ce strângi semnăturile, încarci tabelul scanat tot acolo."})
-
-
 EXEMPLE = {"sedinta": _sedinta, "pv": _pv, "decizie": _decizie, "document": _document, "consultare": _consultare,
-           "date": _date, "corespondenta": _corespondenta, "eveniment": _eveniment, RASPUNS: _raspuns}
+           "date": _date, "corespondenta": _corespondenta, "eveniment": _eveniment}
 
 
 def exemplu(cod: str) -> str:
@@ -167,14 +160,107 @@ def ciorna_demo(user, cod: str = "lista") -> Ciorna:
         Poza(ciorna=c, pregatita=True).fisier.save("poza.jpg", ContentFile(POZA.read_bytes()), save=True)
         return c
     c.text, raspuns = EXEMPLE[cod]()
-    if cod == RASPUNS:
-        c.date = dirijare.curata(raspuns)[2]
-    else:
-        if SARCINI[cod].cu_sedinta:
-            c.sedinta = sedinte_posibile().filter(tip="comitet").first() or sedinte_posibile().first()
-        c.date = SARCINI[cod].curata(raspuns, c)
+    if SARCINI[cod].cu_sedinta:
+        c.sedinta = sedinte_posibile().filter(tip="comitet").first() or sedinte_posibile().first()
+    c.date = SARCINI[cod].curata(raspuns, c)
     c.save()
     return c
+
+
+# --- A conversation played from prepared lines ---------------------------------------------------
+
+LOC, LIFT = "Sala de la parter", "Reparația liftului"
+CE_AM, INTREBARE = "Ce am de făcut?", "Cum trimit convocarea celor care nu vor e-mail?"
+ACOLO_LIFT, ACOLO = "Da, tot acolo. Trece și liftul.", "Tot acolo, doar punctele alese."
+VOTAM, DISCUTAM, MUTA = "La lift votăm, avem două oferte.", "La lift doar discutăm.", "Mut-o la 18:30."
+RECOMANDARI = [
+    {"titlu": "Contractul de curățenie pe 2027", "motiv": "Proiectul lui e în documente și trebuie aprobat.",
+     "sursa": "documente", "cerere": "Adaugă contractul de curățenie, cu vot."},
+    {"titlu": "Deszăpezirea", "motiv": "Nu găsesc în registru o decizie despre asta.", "sursa": "registre",
+     "cerere": "Adaugă deszăpezirea, ca informare."},
+    {"titlu": "Pregătirea adunării generale", "motiv": "Rapoartele se strâng din timp.", "sursa": "sedinte",
+     "cerere": "Adaugă pregătirea adunării generale, ca informare."}]
+PUNCTE = {RECOMANDARI[0]["cerere"]: (RECOMANDARI[0]["titlu"], "vot"),
+          RECOMANDARI[1]["cerere"]: (RECOMANDARI[1]["titlu"], "informare"),
+          RECOMANDARI[2]["cerere"]: (RECOMANDARI[2]["titlu"], "informare")}
+
+
+def _incepe() -> str:
+    return f"Ședință de comitet marți, {_zi(_ziua(1, 10))}, la 19:00."
+
+
+def INCEPUTURI() -> tuple[str, ...]:
+    return _incepe(), CE_AM, INTREBARE
+
+
+def discuta(user, text: str) -> None:
+    """Play the visitor's line, if it is one of the prepared ones. Nothing else is kept: the account is shared."""
+    linii = [x.strip() for x in text.splitlines() if x.strip()]
+    cunoscute = {*INCEPUTURI(), ACOLO_LIFT, ACOLO, VOTAM, DISCUTAM, MUTA, *PUNCTE}
+    if not linii or not cunoscute.issuperset(linii):
+        return
+    d = discutie.curenta(user) or Discutie.objects.create(utilizator=user)
+    if discutie.plina(d):
+        return
+    d.mesaje.create(rol=Mesaj.Rol.PRESEDINTE, text="\n".join(linii))
+    raspuns = {"recomandari": [], "raspunsuri": [], "pagini": [], "ciorne": []}
+    if INTREBARE in linii:
+        raspuns.update(pagini=["sedinte", "acorduri"], text=(
+            "Pe e-mail și SMS aplicația convoacă doar proprietarii cu acord scris. Pentru ceilalți tipărești din pagina "
+            "ședinței afișul pentru avizier și tabelul convocator, pe care îl semnează.\n"
+            "După ce strângi semnăturile, încarci tabelul scanat tot acolo."))
+    elif CE_AM in linii:
+        semnale = situatie.semnale()[:3]
+        raspuns.update(recomandari=[{**s, "cerere": "", "sursa": s["pagina"]} for s in semnale], text=(
+            "M-am uitat prin aplicație. Eu aș începe cu astea, în ordinea asta:" if semnale else
+            "M-am uitat prin aplicație și nu văd nimic urgent."), raspunsuri=[_incepe()])
+    else:
+        _la_ciorna(d, user, linii, raspuns)
+    d.mesaje.create(rol=Mesaj.Rol.ASISTENT, text=raspuns.pop("text"), date=raspuns)
+    d.actualizata_la = timezone.now()
+    d.save(update_fields=["actualizata_la"])
+
+
+def _la_ciorna(d, user, linii, raspuns):
+    c = None if _incepe() in linii else d.ciorne.filter(sarcina="sedinta").order_by("-pk").first()
+    if c is None and _incepe() not in linii:
+        raspuns.update(text="Ciorna nu mai există: a fost salvată sau ștearsă. Pot să încep alta.", raspunsuri=[_incepe()])
+        return
+    if c is None:
+        c = Ciorna(sarcina="sedinta", stare=Ciorna.Stare.GATA, creata_de=user, discutie=d, text=_incepe())
+        campuri, puncte = {"tip": "comitet", "data": _ziua(1, 10).isoformat(), "ora": "19:00", "locatie": "", "fizic": True}, {}
+    else:
+        campuri = c.date["campuri"]
+        puncte = {r["titlu"]: r["tip"] for r in c.randuri if r["inclus"]}
+    puncte.update(PUNCTE[x] for x in linii if x in PUNCTE)
+    if ACOLO in linii or ACOLO_LIFT in linii:
+        campuri["locatie"] = LOC
+    if ACOLO_LIFT in linii or VOTAM in linii or DISCUTAM in linii:
+        puncte[LIFT] = "vot" if VOTAM in linii else "informare"
+    if MUTA in linii:
+        campuri["ora"] = "18:30"
+    c.date = SARCINI["sedinta"].curata(_formular(campuri, [{"titlu": t, "tip": tip} for t, tip in puncte.items()]), c)
+    c.save()
+    raspuns["ciorne"] = [str(c.cod)]
+    if not campuri["locatie"]:
+        raspuns["raspunsuri"] = [ACOLO_LIFT, ACOLO]
+        if _incepe() in linii:
+            raspuns.update(recomandari=RECOMANDARI, text=(
+                "Am început ciorna. Mai am nevoie de loc și de ce discutați. O țineți tot în sala de la parter?\n"
+                "Din ce văd în aplicație, îți recomand și trei puncte pentru ordinea de zi. Alege-le pe cele potrivite."))
+        else:
+            raspuns["text"] = "Le-am trecut pe ordinea de zi. Unde țineți ședința, tot în sala de la parter?"
+    elif ACOLO_LIFT in linii:
+        raspuns.update(raspunsuri=[VOTAM, DISCUTAM], text=(
+            "Am trecut sala și liftul. La lift hotărâți ceva sau doar discutați?\nDacă aveți deja oferte, îți recomand vot: "
+            "altfel mai trece o lună până la ședința următoare."))
+    elif VOTAM in linii:
+        raspuns.update(raspunsuri=[MUTA], pagini=["documente"], text=(
+            "Am pus liftul la vot. Atașează ofertele pe pagina ședinței înainte de convocare, ca membrii să le citească "
+            "acasă.\nCiorna e gata: o verifici și o salvezi tu, apoi o convoci."))
+    else:
+        raspuns.update(raspunsuri=[] if campuri["ora"] == "18:30" else [MUTA],
+                       text="Am notat. Ciorna e gata: o verifici și o salvezi tu, iar de convocat o convoci din pagina ședinței.")
 
 
 def asistent_demo(user):

@@ -4,6 +4,10 @@ from . import views
 
 urlpatterns = [
     path("asistent/", views.asistent, name="asistent"),
+    path("asistent/discutie/", views.discutie, name="asistent_discutie"),
+    path("asistent/discutie/trimite/", views.discutie_trimite, name="asistent_trimite"),
+    path("asistent/discutie/noua/", views.discutie_noua, name="asistent_discutie_noua"),
+    path("asistent/discutie/reincearca/", views.discutie_reincearca, name="asistent_discutie_reincearca"),
     path("asistent/setari/", views.setari, name="asistent_setari"),
     path("asistent/setari/stare/", views.stare, name="asistent_stare"),
     path("asistent/setari/cheie/", views.cheie, name="asistent_cheie"),

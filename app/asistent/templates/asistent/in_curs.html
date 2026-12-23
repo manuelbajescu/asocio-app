@@ -1,19 +1,12 @@
 {% extends "core/base.html" %}
 {% load i18n %}{% block title %}{{ c.titlu }}{% endblock %}
 {% block content %}
-<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% if c.in_curs %}{% translate "Pregătesc ciorna" %}{% elif sedinte %}{% translate "La care ședință?" %}{% else %}{% translate "Nu am putut pregăti ciorna" %}{% endif %}</h1>{% if c.sarcina %}<p>{{ c.titlu }}</p>{% endif %}</div></header>
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% if c.in_curs %}{% translate "Pregătesc ciorna" %}{% else %}{% translate "Nu am putut pregăti ciorna" %}{% endif %}</h1><p>{{ c.titlu }}</p></div></header>
 <div class="card form-wide stack"{% if c.in_curs %} data-reincarca="4"{% endif %}>
   {% if c.text %}<blockquote class="as-citat">{{ c.text|linebreaksbr }}</blockquote>{% endif %}
   {% if c.in_curs %}
   <div class="as-asteapta" role="status"><span class="as-rotita" aria-hidden="true"></span><p style="margin:0">{% translate "Durează de obicei până la două minute. Poți închide pagina: găsești ciorna în pagina asistentului." %}</p></div>
   <div class="row-flex"><a class="btn btn-outline" href="{% url 'asistent_ciorna' c.cod %}">{% translate "Reîncarcă" %}</a>
-  {% elif sedinte %}
-  <form method="post" action="{% url 'asistent_reincearca' c.cod %}" class="fields">{% csrf_token %}
-    <label for="sedinta" style="margin-top:0">{{ mesaj }}</label>
-    <select id="sedinta" name="sedinta">{% for s in sedinte %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select>
-    <div class="actions"><button class="btn btn-primary">{% translate "Continuă" %}</button></div>
-  </form>
-  <div class="row-flex">
   {% else %}
   <p class="error" style="margin:0">{{ mesaj }}</p>
   {% if exemplu %}<p class="small muted" style="margin:0">{% translate "De exemplu:" %} „{{ exemplu }}”</p>{% endif %}
