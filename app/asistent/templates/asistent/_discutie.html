@@ -20,7 +20,7 @@
     {% if m.linkuri %}<div class="row-flex">{% for url, eticheta in m.linkuri %}<a class="btn btn-outline btn-sm" href="{{ url }}">{{ eticheta }}</a>{% endfor %}</div>{% endif %}
   </div>{% endif %}
 {% endfor %}
-{% if d.in_curs %}<div class="ch-m as ch-lucru" role="status"><span class="as-rotita" aria-hidden="true"></span>{% if d.pas == "cauta" %}{% translate "Caut în aplicație…" %}{% elif d.pas == "ciorna" %}{% translate "Pregătesc ciorna…" %}{% else %}{% translate "Mă gândesc…" %}{% endif %}</div>
+{% if d.in_curs %}<output class="ch-m as ch-lucru"><span class="as-rotita" aria-hidden="true"></span>{% if d.pas == "cauta" %}{% translate "Caut în aplicație…" %}{% elif d.pas == "ciorna" %}{% translate "Pregătesc ciorna…" %}{% else %}{% translate "Mă gândesc…" %}{% endif %}</output>
 {% elif d.stare == "esuata" %}<div class="ch-m as"><p class="error" style="margin:0">{{ mesaj_eroare }}</p>{% if not plina %}<form method="post" action="{% url 'asistent_discutie_reincearca' %}" data-ch-repeta>{% csrf_token %}<button class="btn btn-outline btn-sm">{% translate "Încearcă din nou" %}</button></form>{% endif %}</div>{% endif %}
 {% if eroare_mesaj %}<p class="error" role="alert" data-ch-gresit>{{ eroare_mesaj }}</p>{% endif %}
 {% if plina and not d.in_curs %}<p class="ch-fapt">{% translate "Discuția s-a lungit. Începe una nouă, ca să răspund mai bine și mai ieftin." %}</p>

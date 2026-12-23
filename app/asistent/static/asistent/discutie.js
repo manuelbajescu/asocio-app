@@ -20,7 +20,7 @@
     document.body.classList.add("ch-deschis");
     buton.setAttribute("aria-expanded", "true");
     memoreaza("1");
-    cere(ch.dataset.ch);
+    void cere(ch.dataset.ch);
     if (focus && window.matchMedia("(pointer: fine)").matches) text.focus();  // on a phone it would raise the keyboard
   }
   function inchide() {
@@ -57,7 +57,7 @@
     return m ? m.dataset.chStare : "";
   }
   function programeaza(ms) {
-    ceas = window.setTimeout(function () { cere(ch.dataset.ch); }, ms);
+    ceas = window.setTimeout(function () { void cere(ch.dataset.ch); }, ms);
   }
 
   function arata(html) {
@@ -112,7 +112,10 @@
     date.set("actiune", "pastreaza");
     modificata = false;
     return window.fetch(window.location.href, { method: "POST", body: date, credentials: "same-origin" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+      })
       .then(function (html) {
         var noua = new DOMParser().parseFromString(html, "text/html").querySelector("form[data-cod] [name=versiune]");
         if (noua) ciorna.elements.versiune.value = noua.value;
@@ -124,7 +127,7 @@
     var date = new FormData(scrie);
     ocupat = trimite.disabled = true;
     spune(ch.dataset.asteapta, "ch-fapt");
-    pastreazaCiorna().then(function () { return cere(scrie.action, date); }).then(function (mers) {
+    void pastreazaCiorna().then(function () { return cere(scrie.action, date); }).then(function (mers) {
       if (mers && !log.querySelector("[data-ch-gresit]")) {  // otherwise keep what was written
         text.value = "";
         if (poze) poze.value = "";
@@ -146,7 +149,7 @@
   }
   function marcheaza(lista) {
     log.querySelectorAll("[data-ch-adauga]").forEach(function (b) {
-      if (lista.indexOf(b.dataset.chAdauga) >= 0) apasa(b, true);
+      if (lista.includes(b.dataset.chAdauga)) apasa(b, true);
     });
   }
   function apasa(b, da) {
@@ -190,8 +193,8 @@
     e.preventDefault();
     if (f === scrie) trimiteMesaj();
     else if (f.hasAttribute("data-ch-noua")) {
-      if (!log.querySelector(".ch-m.eu") || window.confirm(f.dataset.intreaba)) cere(f.action, new FormData(f));
-    } else cere(f.action, new FormData(f));
+      if (!log.querySelector(".ch-m.eu") || window.confirm(f.dataset.intreaba)) void cere(f.action, new FormData(f));
+    } else void cere(f.action, new FormData(f));
   });
   text.addEventListener("input", creste);
   text.addEventListener("keydown", function (e) {
