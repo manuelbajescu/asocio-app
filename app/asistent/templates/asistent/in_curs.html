@@ -16,11 +16,12 @@
   <div class="row-flex">
   {% else %}
   <p class="error" style="margin:0">{{ mesaj }}</p>
+  {% if exemplu %}<p class="small muted" style="margin:0">{% translate "De exemplu:" %} „{{ exemplu }}”</p>{% endif %}
   <div class="row-flex">
     {% if de_reincercat %}<form method="post" action="{% url 'asistent_reincearca' c.cod %}">{% csrf_token %}<button class="btn btn-primary">{% translate "Încearcă din nou" %}</button></form>{% endif %}
-    <a class="btn btn-outline" href="{% if c.sarcina == "lista" %}{% url 'asistent_import' %}{% else %}{% url 'asistent' %}{% endif %}">{% if c.sarcina == "lista" %}{% translate "Alte poze" %}{% else %}{% translate "Altă cerere" %}{% endif %}</a>
+    <a class="btn btn-outline" href="{% if c.sarcina == "lista" %}{% url 'asistent_import' %}{% elif corecteaza %}{% url 'asistent_nou' c.sarcina %}?din={{ c.cod }}{% else %}{% url 'asistent' %}{% endif %}">{% if c.sarcina == "lista" %}{% translate "Alte poze" %}{% elif corecteaza %}{% translate "Completează cererea" %}{% else %}{% translate "Altă cerere" %}{% endif %}</a>
   {% endif %}
-    <form method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% translate "Ștergi ciorna și pozele ei?" %}">{% csrf_token %}<button class="btn btn-ghost">{% translate "Renunță" %}</button></form>
+    <form method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% if c.poze.exists %}{% translate "Ștergi ciorna și pozele ei?" %}{% else %}{% translate "Ștergi ciorna?" %}{% endif %}">{% csrf_token %}<button class="btn btn-ghost">{% translate "Renunță" %}</button></form>
   </div>
 </div>
 {% endblock %}

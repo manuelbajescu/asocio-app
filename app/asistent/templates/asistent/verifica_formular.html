@@ -9,7 +9,7 @@
     <div class="fields as-pad">{% for form in forme %}{% include "asociatie/_campuri.html" %}{% endfor %}
       {% if poza_de_atasat %}<div class="check"><input type="checkbox" name="cu_poza" id="cu_poza" {% if cu_poza %}checked{% endif %}> <label for="cu_poza" style="margin:0;font-weight:500">{% translate "Păstrează poza la înregistrare, dacă nu alegi alt fișier" %}</label></div>{% endif %}
     </div>
-    {% if randuri %}<h2 class="as-pad" style="padding-bottom:6px">{{ sarcina.titlu_randuri }}</h2>{% endif %}
+    {% if randuri %}<h2 class="as-pad" style="padding-bottom:6px">{{ sarcina.titlu_randuri }}</h2>{% elif sarcina.fara_randuri %}<div class="as-pad"><h2 style="margin-bottom:6px">{{ sarcina.titlu_randuri }}</h2><p class="small muted" style="margin:0">{{ sarcina.fara_randuri }}</p></div>{% endif %}
     {% for form, inclus in randuri %}
     <fieldset class="as-rand fields{% if not inclus %} lasat{% endif %}" data-rand>
       <legend class="sr-only">{{ sarcina.titlu_randuri }}: {{ forloop.counter }}</legend>

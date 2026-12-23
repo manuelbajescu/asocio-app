@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:37+0200\n"
+"POT-Creation-Date: 2026-12-23 13:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -700,13 +700,20 @@ msgstr ""
 
 #: asistent/furnizori.py:40
 msgid ""
-"Nu am găsit în poze sau în text ce trebuie pentru ciorna asta. Încearcă din "
-"nou, cu mai multe detalii."
+"Nu am înțeles din text ce să trec în ciornă. Scrie câteva detalii în plus."
 msgstr ""
-"I didn't find what this draft needs in the photos or the text. Try again, "
-"with more details."
+"I couldn't tell from the text what to put in the draft. Add a few more "
+"details."
 
 #: asistent/furnizori.py:41
+msgid ""
+"Nu am găsit în poze ce să trec în ciornă. Încearcă o poză mai clară sau "
+"scrie pe scurt ce ai nevoie."
+msgstr ""
+"I couldn't find anything in the photos for the draft. Try a clearer photo, "
+"or write briefly what you need."
+
+#: asistent/furnizori.py:42
 msgid ""
 "Ședința nu are un proiect de proces-verbal de completat. Poate a fost "
 "publicat între timp."
@@ -714,7 +721,7 @@ msgstr ""
 "The meeting has no draft minutes to complete. They may have been published "
 "in the meantime."
 
-#: asistent/furnizori.py:42 asistent/templates/asistent/cerere_noua.html:7
+#: asistent/furnizori.py:43 asistent/templates/asistent/cerere_noua.html:7
 msgid ""
 "Nu ai nicio ședință încheiată cu proces-verbalul nepublicat. Procesul-verbal "
 "și deciziile se pregătesc după ce ședința s-a ținut și ai încheiat-o în "
@@ -724,19 +731,19 @@ msgstr ""
 "are prepared after the meeting has taken place and you have ended it in the "
 "app."
 
-#: asistent/furnizori.py:43
+#: asistent/furnizori.py:44
 msgid "Spune-mi despre ce ședință e vorba."
 msgstr "Tell me which meeting this is about."
 
-#: asistent/furnizori.py:44
+#: asistent/furnizori.py:45
 msgid "O poză nu poate fi deschisă. Fă-o din nou și încearcă altă dată."
 msgstr "One photo can't be opened. Take it again and try once more."
 
-#: asistent/furnizori.py:45
+#: asistent/furnizori.py:46
 msgid "Lucrul la ciornă s-a întrerupt. Încearcă din nou."
 msgstr "Work on the draft was interrupted. Try again."
 
-#: asistent/furnizori.py:46
+#: asistent/furnizori.py:47
 msgid "Asistentul a fost oprit înainte să termine."
 msgstr "The assistant was turned off before it finished."
 
@@ -969,7 +976,7 @@ msgstr[1] "{n} changes saved."
 msgid "Ședințe"
 msgstr "Meetings"
 
-#: asistent/sarcini/dirijare.py:19 asistent/sarcini/formulare.py:108
+#: asistent/sarcini/dirijare.py:19 asistent/sarcini/formulare.py:113
 #: sedinte/templates/sedinte/lista.html:6 sedinte/views.py:126
 msgid "Ședință nouă"
 msgstr "New meeting"
@@ -1053,15 +1060,15 @@ msgstr "Assistant settings"
 msgid "Ghidul președintelui"
 msgstr "President's guide"
 
-#: asistent/sarcini/formulare.py:30
+#: asistent/sarcini/formulare.py:31
 msgid "Salvează în aplicație"
 msgstr "Save to the app"
 
-#: asistent/sarcini/formulare.py:109
+#: asistent/sarcini/formulare.py:114
 msgid "Tipul, data, locul și ordinea de zi, dintr-o frază sau din notițe."
 msgstr "Type, date, place and agenda, from a sentence or from notes."
 
-#: asistent/sarcini/formulare.py:110
+#: asistent/sarcini/formulare.py:115
 msgid ""
 "Ședință de comitet marți, 12 ianuarie, la 19:00, în sala de la parter, "
 "despre lift și deszăpezire."
@@ -1069,7 +1076,7 @@ msgstr ""
 "Committee meeting on Tuesday 12 January at 19:00, in the ground-floor room, "
 "about the lift and snow clearing."
 
-#: asistent/sarcini/formulare.py:135
+#: asistent/sarcini/formulare.py:140
 #: sedinte/templates/sedinte/_convocare_doc.html:13
 #: sedinte/templates/sedinte/_tab_ordine.html:2
 #: sedinte/templates/sedinte/sedinta.html:28
@@ -1077,30 +1084,38 @@ msgstr ""
 msgid "Ordinea de zi"
 msgstr "Agenda"
 
-#: asistent/sarcini/formulare.py:136
+#: asistent/sarcini/formulare.py:141
+msgid ""
+"Nu ai scris ce se discută. Adaugi punctele pe pagina ședinței, după ce o "
+"salvezi."
+msgstr ""
+"You didn't say what will be discussed. Add the items on the meeting's page, "
+"after you save it."
+
+#: asistent/sarcini/formulare.py:142
 msgid "Salvează ședința ca ciornă"
 msgstr "Save the meeting as a draft"
 
-#: asistent/sarcini/formulare.py:137
+#: asistent/sarcini/formulare.py:143
 msgid "Ședința rămâne ciornă. De convocat o convoci tu, din pagina ei."
 msgstr "The meeting stays a draft. You convene it yourself, from its page."
 
-#: asistent/sarcini/formulare.py:146
+#: asistent/sarcini/formulare.py:152
 msgid "Ședința a fost creată ca ciornă. Convocarea o trimiți tu, când e gata."
 msgstr ""
 "The meeting has been created as a draft. You convene it when it's ready."
 
-#: asistent/sarcini/formulare.py:151
+#: asistent/sarcini/formulare.py:157
 msgid "Anunț sau document"
 msgstr "Announcement or document"
 
-#: asistent/sarcini/formulare.py:152
+#: asistent/sarcini/formulare.py:158
 msgid ""
 "Un anunț pentru proprietari, o informare, textul unui document de pe hârtie."
 msgstr ""
 "An announcement for the owners, a notice, the text of a paper document."
 
-#: asistent/sarcini/formulare.py:153
+#: asistent/sarcini/formulare.py:159
 msgid ""
 "Anunț: joi, 14 ianuarie, între 9 și 13 se oprește apa caldă pe scara B, "
 "pentru înlocuirea unei coloane."
@@ -1108,29 +1123,29 @@ msgstr ""
 "Announcement: on Thursday 14 January, from 9 to 13, the hot water is off on "
 "staircase B, to replace a riser pipe."
 
-#: asistent/sarcini/formulare.py:170
+#: asistent/sarcini/formulare.py:176
 msgid "Salvează documentul ca ciornă"
 msgstr "Save the document as a draft"
 
-#: asistent/sarcini/formulare.py:171
+#: asistent/sarcini/formulare.py:177
 msgid "Documentul rămâne ciornă, vizibil doar conducerii, până îl publici tu."
 msgstr ""
 "The document stays a draft, visible to the management only, until you "
 "publish it."
 
-#: asistent/sarcini/formulare.py:178 documente/views.py:125
+#: asistent/sarcini/formulare.py:184 documente/views.py:125
 msgid "Documentul a fost salvat ca ciornă. Verifică-l, apoi publică-l."
 msgstr "The document has been saved as a draft. Check it, then publish it."
 
-#: asistent/sarcini/formulare.py:183
+#: asistent/sarcini/formulare.py:189
 msgid "Consultare"
 msgstr "Consultation"
 
-#: asistent/sarcini/formulare.py:184
+#: asistent/sarcini/formulare.py:190
 msgid "Întrebări pentru proprietari, cu variante de răspuns."
 msgstr "Questions for the owners, with answer options."
 
-#: asistent/sarcini/formulare.py:185
+#: asistent/sarcini/formulare.py:191
 msgid ""
 "Întreabă proprietarii dacă vor camere video la intrare și ce sumă ar plăti: "
 "50, 100 sau 150 de lei."
@@ -1138,43 +1153,49 @@ msgstr ""
 "Ask the owners whether they want cameras at the entrance and how much they "
 "would pay: 50, 100 or 150 lei."
 
-#: asistent/sarcini/formulare.py:205
+#: asistent/sarcini/formulare.py:211
 msgid "Întrebările"
 msgstr "The questions"
 
-#: asistent/sarcini/formulare.py:206
+#: asistent/sarcini/formulare.py:212
+msgid ""
+"Nu era scrisă nicio întrebare. Le adaugi pe pagina consultării, după ce o "
+"salvezi."
+msgstr "No question was given. Add them on the poll's page, after you save it."
+
+#: asistent/sarcini/formulare.py:213
 msgid "Salvează consultarea ca ciornă"
 msgstr "Save the consultation as a draft"
 
-#: asistent/sarcini/formulare.py:207
+#: asistent/sarcini/formulare.py:214
 msgid "Consultarea rămâne ciornă până o deschizi tu. Nu are valoare de vot."
 msgstr ""
 "The consultation stays a draft until you open it. It doesn't count as a vote."
 
-#: asistent/sarcini/formulare.py:216
+#: asistent/sarcini/formulare.py:223
 msgid "Consultarea a fost salvată ca ciornă. O deschizi tu, când e gata."
 msgstr ""
 "The consultation has been saved as a draft. You open it when it's ready."
 
-#: asistent/sarcini/formulare.py:221 registre/views.py:52
+#: asistent/sarcini/formulare.py:228 registre/views.py:52
 msgid "Corespondență"
 msgstr "Correspondence"
 
-#: asistent/sarcini/formulare.py:222
+#: asistent/sarcini/formulare.py:229
 msgid "O adresă primită sau trimisă, din poză, pentru evidența corespondenței."
 msgstr ""
 "A letter received or sent, from a photo, for the correspondence record."
 
-#: asistent/sarcini/formulare.py:223
+#: asistent/sarcini/formulare.py:230
 msgid "Am primit azi o adresă de la primărie despre curățarea fațadei."
 msgstr ""
 "Today we received a letter from the town hall about cleaning the facade."
 
-#: asistent/sarcini/formulare.py:235
+#: asistent/sarcini/formulare.py:242
 msgid "Înregistrează"
 msgstr "Record"
 
-#: asistent/sarcini/formulare.py:236
+#: asistent/sarcini/formulare.py:243
 msgid ""
 "La înregistrare primește număr și intră în evidență. O înregistrare nu se "
 "șterge, doar se corectează."
@@ -1182,20 +1203,20 @@ msgstr ""
 "Once recorded, it gets a number and enters the record. An entry is never "
 "deleted, only corrected."
 
-#: asistent/sarcini/formulare.py:244 registre/views.py:388
+#: asistent/sarcini/formulare.py:251 registre/views.py:388
 #, python-brace-format
 msgid "Înregistrat cu nr. {nr_complet}. Scrie numărul pe document."
 msgstr "Recorded as no. {nr_complet}. Write the number on the document."
 
-#: asistent/sarcini/formulare.py:250
+#: asistent/sarcini/formulare.py:257
 msgid "Eveniment în cartea tehnică"
 msgstr "Technical book event"
 
-#: asistent/sarcini/formulare.py:251
+#: asistent/sarcini/formulare.py:258
 msgid "O avarie, o reparație sau o revizie, pentru jurnalul evenimentelor."
 msgstr "A failure, a repair or an inspection, for the event log."
 
-#: asistent/sarcini/formulare.py:252
+#: asistent/sarcini/formulare.py:259
 msgid ""
 "Pe 20 decembrie s-a spart o țeavă în subsol, la scara B. A reparat-o "
 "instalatorul a doua zi."
@@ -1203,11 +1224,11 @@ msgstr ""
 "On 20 December a pipe burst in the basement, at staircase B. The plumber "
 "fixed it the next day."
 
-#: asistent/sarcini/formulare.py:273
+#: asistent/sarcini/formulare.py:280
 msgid "Înscrie în jurnal"
 msgstr "Enter in the log"
 
-#: asistent/sarcini/formulare.py:274
+#: asistent/sarcini/formulare.py:281
 msgid ""
 "La înscriere primește număr. O înscriere nu se șterge; o greșeală se "
 "corectează, cu istoric."
@@ -1215,13 +1236,13 @@ msgstr ""
 "Once entered, it gets a number. An entry is never deleted; a mistake is "
 "corrected, with history."
 
-#: asistent/sarcini/formulare.py:289
+#: asistent/sarcini/formulare.py:296
 #, python-brace-format
 msgid "Nu am găsit sigur apartamentul „{ap}”. Alege-l din listă."
 msgstr ""
 "I couldn't identify apartment “{ap}” for certain. Choose it from the list."
 
-#: asistent/sarcini/formulare.py:298 registre/views.py:295
+#: asistent/sarcini/formulare.py:305 registre/views.py:295
 #, python-brace-format
 msgid "Evenimentul a fost înscris în jurnal cu nr. {numar}."
 msgstr "The event has been entered in the log as no. {numar}."
@@ -1296,6 +1317,7 @@ msgid "Scrie pe scurt"
 msgstr "Write briefly"
 
 #: asistent/templates/asistent/_cerere.html:5
+#: asistent/templates/asistent/in_curs.html:19
 msgid "De exemplu:"
 msgstr "For example:"
 
@@ -1596,20 +1618,24 @@ msgstr "Reload"
 msgid "Continuă"
 msgstr "Continue"
 
-#: asistent/templates/asistent/in_curs.html:20
+#: asistent/templates/asistent/in_curs.html:21
 msgid "Încearcă din nou"
 msgstr "Try again"
 
-#: asistent/templates/asistent/in_curs.html:21
+#: asistent/templates/asistent/in_curs.html:22
 msgid "Alte poze"
 msgstr "Other photos"
 
-#: asistent/templates/asistent/in_curs.html:21
+#: asistent/templates/asistent/in_curs.html:22
+msgid "Completează cererea"
+msgstr "Add to the request"
+
+#: asistent/templates/asistent/in_curs.html:22
 #: asistent/templates/asistent/raspuns.html:12
 msgid "Altă cerere"
 msgstr "Another request"
 
-#: asistent/templates/asistent/in_curs.html:23
+#: asistent/templates/asistent/in_curs.html:24
 #: asistent/templates/asistent/verifica.html:60
 #: asistent/templates/asistent/verifica_date.html:36
 #: asistent/templates/asistent/verifica_formular.html:28
@@ -1617,7 +1643,11 @@ msgstr "Another request"
 msgid "Ștergi ciorna și pozele ei?"
 msgstr "Delete the draft and its photos?"
 
-#: asistent/templates/asistent/in_curs.html:23
+#: asistent/templates/asistent/in_curs.html:24
+msgid "Ștergi ciorna?"
+msgstr "Delete the draft?"
+
+#: asistent/templates/asistent/in_curs.html:24
 #: asistent/templates/asistent/setari.html:31
 #: registre/templates/registre/form.html:10
 msgid "Renunță"
@@ -2239,24 +2269,24 @@ msgstr ""
 msgid "Pune în proiectul procesului-verbal"
 msgstr "Put it in the draft minutes"
 
-#: asistent/views.py:45
+#: asistent/views.py:46
 msgid "Asistentul e oprit. Îl pornești de aici."
 msgstr "The assistant is off. You can turn it on here."
 
-#: asistent/views.py:146
+#: asistent/views.py:154
 msgid "Ciorna nu mai există. A fost deja salvată sau ștearsă."
 msgstr "The draft no longer exists. It was already saved or deleted."
 
-#: asistent/views.py:158
+#: asistent/views.py:169
 msgid "Ciorna e salvată. O găsești în pagina asistentului."
 msgstr "The draft is saved. You'll find it on the assistant's page."
 
-#: asistent/views.py:184 asistent/views.py:200
+#: asistent/views.py:195 asistent/views.py:211
 msgid "Mai e ceva de corectat mai jos. Nu am salvat nimic în aplicație."
 msgstr ""
 "There is still something to correct below. Nothing was saved to the app."
 
-#: asistent/views.py:202
+#: asistent/views.py:213
 msgid ""
 "Textul din proiect a fost modificat de mână. Bifează jos dacă vrei să-l "
 "înlocuiești."
@@ -2264,15 +2294,15 @@ msgstr ""
 "The text of the draft minutes was edited by hand. Tick the box below if you "
 "want to replace it."
 
-#: asistent/views.py:204
+#: asistent/views.py:215
 msgid "Nu ai bifat nimic de salvat."
 msgstr "You didn't tick anything to save."
 
-#: asistent/views.py:229
+#: asistent/views.py:240
 msgid "Mai sunt rânduri de verificat. Nu am importat nimic."
 msgstr "Some rows still need checking. Nothing was imported."
 
-#: asistent/views.py:233 asociatie/views.py:178
+#: asistent/views.py:244 asociatie/views.py:178
 #, python-brace-format
 msgid ""
 "Import reușit: {apartamente} apartamente noi, {persoane} persoane noi, "
@@ -2281,39 +2311,39 @@ msgstr ""
 "Import successful: {apartamente} new apartments, {persoane} new people, "
 "{proprietati} new ownerships."
 
-#: asistent/views.py:259
+#: asistent/views.py:270
 msgid "Ciorna și pozele ei au fost șterse."
 msgstr "The draft and its photos were deleted."
 
-#: asistent/views.py:292
+#: asistent/views.py:303
 msgid "Setările au fost salvate."
 msgstr "The settings were saved."
 
-#: asistent/views.py:303
+#: asistent/views.py:314
 msgid "Adaugă întâi cheia API."
 msgstr "Add the API key first."
 
-#: asistent/views.py:306
+#: asistent/views.py:317
 msgid "Asistentul e pornit."
 msgstr "The assistant is on."
 
-#: asistent/views.py:306
+#: asistent/views.py:317
 msgid "Asistentul e oprit. Cheia rămâne până o ștergi."
 msgstr "The assistant is off. The key stays until you delete it."
 
-#: asistent/views.py:321
+#: asistent/views.py:332
 msgid "Prea multe încercări. Așteaptă câteva minute."
 msgstr "Too many attempts. Wait a few minutes."
 
-#: asistent/views.py:324
+#: asistent/views.py:335
 msgid "Parola nu e corectă."
 msgstr "The password is not correct."
 
-#: asistent/views.py:331
+#: asistent/views.py:342
 msgid "Cheia funcționează și e salvată criptat."
 msgstr "The key works and is saved encrypted."
 
-#: asistent/views.py:340
+#: asistent/views.py:351
 msgid ""
 "Cheia a fost ștearsă, iar asistentul e oprit. Șterge-o și din contul de la "
 "furnizor dacă nu o mai folosești."

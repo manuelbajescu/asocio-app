@@ -195,6 +195,36 @@ class FormulareTests(BazaSarcini):
         self.assertFalse(Ciorna.objects.exists())
         self.assertRedirects(self.trimite(c), "/asistent/")  # a second click
 
+    def test_o_cerere_scurta_ajunge(self):
+        """"Sedinta de comitet, 12 ianuarie ora 19:00": no place, no agenda, no photo."""
+        gol = {"tip": "comitet", "data": "2027-01-12", "ora": "19:00", "locatie": "", "fizic": True, "online": False,
+               "link_online": "", "descriere": ""}
+        for found in (True, False):
+            _, c = self.cere("/asistent/nou/sedinta/", text="Sedinta de comitet, 12 ianuarie ora 19:00")
+            self.raspunde(formular(gol, found=found))
+            r = self.client.get(f"/asistent/ciorne/{c.cod}/")
+            self.assertContains(r, "Nu era scris, completează tu:")
+            self.assertContains(r, "Adaugi punctele pe pagina ședinței")
+            self.assertEqual(self.trimite(c).status_code, 302)
+            s = Sedinta.objects.get()
+            self.assertEqual((s.stare, s.tip, s.locatie, s.puncte.count()), ("ciorna", "comitet", "", 0))
+            s.delete()
+
+    def test_mesajul_cand_nu_e_destul(self):
+        nimic = formular({"tip": ""}, found=False)
+        _, c = self.cere("/asistent/nou/sedinta/", text="ceva")
+        self.raspunde(nimic)
+        r = self.client.get(f"/asistent/ciorne/{c.cod}/")
+        self.assertContains(r, "Nu am înțeles din text")
+        self.assertNotContains(r, "poze")
+        self.assertNotContains(r, "poză")
+        self.assertContains(r, "despre lift și deszăpezire")
+        self.assertContains(self.client.get(f"/asistent/nou/sedinta/?din={c.cod}"), ">ceva</textarea>")
+        self.assertEqual(self.client.get("/asistent/nou/sedinta/?din=x").status_code, 200)
+        _, c = self.cere("/asistent/nou/sedinta/", text="", poze=[SimpleUploadedFile("x.jpg", poza_jpeg())])
+        self.raspunde(formular({"data": "2027-01-12"}, found=False))
+        self.assertContains(self.client.get(f"/asistent/ciorne/{c.cod}/"), "Nu am găsit în poze")
+
     def test_ce_lipseste_se_cere_nu_se_ghiceste(self):
         c = self.pregatita("sedinta", formular({**SEDINTA["campuri"], "ora": "", "data": "marți"}, SEDINTA["randuri"]))
         r = self.client.get(f"/asistent/ciorne/{c.cod}/")
