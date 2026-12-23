@@ -2279,11 +2279,15 @@ msgstr ""
 
 #: asistent/templates/asistent/setari.html:76
 msgid ""
-"Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până "
-"la 30 de zile și nu își antrenează modelele cu ele."
+"Furnizorul le prelucrează și în afara Uniunii Europene și nu își antrenează "
+"modelele cu ele. Le șterge în cel mult 30 de zile, în afară de cazurile în "
+"care legea îi cere altfel sau sistemele lui semnalează o încălcare a "
+"regulilor de utilizare. Conținutul semnalat poate fi păstrat până la 2 ani."
 msgstr ""
-"The provider also processes them outside the European Union, may keep them "
-"for up to 30 days and doesn't train its models on them."
+"The provider also processes them outside the European Union and doesn't "
+"train its models on them. It deletes them within 30 days, except where the "
+"law requires otherwise or its systems flag a breach of its usage rules. "
+"Flagged content may be kept for up to 2 years."
 
 #: asistent/templates/asistent/setari.html:76
 msgid ""

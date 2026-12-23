@@ -440,7 +440,7 @@ Nici sfaturi juridice nu dă. Pentru ele, întreabă juristul asociației.
 ### Ce date pleacă din aplicație
 
 !!! atentie "Datele ajung la furnizorul modelului"
-    Când discuți cu asistentul, mesajele tale și pozele ajung la Anthropic, împreună cu numele și datele care apar în ele. Furnizorul le prelucrează și în afara Uniunii Europene, le poate păstra până la 30 de zile și nu își antrenează modelele cu ele. Informează proprietarii înainte să folosești asistentul cu datele lor.
+    Când discuți cu asistentul, mesajele tale și pozele ajung la Anthropic, împreună cu numele și datele care apar în ele. Furnizorul le prelucrează și în afara Uniunii Europene și nu își antrenează modelele cu ele. Le șterge în cel mult 30 de zile, în afară de cazurile în care legea îi cere altfel sau sistemele lui semnalează o încălcare a regulilor de utilizare. Conținutul semnalat poate fi păstrat până la 2 ani. Informează proprietarii înainte să folosești asistentul cu datele lor.
 
 - Pleacă și ce caută asistentul în aplicație pentru răspuns: ședințe, ordinea de zi, notițele secretarului, decizii, titluri de documente, numere și termene.
 - Numele, telefoanele și e-mailurile proprietarilor pleacă doar când cererea e despre ei.
