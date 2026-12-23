@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Import proprietari din poză" %}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% translate "Import proprietari din poză" %}</h1><p>{% translate "Asistentul citește lista și îți arată ce a înțeles. Nimic nu se salvează până nu verifici tu." %}</p></div></header>
+<section class="grid-2">
+<form method="post" enctype="multipart/form-data" class="card fields">{% csrf_token %}
+  {% if ASOCIO_DEMO %}
+  <p class="info-box">{% translate "Pe demo nu poți încărca poze și nu pleacă nimic către furnizor. Încearcă pe o listă fictivă, cu un răspuns pregătit." %}</p>
+  <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Încearcă lista-exemplu" %}</button></div>
+  {% else %}
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <label for="{{ form.poze.id_for_label }}">{{ form.poze.label }}</label>
+  {{ form.poze }}
+  <div class="help">{% blocktranslate trimmed with n=max_poze %}Cel mult {{ n }} poze, câte una de fiecare pagină. JPG, PNG, WebP sau HEIC.{% endblocktranslate %}</div>
+  {{ form.poze.errors }}
+  <label for="{{ form.scara.id_for_label }}">{{ form.scara.label }} <span class="muted" style="font-weight:400">{% translate "(opțional)" %}</span></label>
+  {{ form.scara }}
+  {% if scari %}<div class="help">{% translate "Scările din aplicație:" %} {{ scari|join:", " }}</div>{% endif %}
+  {{ form.scara.errors }}
+  <p class="info-box" style="margin-top:20px">{% translate "Când apeși „Pregătește ciorna”, pozele ajung la furnizor (Anthropic). Acoperă pe hârtie ce nu e nevoie să fie citit, de exemplu CNP-ul." %}</p>
+  <div class="actions"><button class="btn btn-primary btn-lg">{% translate "Pregătește ciorna" %}</button></div>
+  {% endif %}
+</form>
+<div class="card small">
+  <h2>{% translate "Ca să fie citită bine" %}</h2>
+  <ul class="as-sfaturi">
+    <li>{% translate "Fă poza de sus, cu toată pagina în cadru." %}</li>
+    <li>{% translate "Lumină bună, fără umbra telefonului peste scris." %}</li>
+    <li>{% translate "O poză pentru fiecare pagină." %}</li>
+    <li>{% translate "Tăierile și corecturile clare: un rând tăiat nu se importă." %}</li>
+  </ul>
+  <p class="muted" style="margin-bottom:0">{% translate "Ai lista în Excel?" %} <a href="{% url 'import' %}">{% translate "Importul CSV" %}</a> {% translate "nu are nevoie de asistent." %}</p>
+</div>
+</section>
+{% endblock %}

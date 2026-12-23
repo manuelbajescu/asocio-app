@@ -63,6 +63,9 @@ MATRICE = {
     "gestioneaza_consultari": {PRESEDINTE, COMITET},
     # Problem reports about the building; anyone can report, and sees their own reports
     "rezolva_sesizari": {PRESEDINTE},
+    # The assistant that prepares drafts: settings and API key; asking for drafts and saving them
+    "configureaza_asistent": {PRESEDINTE},
+    "foloseste_asistent": {PRESEDINTE},
 }
 
 ETICHETE_ROL = {

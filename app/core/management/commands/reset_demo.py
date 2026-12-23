@@ -19,6 +19,7 @@ from django.utils import timezone
 
 from accounts.models import Invitatie, User
 from accounts.notify import mesaj_invitatie, simulat
+from asistent.demo import asistent_demo
 from asociatie.models import (AcordComunicare, Apartament, Asociatie, Eveniment, Mandat, Persoana, Proprietate,
                               Scara)
 from asociatie.texte import VERSIUNE_CURENTA, text_acord
@@ -108,7 +109,7 @@ class Command(BaseCommand):
         if not settings.ASOCIO_DEMO:
             raise CommandError("Refuz: comanda rulează doar pe o instanță cu ASOCIO_DEMO=1.")
         call_command("flush", interactive=False, verbosity=0)
-        for d in ("acorduri", "sedinte", "documente", "registre", "probleme"):
+        for d in ("acorduri", "sedinte", "documente", "registre", "probleme", "asistent"):
             shutil.rmtree(Path(settings.MEDIA_ROOT) / d, ignore_errors=True)
         self.d = Date()
         self.asociatie()
@@ -125,6 +126,7 @@ class Command(BaseCommand):
         n_locatari = DemoRegistre(self.d, self.presedinte, demo, _pdf_demo).creeaza()
         n_consultari = DemoConsultari(self.d, self.presedinte, demo).creeaza()
         sesizari_demo(self.d, grupe["inrolat"])
+        asistent_demo(self.presedinte)
         self.stdout.write(self.style.SUCCESS(
             f"Demo resetat: {Apartament.objects.count()} apartamente, {Persoana.objects.count()} persoane, "
             f"{n_sedinte} ședințe, {n_documente} documente, {n_consultari} consultări, {n_locatari} înscrieri în cartea de imobil, "

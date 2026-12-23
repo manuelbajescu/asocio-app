@@ -386,3 +386,53 @@ input[type=file]::file-selector-button:hover { border-color: var(--slate-500); }
 .file-pick-field:hover .file-btn { border-color: transparent; background: var(--slate-200); }
 .file-pick-field:focus-within { outline: 2px solid var(--cyan-500); border-color: transparent; }
 .file-pick-field:focus-within .file-btn { outline: 0; }
+
+/* --- The president's assistant --- */
+.as-cols { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1100px) { .as-cols { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); } }
+.as-task { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+.as-task:hover { border-color: var(--cyan-700); color: inherit; }
+.as-task b { font: 700 16px var(--font-heading); }
+.as-task small { display: block; font-size: 13px; color: var(--slate-600); }
+.as-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--cyan-50); color: var(--cyan-700); display: grid; place-items: center; flex: none; }
+.as-suma { font: 800 28px var(--font-heading); }
+.as-sfaturi { margin: 0 0 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.as-stare { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.as-stare > div { flex: 1 1 280px; }
+.as-modele { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.as-asteapta { display: flex; gap: 14px; align-items: center; }
+.as-rotita { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 3px solid var(--slate-200); border-top-color: var(--cyan-700); animation: as-rotire 1s linear infinite; }
+@keyframes as-rotire { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .as-rotita { animation: none; } }
+.as-verifica { display: grid; gap: 20px; align-items: start; }
+.as-poze { display: flex; flex-direction: column; gap: 12px; }
+.as-poze h2 { margin: 0; }
+.as-poze img { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--slate-200); }
+@media (max-width: 1099px) { .as-poze img { max-height: 320px; object-fit: contain; background: var(--slate-100); } }
+@media (min-width: 1100px) {
+  .as-verifica { grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); }
+  .as-poze { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+.card.as-lista { padding: 0; }
+.as-pad { padding: 18px 20px; margin: 0; }
+.as-rand { border: 0; border-top: 1px solid var(--slate-200); margin: 0; padding: 14px 20px; min-width: 0; }
+.as-rand.neclar { background: var(--amber-50); }
+.as-rand.lasat .as-campuri, .as-rand.lasat .as-intrebare { opacity: .5; }
+.as-rand.exista { background: var(--bg); }
+.as-text { display: flex; gap: 12px; font-size: 14px; }
+.as-campuri { display: flex; flex-wrap: wrap; gap: 10px; }
+.as-camp { flex: 1 1 150px; min-width: 0; display: block; font-size: 12px; font-weight: 600; color: var(--slate-600); }
+.as-camp.mic { flex: 0 1 70px; } .as-camp.mediu { flex: 0 1 120px; }
+.as-camp input, .as-camp select { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--slate-300); border-radius: var(--r-field); background-color: var(--surface); color: var(--navy-900); font: 14px var(--font-body); }
+.as-camp input:focus, .as-camp select:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
+.as-camp input[aria-invalid] { border-color: var(--red-700); }
+.as-eroare { display: block; margin-top: 4px; font-weight: 500; color: var(--red-700); }
+.as-intrebare { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--amber-700); }
+.as-intrebare b { flex-basis: 100%; }
+.as-intrebare.gata { color: var(--slate-600); }
+.as-ok { display: inline-flex; gap: 8px; align-items: center; min-height: 36px; font-size: 13px; color: var(--navy-900); cursor: pointer; }
+.as-ok input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--cyan-700); }
+.as-inclus { margin-top: 6px; color: var(--slate-600); }
+.as-nota { margin: 4px 0 0; }
+.as-final { border-top: 1px solid var(--slate-200); }
+.btn:disabled { background: var(--slate-200); color: var(--slate-600); cursor: not-allowed; }

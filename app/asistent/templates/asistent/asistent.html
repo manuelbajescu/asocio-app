@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% load i18n %}{% block title %}{% translate "Asistent" %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{% translate "Asistent" %}</h1><p>{% translate "Îți pregătește ciorne din poze. Tu verifici și salvezi." %}</p></div>
+  <a class="btn btn-outline" href="{% url 'asistent_setari' %}">{% translate "Setări asistent" %}</a>
+</header>
+<section class="as-cols">
+  <div class="stack-lg">
+    <a class="card as-task" href="{% url 'asistent_import' %}">
+      <span class="as-ic">{% include "core/_icon.html" with i="oameni" size=22 %}</span>
+      <span><b>{% translate "Import proprietari din poză" %}</b><small>{% translate "Fotografiază lista de pe hârtie, tipărită sau scrisă de mână." %}</small></span>
+    </a>
+    <section class="card">
+      <h2>{% translate "Ciorne care te așteaptă" %}</h2>
+      <div class="list">
+      {% for c in ciorne %}
+        <a class="meeting-row" href="{% url 'asistent_ciorna' c.cod %}">
+          <span class="as-ic">{% include "core/_icon.html" with i="oameni" size=20 %}</span>
+          <span class="grow"><b class="small">{% translate "Import proprietari" %}</b><br><span class="caption muted">{% if c.randuri %}{% blocktranslate trimmed count n=c.randuri|length %}{{ n }} rând citit{% plural %}{{ n }} rânduri citite{% endblocktranslate %} · {% endif %}{{ c.creata_la|date:"j F, H:i"|lower_ro }}</span></span>
+          {% if c.in_curs %}<span class="chip info">{% translate "Se citește" %}</span>
+          {% elif c.stare == "esuata" %}<span class="chip bad">{% translate "Nu a reușit" %}</span>
+          {% elif c.de_verificat %}<span class="chip warn">{% blocktranslate trimmed with n=c.de_verificat %}{{ n }} de verificat{% endblocktranslate %}</span>
+          {% else %}<span class="chip good">{% translate "Gata de citit" %}</span>{% endif %}
+        </a>
+      {% empty %}<p class="muted small" style="margin:0">{% translate "Nicio ciornă." %}</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+  {% include "asistent/_consum.html" %}
+</section>
+{% endblock %}

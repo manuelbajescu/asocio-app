@@ -34,7 +34,7 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | Database | **PostgreSQL 17**, one shared server, one database per association | Real isolation between associations, per-association backup and restore. |
 | Image | `ghcr.io/manuelbajescu/asocio-app` | Published by the "Docker image" workflow on every push to `main` (`latest`, `sha-<commit>`) and on every `v*` tag. |
 
-**Measured memory:** an idle instance ≈ **100 MB** (recommended limit: 300 MB); Postgres ≈ 50–60 MB; Traefik ≈ 20 MB.
+**Measured memory:** an idle instance ≈ **100 MB** (recommended limit: 512 MB, because the assistant's background process takes up to about 200 MB while it reads photos); Postgres ≈ 50–60 MB; Traefik ≈ 20 MB.
 
 ## 3. Tenancy model
 
@@ -65,6 +65,8 @@ Hosting scripts (provisioning, updates, backups) are not part of this repository
 | `ASOCIO_SUPPORT_EMAIL` | – | where "Report a problem" sends reports about the app; empty: users can only write to the president |
 | `ASOCIO_VERSION` | `dev`, set in the image | the build, added to problem reports |
 | `ASOCIO_DEMO` | `0` | fictional data, nothing is really sent |
+| `ASSISTANT_ENABLED` | `1` | the server's switch for the president's assistant (6.8); `0` hides it completely. When on, it still starts off until the president turns it on |
+| `ASSISTANT_ENCRYPTION_KEY` | derived from `SECRET_KEY` | encrypts the president's API key; if it (or `SECRET_KEY`) changes, the key must be entered again |
 | `DEBUG`, `SECURE_COOKIES`, `LOG_LEVEL` | `0`, `1` without debug, `INFO` | |
 | `MEDIA_ROOT` | `/data/media` in the image | uploaded files |
 | `ENROLLMENT_LINK_DAYS` | `14` | enrollment link validity |
@@ -96,6 +98,7 @@ app/                  the Django app (one image for all instances)
   vot/                voting on agenda items: code-verified votes, votes recorded in the room, counting by apartments and shares
   consultari/         consultations: non-binding polls of the owners' opinion, named or anonymous
   probleme/           problem reports: about the app (to the support team) or the building (to the president)
+  asistent/           the president's assistant: drafts prepared by an LLM with the president's own API key
   core/               home page, /healthz, demo reset, styles
   Dockerfile
 deploy/local/         database init for local docker compose
@@ -203,6 +206,20 @@ For "I acknowledge" and for votes, a password login followed by a click is not e
 - **Which language a page uses**: a signed-in user's choice from their profile (`User.limba`, `POST /profil/limba/`); if they never chose, the association's default (`Asociatie.limba_implicita`, set by the president on the association page); before signing in, the language cookie set by the RO/EN switcher (`/i18n/setlang/`), otherwise the browser's `Accept-Language`, otherwise Romanian. `core.middleware.LimbaUtilizator` applies this after authentication and keeps the cookie in sync.
 - **Messages to people** (notices, reminders, document notifications, one-time codes) are written in the recipient's language (`core.limba.pentru_persoana`); invitations use the association's default, because the person has no account yet. SMS stay without diacritics. Pages opened from a personal link (`/c/<token>/`, `/d/<token>/`, `/p/<token>/`) start in the recipient's language unless the visitor already picked one.
 - **What always stays Romanian**: official documents and their printouts (notice, signed notice list, minutes, acknowledgement sheet, registers, residents' register pages — `core.limba.romana`), generated minutes text, frozen vote results, register entries and the audit log, which are stored data. The consent text a person agrees to is stored in Romanian; English users also see an informative translation next to it.
+
+### 6.8 The president's assistant (`asistent` app)
+
+Prepares **drafts**; the president checks them and saves. First task: importing owners from photos of a paper list. The president turns it on, gives their own API key, chooses the model and sets a monthly limit; nobody else sees it (`configureaza_asistent`, `foloseste_asistent`).
+
+- **It cannot act.** The model gets no tools and no access to the app: photos go in, one JSON object in a fixed schema comes out (`asistent/lista.py`). The answer is cleaned and kept as a `Ciorna`, apart from the records. Saving goes through the CSV import's own code (`asociatie.servicii.importa_randuri`). So text in a photo that tries to give instructions can at most produce a wrong draft. The import sends no invitations and never changes existing people or filled-in apartment details.
+- **What the president must check** (`lista.analizeaza`, on the server at every step): fields the model marked as unclear, contacts that belong to someone else, apartments that already have another owner, invalid values. The import is refused while any is open.
+- **API key**: asked for together with the president's password and tested before it is saved (a model lookup: no data, no cost). Stored encrypted (`asistent/criptare.py`; the secret is in the environment, not in the database), never shown again except for its last 4 characters. When the mandate of the president who gave it ends, the key is deleted and the assistant turns off (`asistent/signals.py`).
+- **Background work without a permanent worker**: a new draft starts `manage.py asistent_lucreaza`, which reads the waiting drafts one at a time and exits. The page reloads until the draft is ready. A draft whose process died becomes "failed", with a retry button. The key test also runs in a short process, so the provider's SDK (about 70 MB) is never loaded in the web processes.
+- **Photos**: JPG, PNG, WebP or HEIC, at most 6 of 15 MB. Before anything is sent or shown they are turned upright, resized and re-encoded without metadata (location, phone model). Deleted after the import, when the draft is given up, or after 7 days; unfinished drafts after 30 (`servicii.curata`, called from the home page; also `manage.py asistent_curata`).
+- **Monthly limit**: the most a request can cost is reserved before it is sent, and what is left of the limit caps the answer's length; afterwards the reservation is replaced by the estimate from the reported tokens (`Consum`, prices in `asistent/furnizori.py`).
+- **Provider**: Anthropic (`furnizori.Anthropic`): "Accurate" = Claude Opus 5.6, "Economical" = Claude Sonnet 5.6. Server-side fallback is on: if a safety filter declines by mistake, Anthropic retries on another of its models. Another provider = a class with the same two methods. The container needs outbound access to `api.anthropic.com`.
+- **Audit log**: settings, key changes, each request and each import; never the key or the photos' content. The application log gets only error types and request ids.
+- **Demo**: a fictional list with a ready answer. No key can be entered, nothing can be uploaded and nothing is sent.
 
 ## 7. Email (SMTP)
 

@@ -7,6 +7,7 @@
   {% if poate.gestioneaza_proprietari %}
   <div class="row-flex">
     <a class="btn btn-outline" href="{% url 'import' %}">{% translate "Importă CSV" %}</a>
+    {% if asistent_stare == "activ" %}<a class="btn btn-outline" href="{% url 'asistent_import' %}">{% translate "Importă din poză" %}</a>{% endif %}
     <a class="btn btn-primary" href="{% url 'apartament_nou' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Apartament nou" %}</a>
   </div>{% endif %}
 </header>

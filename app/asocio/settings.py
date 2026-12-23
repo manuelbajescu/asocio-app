@@ -30,6 +30,10 @@ ASOCIO_BASE_URL = env("ASOCIO_BASE_URL", f"https://{ASOCIO_SLUG}.{ASOCIO_DOMAIN}
 ASOCIO_VERSION = env("ASOCIO_VERSION", "dev")
 # Where reports about the app itself go ("Report a problem"). Empty: users can only write to the president.
 ASOCIO_SUPPORT_EMAIL = env("ASOCIO_SUPPORT_EMAIL", "")
+# The president's assistant (asistent app). It still starts off: the president turns it on and gives their own API key.
+ASSISTANT_ENABLED = env_bool("ASSISTANT_ENABLED", True)
+# Encrypts that key in the database. Empty: derived from SECRET_KEY. Changing it means entering the key again.
+ASSISTANT_ENCRYPTION_KEY = env("ASSISTANT_ENCRYPTION_KEY", "")
 ENROLLMENT_LINK_DAYS = int(env("ENROLLMENT_LINK_DAYS", "14"))
 PASSWORD_RESET_LINK_HOURS = int(env("PASSWORD_RESET_LINK_HOURS", "24"))
 # Self-service resets per account in 24 hours (each one is a billed email/SMS).
@@ -91,6 +95,7 @@ INSTALLED_APPS = [
     "vot",
     "consultari",
     "probleme",
+    "asistent",
     "core",
 ]
 
@@ -174,6 +179,8 @@ MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 # Uploaded files (e.g. scanned consents) are not public: they are served only through views that check permissions.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+# The assistant's review form has about 15 fields per person, for up to 200 people.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 4000
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {

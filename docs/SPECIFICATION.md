@@ -114,6 +114,7 @@ A user can hold several roles (e.g. owner + committee member) and belong to seve
 | See the audit log | ✓ | ✓ | ✓ | own actions only |
 | Report a problem (app or building) | app only | ✓ | ✓ | ✓ |
 | See and solve reports about the building | ✓ | – | – | own reports only |
+| Configure and use the assistant (drafts only) | ✓ | – | – | – |
 | Create / open / close a consultation | ✓ | ✓ | – | – |
 | Answer a consultation | as owner | as owner | if asked (board-only consultations) | ✓ |
 | See who answered what (named consultations) | ✓ | ✓ | ✓ | own answer only |
@@ -266,6 +267,7 @@ The exact list of mandatory registers and their form is subject to legal review 
 | **Documents** | Statute, association agreement, regulations, contracts, auditor reports; versions, visibility |
 | **Digital notice board** | Announcements, optionally with acknowledgement |
 | **Notifications** | Push, email, SMS, per-user preferences |
+| **President's assistant** | Optional, off by default. Prepares drafts (first: owner import from photos of a paper list) with an LLM, using the president's own API key. It never decides: the president checks and saves. It does not convene, send, publish, vote, sign or delete, and does not see the residents' book |
 | **Reports** | Participation, decision history, annual activity report for the assembly |
 
 ---

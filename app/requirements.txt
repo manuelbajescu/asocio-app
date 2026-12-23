@@ -3,3 +3,7 @@ psycopg[binary]>=3.2,<4
 dj-database-url>=2.3,<4
 gunicorn>=23,<24
 whitenoise>=6.8,<7
+cryptography>=45          # the assistant's API key, encrypted at rest
+pillow>=11.3,<14          # the assistant's photos
+pillow-heif>=1.1,<2       # iPhone photos (HEIC)
+anthropic>=2.25,<3        # the assistant's provider; loaded only in its background processes

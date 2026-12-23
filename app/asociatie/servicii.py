@@ -288,19 +288,26 @@ def importa_csv(request, continut: bytes):
     reader = csv.DictReader(io.StringIO(text), delimiter=delim)
     if not reader.fieldnames or "apartament" not in [f.strip().lower() for f in reader.fieldnames]:
         return None, [_("Lipsește coloana „apartament”. Folosește modelul de fișier.")]
+    randuri = []
+    for i, rand in enumerate(reader, start=2):
+        r = {(k or "").strip().lower(): (v or "").strip() for k, v in rand.items()}
+        if any(r.values()):
+            randuri.append((_("Rândul {rand}").format(rand=i), r))
+    return importa_randuri(request, randuri, "Import CSV")
+
+
+def importa_randuri(request, randuri, sursa: str):
+    """Save rows given as (label, columns). All or nothing; shared by the CSV import and the assistant."""
     erori, rez = [], {"apartamente": 0, "persoane": 0, "proprietati": 0}
     with transaction.atomic():
-        for i, rand in enumerate(reader, start=2):
-            r = {(k or "").strip().lower(): (v or "").strip() for k, v in rand.items()}
-            if not any(r.values()):
-                continue
+        for eticheta, r in randuri:
             try:
                 _importa_rand(r, rez)
             except (ValueError, TypeError) as exc:
-                erori.append(_("Rândul {rand}: {eroare}").format(rand=i, eroare=exc))
+                erori.append(f"{eticheta}: {exc}")
         if erori:
             transaction.set_rollback(True)
             return None, erori
-    jurnal(request, "import", f"Import CSV: {rez['apartamente']} apartamente noi, {rez['persoane']} persoane noi, "
+    jurnal(request, "import", f"{sursa}: {rez['apartamente']} apartamente noi, {rez['persoane']} persoane noi, "
            f"{rez['proprietati']} proprietăți noi")
     return rez, []

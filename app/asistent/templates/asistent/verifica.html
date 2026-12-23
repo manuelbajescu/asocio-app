@@ -1,0 +1,69 @@
+{% extends "core/base.html" %}
+{% load i18n static %}{% block title %}{% translate "Verifică lista citită din poză" %}{% endblock %}
+{% block content %}
+{% translate "lipsește" as LIPSA %}{% translate "Scara" as L_SCARA %}{% translate "Ap." as L_AP %}{% translate "Nume" as L_NUME %}{% translate "Prenume" as L_PRENUME %}{% translate "Telefon" as L_TEL %}{% translate "E-mail" as L_EMAIL %}{% translate "Etaj" as L_ETAJ %}{% translate "Camere" as L_CAMERE %}{% translate "Suprafață (m²)" as L_SUPR %}{% translate "Cotă-parte (%)" as L_COTA %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{% translate "Verifică lista citită din poză" %}</h1><p>{% translate "Nimic nu e salvat încă în evidență. Corectează direct aici, apoi importă." %}</p></div></header>
+{% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
+<section class="as-verifica">
+  <aside class="card as-poze">
+    <h2>{% if poze|length > 1 %}{% translate "Pozele tale" %}{% else %}{% translate "Poza ta" %}{% endif %}</h2>
+    {% for p in poze %}<a href="{% url 'asistent_poza' p.pk %}" target="_blank" rel="noopener"><img src="{% url 'asistent_poza' p.pk %}" alt="{% blocktranslate trimmed with n=forloop.counter %}Poza {{ n }}. Deschide mărit{% endblocktranslate %}"></a>
+    {% empty %}<p class="small muted">{% translate "Pozele au fost șterse după 7 zile." %}</p>{% endfor %}
+    <p class="caption muted" style="margin:0">{% translate "Apasă pe poză ca s-o mărești. Se șterge după import sau după 7 zile." %}</p>
+    {% if c.date.observatii %}<p class="info-box"><b>{% translate "Observația asistentului:" %}</b> {{ c.date.observatii }}</p>{% endif %}
+  </aside>
+  <form method="post" class="card as-lista" data-asistent-verifica>{% csrf_token %}
+    <div class="card-head as-pad"><h2>{% blocktranslate trimmed count n=randuri|length %}{{ n }} rând{% plural %}{{ n }} rânduri{% endblocktranslate %}, {% blocktranslate trimmed count n=n_apartamente %}{{ n }} apartament{% plural %}{{ n }} apartamente{% endblocktranslate %}</h2>
+      <span class="chip {% if de_verificat %}warn{% else %}good{% endif %}" data-stare role="status" data-ramase="{% translate "{n} de verificat" %}" data-gata="{% translate "Totul e verificat" %}">{% if de_verificat %}{% blocktranslate trimmed with n=de_verificat %}{{ n }} de verificat{% endblocktranslate %}{% else %}{% translate "Totul e verificat" %}{% endif %}</span></div>
+    {% for v in randuri %}
+    <fieldset class="as-rand{% if v.blocat %} neclar{% endif %}{% if v.exista %} exista{% endif %}" data-rand{% if v.erori %} data-erori{% endif %}>
+      <legend class="sr-only">{% blocktranslate trimmed with n=forloop.counter %}Rândul {{ n }}{% endblocktranslate %}</legend>
+      {% if v.exista %}
+      <div class="as-text"><b>{% if v.r.scara %}{{ v.r.scara }} · {% endif %}{% translate "Ap." %} {{ v.r.apartament }}</b> <span>{{ v.r.nume }} {{ v.r.prenume }}</span></div>
+      {% else %}
+      <input type="hidden" name="r{{ v.i }}-prezent" value="1">
+      <div class="as-campuri">
+        {% if cu_scara %}{% include "asistent/_camp.html" with camp="scara" eticheta=L_SCARA val=v.r.scara max=20 clasa="mic" eroare=v.erori.scara %}{% endif %}
+        {% include "asistent/_camp.html" with camp="apartament" eticheta=L_AP val=v.r.apartament max=10 clasa="mic" eroare=v.erori.apartament %}
+        {% include "asistent/_camp.html" with camp="nume" eticheta=L_NUME val=v.r.nume max=100 clasa="" gol=LIPSA eroare=v.erori.nume %}
+        {% include "asistent/_camp.html" with camp="prenume" eticheta=L_PRENUME val=v.r.prenume max=100 clasa="" gol=LIPSA %}
+        {% include "asistent/_camp.html" with camp="telefon" eticheta=L_TEL val=v.r.telefon|telefon max=24 clasa="" mod="tel" gol=LIPSA eroare=v.erori.telefon %}
+        {% include "asistent/_camp.html" with camp="email" eticheta=L_EMAIL val=v.r.email max=254 clasa="" mod="email" gol=LIPSA eroare=v.erori.email %}
+        <label class="as-camp"><span>{% translate "Calitate" %}</span><select name="r{{ v.i }}-calitate"><option value="proprietar">{% translate "Proprietar" %}</option><option value="coproprietar"{% if v.r.calitate == "coproprietar" %} selected{% endif %}>{% translate "Coproprietar" %}</option></select></label>
+        {% if detalii %}
+        {% include "asistent/_camp.html" with camp="etaj" eticheta=L_ETAJ val=v.r.etaj max=10 clasa="mic" %}
+        {% include "asistent/_camp.html" with camp="camere" eticheta=L_CAMERE val=v.r.camere max=2 clasa="mic" mod="numeric" eroare=v.erori.camere %}
+        {% include "asistent/_camp.html" with camp="suprafata" eticheta=L_SUPR val=v.r.suprafata max=10 clasa="mediu" mod="decimal" eroare=v.erori.suprafata %}
+        {% include "asistent/_camp.html" with camp="cota_parte" eticheta=L_COTA val=v.r.cota_parte max=10 clasa="mediu" mod="decimal" eroare=v.erori.cota_parte %}
+        {% endif %}
+      </div>
+      {% for q in v.intrebari %}
+      <div class="as-intrebare" data-intrebare{% if q.camp %} data-camp="r{{ v.i }}-{{ q.camp }}"{% endif %}>
+        {% if q.camp %}
+        <b>{% include "asistent/_neclar.html" with camp=q.camp %}</b>
+        {% for o in q.variante %}<button type="button" class="btn btn-outline btn-sm" data-alege="{% if q.camp == "telefon" %}{{ o|telefon }}{% else %}{{ o }}{% endif %}">{% if q.camp == "telefon" %}{{ o|telefon }}{% else %}{{ o }}{% endif %}</button>{% endfor %}
+        <label class="as-ok"><input type="checkbox" name="r{{ v.i }}-ok" value="{{ q.cheie }}"> {% translate "Am comparat cu hârtia, e corect în câmp" %}</label>
+        {% else %}
+        <b>{% blocktranslate trimmed with proprietari=q.proprietari %}La acest apartament e trecut deja: {{ proprietari }}.{% endblocktranslate %}</b>
+        <label class="as-ok"><input type="checkbox" name="r{{ v.i }}-ok" value="{{ q.cheie }}"> {% translate "Sunt proprietari împreună, adaugă și persoana de aici" %}</label>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <label class="as-ok as-inclus"><input type="checkbox" name="r{{ v.i }}-inclus" {% if v.r.inclus %}checked{% endif %} data-inclus> {% translate "Importă rândul" %}</label>
+      {% endif %}
+      {% for n in v.note %}<p class="caption muted as-nota">{{ n }}</p>{% endfor %}
+    </fieldset>
+    {% endfor %}
+    <div class="as-pad as-final">
+      <p class="caption muted">{% translate "Importul nu trimite nimic proprietarilor. Invitațiile le trimiți tu, după import." %}</p>
+      <div class="row-flex">
+        <button class="btn btn-ghost" form="renunta">{% translate "Renunță la ciornă" %}</button>
+        <button class="btn btn-outline" name="actiune" value="salveaza">{% translate "Salvează ciorna" %}</button>
+        <button class="btn btn-lead" name="actiune" value="importa" data-importa data-scurt="{% translate "Importă" %}"{% if not de_importat %} disabled{% endif %}>{% if not de_importat %}{% translate "Nimic nou de importat" %}{% elif noi %}{% blocktranslate trimmed count n=noi %}Importă {{ n }} persoană nouă{% plural %}Importă {{ n }} persoane noi{% endblocktranslate %}{% else %}{% translate "Importă" %}{% endif %}</button>
+      </div>
+    </div>
+  </form>
+  <form id="renunta" method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% translate "Ștergi ciorna și pozele ei?" %}">{% csrf_token %}</form>
+</section>
+<script src="{% static 'asistent/verifica.js' %}" defer></script>
+{% endblock %}
