@@ -251,7 +251,7 @@ data: 2026-12-23
 - **What is kept** (`Acceptare`, never changed or deleted): version, date, the exact text and its SHA-256, the president's name, the association's identification data at that moment, time and IP address; plus an audit-log entry. The agreement is the association's, so a new president isn't asked again. The form carries the text's hash: if the text changed since the page was opened, it must be read again.
 - A text that still contains `[de completat` ("to fill in") is treated as missing. The demo shows the agreement but doesn't ask for it.
 - `manage.py statistici` has the accepted version and the time, never who accepted.
-- The file's HTML is shown as it is, so it must come from whoever runs the server. It stays in Romanian.
+- Only plain formatting from the file is shown (headings, paragraphs, lists, tables, bold); anything else is dropped (`templatetags/acord.py`). The text stays in Romanian.
 
 ## 7. Email (SMTP)
 

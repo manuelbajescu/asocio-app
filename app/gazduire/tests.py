@@ -9,6 +9,7 @@ from core.statistici import statistici
 
 from .models import Acceptare
 from .servicii import citeste, curent
+from .templatetags.acord import text_acord
 
 TEXT = '---\nversiune: "{v}"\ndata: 2026-12-23\n---\n<h2>1. Părțile</h2>\n<p>{t}</p>\n'
 
@@ -118,3 +119,8 @@ class AcordTests(Baza):
         self.client.force_login(self.u_pres)
         self._accepta()
         self.assertEqual(set(statistici()["acord"]), {"versiune", "amprenta", "acceptat_la"})
+
+    def test_din_text_ramane_doar_formatarea(self):
+        self.assertEqual(
+            text_acord('<h2 id="a" onclick="x()">A &amp; B</h2><script>rau()</script><p style="x">1 &lt; 2<img src=x></p>'),
+            '<h2 id="a">A &amp; B</h2><p>1 &lt; 2</p>')

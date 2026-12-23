@@ -26,8 +26,18 @@ class AcordGazduire:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        if (request.method != "GET" or request.resolver_match.url_name in LIBERE
-                or request.headers.get("x-requested-with") or servicii.curent() is None
-                or not request.user.is_authenticated or not poate(request.user, "accepta_acordul_gazduirii")):
-            return None
-        return redirect("acord_gazduire") if servicii.asteapta() == "prima" else None
+        if self._pagina_oprita(request) and self._mai_are_de_acceptat(request.user):
+            return redirect("acord_gazduire")
+        return None
+
+    @staticmethod
+    def _pagina_oprita(request) -> bool:
+        if request.method != "GET" or request.headers.get("x-requested-with"):
+            return False
+        return request.resolver_match.url_name not in LIBERE
+
+    @staticmethod
+    def _mai_are_de_acceptat(user) -> bool:
+        if servicii.curent() is None or not user.is_authenticated:
+            return False
+        return poate(user, "accepta_acordul_gazduirii") and servicii.asteapta() == "prima"

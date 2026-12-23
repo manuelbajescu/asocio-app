@@ -48,8 +48,8 @@ def citeste(continut: str) -> Acord:
 def _din_fisier(cale: str, _modificat: int) -> Acord | None:
     try:
         acord = citeste(Path(cale).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        log.error("The hosting agreement can't be read: %s", exc)
+    except (OSError, ValueError):
+        log.exception("The hosting agreement can't be read")
         return None
     if DE_COMPLETAT in acord.html:
         log.warning("The hosting agreement still has blanks to fill in; it is not shown.")

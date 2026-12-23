@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}
-{% load i18n %}{% block title %}{% translate "Acordul de prelucrare a datelor" %}{% endblock %}
+{% load i18n acord %}{% block title %}{% translate "Acordul de prelucrare a datelor" %}{% endblock %}
 {% block content %}
 <header class="page-head"><div><a class="crumb no-print" href="{% url 'asociatie' %}">{% translate "← Asociația" %}</a><h1>{% translate "Acordul de prelucrare a datelor" %}</h1>
 <p>{% blocktranslate trimmed with v=x.versiune data=x.data_versiunii|date:"j F Y"|lower_ro %}Versiunea {{ v }}, din {{ data }}{% endblocktranslate %}</p></div>
@@ -12,5 +12,5 @@
   <dt>{% translate "Acceptat la" %}</dt><dd>{{ x.acceptat_la|date:"j F Y, H:i"|lower_ro }}</dd>
   <dt>{% translate "Amprenta SHA-256" %}</dt><dd class="mono" style="font-size:12px">{{ x.amprenta }}</dd>
 </dl></section>
-<section class="card doc-text acord-text" lang="ro">{{ x.text|safe }}</section>
+<section class="card doc-text acord-text" lang="ro">{{ x.text|text_acord }}</section>
 {% endblock %}
