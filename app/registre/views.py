@@ -291,16 +291,7 @@ def cladire(request):
 def eveniment_nou(request):
     form = EvenimentForm(request.POST or None, request.FILES or None, initial={"data": timezone.localdate()})
     if request.method == "POST" and form.is_valid():
-        d = {k: v for k, v in form.cleaned_data.items() if k != "fisier"}
-        with transaction.atomic():
-            ev = EvenimentTehnic.adauga(utilizator=request.user, **d)
-            if form.cleaned_data.get("fisier"):
-                ev.fisier = form.cleaned_data["fisier"]
-                ev.save(update_fields=["fisier"])
-                Operatie.consemneaza("teh", ev.ref, Operatie.Tip.DATE, {
-                    "inainte": {"fisier": ""}, "dupa": {"fisier": ev.fisier.name}},
-                    utilizator=request.user, motiv="Fișier atașat la înscriere")
-        jurnal(request, "carte_tehnica", f"Eveniment nou în cartea tehnică: nr. {ev.numar}, {ev.titlu}")
+        ev = servicii.inscrie_eveniment(request, form.cleaned_data)
         messages.success(request, _("Evenimentul a fost înscris în jurnal cu nr. {numar}.").format(numar=ev.numar))
         return redirect("eveniment", pk=ev.pk)
     return render(request, TPL_FORM, {"titlu": _("Eveniment nou în cartea tehnică"), "form": form,
@@ -393,16 +384,7 @@ def corespondenta_noua(request):
         initial.update({"raspuns_la": request.GET["raspuns_la"], "directie": "iesire"})
     form = CorespondentaForm(request.POST or None, request.FILES or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        d = {k: v for k, v in form.cleaned_data.items() if k != "fisier"}
-        with transaction.atomic():
-            c = Corespondenta.adauga(utilizator=request.user, **d)
-            if form.cleaned_data.get("fisier"):
-                c.fisier = form.cleaned_data["fisier"]
-                c.save(update_fields=["fisier"])
-                Operatie.consemneaza("cor", c.ref, Operatie.Tip.DATE, {
-                    "inainte": {"fisier": ""}, "dupa": {"fisier": c.fisier.name}},
-                    utilizator=request.user, motiv="Fișier atașat la înscriere")
-        jurnal(request, "corespondenta", f"Corespondență înregistrată cu nr. {c.nr_complet}: {c.obiect}")
+        c = servicii.inregistreaza_corespondenta(request, form.cleaned_data)
         messages.success(request, _("Înregistrat cu nr. {nr_complet}. Scrie numărul pe document.").format(nr_complet=c.nr_complet))
         return redirect(f"{reverse('registre')}?r=cor")
     return render(request, TPL_FORM, {"titlu": _("Înregistrează corespondență"), "form": form,

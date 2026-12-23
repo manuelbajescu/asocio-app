@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-head">
   <div><h1>{% translate "Consultări" %}</h1><p>{% if vede_tot %}{% translate "Afli părerea proprietarilor înainte de o decizie. Consultările nu au valoare juridică și nu înlocuiesc votul din adunarea generală." %}{% else %}{% translate "Conducerea asociației îți cere părerea. Durează un minut și ajută la decizii mai bune." %}{% endif %}</p></div>
-  {% if poate_gestiona %}<a class="btn btn-primary" href="{% url 'consultare_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Consultare nouă" %}</a>{% endif %}
+  {% if poate_gestiona %}<div class="row-flex">{% include "asistent/_buton.html" with cod="consultare" %}<a class="btn btn-primary" href="{% url 'consultare_noua' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Consultare nouă" %}</a></div>{% endif %}
 </header>
 
 {% if de_raspuns %}

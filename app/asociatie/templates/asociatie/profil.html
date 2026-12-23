@@ -59,7 +59,7 @@
     {% include "asociatie/_limba.html" %}
     {% if asistent_stare %}<section class="card">
       <h2>{% translate "Asistent" %}</h2>
-      <p class="small muted">{% translate "Citește o listă de proprietari dintr-o poză și îți pregătește importul. Tu verifici și salvezi." %}</p>
+      <p class="small muted">{% translate "Îi scrii sau îi arăți într-o poză ce ai nevoie și îți pregătește ciorna. Tu verifici, hotărăști și salvezi." %}</p>
       <a class="btn btn-outline" href="{% if asistent_stare == "activ" %}{% url 'asistent' %}{% else %}{% url 'asistent_setari' %}{% endif %}">{% if asistent_stare == "activ" %}{% translate "Deschide asistentul" %}{% else %}{% translate "Vezi cum îl pornești" %}{% endif %}</a>
     </section>{% endif %}
     <section class="card">

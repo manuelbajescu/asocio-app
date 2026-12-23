@@ -10,6 +10,11 @@ Images are written to docs/guides/img/. Some steps change the demo data
 (a vote is started to show the code screen), so reset the demo before
 running the script again.
 
+The assistant's entry form and settings look different on the demo (nothing can be typed there), so those pictures
+need an instance without ASOCIO_DEMO, holding a copy of the demo data and a made-up key (see docs/guides/README.md):
+
+    python docs/guides/tools/capture.py --fara-demo --base http://localhost:8001
+
 Not covered: comun-parola-noua (the new password page) needs a reset link
 from a real request, so it was taken by hand.
 """
@@ -125,6 +130,13 @@ def _dovada_semnatura(p):
     p.add_style_tag(content=ASCUNDE)
 
 
+def _asistent_exemplu(p):
+    """Ask the assistant for the demo's ready-made example and wait for the draft."""
+    p.click("main form button.btn-primary")
+    p.wait_for_load_state()
+    p.add_style_tag(content=ASCUNDE)
+
+
 CADRE = [
     # Shared screens
     ("comun-autentificare", None, "/autentificare/", MOBIL, {}),
@@ -178,6 +190,12 @@ CADRE = [
     ("presedinte-carte-imobil", PRES, "/registre/cartea-de-imobil/", DESKTOP, {}),
     ("presedinte-mesaje", PRES, "/mesaje/", DESKTOP, {}),
     ("presedinte-jurnal", PRES, JURNAL, DESKTOP, {}),
+    ("presedinte-asistent", PRES, "/asistent/", DESKTOP, {"fara_demo": True}),
+    ("presedinte-asistent-setari", PRES, "/asistent/setari/", DESKTOP, {"fara_demo": True}),
+    ("presedinte-asistent-sedinta", PRES, "/asistent/nou/sedinta/", DESKTOP, {"action": _asistent_exemplu}),
+    ("presedinte-asistent-pv", PRES, "/asistent/nou/pv/", DESKTOP, {"action": _asistent_exemplu}),
+    ("presedinte-asistent-date", PRES, "/asistent/nou/date/", DESKTOP, {"action": _asistent_exemplu}),
+    ("presedinte-asistent-lista", PRES, "/asistent/import/", DESKTOP, {"action": _asistent_exemplu}),
     # Executive committee member (desktop)
     ("comitet-tablou", COM, "/", DESKTOP, {}),
     ("comitet-sedinta", COM, "/sedinte/5/", DESKTOP, {}),
@@ -229,14 +247,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8000")  # NOSONAR - local dev server
     ap.add_argument("--only", default="", help="comma-separated file names")
+    ap.add_argument("--fara-demo", action="store_true", help="only the pictures that need an instance without ASOCIO_DEMO")
     a = ap.parse_args()
     only = {x for x in a.only.split(",") if x}
     OUT.mkdir(exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None,
+                                     env={**os.environ, "LANGUAGE": "ro"})  # Romanian date and time fields
         sesiuni = {}
         for nume, rol, cale, vp, opt in CADRE:
-            if only and nume not in only:
+            if (only and nume not in only) or bool(opt.get("fara_demo")) != a.fara_demo:
                 continue
             cheie = (rol, vp["width"])
             if cheie not in sesiuni:

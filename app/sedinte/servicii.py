@@ -331,7 +331,7 @@ def incepe(request, s: Sedinta):
     jurnal(request, "sedinta_inceputa", f"A început: {s}. Prezența se înregistrează în aplicație.")
 
 
-def _vot_inchis(pt):
+def vot_inchis(pt):
     """The item's frozen vote (voting module), if there was one."""
     from vot.models import VotPunct
 
@@ -352,7 +352,7 @@ def incheie(request, s: Sedinta):
         pv = ProcesVerbal.objects.create(sedinta=s, continut=genereaza_continut_pv(s), redactat_de=request.user)
         tip = Hotarare.Tip.HOTARARE_AG if s.este_ag else Hotarare.Tip.DECIZIE_COMITET
         for pt in s.puncte_acceptate().filter(tip=PunctOrdineZi.Tip.VOT):
-            vp = _vot_inchis(pt)
+            vp = vot_inchis(pt)
             if vp is None:
                 Hotarare.objects.create(proces_verbal=pv, punct=pt, tip=tip, text=f"Privind: {pt.titlu}. …")
             elif vp.adoptat:
@@ -373,15 +373,37 @@ def anuleaza(request, s: Sedinta, motiv):
     jurnal(request, "sedinta_anulata", f"Anulată: {s}. Motiv: {motiv}")
 
 
+# --- Preparation --------------------------------------------------------------
+
+def creeaza(request, form) -> Sedinta:
+    """A new draft meeting from the validated SedintaForm."""
+    s = form.save(commit=False)
+    s.creata_de = request.user
+    s.save()
+    jurnal(request, "sedinta_creata", f"Ședință nouă (ciornă): {s}")
+    return s
+
+
+def salveaza_punct(request, s: Sedinta, form, nou: bool) -> PunctOrdineZi:
+    pt = form.save(commit=False)
+    pt.sedinta = s
+    if nou:
+        pt.ordine = (s.puncte.aggregate(m=Max("ordine"))["m"] or 0) + 1
+    pt.save()
+    jurnal(request, "ordine_de_zi", f"{'Adăugat' if nou else 'Modificat'} pe ordinea de zi a ședinței {s}: {pt.titlu}")
+    return pt
+
+
 # --- Minutes ------------------------------------------------------------------
 
-def genereaza_continut_pv(s: Sedinta) -> str:
-    """Draft minutes text: an official document, always in Romanian."""
+def genereaza_continut_pv(s: Sedinta, discutii: dict | None = None, alte: str = "") -> str:
+    """Draft minutes text: an official document, always in Romanian. `discutii` (item pk → text) replaces the
+    secretary's notes where given; `alte` is what was discussed besides the agenda."""
     with translation.override(settings.LANGUAGE_CODE):
-        return _genereaza_continut_pv(s)
+        return _genereaza_continut_pv(s, discutii or {}, alte)
 
 
-def _genereaza_continut_pv(s: Sedinta) -> str:
+def _genereaza_continut_pv(s: Sedinta, discutii: dict, alte: str) -> str:
     a = Asociatie.curenta()
     c = cvorum.calculeaza(s)
     st = statistici_convocare(s)
@@ -422,9 +444,9 @@ def _genereaza_continut_pv(s: Sedinta) -> str:
     rand += ["", "4. Desfășurarea ședinței"]
     for i, pt in enumerate(puncte, 1):
         rand.append(f"Punctul {i}. {pt.titlu}")
-        rand.append(pt.note_secretar.strip() or "[Discuțiile și propunerile, pe scurt.]")
+        rand.append((discutii.get(pt.pk) or pt.note_secretar).strip() or "[Discuțiile și propunerile, pe scurt.]")
         if pt.tip == PunctOrdineZi.Tip.VOT:
-            vp = _vot_inchis(pt)
+            vp = vot_inchis(pt)
             if vp is None:
                 rand.append("[Rezultatul votului și textul hotărârii se completează mai jos, la hotărâri.]")
             else:
@@ -434,6 +456,8 @@ def _genereaza_continut_pv(s: Sedinta) -> str:
                                "Propunerea nu a întrunit majoritatea necesară.")
                             + " [Calcul orientativ, de confirmat de președintele de ședință.]")
         rand.append("")
+    if alte.strip():
+        rand += ["Alte discuții", alte.strip(), ""]
     rand += [
         f"{organ} a adoptat hotărârile consemnate în secțiunea „Hotărâri” a acestui proces-verbal."
         if s.este_ag else "Comitetul executiv a adoptat deciziile consemnate în secțiunea „Decizii”.",

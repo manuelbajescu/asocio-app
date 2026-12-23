@@ -3,7 +3,7 @@
 {% block content %}
 <header class="page-head">
   <div><h1>{% translate "Documente" %}</h1><p>{% if vede_tot %}{% translate "Statut, regulamente, hotărâri, contracte și rapoarte, cu dovada că fiecare proprietar a fost informat." %}{% else %}{% translate "Documentele asociației. Unde ți se cere, confirmă că le-ai citit." %}{% endif %}</p></div>
-  {% if poate_publica %}<a class="btn btn-primary" href="{% url 'document_nou_general' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Document nou" %}</a>{% endif %}
+  {% if poate_publica %}<div class="row-flex">{% include "asistent/_buton.html" with cod="document" %}<a class="btn btn-primary" href="{% url 'document_nou_general' %}">{% include "core/_icon.html" with i="plus" size=18 %}{% translate "Document nou" %}</a></div>{% endif %}
 </header>
 
 {% if de_confirmat %}

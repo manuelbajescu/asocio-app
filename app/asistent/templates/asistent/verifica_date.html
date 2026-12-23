@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% load i18n static %}{% block title %}{{ sarcina.titlu }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><a class="crumb" href="{% url 'asistent' %}">← {% translate "Asistent" %}</a><h1>{{ sarcina.titlu }}: {% translate "verifică ciorna" %}</h1><p>{% translate "Bifează ce accepți. Restul rămâne cum e acum în evidență." %}</p></div></header>
+{% for e in erori %}<p class="error">{{ e }}</p>{% endfor %}
+<section class="as-verifica">
+  {% include "asistent/_sursa.html" %}
+  <form method="post" class="card as-lista" data-ciorna>{% csrf_token %}
+    {% for v in randuri %}
+    <fieldset class="as-rand{% if v.blocat or v.r.variante and not v.r.inclus %} neclar{% endif %}" data-rand>
+      <legend class="sr-only">{% blocktranslate trimmed with n=forloop.counter %}Schimbarea {{ n }}{% endblocktranslate %}</legend>
+      <input type="hidden" name="r{{ v.i }}-prezent" value="1">
+      <p style="margin:0 0 6px">{% if v.tinta %}<a href="{{ v.url }}"><b>{{ v.descriere }}</b></a>{% else %}<b>{% if v.r.apartament %}{% translate "Ap." %} {{ v.r.apartament }}{% if v.r.scara %} · {% translate "Sc." %} {{ v.r.scara }}{% endif %}{% endif %} {{ v.r.persoana }}</b>{% endif %}</p>
+      {% if v.candidati %}<label class="as-camp lat"><span>{% translate "Despre cine e vorba?" %}</span><select name="r{{ v.i }}-tinta"><option value="">{% translate "Alege" %}</option>{% for cheie, text in v.candidati %}<option value="{{ cheie }}">{{ text }}</option>{% endfor %}</select></label>{% elif v.r.tinta %}<input type="hidden" name="r{{ v.i }}-tinta" value="{{ v.r.tinta }}">{% endif %}
+      <div class="as-schimbare">
+        <div><span class="caption muted">{{ v.eticheta }}, {% translate "acum" %}</span><span>{% if v.tinta %}{{ v.vechi|default:"–" }}{% else %}?{% endif %}</span></div>
+        <span aria-hidden="true">→</span>
+        <label class="as-camp"><span>{{ v.eticheta }}, {% translate "nou" %}</span><input name="r{{ v.i }}-valoare" id="r{{ v.i }}-valoare" value="{{ v.nou }}" maxlength="254" autocomplete="off"{% if v.eroare and v.tinta %} aria-invalid="true"{% endif %}{% if v.la_fel or v.cont %} readonly{% endif %}></label>
+      </div>
+      {% if v.eroare %}<small class="as-eroare">{{ v.eroare }}</small>{% endif %}
+      {% if v.variante %}<div class="as-intrebare" data-camp="r{{ v.i }}-valoare"><b>{% translate "Valoarea e neclară. Care e corectă?" %}</b>{% for val, text in v.variante %}<button type="button" class="btn btn-outline btn-sm" data-alege="{{ text }}">{{ text }}</button>{% endfor %}</div>{% endif %}
+      {% if v.la_fel %}<p class="caption muted as-nota">{% translate "E deja așa în aplicație." %}</p>
+      {% elif v.cont %}<p class="caption muted as-nota">{% translate "Persoana are cont și intră cu acest contact, așa că asistentul nu îl schimbă." %} <a href="{{ v.url }}">{% translate "Îl schimbi tu, din pagina persoanei" %}</a>.</p>
+      {% else %}<label class="as-ok as-inclus"><input type="checkbox" name="r{{ v.i }}-inclus" {% if v.r.inclus %}checked{% endif %} data-inclus> {% translate "Accept schimbarea" %}</label>{% endif %}
+    </fieldset>
+    {% endfor %}
+    <div class="as-pad as-final">
+      <p class="caption muted">{% translate "Dacă se schimbă un e-mail sau un telefon, acordul de comunicare pe acel canal se retrage și trebuie dat din nou." %}</p>
+      <div class="row-flex">
+        <button class="btn btn-ghost" form="renunta">{% translate "Renunță la ciornă" %}</button>
+        <button class="btn btn-outline" name="actiune" value="pastreaza" formnovalidate>{% translate "Salvează ciorna" %}</button>
+        <button class="btn btn-lead" name="actiune" value="salveaza">{% translate "Salvează schimbările bifate" %}</button>
+      </div>
+    </div>
+  </form>
+  <form id="renunta" method="post" action="{% url 'asistent_renunta' c.cod %}" data-confirm="{% translate "Ștergi ciorna și pozele ei?" %}">{% csrf_token %}</form>
+</section>
+<script src="{% static 'asistent/ciorna.js' %}" defer></script>
+{% endblock %}

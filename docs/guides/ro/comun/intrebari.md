@@ -10,7 +10,7 @@ Așteaptă un minut, verifică dosarul de spam la e-mail, apoi alege celălalt c
 Anunță președintele. Noul contact trebuie confirmat din nou înainte să primești convocări pe el.
 
 **Cine îmi vede datele?**
-Contactele tale le vede doar președintele. Membrii comitetului și cenzorul văd apartamentele și numele proprietarilor, fără contacte. Pagina apartamentului tău din cartea de imobil o vezi doar tu și președintele. Fiecare acțiune importantă rămâne în jurnalul de audit al asociației.
+Contactele tale le vede doar președintele. Membrii comitetului și cenzorul văd apartamentele și numele proprietarilor, fără contacte. Pagina apartamentului tău din cartea de imobil o vezi doar tu și președintele. Fiecare acțiune importantă rămâne în jurnalul de audit al asociației. Dacă președintele folosește asistentul opțional, textul și pozele pe care i le dă, cu datele din ele, ajung și la furnizorul modelului de inteligență artificială (Anthropic), care le poate prelucra în afara Uniunii Europene.
 
 **Pot folosi aplicația doar pe telefon?**
 Da. Asocio funcționează în browserul telefonului, fără să instalezi nimic. Pe calculator ai aceleași funcții, cu meniul în stânga.

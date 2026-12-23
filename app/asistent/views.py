@@ -1,4 +1,4 @@
-"""The president's assistant: drafts, the review of a list read from photos, settings."""
+"""The president's assistant: requests, the review of each kind of draft, settings."""
 from functools import wraps
 
 from django.conf import settings
@@ -15,10 +15,13 @@ from asociatie.models import Scara
 from asociatie.permisiuni import cere
 
 from . import lista, servicii
-from .demo import ciorna_demo
-from .forms import CheieForm, ListaForm, PreferinteForm
-from .furnizori import MESAJE
+from .demo import ciorna_demo, exemplu
+from .forms import CerereForm, CheieForm, ListaForm, PreferinteForm
+from .furnizori import MESAJE, EroareFurnizor
 from .models import Ciorna, Poza, SetariAsistent
+from .sarcini import RASPUNS, SARCINI, dirijare
+from .sarcini.formulare import SarcinaFormular, pune_poza
+from .sarcini.pv import sedinte_posibile
 
 
 def _daca_exista(view):
@@ -52,16 +55,52 @@ def _consum(s):
 
 # --- Drafts ------------------------------------------------------------------------------------
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 @folosire
 def asistent(request):
+    """The free request, the tasks and the drafts."""
+    form = CerereForm(request.POST or None, request.FILES or None)
+    if request.method == "POST":
+        if settings.ASOCIO_DEMO:
+            return redirect("asistent")
+        if form.is_valid():
+            return _creeaza(request, form)
     servicii.expira()
-    ciorne = list(Ciorna.objects.all()[:50])
+    ciorne = list(Ciorna.objects.select_related("sedinta")[:50])
     for c in ciorne:
-        if c.stare == Ciorna.Stare.GATA:
-            c.de_verificat = sum(v["blocat"] for v in lista.analizeaza(c.randuri))
+        if c.stare == Ciorna.Stare.GATA and c.sarcina in SARCINI:
+            c.de_verificat = SARCINI[c.sarcina].de_verificat(c)
     return render(request, "asistent/asistent.html", {
-        "nav": "asistent", "ciorne": ciorne, "consum": _consum(SetariAsistent.curente())})
+        "nav": "asistent", "form": form, "max_poze": servicii.MAX_POZE, "sarcini": SARCINI.values(), "ciorne": ciorne,
+        "consum": _consum(SetariAsistent.curente())})
+
+
+def _creeaza(request, form, sarcina=""):
+    d = form.cleaned_data
+    c = servicii.creeaza_ciorna(request, d["poze"], d["text"].strip(), sarcina, d.get("sedinta"))
+    return redirect("asistent_ciorna", cod=c.cod)
+
+
+@require_http_methods(["GET", "POST"])
+@folosire
+def cerere_noua(request, cod):
+    """A request for a task chosen by the president."""
+    if cod == "lista":
+        return redirect("asistent_import")
+    sarcina = SARCINI.get(cod)
+    if sarcina is None and not (settings.ASOCIO_DEMO and cod == RASPUNS):
+        raise Http404
+    ctx = {"nav": "asistent", "sarcina": sarcina, "max_poze": servicii.MAX_POZE,
+           "fara_sedinta": bool(sarcina and sarcina.cu_sedinta) and not sedinte_posibile().exists()}
+    if settings.ASOCIO_DEMO:  # the demo's password is public: a ready example, nothing sent
+        if request.method == "POST" and not ctx["fara_sedinta"]:
+            return redirect("asistent_ciorna", cod=ciorna_demo(request.user, cod).cod)
+        return render(request, "asistent/cerere_noua.html", {**ctx, "exemplu": exemplu(cod)})
+    form = CerereForm(request.POST or None, request.FILES or None, sarcina=sarcina,
+                      initial={"sedinta": request.GET.get("sedinta")})
+    if request.method == "POST" and form.is_valid():
+        return _creeaza(request, form, cod)
+    return render(request, "asistent/cerere_noua.html", {**ctx, "form": form})
 
 
 @require_http_methods(["GET", "POST"])
@@ -73,7 +112,8 @@ def lista_noua(request):
         return render(request, "asistent/lista_noua.html", {"nav": "asistent"})
     form = ListaForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        c = servicii.creeaza_ciorna(request, form.cleaned_data["poze"], form.cleaned_data["scara"].strip())
+        c = servicii.creeaza_ciorna(request, form.cleaned_data["poze"], sarcina="lista",
+                                    scara=form.cleaned_data["scara"].strip())
         return redirect("asistent_ciorna", cod=c.cod)
     return render(request, "asistent/lista_noua.html", {
         "nav": "asistent", "form": form, "max_poze": servicii.MAX_POZE, "scari": Scara.objects.all()})
@@ -83,19 +123,107 @@ def lista_noua(request):
 @folosire
 def ciorna(request, cod):
     servicii.expira()
-    c = Ciorna.objects.filter(cod=cod).first()
-    if c is None:  # imported or given up, perhaps from another tab
-        messages.info(request, _("Ciorna nu mai există. A fost deja importată sau ștearsă."))
-        return redirect("asistent")
+    c = Ciorna.objects.filter(cod=cod).select_related("sedinta").first()
+    if c is None:  # saved or given up, perhaps from another tab
+        return _nu_mai_exista(request)
     if c.stare != Ciorna.Stare.GATA:
-        return render(request, "asistent/in_curs.html", {
-            "nav": "asistent", "c": c, "mesaj": MESAJE.get(c.eroare, MESAJE["intrerupta"])})
+        return _in_curs(request, c, c.eroare)
+    if c.sarcina == RASPUNS:
+        return render(request, "asistent/raspuns.html", {
+            "nav": "asistent", "c": c, "poze": c.poze.filter(pregatita=True),
+            "linkuri": dirijare.linkuri(c.date.get("pagini", []))})
+    sarcina = SARCINI[c.sarcina]
+    if sarcina.cu_sedinta and not sedinte_posibile().filter(pk=c.sedinta_id).exists():
+        return _in_curs(request, c, "sedinta")  # published, or cancelled, since the draft was made
+    if isinstance(sarcina, SarcinaFormular):
+        return _verifica_formular(request, c, sarcina)
+    if c.sarcina == "lista":
+        return _verifica_lista(request, c)
+    return _verifica_randuri(request, c, sarcina)
+
+
+def _nu_mai_exista(request):
+    messages.info(request, _("Ciorna nu mai există. A fost deja salvată sau ștearsă."))
+    return redirect("asistent")
+
+
+def _in_curs(request, c, eroare):
+    return render(request, "asistent/in_curs.html", {
+        "nav": "asistent", "c": c, "eroare": eroare, "mesaj": MESAJE.get(eroare, MESAJE["intrerupta"]),
+        "sedinte": sedinte_posibile() if eroare == "alege_sedinta" else (),
+        "de_reincercat": eroare not in ("sedinta", "fara_sedinta", "nimic", "nu_e_lista", "poza")})
+
+
+def _pastrata(request, c):
+    messages.success(request, _("Ciorna e salvată. O găsești în pagina asistentului."))
+    return redirect("asistent_ciorna", cod=c.cod)
+
+
+def _verifica_formular(request, c, sarcina):
+    """A draft that is one of the app's forms, filled in."""
+    post = request.method == "POST"
+    forme, randuri = sarcina.deschide(c, request.POST if post else None, request.FILES if post else None)
+    poze = c.poze.filter(pregatita=True)
+    if post and request.POST.get("actiune") != "salveaza":
+        sarcina.pastreaza(c, forme, randuri)
+        c.save(update_fields=["date"])
+        return _pastrata(request, c)
+    alese = [f for f, inclus in randuri if inclus]
+    if post and all([f.is_valid() for f in (*forme, *alese)]):  # a list: every form shows its errors
+        if sarcina.poza_atasata is not None and "cu_poza" in request.POST:
+            pune_poza(c, forme[0])
+        try:
+            with servicii.finalizare(request, c):
+                url, mesaj = sarcina.salveaza(request, forme, alese)
+        except Ciorna.DoesNotExist:
+            return _nu_mai_exista(request)
+        messages.success(request, mesaj)
+        return redirect(url)
+    return render(request, "asistent/verifica_formular.html", {
+        "nav": "asistent", "c": c, "sarcina": sarcina, "forme": forme, "randuri": randuri, "poze": poze,
+        "erori": [_("Mai e ceva de corectat mai jos. Nu am salvat nimic în aplicație.")] if post else [],
+        "lipsa": [] if post else [sarcina.eticheta(forme, n) for n in c.date.get("lipsa", [])],
+        "poza_de_atasat": sarcina.poza_atasata is not None and poze.count() == 1,
+        "cu_poza": "cu_poza" in request.POST if post else sarcina.poza_atasata})
+
+
+def _verifica_randuri(request, c, sarcina):
+    """Minutes, decisions and changes to the records: rows checked by the task itself."""
+    erori, inlocuire = [], c.sarcina == "pv" and sarcina.cere_inlocuire(c)
+    if request.method == "POST":
+        sarcina.pastreaza(c, request.POST)
+        c.save(update_fields=["date"])
+        if request.POST.get("actiune") != "salveaza":
+            return _pastrata(request, c)
+        analiza = sarcina.analizeaza(c)
+        if any(v.get("erori") or v.get("blocat") for v in analiza):
+            erori.append(_("Mai e ceva de corectat mai jos. Nu am salvat nimic în aplicație."))
+        elif inlocuire and "inlocuieste" not in request.POST:
+            erori.append(_("Textul din proiect a fost modificat de mână. Bifează jos dacă vrei să-l înlocuiești."))
+        elif c.sarcina != "pv" and not any(v["de_salvat"] if "de_salvat" in v else v["r"]["inclus"] for v in analiza):
+            erori.append(_("Nu ai bifat nimic de salvat."))
+        else:
+            try:
+                with servicii.finalizare(request, c):
+                    url, mesaj = sarcina.salveaza(request, c)
+            except Ciorna.DoesNotExist:
+                return _nu_mai_exista(request)
+            except EroareFurnizor as exc:
+                return _in_curs(request, c, exc.cod)
+            messages.success(request, mesaj)
+            return redirect(url)
+    return render(request, f"asistent/verifica_{'date' if c.sarcina == 'date' else 'pv'}.html", {
+        "nav": "asistent", "c": c, "s": c.sedinta, "sarcina": sarcina, "randuri": sarcina.analizeaza(c), "erori": erori,
+        "poze": c.poze.filter(pregatita=True), "inlocuire": inlocuire,
+        "inlocuire_bifata": "inlocuieste" in request.POST})
+
+
+def _verifica_lista(request, c):
     erori = []
     if request.method == "POST":
         servicii.salveaza_randuri(c, request.POST)
         if request.POST.get("actiune") != "importa":
-            messages.success(request, _("Ciorna e salvată. O găsești în pagina asistentului."))
-            return redirect("asistent_ciorna", cod=c.cod)
+            return _pastrata(request, c)
         analiza = lista.analizeaza(c.randuri)
         if any(v["blocat"] for v in analiza):
             erori = [_("Mai sunt rânduri de verificat. Nu am importat nimic.")]
@@ -119,7 +247,8 @@ def ciorna(request, cod):
 @folosire
 def ciorna_reincearca(request, cod):
     c = get_object_or_404(Ciorna, cod=cod)
-    servicii.reincearca(c)
+    pk = request.POST.get("sedinta", "")
+    servicii.reincearca(c, sedinte_posibile().filter(pk=pk).first() if pk.isascii() and pk.isdigit() else None)
     return redirect("asistent_ciorna", cod=c.cod)
 
 

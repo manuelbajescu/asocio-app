@@ -1,6 +1,6 @@
-"""The LLM provider, behind a narrow interface: photos in, one JSON object in a fixed shape out.
+"""The LLM provider, behind a narrow interface: text and photos in, one JSON object in a fixed shape out.
 
-The model gets no tools and no access to the app; whatever a photo says, the worst it can do is a wrong draft.
+The model gets no tools and no access to the app; whatever a photo or a text says, the worst it can do is a wrong draft.
 Another provider = another class with `verifica()` and `citeste()`.
 
 The `anthropic` package takes about 70 MB of memory, so it is imported only inside the background processes
@@ -29,16 +29,20 @@ MESAJE = {
     "cheie_invalida": gettext_lazy("Furnizorul nu acceptă cheia. Verifică dacă e copiată întreagă și dacă nu a fost ștearsă din contul de la furnizor."),
     "fara_acces": gettext_lazy("Cheia nu are acces la modelul ales. Verifică permisiunile ei în contul de la furnizor."),
     "fara_credit": gettext_lazy("Contul de la furnizor nu mai are credit. Adaugă credit acolo, apoi încearcă din nou."),
-    "limita": gettext_lazy("Ce a rămas din limita lunară nu ajunge pentru lista asta. Poți mări limita din setările asistentului."),
+    "limita": gettext_lazy("Ce a rămas din limita lunară nu ajunge pentru cererea asta. Poți mări limita din setările asistentului."),
     "aglomerat": gettext_lazy("Furnizorul e aglomerat acum. Încearcă din nou peste câteva minute."),
     "retea": gettext_lazy("Nu am putut ajunge la furnizor. Încearcă din nou peste câteva minute."),
     "respinsa": gettext_lazy("Furnizorul a respins cererea. Încearcă din nou; dacă se repetă, raportează problema."),
-    "refuz": gettext_lazy("Furnizorul a refuzat să citească poza. Încearcă altă poză."),
+    "refuz": gettext_lazy("Furnizorul a refuzat cererea. Încearcă alt text sau altă poză."),
     "raspuns": gettext_lazy("Răspunsul primit nu a putut fi folosit. Încearcă din nou."),
-    "prea_lunga": gettext_lazy("Lista e prea lungă pentru o singură cerere. Trimite mai puține poze odată."),
+    "prea_lunga": gettext_lazy("E prea mult pentru o singură cerere. Trimite mai puține poze sau un text mai scurt."),
     "nu_e_lista": gettext_lazy("Nu am găsit o listă de proprietari în poză. Încearcă o poză mai clară, făcută de sus."),
+    "nimic": gettext_lazy("Nu am găsit în poze sau în text ce trebuie pentru ciorna asta. Încearcă din nou, cu mai multe detalii."),
+    "sedinta": gettext_lazy("Ședința nu are un proiect de proces-verbal de completat. Poate a fost publicat între timp."),
+    "fara_sedinta": gettext_lazy("Nu ai nicio ședință încheiată cu proces-verbalul nepublicat. Procesul-verbal și deciziile se pregătesc după ce ședința s-a ținut și ai încheiat-o în aplicație."),
+    "alege_sedinta": gettext_lazy("Spune-mi despre ce ședință e vorba."),
     "poza": gettext_lazy("O poză nu poate fi deschisă. Fă-o din nou și încearcă altă dată."),
-    "intrerupta": gettext_lazy("Citirea s-a întrerupt. Încearcă din nou."),
+    "intrerupta": gettext_lazy("Lucrul la ciornă s-a întrerupt. Încearcă din nou."),
     "oprit": gettext_lazy("Asistentul a fost oprit înainte să termine."),
 }
 
@@ -106,7 +110,8 @@ class Anthropic:
             f.cost += cost(model, intrare, u.output_tokens)
         return f
 
-    def citeste(self, instructiuni: str, cerere: str, poze: list[bytes], schema: dict, max_iesire: int):
+    def citeste(self, instructiuni: str, cerere: str, poze: list[bytes], schema: dict, max_iesire: int,
+                efort: str = "medium"):
         """Returns (dict | None, Folosire, error code). The usage comes back even when the answer is unusable."""
         continut = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                                  "data": base64.standard_b64encode(p).decode()}} for p in poze]
@@ -115,7 +120,7 @@ class Anthropic:
             with self.client.beta.messages.stream(
                 model=self.model, max_tokens=max_iesire, system=instructiuni,
                 messages=[{"role": "user", "content": [*continut, {"type": "text", "text": cerere}]}],
-                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
+                output_config={"effort": efort, "format": {"type": "json_schema", "schema": schema}},
                 # If a safety filter declines by mistake, the provider retries on another of its models.
                 betas=[self.BETA_REZERVA], fallbacks="default",
             ) as stream:

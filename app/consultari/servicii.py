@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -12,9 +13,33 @@ from asociatie.models import Asociatie
 from core import limba
 from sedinte.servicii import _participanti_ag, _participanti_comitet, fara_diacritice
 
-from .models import Consultare, Intrebare, Notificare, OptiuneAleasa, Participant, Raspuns
+from .models import Consultare, Intrebare, Notificare, Optiune, OptiuneAleasa, Participant, Raspuns
 
 PAUZA_REAMINTIRE = timedelta(hours=12)
+
+
+# --- Drafts -------------------------------------------------------------------------
+
+def creeaza(request, form) -> Consultare:
+    """A new draft from the validated ConsultareForm."""
+    c = form.save(commit=False)
+    c.creat_de = request.user
+    c.save()
+    jurnal(request, "consultare_creata", f"Consultare nouă (ciornă): „{c.titlu}”")
+    return c
+
+
+def salveaza_intrebare(form, c: Consultare, intrebare=None) -> Intrebare:
+    with transaction.atomic():
+        i = form.save(commit=False)
+        i.consultare = c
+        if intrebare is None:
+            i.ordine = (c.intrebari.aggregate(m=Max("ordine"))["m"] or 0) + 1
+        i.save()
+        i.optiuni.all().delete()
+        Optiune.objects.bulk_create([Optiune(intrebare=i, ordine=n, text=t)
+                                     for n, t in enumerate(form.cleaned_data["lista_variante"], 1)])
+    return i
 
 
 # --- People asked -------------------------------------------------------------------

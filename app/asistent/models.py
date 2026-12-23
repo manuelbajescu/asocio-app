@@ -50,7 +50,7 @@ class SetariAsistent(models.Model):
 
 
 class Ciorna(models.Model):
-    """A list read from photos, waiting for the president. Deleted once imported or given up."""
+    """Something the assistant prepares and the president checks. Deleted once saved or given up."""
 
     class Stare(models.TextChoices):
         ASTEPTARE = "asteptare", gettext_lazy("în așteptare")
@@ -59,11 +59,17 @@ class Ciorna(models.Model):
         ESUATA = "esuata", gettext_lazy("nu a reușit")
 
     cod = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    # A key of asistent.sarcini.SARCINI, "raspuns" for an answer to a question, "" until the assistant recognises it
+    sarcina = models.CharField(max_length=20, blank=True, default="lista")
+    text = models.TextField(blank=True)  # what the president wrote
+    # The closed meeting whose minutes are being completed
+    sedinta = models.ForeignKey("sedinte.Sedinta", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     stare = models.CharField(max_length=10, choices=Stare.choices, default=Stare.ASTEPTARE, db_index=True)
     eroare = models.CharField(max_length=30, blank=True, help_text="A code from asistent.furnizori.MESAJE.")
     # The staircase to use where the paper doesn't say
     scara = models.CharField(max_length=20, blank=True)
-    date = models.JSONField(default=dict, blank=True)  # {"randuri": [...], "observatii": "..."}
+    # {"randuri": [...], "campuri": {...}, "observatii": "..."}, depending on the task
+    date = models.JSONField(default=dict, blank=True)
     creata_de = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     creata_la = models.DateTimeField(default=timezone.now)
     in_coada_la = models.DateTimeField(default=timezone.now)
@@ -80,6 +86,19 @@ class Ciorna(models.Model):
     @property
     def in_curs(self) -> bool:
         return self.stare in (self.Stare.ASTEPTARE, self.Stare.IN_LUCRU)
+
+    @property
+    def titlu(self) -> str:
+        from .sarcini import titlu
+
+        return titlu(self.sarcina)
+
+    @property
+    def icon(self) -> str:
+        from .sarcini import SARCINI
+
+        s = SARCINI.get(self.sarcina)
+        return s.icon if s else "asistent"
 
     @property
     def randuri(self) -> list:

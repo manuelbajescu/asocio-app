@@ -20,7 +20,7 @@ class Ghid:
 
 GHIDURI = [
     Ghid(PRESEDINTE, gettext_lazy("Ghidul președintelui"),
-         gettext_lazy("Asociația și proprietarii, convocarea și conducerea ședințelor, documentele, registrele.")),
+         gettext_lazy("Asociația și proprietarii, convocarea și conducerea ședințelor, documentele, registrele, asistentul.")),
     Ghid(COMITET, gettext_lazy("Ghidul membrului în comitetul executiv"),
          gettext_lazy("Pregătirea ședințelor, check-in, vot, procesul-verbal, documentele și registrele.")),
     Ghid(CENZOR, gettext_lazy("Ghidul cenzorului"),

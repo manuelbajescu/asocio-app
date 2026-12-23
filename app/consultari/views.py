@@ -6,8 +6,6 @@ the personal link in the email / SMS, without a verification code: it is not a v
 """
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
-from django.db.models import Max
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -22,7 +20,7 @@ from core import csv_sigur, limba
 
 from . import servicii
 from .forms import ConsultareForm, IntrebareForm, RaspunsForm
-from .models import Consultare, Intrebare, Notificare, Optiune
+from .models import Consultare, Intrebare, Notificare
 
 FILTRE = [
     ("toti", gettext_lazy("Toți"), None),
@@ -116,10 +114,7 @@ def lista(request):
 def noua(request):
     form = ConsultareForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        c = form.save(commit=False)
-        c.creat_de = request.user
-        c.save()
-        jurnal(request, "consultare_creata", f"Consultare nouă (ciornă): „{c.titlu}”")
+        c = servicii.creeaza(request, form)
         messages.success(request, _("Ciorna e salvată. Adaugă acum întrebările."))
         return redirect(reverse("consultare_intrebare_noua", args=[c.pk]))
     return render(request, "consultari/form.html", {"nav": "consultari", "form": form,
@@ -149,26 +144,13 @@ def sterge(request, pk):
     return redirect("consultari")
 
 
-def _salveaza_intrebare(form, c, intrebare=None):
-    with transaction.atomic():
-        i = form.save(commit=False)
-        i.consultare = c
-        if intrebare is None:
-            i.ordine = (c.intrebari.aggregate(m=Max("ordine"))["m"] or 0) + 1
-        i.save()
-        i.optiuni.all().delete()
-        Optiune.objects.bulk_create([Optiune(intrebare=i, ordine=n, text=t)
-                                     for n, t in enumerate(form.cleaned_data["lista_variante"], 1)])
-    return i
-
-
 @_cu_redirect
 @require_http_methods(["GET", "POST"])
 def intrebare_noua(request, pk):
     c = _de_gestionat(request, pk, ciorna=True)
     form = IntrebareForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        _salveaza_intrebare(form, c)
+        servicii.salveaza_intrebare(form, c)
         messages.success(request, _("Întrebarea a fost adăugată."))
         if "inca_una" in request.POST:
             return redirect("consultare_intrebare_noua", pk=c.pk)
@@ -185,7 +167,7 @@ def intrebare_editeaza(request, pk, ipk):
     i = get_object_or_404(Intrebare, pk=ipk, consultare=c)
     form = IntrebareForm(request.POST or None, instance=i)
     if request.method == "POST" and form.is_valid():
-        _salveaza_intrebare(form, c, i)
+        servicii.salveaza_intrebare(form, c, i)
         messages.success(request, _("Întrebarea a fost salvată."))
         return redirect("consultare", pk=c.pk)
     return render(request, "consultari/intrebare_form.html", {

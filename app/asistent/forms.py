@@ -3,7 +3,8 @@ from django.utils.translation import gettext as _, gettext_lazy
 
 from . import imagini
 from .models import SetariAsistent
-from .servicii import MAX_POZE
+from .sarcini.pv import sedinte_posibile
+from .servicii import MAX_POZE, MAX_TEXT
 
 
 class PozeInput(forms.ClearableFileInput):
@@ -17,7 +18,7 @@ class PozeField(forms.FileField):
 
     def clean(self, data, initial=None):
         fisiere = data if isinstance(data, (list, tuple)) else [data]
-        fisiere = [super(PozeField, self).clean(f, initial) for f in fisiere or [None]]
+        fisiere = [f for f in (super(PozeField, self).clean(f, initial) for f in fisiere or [None]) if f]
         if len(fisiere) > MAX_POZE:
             raise forms.ValidationError(_("Alege cel mult {n} poze odată.").format(n=MAX_POZE))
         rez = []
@@ -29,6 +30,28 @@ class PozeField(forms.FileField):
             except imagini.PozaInvalida:
                 raise forms.ValidationError(_("„{nume}” nu e o poză pe care o pot deschide. Alege JPG, PNG, WebP sau HEIC.").format(nume=f.name)) from None
         return rez
+
+
+class CerereForm(forms.Form):
+    """What the president needs, written, photographed or both."""
+
+    text = forms.CharField(label=gettext_lazy("Ce vrei să pregătești?"), required=False, max_length=MAX_TEXT,
+                           widget=forms.Textarea(attrs={"rows": 4}))
+    poze = PozeField(label=gettext_lazy("Poze"), required=False)
+    sedinta = forms.ModelChoiceField(queryset=None, label=gettext_lazy("Ședința"), empty_label=None)
+
+    def __init__(self, *args, sarcina=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if sarcina and sarcina.cu_sedinta:
+            self.fields["sedinta"].queryset = sedinte_posibile()
+        else:
+            del self.fields["sedinta"]
+
+    def clean(self):
+        d = super().clean()
+        if not self.errors and not (d.get("text") or d.get("poze")):
+            raise forms.ValidationError(_("Scrie ce ai nevoie sau adaugă o poză."))
+        return d
 
 
 class ListaForm(forms.Form):
@@ -44,8 +67,8 @@ class CheieForm(forms.Form):
     parola = forms.CharField(label=gettext_lazy("Parola ta din Asocio"),
                              widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
     acord = forms.BooleanField(label=gettext_lazy(
-        "Am înțeles: pozele, cu numele și contactele din ele, ajung la furnizor când cer o ciornă, iar asociația "
-        "trebuie să îi informeze pe proprietari."))
+        "Am înțeles: când cer o ciornă, ce scriu, pozele cu numele și contactele din ele și datele ședinței ajung la "
+        "furnizor, iar asociația trebuie să îi informeze pe proprietari."))
 
     def clean_cheie(self):
         cheie = self.cleaned_data["cheie"].strip()

@@ -229,7 +229,7 @@ class CitireTests(Baza):
         c = Ciorna.objects.get()
         self.assertRedirects(r, f"/asistent/ciorne/{c.cod}/")
         self.assertIn("asistent_lucreaza", self.popen.call_args.args[0])
-        self.assertContains(self.client.get(f"/asistent/ciorne/{c.cod}/"), "Citesc lista")
+        self.assertContains(self.client.get(f"/asistent/ciorne/{c.cod}/"), "Pregătesc ciorna")
         self.assertEqual(self.client.get(f"/asistent/poze/{c.poze.first().pk}/").status_code, 404)  # not cleaned yet
 
         furnizor = self.lucreaza(raspuns(rand(scara="", telefon="0722 000 010")))
